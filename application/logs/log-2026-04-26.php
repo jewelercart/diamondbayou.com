@@ -85423,3 +85423,406 @@ DEBUG - 2026-04-26 03:32:34 --> Encryption: Auto-configured driver 'openssl'.
 DEBUG - 2026-04-26 03:32:34 --> Pagination class already loaded. Second attempt ignored.
 ERROR - 2026-04-26 03:32:34 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
 DEBUG - 2026-04-26 03:32:34 --> Total execution time: 0.0464
+DEBUG - 2026-04-26 03:32:36 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:32:36 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:32:37 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:32:37 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:32:37 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:32:37 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:32:37 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:32:37 --> Total execution time: 0.0477
+DEBUG - 2026-04-26 03:32:38 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:32:38 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:32:38 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:32:38 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:32:38 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:32:39 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:32:39 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:32:39 --> Total execution time: 0.0473
+DEBUG - 2026-04-26 03:32:39 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:32:39 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:32:39 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:32:39 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:32:39 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:32:39 --> Session class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:32:39 --> Severity: Warning --> Invalid argument supplied for foreach() /home/diabayou/public_html/application/controllers/Selection.php 1497
+ERROR - 2026-04-26 03:32:39 --> Severity: Warning --> include(assets/img/f-logo.svg): failed to open stream: No such file or directory /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:32:39 --> Severity: Warning --> include(): Failed opening 'assets/img/f-logo.svg' for inclusion (include_path='.:/opt/cpanel/ea-php73/root/usr/share/pear') /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:32:39 --> Severity: Warning --> count(): Parameter must be an array or an object that implements Countable /home/diabayou/public_html/application/views/cover_pages/include/header.php 520
+ERROR - 2026-04-26 03:32:39 --> Severity: Warning --> count(): Parameter must be an array or an object that implements Countable /home/diabayou/public_html/application/views/cover_pages/include/header.php 525
+ERROR - 2026-04-26 03:32:39 --> Severity: Warning --> include(assets/img/f-logo.svg): failed to open stream: No such file or directory /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:32:39 --> Severity: Warning --> include(): Failed opening 'assets/img/f-logo.svg' for inclusion (include_path='.:/opt/cpanel/ea-php73/root/usr/share/pear') /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:32:39 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Selection.php 1583
+DEBUG - 2026-04-26 03:32:39 --> Total execution time: 0.0425
+DEBUG - 2026-04-26 03:32:40 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:32:40 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:32:40 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:32:40 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:32:40 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:32:40 --> Session class already loaded. Second attempt ignored.
+DEBUG - 2026-04-26 03:32:40 --> UTF-8 Support Enabled
+ERROR - 2026-04-26 03:32:40 --> Severity: Warning --> Division by zero /home/diabayou/public_html/application/helpers/custome_helper.php 4134
+ERROR - 2026-04-26 03:32:40 --> Severity: Warning --> A non-numeric value encountered /home/diabayou/public_html/application/helpers/custome_helper.php 4134
+DEBUG - 2026-04-26 03:32:40 --> Global POST, GET and COOKIE data sanitized
+ERROR - 2026-04-26 03:32:40 --> Severity: Warning --> include(assets/img/f-logo.svg): failed to open stream: No such file or directory /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:32:40 --> Severity: Warning --> include(): Failed opening 'assets/img/f-logo.svg' for inclusion (include_path='.:/opt/cpanel/ea-php73/root/usr/share/pear') /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:32:40 --> Severity: Warning --> count(): Parameter must be an array or an object that implements Countable /home/diabayou/public_html/application/views/cover_pages/include/header.php 520
+ERROR - 2026-04-26 03:32:40 --> Severity: Warning --> count(): Parameter must be an array or an object that implements Countable /home/diabayou/public_html/application/views/cover_pages/include/header.php 525
+ERROR - 2026-04-26 03:32:40 --> Severity: Warning --> include(assets/img/f-logo.svg): failed to open stream: No such file or directory /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:32:40 --> Severity: Warning --> include(): Failed opening 'assets/img/f-logo.svg' for inclusion (include_path='.:/opt/cpanel/ea-php73/root/usr/share/pear') /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:32:40 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Selection.php 1583
+DEBUG - 2026-04-26 03:32:40 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:32:40 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:32:40 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:32:41 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:32:41 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:32:41 --> Total execution time: 0.0473
+DEBUG - 2026-04-26 03:32:41 --> Total execution time: 0.0337
+DEBUG - 2026-04-26 03:32:42 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:32:42 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:32:43 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:32:43 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:32:43 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:32:43 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:32:43 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:32:43 --> Total execution time: 0.0472
+DEBUG - 2026-04-26 03:32:44 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:32:44 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:32:45 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:32:45 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:32:45 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:32:45 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:32:45 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:32:45 --> Total execution time: 0.0493
+DEBUG - 2026-04-26 03:32:46 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:32:46 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:32:47 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:32:47 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:32:47 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:32:47 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:32:47 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:32:47 --> Total execution time: 0.0511
+DEBUG - 2026-04-26 03:32:48 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:32:48 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:32:48 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:32:48 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:32:48 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:32:48 --> Session class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:32:48 --> Severity: Warning --> Division by zero /home/diabayou/public_html/application/helpers/custome_helper.php 4134
+ERROR - 2026-04-26 03:32:48 --> Severity: Warning --> A non-numeric value encountered /home/diabayou/public_html/application/helpers/custome_helper.php 4134
+ERROR - 2026-04-26 03:32:48 --> Severity: Warning --> Invalid argument supplied for foreach() /home/diabayou/public_html/application/controllers/Selection.php 1497
+ERROR - 2026-04-26 03:32:48 --> Severity: Warning --> include(assets/img/f-logo.svg): failed to open stream: No such file or directory /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:32:48 --> Severity: Warning --> include(): Failed opening 'assets/img/f-logo.svg' for inclusion (include_path='.:/opt/cpanel/ea-php73/root/usr/share/pear') /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:32:48 --> Severity: Warning --> count(): Parameter must be an array or an object that implements Countable /home/diabayou/public_html/application/views/cover_pages/include/header.php 520
+ERROR - 2026-04-26 03:32:48 --> Severity: Warning --> count(): Parameter must be an array or an object that implements Countable /home/diabayou/public_html/application/views/cover_pages/include/header.php 525
+ERROR - 2026-04-26 03:32:48 --> Severity: Warning --> include(assets/img/f-logo.svg): failed to open stream: No such file or directory /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:32:48 --> Severity: Warning --> include(): Failed opening 'assets/img/f-logo.svg' for inclusion (include_path='.:/opt/cpanel/ea-php73/root/usr/share/pear') /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:32:48 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Selection.php 1583
+DEBUG - 2026-04-26 03:32:48 --> Total execution time: 0.0454
+DEBUG - 2026-04-26 03:32:48 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:32:48 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:32:48 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:32:49 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:32:49 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:32:49 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:32:49 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:32:49 --> Total execution time: 0.0621
+DEBUG - 2026-04-26 03:32:51 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:32:51 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:32:51 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:32:51 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:32:51 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:32:51 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:32:51 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:32:51 --> Total execution time: 0.0580
+DEBUG - 2026-04-26 03:32:52 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:32:53 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:32:53 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:32:53 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:32:53 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:32:53 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:32:53 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:32:53 --> Total execution time: 0.0513
+DEBUG - 2026-04-26 03:32:55 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:32:55 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:32:55 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:32:55 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:32:55 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:32:55 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:32:55 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:32:55 --> Total execution time: 0.0584
+DEBUG - 2026-04-26 03:32:56 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:32:57 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:32:57 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:32:57 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:32:57 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:32:57 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:32:57 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:32:57 --> Total execution time: 0.0502
+DEBUG - 2026-04-26 03:32:58 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:32:59 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:32:59 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:32:59 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:32:59 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:32:59 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:32:59 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:32:59 --> Total execution time: 0.0457
+DEBUG - 2026-04-26 03:33:01 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:01 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:01 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:01 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:01 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:01 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:01 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:01 --> Total execution time: 0.0476
+DEBUG - 2026-04-26 03:33:03 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:03 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:03 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:03 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:03 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:03 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:03 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:03 --> Total execution time: 0.0473
+DEBUG - 2026-04-26 03:33:04 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:04 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:04 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:05 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:05 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:05 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:05 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:05 --> Total execution time: 0.0464
+DEBUG - 2026-04-26 03:33:06 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:06 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:07 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:07 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:07 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:07 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:07 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:07 --> Total execution time: 0.0447
+DEBUG - 2026-04-26 03:33:09 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:09 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:09 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:09 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:09 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:09 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:09 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:09 --> Total execution time: 0.0480
+DEBUG - 2026-04-26 03:33:11 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:11 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:11 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:11 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:11 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:11 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:11 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:11 --> Total execution time: 0.0498
+DEBUG - 2026-04-26 03:33:12 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:13 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:13 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:13 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:13 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:13 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:13 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:13 --> Total execution time: 0.0444
+DEBUG - 2026-04-26 03:33:15 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:15 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:15 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:15 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:15 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:15 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:15 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:15 --> Total execution time: 0.0442
+DEBUG - 2026-04-26 03:33:17 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:17 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:17 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:17 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:17 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:17 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:17 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:17 --> Total execution time: 0.0441
+DEBUG - 2026-04-26 03:33:17 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:17 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:17 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:17 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:17 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:17 --> Session class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:17 --> Severity: Warning --> Invalid argument supplied for foreach() /home/diabayou/public_html/application/controllers/Selection.php 1497
+ERROR - 2026-04-26 03:33:17 --> Severity: Warning --> include(assets/img/f-logo.svg): failed to open stream: No such file or directory /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:17 --> Severity: Warning --> include(): Failed opening 'assets/img/f-logo.svg' for inclusion (include_path='.:/opt/cpanel/ea-php73/root/usr/share/pear') /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:17 --> Severity: Warning --> count(): Parameter must be an array or an object that implements Countable /home/diabayou/public_html/application/views/cover_pages/include/header.php 520
+ERROR - 2026-04-26 03:33:17 --> Severity: Warning --> count(): Parameter must be an array or an object that implements Countable /home/diabayou/public_html/application/views/cover_pages/include/header.php 525
+ERROR - 2026-04-26 03:33:17 --> Severity: Warning --> include(assets/img/f-logo.svg): failed to open stream: No such file or directory /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:17 --> Severity: Warning --> include(): Failed opening 'assets/img/f-logo.svg' for inclusion (include_path='.:/opt/cpanel/ea-php73/root/usr/share/pear') /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:17 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Selection.php 1583
+DEBUG - 2026-04-26 03:33:17 --> Total execution time: 0.0321
+DEBUG - 2026-04-26 03:33:18 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:18 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:19 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:19 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:19 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:19 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:19 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:19 --> Total execution time: 0.0471
+DEBUG - 2026-04-26 03:33:20 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:20 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:20 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:20 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:20 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:20 --> Session class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:20 --> Severity: Warning --> Invalid argument supplied for foreach() /home/diabayou/public_html/application/controllers/Selection.php 1497
+ERROR - 2026-04-26 03:33:20 --> Severity: Warning --> include(assets/img/f-logo.svg): failed to open stream: No such file or directory /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:20 --> Severity: Warning --> include(): Failed opening 'assets/img/f-logo.svg' for inclusion (include_path='.:/opt/cpanel/ea-php73/root/usr/share/pear') /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:20 --> Severity: Warning --> count(): Parameter must be an array or an object that implements Countable /home/diabayou/public_html/application/views/cover_pages/include/header.php 520
+ERROR - 2026-04-26 03:33:20 --> Severity: Warning --> count(): Parameter must be an array or an object that implements Countable /home/diabayou/public_html/application/views/cover_pages/include/header.php 525
+ERROR - 2026-04-26 03:33:20 --> Severity: Warning --> include(assets/img/f-logo.svg): failed to open stream: No such file or directory /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:20 --> Severity: Warning --> include(): Failed opening 'assets/img/f-logo.svg' for inclusion (include_path='.:/opt/cpanel/ea-php73/root/usr/share/pear') /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:20 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Selection.php 1583
+DEBUG - 2026-04-26 03:33:20 --> Total execution time: 0.0320
+DEBUG - 2026-04-26 03:33:21 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:21 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:21 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:21 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:21 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:21 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:21 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:21 --> Total execution time: 0.0447
+DEBUG - 2026-04-26 03:33:23 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:23 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:23 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:23 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:23 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:23 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:23 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:23 --> Total execution time: 0.0592
+DEBUG - 2026-04-26 03:33:24 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:25 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:25 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:25 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:25 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:25 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:25 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:25 --> Total execution time: 0.0457
+DEBUG - 2026-04-26 03:33:27 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:27 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:27 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:27 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:27 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:27 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:27 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:27 --> Total execution time: 0.0459
+DEBUG - 2026-04-26 03:33:29 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:29 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:29 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:29 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:29 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:29 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:29 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:29 --> Total execution time: 0.0461
+DEBUG - 2026-04-26 03:33:30 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:30 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:30 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:30 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:30 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:30 --> Session class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:30 --> Severity: Warning --> include(assets/img/f-logo.svg): failed to open stream: No such file or directory /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:30 --> Severity: Warning --> include(): Failed opening 'assets/img/f-logo.svg' for inclusion (include_path='.:/opt/cpanel/ea-php73/root/usr/share/pear') /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:30 --> Severity: Warning --> count(): Parameter must be an array or an object that implements Countable /home/diabayou/public_html/application/views/cover_pages/include/header.php 520
+ERROR - 2026-04-26 03:33:30 --> Severity: Warning --> count(): Parameter must be an array or an object that implements Countable /home/diabayou/public_html/application/views/cover_pages/include/header.php 525
+ERROR - 2026-04-26 03:33:30 --> Severity: Warning --> include(assets/img/f-logo.svg): failed to open stream: No such file or directory /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:30 --> Severity: Warning --> include(): Failed opening 'assets/img/f-logo.svg' for inclusion (include_path='.:/opt/cpanel/ea-php73/root/usr/share/pear') /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:30 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Selection.php 1583
+DEBUG - 2026-04-26 03:33:30 --> Total execution time: 0.0336
+DEBUG - 2026-04-26 03:33:31 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:31 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:31 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:31 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:31 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:31 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:31 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:31 --> Total execution time: 0.0478
+DEBUG - 2026-04-26 03:33:33 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:33 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:33 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:33 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:33 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:33 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:33 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:33 --> Total execution time: 0.0467
+DEBUG - 2026-04-26 03:33:33 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:33 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:33 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:33 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:33 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:33 --> Session class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:33 --> Severity: Warning --> Division by zero /home/diabayou/public_html/application/helpers/custome_helper.php 4134
+ERROR - 2026-04-26 03:33:33 --> Severity: Warning --> A non-numeric value encountered /home/diabayou/public_html/application/helpers/custome_helper.php 4134
+ERROR - 2026-04-26 03:33:33 --> Severity: Warning --> Invalid argument supplied for foreach() /home/diabayou/public_html/application/controllers/Selection.php 1497
+ERROR - 2026-04-26 03:33:33 --> Severity: Warning --> include(assets/img/f-logo.svg): failed to open stream: No such file or directory /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:33 --> Severity: Warning --> include(): Failed opening 'assets/img/f-logo.svg' for inclusion (include_path='.:/opt/cpanel/ea-php73/root/usr/share/pear') /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:33 --> Severity: Warning --> count(): Parameter must be an array or an object that implements Countable /home/diabayou/public_html/application/views/cover_pages/include/header.php 520
+ERROR - 2026-04-26 03:33:33 --> Severity: Warning --> count(): Parameter must be an array or an object that implements Countable /home/diabayou/public_html/application/views/cover_pages/include/header.php 525
+ERROR - 2026-04-26 03:33:33 --> Severity: Warning --> include(assets/img/f-logo.svg): failed to open stream: No such file or directory /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:33 --> Severity: Warning --> include(): Failed opening 'assets/img/f-logo.svg' for inclusion (include_path='.:/opt/cpanel/ea-php73/root/usr/share/pear') /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:33 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Selection.php 1583
+DEBUG - 2026-04-26 03:33:34 --> Total execution time: 0.0330
+DEBUG - 2026-04-26 03:33:35 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:35 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:35 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:35 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:35 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:35 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:35 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:35 --> Total execution time: 0.0440
+DEBUG - 2026-04-26 03:33:35 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:35 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:35 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:35 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:35 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:35 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:35 --> Severity: Warning --> A non-numeric value encountered /home/diabayou/public_html/application/models/Diamondmodel.php 2094
+ERROR - 2026-04-26 03:33:35 --> Severity: Warning --> A non-numeric value encountered /home/diabayou/public_html/application/models/Diamondmodel.php 2095
+DEBUG - 2026-04-26 03:33:37 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:37 --> Global POST, GET and COOKIE data sanitized
+ERROR - 2026-04-26 03:33:37 --> Severity: Warning --> count(): Parameter must be an array or an object that implements Countable /home/diabayou/public_html/application/views/cover_pages/include/header.php 520
+ERROR - 2026-04-26 03:33:37 --> Severity: Warning --> count(): Parameter must be an array or an object that implements Countable /home/diabayou/public_html/application/views/cover_pages/include/header.php 525
+ERROR - 2026-04-26 03:33:37 --> Severity: Warning --> include(assets/img/f-logo.svg): failed to open stream: No such file or directory /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:37 --> Severity: Warning --> include(): Failed opening 'assets/img/f-logo.svg' for inclusion (include_path='.:/opt/cpanel/ea-php73/root/usr/share/pear') /home/diabayou/public_html/application/views/cover_pages/include/footer.php 84
+ERROR - 2026-04-26 03:33:37 --> Unable to write cache file: /home/diabayou/public_html/application/cache/
+DEBUG - 2026-04-26 03:33:37 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:37 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:37 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:37 --> Total execution time: 1.8271
+DEBUG - 2026-04-26 03:33:37 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:37 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:37 --> Total execution time: 0.0462
+DEBUG - 2026-04-26 03:33:39 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:39 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:39 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:39 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:39 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:39 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:39 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:39 --> Total execution time: 0.0487
+DEBUG - 2026-04-26 03:33:41 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:41 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:41 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:41 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:41 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:41 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:41 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:41 --> Total execution time: 0.0455
+DEBUG - 2026-04-26 03:33:43 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:43 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:43 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:43 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:43 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:43 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:43 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:43 --> Total execution time: 0.0453
+DEBUG - 2026-04-26 03:33:45 --> UTF-8 Support Enabled
+DEBUG - 2026-04-26 03:33:45 --> Global POST, GET and COOKIE data sanitized
+DEBUG - 2026-04-26 03:33:45 --> Config file loaded: /home/diabayou/public_html/application/config/siteconf.php
+DEBUG - 2026-04-26 03:33:45 --> Native_session Class Initialized
+DEBUG - 2026-04-26 03:33:45 --> Encryption: Auto-configured driver 'openssl'.
+DEBUG - 2026-04-26 03:33:45 --> Pagination class already loaded. Second attempt ignored.
+ERROR - 2026-04-26 03:33:45 --> Severity: Warning --> Use of undefined constant n - assumed 'n' (this will throw an Error in a future version of PHP) /home/diabayou/public_html/application/controllers/Diamonds.php 195
+DEBUG - 2026-04-26 03:33:45 --> Total execution time: 0.0482
