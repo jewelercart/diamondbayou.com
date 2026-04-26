@@ -45,7 +45,7 @@ class Diamonds extends CI_Controller {
         $output	.= $this->load->view('cover_pages/copy', $data, true);
         // $output .= $this->load->view($this->config->item('template') . 'footer_demo', $data, true);
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
     
     function about() {
@@ -57,7 +57,7 @@ class Diamonds extends CI_Controller {
 		
 	    $output	.= $this->load->view('cover_pages/copy', $data, true);
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
 		
         
     }
@@ -137,7 +137,7 @@ class Diamonds extends CI_Controller {
         $output	.= $this->load->view('cover_pages/copy_new_view', $data, true);
         // $output .= $this->load->view($this->config->item('template') . 'footer_demo', $data, true);
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
     
     
@@ -157,7 +157,7 @@ class Diamonds extends CI_Controller {
         $output	.= $this->load->view('cover_pages/home_cover', $data, true);
         $output .= $this->load->view($this->config->item('template') . 'footer_demo', $data, true);
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
 	function test() {
         $data['top_bar_option']             = 1;
@@ -174,7 +174,7 @@ class Diamonds extends CI_Controller {
         $output	.= $this->load->view('cover_pages/test', $data, true);
         // $output .= $this->load->view($this->config->item('template') . 'footer_demo', $data, true);
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
     
     	function copy() {
@@ -192,7 +192,7 @@ class Diamonds extends CI_Controller {
         $output	.= $this->load->view('cover_pages/copy', $data, true);
         // $output .= $this->load->view($this->config->item('template') . 'footer_demo', $data, true);
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
     
     
@@ -381,7 +381,7 @@ class Diamonds extends CI_Controller {
 					$view_shapeimage = "". SITE_URL ."resize.php/actual-dime.jpg?width=240&height=183&image=/images/shapes_images/actual-dime.jpg";
 					$diamond_shape      = 'Round';
 				}else if($diamonds['shape'] == 'Princess'){
-					$view_shapeimage = "". SITE_URL ."resize.php/princesss.jpg?width=240&height=183&image=/images/shapes_images/princesss.jpg";
+					$view_shapeimage = "". SITE_URL ."resize.php/princess.jpg?width=240&height=183&image=/images/shapes_images/princess.jpg";
 					$diamond_shape      = 'Princess';
 				}else if($diamonds['shape'] == 'Cushion'){
 					$view_shapeimage = "". SITE_URL ."resize.php/cushion_cut_diamond.jpg?width=240&height=183&image=/images/shapes_images/cushion_cut_diamond.jpg";
@@ -390,7 +390,7 @@ class Diamonds extends CI_Controller {
 					$view_shapeimage = "". SITE_URL ."resize.php/radiant.jpg?width=240&height=183&image=/images/shapes_images/radiant.jpg";
 					$diamond_shape      = 'Radiant';
 				}else if($diamonds['shape'] == 'Emerald'){
-					$view_shapeimage = "". SITE_URL ."resize.php/emeraled.jpg?width=240&height=183&image=/images/shapes_images/emeraled.jpg";
+					$view_shapeimage = "". SITE_URL ."resize.php/emerald.jpg?width=240&height=183&image=/images/shapes_images/emerald.jpg";
 					$diamond_shape      = 'Emerald';
 				}else if($diamonds['shape'] == 'Pear'){
 					$view_shapeimage = "". SITE_URL ."resize.php/pear.jpg?width=240&height=183&image=/images/shapes_images/pear.jpg";
@@ -550,7 +550,7 @@ class Diamonds extends CI_Controller {
 					$view_shapeimage = "". SITE_URL ."resize.php/actual-dime.jpg?width=240&height=183&image=/images/shapes_images/actual-dime.jpg";
 					$diamond_shape      = 'Round';
 				}else if($diamonds['shape'] == 'Princess'){
-					$view_shapeimage = "". SITE_URL ."resize.php/princesss.jpg?width=240&height=183&image=/images/shapes_images/princesss.jpg";
+					$view_shapeimage = "". SITE_URL ."resize.php/princess.jpg?width=240&height=183&image=/images/shapes_images/princess.jpg";
 					$diamond_shape      = 'Princess';
 				}else if($diamonds['shape'] == 'Cushion'){
 					$view_shapeimage = "". SITE_URL ."resize.php/cushion_cut_diamond.jpg?width=240&height=183&image=/images/shapes_images/cushion_cut_diamond.jpg";
@@ -559,7 +559,7 @@ class Diamonds extends CI_Controller {
 					$view_shapeimage = "". SITE_URL ."resize.php/radiant.jpg?width=240&height=183&image=/images/shapes_images/radiant.jpg";
 					$diamond_shape      = 'Radiant';
 				}else if($diamonds['shape'] == 'Emerald'){
-					$view_shapeimage = "". SITE_URL ."resize.php/emeraled.jpg?width=240&height=183&image=/images/shapes_images/emeraled.jpg";
+					$view_shapeimage = "". SITE_URL ."resize.php/emerald.jpg?width=240&height=183&image=/images/shapes_images/emerald.jpg";
 					$diamond_shape      = 'Emerald';
 				}else if($diamonds['shape'] == 'Pear'){
 					$view_shapeimage = "". SITE_URL ."resize.php/pear.jpg?width=240&height=183&image=/images/shapes_images/pear.jpg";
@@ -719,7 +719,7 @@ class Diamonds extends CI_Controller {
 					$view_shapeimage = "". SITE_URL ."resize.php/actual-dime.jpg?width=240&height=183&image=/images/shapes_images/actual-dime.jpg";
 					$diamond_shape      = 'Round';
 				}else if($diamonds['shape'] == 'Princess'){
-					$view_shapeimage = "". SITE_URL ."resize.php/princesss.jpg?width=240&height=183&image=/images/shapes_images/princesss.jpg";
+					$view_shapeimage = "". SITE_URL ."resize.php/princess.jpg?width=240&height=183&image=/images/shapes_images/princess.jpg";
 					$diamond_shape      = 'Princess';
 				}else if($diamonds['shape'] == 'Cushion'){
 					$view_shapeimage = "". SITE_URL ."resize.php/cushion_cut_diamond.jpg?width=240&height=183&image=/images/shapes_images/cushion_cut_diamond.jpg";
@@ -728,7 +728,7 @@ class Diamonds extends CI_Controller {
 					$view_shapeimage = "". SITE_URL ."resize.php/radiant.jpg?width=240&height=183&image=/images/shapes_images/radiant.jpg";
 					$diamond_shape      = 'Radiant';
 				}else if($diamonds['shape'] == 'Emerald'){
-					$view_shapeimage = "". SITE_URL ."resize.php/emeraled.jpg?width=240&height=183&image=/images/shapes_images/emeraled.jpg";
+					$view_shapeimage = "". SITE_URL ."resize.php/emerald.jpg?width=240&height=183&image=/images/shapes_images/emerald.jpg";
 					$diamond_shape      = 'Emerald';
 				}else if($diamonds['shape'] == 'Pear'){
 					$view_shapeimage = "". SITE_URL ."resize.php/pear.jpg?width=240&height=183&image=/images/shapes_images/pear.jpg";
@@ -1558,7 +1558,7 @@ class Diamonds extends CI_Controller {
 					$view_shapeimage = "". SITE_URL ."images/shapes_images/actual-dime.jpg";
 					$diamond_shape      = 'Round';
 				}else if($diamonds['shape'] == 'Princess'){
-					$view_shapeimage = "". SITE_URL ."images/shapes_images/princesss.jpg";
+					$view_shapeimage = "". SITE_URL ."images/shapes_images/princess.jpg";
 					$diamond_shape      = 'Princess';
 				}else if($diamonds['shape'] == 'Cushion'){
 					$view_shapeimage = "". SITE_URL ."images/shapes_images/cushion_cut_diamond.jpg";
@@ -1567,7 +1567,7 @@ class Diamonds extends CI_Controller {
 					$view_shapeimage = "". SITE_URL ."images/shapes_images/radiant.jpg";
 					$diamond_shape      = 'Radiant';
 				}else if($diamonds['shape'] == 'Emerald'){
-					$view_shapeimage = "". SITE_URL ."images/shapes_images/emeraled.jpg";
+					$view_shapeimage = "". SITE_URL ."images/shapes_images/emerald.jpg";
 					$diamond_shape      = 'Emerald';
 				}else if($diamonds['shape'] == 'Pear'){
 					$view_shapeimage = "". SITE_URL ."images/shapes_images/pear.jpg";
@@ -2366,7 +2366,7 @@ class Diamonds extends CI_Controller {
 					$view_shapeimage = "". SITE_URL ."images/shapes_images/actual-dime.jpg";
 					$diamond_shape      = 'Round';
 				}else if($diamonds['shape'] == 'Princess'){
-					$view_shapeimage = "". SITE_URL ."images/shapes_images/princesss.jpg";
+					$view_shapeimage = "". SITE_URL ."images/shapes_images/princess.jpg";
 					$diamond_shape      = 'Princess';
 				}else if($diamonds['shape'] == 'Cushion'){
 					$view_shapeimage = "". SITE_URL ."images/shapes_images/cushion_cut_diamond.jpg";
@@ -2375,7 +2375,7 @@ class Diamonds extends CI_Controller {
 					$view_shapeimage = "". SITE_URL ."images/shapes_images/radiant.jpg";
 					$diamond_shape      = 'Radiant';
 				}else if($diamonds['shape'] == 'Emerald'){
-					$view_shapeimage = "". SITE_URL ."images/shapes_images/emeraled.jpg";
+					$view_shapeimage = "". SITE_URL ."images/shapes_images/emerald.jpg";
 					$diamond_shape      = 'Emerald';
 				}else if($diamonds['shape'] == 'Pear'){
 					$view_shapeimage = "". SITE_URL ."images/shapes_images/pear.jpg";
@@ -3062,7 +3062,7 @@ class Diamonds extends CI_Controller {
 					$view_shapeimage = "". SITE_URL ."images/shapes_images/actual-dime.jpg";
 					$diamond_shape      = 'Round';
 				}else if($diamonds['shape'] == 'Princess'){
-					$view_shapeimage = "". SITE_URL ."images/shapes_images/princesss.jpg";
+					$view_shapeimage = "". SITE_URL ."images/shapes_images/princess.jpg";
 					$diamond_shape      = 'Princess';
 				}else if($diamonds['shape'] == 'Cushion'){
 					$view_shapeimage = "". SITE_URL ."images/shapes_images/cushion_cut_diamond.jpg";
@@ -3071,7 +3071,7 @@ class Diamonds extends CI_Controller {
 					$view_shapeimage = "". SITE_URL ."images/shapes_images/radiant.jpg";
 					$diamond_shape      = 'Radiant';
 				}else if($diamonds['shape'] == 'Emerald'){
-					$view_shapeimage = "". SITE_URL ."images/shapes_images/emeraled.jpg";
+					$view_shapeimage = "". SITE_URL ."images/shapes_images/emerald.jpg";
 					$diamond_shape      = 'Emerald';
 				}else if($diamonds['shape'] == 'Pear'){
 					$view_shapeimage = "". SITE_URL ."images/shapes_images/pear.jpg";
@@ -4499,7 +4499,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 					$view_shapeimage = "". SITE_URL ."resize.php/actual-dime.jpg?width=240&height=183&image=/images/shapes_images/actual-dime.jpg";
 					$diamond_shape      = 'Round';
 				}else if($diamonds['shape'] == 'Princess'){
-					$view_shapeimage = "". SITE_URL ."resize.php/princesss.jpg?width=240&height=183&image=/images/shapes_images/princesss.jpg";
+					$view_shapeimage = "". SITE_URL ."resize.php/princess.jpg?width=240&height=183&image=/images/shapes_images/princess.jpg";
 					$diamond_shape      = 'Princess';
 				}else if($diamonds['shape'] == 'Cushion'){
 					$view_shapeimage = "". SITE_URL ."resize.php/cushion_cut_diamond.jpg?width=240&height=183&image=/images/shapes_images/cushion_cut_diamond.jpg";
@@ -4508,7 +4508,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 					$view_shapeimage = "". SITE_URL ."resize.php/radiant.jpg?width=240&height=183&image=/images/shapes_images/radiant.jpg";
 					$diamond_shape      = 'Radiant';
 				}else if($diamonds['shape'] == 'Emerald'){
-					$view_shapeimage = "". SITE_URL ."resize.php/emeraled.jpg?width=240&height=183&image=/images/shapes_images/emeraled.jpg";
+					$view_shapeimage = "". SITE_URL ."resize.php/emerald.jpg?width=240&height=183&image=/images/shapes_images/emerald.jpg";
 					$diamond_shape      = 'Emerald';
 				}else if($diamonds['shape'] == 'Pear'){
 					$view_shapeimage = "". SITE_URL ."resize.php/pear.jpg?width=240&height=183&image=/images/shapes_images/pear.jpg";
@@ -6072,7 +6072,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
         $data['title'] = "Fine Jewelry";
 		$output = $this->load->view('diamond/fine_jewelry_stuller', $data, true);
 		$this->output($output, $data, true);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
     
     function rc_inventory($page_name='') {
@@ -6084,7 +6084,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
         $data['title'] = "Fine Jewelry";
 		$output = $this->load->view('diamond/rc_inventory', $data, true);
 		$this->output($output, $data, true);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
     
     function overnight_mounting($page_name='') {
@@ -6096,7 +6096,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
         $data['title'] = "Fine Jewelry";
 		$output = $this->load->view('diamond/overnight_mounting', $data, true);
 		$this->output($output, $data, true);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
     
     function overnight_mounting_realtime($page_name='') {
@@ -7484,7 +7484,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 
         $this->updated_output($output, $data, true);
 
-		$this->output->cache(n);
+		$this->output->cache(5);
 
     }
 
@@ -7623,7 +7623,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 
 							}else if($rowb['shape'] == 'PR' || $rowb['shape'] == 'Princess'){
 
-								$view_shapeimage    = ''.SITE_URL.'images/shapes_images/princesss.jpg';
+								$view_shapeimage    = ''.SITE_URL.'images/shapes_images/princess.jpg';
 
 							}else if($rowb['shape'] == 'C' || $rowb['shape'] == 'Cushion'){
 
@@ -7635,7 +7635,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 
 							}else if($rowb['shape'] == 'E' || $rowb['shape'] == 'Emerald'){
 
-								$view_shapeimage    = ''.SITE_URL.'images/shapes_images/emeraled.jpg';
+								$view_shapeimage    = ''.SITE_URL.'images/shapes_images/emerald.jpg';
 
 							}else if($rowb['shape'] == 'P' || $rowb['shape'] == 'Pear'){
 
@@ -8357,7 +8357,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 
 								}else if($rowb['shape'] == 'PR' || $rowb['shape'] == 'Princess'){
 
-									$view_shapeimage    = ''.SITE_URL.'images/shapes_images/princesss.jpg';
+									$view_shapeimage    = ''.SITE_URL.'images/shapes_images/princess.jpg';
 
 								}else if($rowb['shape'] == 'C' || $rowb['shape'] == 'Cushion'){
 
@@ -8369,7 +8369,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 
 								}else if($rowb['shape'] == 'E' || $rowb['shape'] == 'Emerald'){
 
-									$view_shapeimage    = ''.SITE_URL.'images/shapes_images/emeraled.jpg';
+									$view_shapeimage    = ''.SITE_URL.'images/shapes_images/emerald.jpg';
 
 								}else if($rowb['shape'] == 'P' || $rowb['shape'] == 'Pear'){
 
@@ -8865,7 +8865,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 
 									}else if($rowb['shape'] == 'PR' || $rowb['shape'] == 'Princess'){
 
-										$view_shapeimage    = ''.SITE_URL.'images/shapes_images/princesss.jpg';
+										$view_shapeimage    = ''.SITE_URL.'images/shapes_images/princess.jpg';
 
 									}else if($rowb['shape'] == 'C' || $rowb['shape'] == 'Cushion'){
 
@@ -8877,7 +8877,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 
 									}else if($rowb['shape'] == 'E' || $rowb['shape'] == 'Emerald'){
 
-										$view_shapeimage    = ''.SITE_URL.'images/shapes_images/emeraled.jpg';
+										$view_shapeimage    = ''.SITE_URL.'images/shapes_images/emerald.jpg';
 
 									}else if($rowb['shape'] == 'P' || $rowb['shape'] == 'Pear'){
 
@@ -9109,7 +9109,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 
 									}else if($rowb['shape'] == 'PR' || $rowb['shape'] == 'Princess'){
 
-										$view_shapeimage    = ''.SITE_URL.'images/shapes_images/princesss.jpg';
+										$view_shapeimage    = ''.SITE_URL.'images/shapes_images/princess.jpg';
 
 									}else if($rowb['shape'] == 'C' || $rowb['shape'] == 'Cushion'){
 
@@ -9121,7 +9121,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 
 									}else if($rowb['shape'] == 'E' || $rowb['shape'] == 'Emerald'){
 
-										$view_shapeimage    = ''.SITE_URL.'images/shapes_images/emeraled.jpg';
+										$view_shapeimage    = ''.SITE_URL.'images/shapes_images/emerald.jpg';
 
 									}else if($rowb['shape'] == 'P' || $rowb['shape'] == 'Pear'){
 
@@ -9271,7 +9271,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 
 							}else if($rowb['shape'] == 'PR' || $rowb['shape'] == 'Princess'){
 
-								$view_shapeimage    = ''.SITE_URL.'images/shapes_images/princesss.jpg';
+								$view_shapeimage    = ''.SITE_URL.'images/shapes_images/princess.jpg';
 
 							}else if($rowb['shape'] == 'C' || $rowb['shape'] == 'Cushion'){
 
@@ -9283,7 +9283,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 
 							}else if($rowb['shape'] == 'E' || $rowb['shape'] == 'Emerald'){
 
-								$view_shapeimage    = ''.SITE_URL.'images/shapes_images/emeraled.jpg';
+								$view_shapeimage    = ''.SITE_URL.'images/shapes_images/emerald.jpg';
 
 							}else if($rowb['shape'] == 'P' || $rowb['shape'] == 'Pear'){
 
@@ -18912,480 +18912,123 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
 
           print_r($results);
 
-          echo '</pre>'; */
-
-        header("Expires: Mon, 26 Jul 1997 05:00:00 GMT");
-
+          echo '</pre>'; */        header("Expires: Mon, 26 Jul 1997 05:00:00 GMT");
         header("Last-Modified: " . gmdate("D, d M Y H:i:s") . "GMT");
-
         header("Cache-Control: no-cache, must-revalidate");
-
         header("Pragma: no-cache");
+        header("Content-type: application/json");
 
-        header("Content-type: text/x-json");
-
-        $json = "";
-
-        $json .= "{\n";
-
-        $json .= "page: $page,\n";
-
-        $json .= "sortname: \"carat\",\n";
-
-        $json .= "total: " . $results ['count'] . ",\n";
-
-        $json .= "rows: [";
-
-
-
-
+        $output_json = array(
+            'page' => $page,
+            'sortname' => 'carat',
+            'total' => $results['count'],
+            'rows' => array()
+        );
 
         if (strcmp($addoption, 'toearring') === 0) {
-
-
-
-
-
-
-
-            $rc = false;
-
             $result = array_chunk($results ['result'], 2);
-
             foreach ($results ['result'] as $row) {
-
-                //print_r($row);
-
                 $matchstone = $this->Diamondmodel->getEarRingSideStone($row);
-
                 if ($matchstone) {
-
-                    // $row = $pair[0];
-
                     $row2 = $matchstone;
-
-                    $shape = $this->getShape($row ['shape']);
-
-
-
-
-
-
-
-
-
+                    $shape = $this->getShape($row['shape']);
                     $settingsid = ($settingsid != '') ? $settingsid : 'false';
 
+                    $cell = array();
+                    $cell[] = '<input type=\'checkbox\' name=\'products[]\' value=\'' . $row['lot'] . '\'><a href="#" onclick="viewDiamondDetails(\'' . $row['lot'] . '\',\'' . $addoption . '\',' . $settingsid . ',\'' . $row2['lot'] . '\')" >View Details</a>';
+                    $cell[] = $shape;
+                    $cell[] = ($row['carat'] + $row2['carat']);
+                    $cell[] = $row['color'] . '<br>' . $row2['color'];
+                    $cell[] = $row['clarity'] . '<br>' . $row2['clarity'];
+                    $cell[] = '<span style="color:red;">Call for Pricing</span>';
+                    $cell[] = $row['ratio'] . '<br>' . $row2['ratio'];
+                    $cell[] = $row['cut'] . '<br>' . $row2['cut'];
+                    $cell[] = $row['Depth'] . '<br>' . $row2['Depth'];
+                    $cell[] = $row['Polish'] . '<br>' . $row2['Polish'];
+                    $cell[] = $row['TablePercent'] . '<br>' . $row2['TablePercent'];
+                    $cell[] = $row['Flour'] . '<br>' . $row2['Flour'];
+                    $cell[] = $row['Culet'] . '<br>' . $row2['Culet'];
 
-
-                    if ($rc)
-
-                        $json .= ",";
-
-                    $json .= "\n {";
-
-                    $json .= "lot:'" . $row ['lot'] . "',";
-
-                    //$json .= "cell:['<input type=\'checkbox\' name=\'products[]\' value=\'" . $row ['lot'] . "\'><a href=\"#\" onclick=\"viewDiamondDetails(\'" . $row ['lot'] . "\',\'" . $addoption . "\'," . $settingsid . ",\'" . $row2 ['lot'] . "\')\" class=\"blue search\">View Details</a>'";
-
-                    $json .= "cell:['<input type=\'checkbox\' name=\'products[]\' value=\'" . $row ['lot'] . "\'><a href=\"#\" onclick=\"viewDiamondDetails(\'" . $row ['lot'] . "\',\'" . $addoption . "\'," . $settingsid . ",\'" . $row2 ['lot'] . "\')\" >View Details</a>'";
-
-
-
-                    $json .= ",'" . $shape . "'";
-
-                    $json .= ",'" . addslashes(($row ['carat'] + $row2 ['carat'])) . "'";
-
-                    $json .= ",'" . addslashes($row ['color']) . '<br>' . addslashes($row2 ['color']) . "'";
-
-                    $json .= ",'" . addslashes($row ['clarity']) . '<br>' . addslashes($row2 ['clarity']) . "'";
-
-                    $json .= ",'" . addslashes("<span style=\"color:red;\">Call for Pricing</span>") . "'";
-
-                    //	$json .= ",'$" . addslashes ( number_format ( round ( (round($row ['price'])+round($row2 ['price'])) ) ) ) . "'";
-
-                    $json .= ",'" . addslashes($row ['ratio']) . '<br>' . addslashes($row2 ['ratio']) . "'";
-
-                    $json .= ",'" . addslashes($row ['cut']) . '<br>' . addslashes($row2 ['cut']) . "'";
-
-                    $json .= ",'" . addslashes($row ['Depth']) . '<br>' . addslashes($row2 ['Depth']) . "'";
-
-                    $json .= ",'" . addslashes($row ['Polish']) . '<br>' . addslashes($row2 ['Polish']) . "'";
-
-                    $json .= ",'" . addslashes($row ['TablePercent']) . '<br>' . addslashes($row2 ['TablePercent']) . "'";
-
-                    $json .= ",'" . addslashes($row ['Flour']) . '<br>' . addslashes($row2 ['Flour']) . "'";
-
-                    $json .= ",'" . addslashes($row ['Culet']) . '<br>' . addslashes($row2 ['Culet']) . "'";
-
-                    $cimage = trim($row ['certimage']);
-
-                    $cimage2 = trim($row2 ['certimage']);
+                    $cimage = trim($row['certimage']);
+                    $cimage2 = trim($row2['certimage']);
 
                     if (isset($cimage) && $cimage != '') {
-
-                        $c = "<a class=\"blue\"  onclick=\"viewChart(\'" . $row ['lot'] . "\')\"  href=\"#\" >" . addslashes($row ['Cert']) . "</a>";
-
+                        $c = '<a class="blue" onclick="viewChart(\'' . $row['lot'] . '\')" href="#" >' . $row['Cert'] . '</a>';
                     } else {
-
-                        $c = addslashes($row ['Cert']);
-
+                        $c = $row['Cert'];
                     }
 
                     if (isset($cimage2) && $cimage2 != '') {
-
-                        $c2 = "<a class=\"blue\"  onclick=\"viewChart(\'" . $row ['lot'] . "\')\"  href=\"#\" >" . addslashes($row2 ['Cert']) . "</a>";
-
+                        $c2 = '<a class="blue" onclick="viewChart(\'' . $row2['lot'] . '\')" href="#" >' . $row2['Cert'] . '</a>';
                     } else {
-
-                        $c2 = addslashes($row2 ['Cert']);
-
+                        $c2 = $row2['Cert'];
                     }
 
-                    //$cimage = substr(trim($row['certimage']),7,(strlen(trim($row['certimage']))-7));
+                    $cell[] = $c . '<br>' . $c2;
+                    $cell[] = $row['Sym'] . '<br>' . $row2['Sym'];
+                    $cell[] = $row['pricepercrt'] . '<br>' . $row2['pricepercrt'];
+                    $cell[] = '';
 
-                    //'www.rapnet.com/UF/50217/Certs/1087.jpg' ;
-
-
-
-                    $json .= ",'" . $c . '<br>' . $c2 . "'";
-
-                    $json .= ",'" . addslashes($row ['Sym']) . '<br>' . addslashes($row2 ['Sym']) . "'";
-
-                    $json .= ",'" . addslashes($row ['pricepercrt']) . '<br>' . addslashes($row2 ['pricepercrt']) . "'";
-
-                    $json .= ",'']";
-
-                    $json .= "}";
-
-                    $rc = true;
-
+                    $output_json['rows'][] = array(
+                        'lot' => $row['lot'],
+                        'cell' => $cell
+                    );
                 }
-
-                //print_r($matchstone);
-
-                //die('hi');
-
             }
-
-            $json .= "]\n";
-
-            $json .= "}";
-
-            echo $json;
-
-            /* foreach ( $result as $pair )
-
-              {
-
-
-
-              if(isset($pair[0]) && isset($pair[1]))
-
-              {
-
-              $row = $pair[0];
-
-              $row2 = $pair[1];
-
-              $shape = $this->getShape($row ['shape']);
-
-
-
-
-
-
-
-
-
-              $settingsid = ($settingsid != '') ? $settingsid : 'false';
-
-
-
-              if ($rc)
-
-              $json .= ",";
-
-              $json .= "\n {";
-
-              $json .= "lot:'" . $row ['lot'] . "',";
-
-              $json .= "cell:['<input type=\'checkbox\' name=\'products[]\' value=\'" . $row ['lot'] . "\'><a href=\"#\" onclick=\"viewDiamondDetails(\'" . $row ['lot'] . "\',\'" . $addoption . "\'," . $settingsid . ",". $row2 ['lot'].")\" class=\"blue search\">View Details</a>'";
-
-              $json .= ",'" . $shape . "'";
-
-              $json .= ",'" . addslashes ( ($row ['carat']+$row2 ['carat']) ) ."'";
-
-              $json .= ",'" . addslashes ( $row ['color'] ) . '<br>' .addslashes ( $row2 ['color'] )."'";
-
-              $json .= ",'" . addslashes ( $row ['clarity'] ) .'<br>' .addslashes ( $row2 ['clarity'] ). "'";
-
-              $json .= ",'$" . addslashes ( number_format ( round ( (round($row ['price'])+round($row2 ['price'])) ) ) ) . "'";
-
-              $json .= ",'" . addslashes ( $row ['ratio'] ) . '<br>' .addslashes ( $row2 ['ratio'] ). "'";
-
-              $json .= ",'" . addslashes ( $row ['cut'] ) . '<br>' .addslashes ( $row2 ['cut'] ). "'";
-
-              $json .= ",'" . addslashes ( $row ['Depth'] ) .  '<br>' .addslashes ( $row2 ['Depth'] )."'";
-
-              $json .= ",'" . addslashes ( $row ['Polish'] ) . '<br>' .addslashes ( $row2 ['Polish'] ). "'";
-
-              $json .= ",'" . addslashes ( $row ['TablePercent'] ) . '<br>' .addslashes ( $row2 ['TablePercent'] ). "'";
-
-              $json .= ",'" . addslashes ( $row ['Flour'] ) .  '<br>' .addslashes ( $row2 ['Flour'] )."'";
-
-              $json .= ",'" . addslashes ( $row ['Culet'] ) .  '<br>' .addslashes ( $row2 ['Culet'] )."'";
-
-              $cimage = trim ( $row ['certimage'] );
-
-              $cimage2 = trim ( $row2 ['certimage'] );
-
-              if (isset ( $cimage ) && $cimage != '')
-
-              {
-
-              $c = "<a class=\"blue\"  onclick=\"viewChart(\'" . $row ['lot'] . "\')\"  href=\"#\" >" . addslashes ( $row ['Cert'] ) . "</a>";
-
-              }
-
-              else
-
-              {
-
-              $c = addslashes ( $row ['Cert'] );
-
-              }
-
-              if (isset ( $cimage2 ) && $cimage2 != '')
-
-              {
-
-              $c2 = "<a class=\"blue\"  onclick=\"viewChart(\'" . $row ['lot'] . "\')\"  href=\"#\" >" . addslashes ( $row2 ['Cert'] ) . "</a>";
-
-              }
-
-              else
-
-              {
-
-              $c2 = addslashes ( $row2 ['Cert'] );
-
-              }
-
-              //$cimage = substr(trim($row['certimage']),7,(strlen(trim($row['certimage']))-7));
-
-              //'www.rapnet.com/UF/50217/Certs/1087.jpg' ;
-
-
-
-              $json .= ",'" . $c .'<br>' . $c2 ."'";
-
-              $json .= ",'" . addslashes ( $row ['Sym'] ) .'<br>' .addslashes ( $row2 ['Sym'] ). "'";
-
-              $json .= ",'" . addslashes ( $row ['pricepercrt'] ) . '<br>' .addslashes ( $row2 ['pricepercrt'] )."'";
-
-              $json .= ",'']";
-
-              $json .= "}";
-
-              $rc = true;
-
-              }
-
-              }
-
-              $json .= "]\n";
-
-              $json .= "}";
-
-              echo $json; */
-
         } else {
-
-            //$sort = "ORDER BY $sortname $sortorder";
-
-
-
-
-
-            $rc = false;
-
-
-
-
-
-            foreach ($results ['result'] as $row) {
-
+            foreach ($results['result'] as $row) {
                 $shape = '';
-
-                switch ($row ['shape']) {
-
-                    case 'B' :
-
-                        $shape = 'Round';
-
-                        break;
-
-                    case 'PR' :
-
-                        $shape = 'Princess';
-
-                        break;
-
-                    case 'R' :
-
-                        $shape = 'Radiant';
-
-                        break;
-
-                    case 'E' :
-
-                        $shape = 'Emerald';
-
-                        break;
-
-                    case 'AS' :
-
-                        $shape = 'Ascher';
-
-                        break;
-
-                    case 'O' :
-
-                        $shape = 'Oval';
-
-                        break;
-
-                    case 'M' :
-
-                        $shape = 'Marquise';
-
-                        break;
-
-                    case 'P' :
-
-                        $shape = 'Pear shape';
-
-                        break;
-
-                    case 'H' :
-
-                        $shape = 'Heart';
-
-                        break;
-
-                    case 'C' :
-
-                        $shape = 'Cushion';
-
-                        break;
-
-                    default :
-
-                        $shape = $row ['shape'];
-
-                        break;
-
+                switch ($row['shape']) {
+                    case 'B': $shape = 'Round'; break;
+                    case 'PR': $shape = 'Princess'; break;
+                    case 'R': $shape = 'Radiant'; break;
+                    case 'E': $shape = 'Emerald'; break;
+                    case 'AS': $shape = 'Ascher'; break;
+                    case 'O': $shape = 'Oval'; break;
+                    case 'M': $shape = 'Marquise'; break;
+                    case 'P': $shape = 'Pear shape'; break;
+                    case 'H': $shape = 'Heart'; break;
+                    case 'C': $shape = 'Cushion'; break;
+                    default: $shape = $row['shape']; break;
                 }
-
-
-
-                /* $url='';
-
-                  if($addoption!=''){
-
-                  $url= config_item('base_url')."diamonds/getsearchresult/".$option;
-
-                  }
-
-                  else {$url= config_item('base_url')."diamonds/getsearchresult";} */
-
-
 
                 $settingsid = ($settingsid != '') ? $settingsid : 'false';
 
+                $cell = array();
+                $cell[] = '<input type=\'checkbox\' name=\'products[]\' value=\'' . $row['lot'] . '\'><a href="#" onclick="viewDiamondDetails(\'' . $row['lot'] . '\',\'' . $addoption . '\',' . $settingsid . ')" >View Details</a>';
+                $cell[] = $shape;
+                $cell[] = $row['carat'];
+                $cell[] = $row['color'];
+                $cell[] = $row['clarity'];
+                $cell[] = '<span style="color:red;">Call for Pricing</span>';
+                $cell[] = $row['ratio'];
+                $cell[] = $row['cut'];
+                $cell[] = $row['Depth'];
+                $cell[] = $row['Polish'];
+                $cell[] = $row['TablePercent'];
+                $cell[] = $row['Flour'];
+                $cell[] = $row['Culet'];
 
-
-
-
-                if ($rc)
-
-                    $json .= ",";
-
-                $json .= "\n {";
-
-                $json .= "lot:'" . $row ['lot'] . "',";
-
-                //$json .= "cell:['<input type=\'checkbox\' name=\'products[]\' value=\'" . $row ['lot'] . "\'><a href=\"#\" onclick=\"viewDiamondDetails(\'" . $row ['lot'] . "\',\'" . $addoption . "\'," . $settingsid . ")\" class=\"blue search\">View Details</a>'";
-
-                $json .= "cell:['<input type=\'checkbox\' name=\'products[]\' value=\'" . $row ['lot'] . "\'><a href=\"#\" onclick=\"viewDiamondDetails(\'" . $row ['lot'] . "\',\'" . $addoption . "\'," . $settingsid . ")\" >View Details</a>'";
-
-                $json .= ",'" . $shape . "'";
-
-                $json .= ",'" . addslashes($row ['carat']) . "'";
-
-                $json .= ",'" . addslashes($row ['color']) . "'";
-
-                $json .= ",'" . addslashes($row ['clarity']) . "'";
-
-                $json .= ",'" . addslashes("<span style=\"color:red;\">Call for Pricing</span>") . "'";
-
-                //		$json .= ",'$" . addslashes ( number_format ( round ( $row ['price'] ) ) ) . "'";
-
-                $json .= ",'" . addslashes($row ['ratio']) . "'";
-
-                ///  cut missing
-
-                $json .= ",'" . addslashes($row ['cut']) . "'";
-
-                $json .= ",'" . addslashes($row ['Depth']) . "'";
-
-                $json .= ",'" . addslashes($row ['Polish']) . "'";
-
-                $json .= ",'" . addslashes($row ['TablePercent']) . "'";
-
-                $json .= ",'" . addslashes($row ['Flour']) . "'";
-
-                $json .= ",'" . addslashes($row ['Culet']) . "'";
-
-                $cimage = trim($row ['certimage']);
-
-                //$cimage = substr(trim($row['certimage']),7,(strlen(trim($row['certimage']))-7));
-
-                //'www.rapnet.com/UF/50217/Certs/1087.jpg' ;
-
+                $cimage = trim($row['certimage']);
                 if (isset($cimage) && $cimage != '') {
-
-                    $json .= ",'<a class=\"blue\"  onclick=\"viewChart(\'" . $row ['lot'] . "\')\"  href=\"#\" >" . addslashes($row ['Cert']) . "</a>'";
-
-                } //onclick=\"viewChart(\'".$row['certimage']."\')\"
-
-                else {
-
-                    $json .= ",'" . addslashes($row ['Cert']) . "'";
-
+                    $c = '<a class="blue" onclick="viewChart(\'' . $row['lot'] . '\')" href="#" >' . $row['Cert'] . '</a>';
+                } else {
+                    $c = $row['Cert'];
                 }
 
-                $json .= ",'" . addslashes($row ['Sym']) . "'";
+                $cell[] = $c;
+                $cell[] = $row['Sym'];
+                $cell[] = $row['pricepercrt'];
+                $cell[] = '';
 
-                $json .= ",'" . addslashes($row ['pricepercrt']) . "'";
-
-                $json .= ",'']";
-
-                $json .= "}";
-
-                $rc = true;
-
+                $output_json['rows'][] = array(
+                    'lot' => $row['lot'],
+                    'cell' => $cell
+                );
             }
-
-            $json .= "]\n";
-
-            $json .= "}";
-
-            echo $json;
-
         }
 
+        echo json_encode($output_json);
     }
 
 
@@ -20755,7 +20398,7 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
 
 				}else if($row_detail['shape'] == 'Princess'){
 
-					$data['view_shapeimage']	= $image_path.'princesss.jpg';
+					$data['view_shapeimage']	= $image_path.'princess.jpg';
 
 					$data['diamond_shape'] = $row_detail['shape'];
 
@@ -20773,7 +20416,7 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
 
 				}else if($row_detail['shape'] == 'Emerald'){
 
-					$data['view_shapeimage']	= $image_path.'emeraled.jpg';
+					$data['view_shapeimage']	= $image_path.'emerald.jpg';
 
 					$data['diamond_shape'] = $row_detail['shape'];
 
@@ -20857,7 +20500,7 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
 
 				}else if($data['row_detail2']['shape'] == 'Princess'){
 
-					$data['view_shapeimage2']	= $image_path.'princesss.jpg';
+					$data['view_shapeimage2']	= $image_path.'princess.jpg';
 
 					$data['diamond_shape2'] = $data['row_detail2']['shape'];
 
@@ -20875,7 +20518,7 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
 
 				}else if($data['row_detail2']['shape'] == 'Emerald'){
 
-					$data['view_shapeimage2']	= $image_path.'emeraled.jpg';
+					$data['view_shapeimage2']	= $image_path.'emerald.jpg';
 
 					$data['diamond_shape2'] = $data['row_detail2']['shape'];
 
@@ -20979,7 +20622,7 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
 
 		}else if($data['dmrow_detail']['shape'] == 'Princess'){
 
-			$data['pair_image']	= $image_path.'princesss.jpg';
+			$data['pair_image']	= $image_path.'princess.jpg';
 
 			$data['diamond1_shape'] = $data['dmrow_detail']['shape'];
 
@@ -20997,7 +20640,7 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
 
 		}else if($data['dmrow_detail']['shape'] == 'Emerald'){
 
-			$data['pair_image']	= $image_path.'emeraled.jpg';
+			$data['pair_image']	= $image_path.'emerald.jpg';
 
 			$data['diamond1_shape'] = $data['dmrow_detail']['shape'];
 
@@ -22140,37 +21783,43 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
 
 
 	function getShape($row) {
-
         $shape = '';
-
         switch ($row) {
-
             case 'B' :
-
                 $shape = 'Round';
-
                 break;
-
             case 'PR' :
-
                 $shape = 'Princess';
-
                 break;
-
             case 'R' :
-
                 $shape = 'Radiant';
-
                 break;
-
             case 'E' :
-
                 $shape = 'Emerald';
-
                 break;
-
+            case 'AS' :
+                $shape = 'Ascher';
+                break;
+            case 'O' :
+                $shape = 'Oval';
+                break;
+            case 'M' :
+                $shape = 'Marquise';
+                break;
+            case 'P' :
+                $shape = 'Pear shape';
+                break;
+            case 'H' :
+                $shape = 'Heart';
+                break;
+            case 'C' :
+                $shape = 'Cushion';
+                break;
+            default :
+                $shape = $row;
+                break;
         }
-
+        return $shape;
 	}
 	
     function grab_it_fast($page_name='') {

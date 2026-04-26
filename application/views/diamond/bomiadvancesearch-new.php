@@ -593,17 +593,19 @@ $this->session->set_userdata('claritymax', isset($_COOKIE['claritymax'])?$_COOKI
 	<div class="clear"></div>
 	<script src="<?php echo SITE_URL; ?>js/noslider_js_function123767.js?v=0.2"></script>
 	<script>
-	window.onload = getRangeClaritSliderView1('sliders', 'claritymin', 'claritymax', 0, 20);
-	window.onload = getRangecolorSliderView('colrs_slider', 'colormin', 'colormax', 0, 17, <?php echo $color_start; ?>, <?php echo $color_end; ?>);
-	window.onload = getRangecutSliderView('cutv_slider', 'cutmin', 'cutmax', 0, 5);
-	window.onload = getPriceRangeSliderView('pricesv_slder', 'searchminprice', 'searchmaxprice', <?php echo $minm_price; ?>, <?php echo $maxim_price; ?>);
-	window.onload = getCaratRangeDecimalValue('carat_vslider', 'caratmin', 'caratmax', <?php echo $min_carat; ?>, <?php echo $max_carat; ?>);
-	window.onload = disable_toggle_btn('toggle_box');
-	window.onload = getRangeSliderViewPolish('polish_slider', 'polismin_mins', 'polismax_maxs', 0, 5);
-	window.onload = getRangeSliderViewFluorescence('floursence_slider', 'fluro_mins', 'fluro_maxs', 0, 9);
-	window.onload = getRangeSliderViewSymetry('symtry_slider', 'symmet_mins', 'symmet_maxs', 0, 5);
-	window.onload = getRangeDecimalValue('depth_vslider', 'depth_minx', 'depth_maxs', <?php echo $min_depth; ?>, <?php echo $max_depth; ?>);
-	window.onload = getRangeDecimalValueTable('table_vslider', 'table_mins', 'table_maxs', <?php echo $min_table; ?>, <?php echo $max_table; ?>);
+	window.onload = function() {
+		getRangeClaritSliderView1('sliders', 'claritymin', 'claritymax', 0, 20);
+		getRangecolorSliderView('colrs_slider', 'colormin', 'colormax', 0, 17, <?php echo $color_start; ?>, <?php echo $color_end; ?>);
+		getRangecutSliderView('cutv_slider', 'cutmin', 'cutmax', 0, 5);
+		getPriceRangeSliderView('pricesv_slder', 'searchminprice', 'searchmaxprice', <?php echo $minm_price; ?>, <?php echo $maxim_price; ?>);
+		getCaratRangeDecimalValue('carat_vslider', 'caratmin', 'caratmax', <?php echo $min_carat; ?>, <?php echo $max_carat; ?>);
+		disable_toggle_btn('toggle_box');
+		getRangeSliderViewPolish('polish_slider', 'polismin_mins', 'polismax_maxs', 0, 5);
+		getRangeSliderViewFluorescence('floursence_slider', 'fluro_mins', 'fluro_maxs', 0, 9);
+		getRangeSliderViewSymetry('symtry_slider', 'symmet_mins', 'symmet_maxs', 0, 5);
+		getRangeDecimalValue('depth_vslider', 'depth_minx', 'depth_maxs', <?php echo $min_depth; ?>, <?php echo $max_depth; ?>);
+		getRangeDecimalValueTable('table_vslider', 'table_mins', 'table_maxs', <?php echo $min_table; ?>, <?php echo $max_table; ?>);
+	};
 	</script>
 	<script src="<?php echo SITE_URL; ?>js/bootstrap-switch.js"></script>
 	<div class="clear"></div>

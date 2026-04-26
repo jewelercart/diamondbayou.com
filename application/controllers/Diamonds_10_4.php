@@ -44,7 +44,7 @@ class Diamonds extends CI_Controller {
         $output	.= $this->load->view('cover_pages/copy', $data, true);
         // $output .= $this->load->view($this->config->item('template') . 'footer_demo', $data, true);
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
     
     function about() {
@@ -56,7 +56,7 @@ class Diamonds extends CI_Controller {
 		
 	    $output	.= $this->load->view('cover_pages/copy', $data, true);
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
 		
         
     }
@@ -77,7 +77,7 @@ class Diamonds extends CI_Controller {
         $output	.= $this->load->view('cover_pages/copy_new_view', $data, true);
         // $output .= $this->load->view($this->config->item('template') . 'footer_demo', $data, true);
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
     
     
@@ -97,7 +97,7 @@ class Diamonds extends CI_Controller {
         $output	.= $this->load->view('cover_pages/home_cover', $data, true);
         $output .= $this->load->view($this->config->item('template') . 'footer_demo', $data, true);
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
 	function test() {
         $data['top_bar_option']             = 1;
@@ -114,7 +114,7 @@ class Diamonds extends CI_Controller {
         $output	.= $this->load->view('cover_pages/test', $data, true);
         // $output .= $this->load->view($this->config->item('template') . 'footer_demo', $data, true);
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
     
     	function copy() {
@@ -132,7 +132,7 @@ class Diamonds extends CI_Controller {
         $output	.= $this->load->view('cover_pages/copy', $data, true);
         // $output .= $this->load->view($this->config->item('template') . 'footer_demo', $data, true);
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
     
     
@@ -6171,7 +6171,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
         $data['title'] = "Fine Jewelry";
 		$output = $this->load->view('diamond/fine_jewelry_stuller', $data, true);
 		$this->output($output, $data, true);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
     
     function rc_inventory($page_name='') {
@@ -6183,7 +6183,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
         $data['title'] = "Fine Jewelry";
 		$output = $this->load->view('diamond/rc_inventory', $data, true);
 		$this->output($output, $data, true);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
     
     function overnight_mounting($page_name='') {
@@ -6195,7 +6195,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
         $data['title'] = "Fine Jewelry";
 		$output = $this->load->view('diamond/overnight_mounting', $data, true);
 		$this->output($output, $data, true);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
     
     function overnight_mounting_realtime($page_name='') {
@@ -7174,7 +7174,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 		$data['getAllStyle'] = $this->getAllStyle($search_field);
 		$output = $this->load->view('diamond/refine_search', $data, true);
         $this->output($output, $data, true);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
 
 	function getrefinesearchresult(){

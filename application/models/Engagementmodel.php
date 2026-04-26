@@ -125,7 +125,7 @@ class Engagementmodel extends CI_Model {
 		
 	}
 	///// get generice products list
-	function getGenericProducts($sid='', $signate_shape, $ringsshape, $other_design) {
+	function getGenericProducts($sid='', $signate_shape, $ringsshape, $other_design, $shape = 'all', $start = 0, $rp = 15) {
 		
 		$sqlcate = "SELECT * FROM dev_us_catagories WHERE pid = '".$sid."' AND pid <> 0 ORDER BY catname ASC";
 		$rscate = $this->db->query($sqlcate);
@@ -151,15 +151,18 @@ class Engagementmodel extends CI_Model {
 		} else {
 				$sql .= " AND ud.catid = '".$sid."'";
 			}
+
+		if ($shape != 'all' && !empty($shape)) {
+			$sql .= " AND ud.shape = '".$shape."'";
+		}
 		
-		$sql .= " GROUP BY ur.productId ORDER BY ud.name ASC LIMIT 1, 15";
+		$sql_base = $sql . " GROUP BY ud.name";
+		$sql_paged = $sql_base . " ORDER BY ud.name ASC LIMIT $start, $rp";
 		
-		$result = $this->db->query($sql);
+		$result = $this->db->query($sql_paged);
 		$results['result']  = $result->result_array();
 		
-		$sql2 = 'SELECT *, ud.id ring_id, ur.priceRetail FROM dev_us AS ud INNER JOIN dev_us_prices AS ur ON ud.`name` = ur.productId WHERE catid IN (51)  
-		GROUP BY ur.productId ORDER BY ud.name ASC';
-		$result2 = $this->db->query($sql2);
+		$result2 = $this->db->query($sql_base);
     	$results['count']  = $result2->num_rows();
 		return $results;
 	}

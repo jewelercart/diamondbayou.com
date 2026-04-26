@@ -54,119 +54,144 @@ class Diamondmodel extends CI_Model {
 			if ($query) $qwhere .= " AND $qtype LIKE '%$query%' ";
 			if($oid != '') $qwhere .= " AND id = $oid";
 		
-			//if(($this->session->userdata('searchminprice'))!=null) $qwhere .= " AND price >= ". $this->session->userdata('searchminprice');
-//			if(($this->session->userdata('searchmaxprice'))!=null) $qwhere .= " AND price <= ". $this->session->userdata('searchmaxprice');
+			if(($this->session->userdata('searchminprice'))!=null) $qwhere .= " AND price >= ". str_replace(array('$', ',', '&#36;'), "", $this->session->userdata('searchminprice'));
+			if(($this->session->userdata('searchmaxprice'))!=null) $qwhere .= " AND price <= ". str_replace(array('$', ',', '&#36;'), "", $this->session->userdata('searchmaxprice'));
 			if(($this->session->userdata('depthmin'))!=null) $qwhere .= " AND Depth >= ". $this->session->userdata('depthmin');
 			if(($this->session->userdata('depthmax'))!=null) $qwhere .= " AND Depth <= ". $this->session->userdata('depthmax');
 			if(($this->session->userdata('caratmin'))!=null) $qwhere .= " AND carat >= ". $this->session->userdata('caratmin');
 			if(($this->session->userdata('caratmax'))!=null) $qwhere .= " AND carat <= ". $this->session->userdata('caratmax');
 			// file_put_contents("somefile.sql.txt",$searchtype,FILE_APPEND);
+			
+			// --- SHAPE FILTER ---
+			// Shape codes from the UI map to full names in the DB
 			$shape = '';
-			if(($this->session->userdata('shape'))!=null) $shape =  $this->session->userdata('shape');
-			$shapes = array('0' => 'N', '1' => 'F', '2' => 'M', '3' => 'S', '4' => 'VS' );
-			$shapes = explode('.' , $shape);
-			$shapestr = '';
-			if(sizeof($shapes)>0){
-				foreach ($shapes as $val){
-					if($val != '')$shapestr .= "'".$val."',";
+			if(($this->session->userdata('shape'))!=null) $shape = $this->session->userdata('shape');
+			$shape_map = array(
+				'B'  => 'Round',
+				'PR' => 'Princess',
+				'R'  => 'Radiant',
+				'E'  => 'Emerald',
+				'AS' => 'Asscher',
+				'O'  => 'Oval',
+				'M'  => 'Marquise',
+				'P'  => 'Pear',
+				'H'  => 'Heart',
+				'C'  => 'Cushion'
+			);
+			$shapes_raw = array_filter(explode('.', $shape));
+			foreach ($shapes_raw as $val) {
+				if ($val != '') {
+					$mapped = isset($shape_map[$val]) ? $shape_map[$val] : $val;
+					$shapestr .= "'" . $mapped . "',";
 				}
-				$shapestr = substr($shapestr  , 0 , (strlen($shapestr) -1));
 			}
-			if(sizeof(str_replace(' ', '', $shapestr)) > 1) $qwhere .=  " AND shape in ($shapestr)";
-			else $qwhere .=  " AND shape not in ('PR','AS','E','R','O','M','P','H','B','C')";
-/*
-			else{
-				if($searchtype == 'tothreestone' || $searchtype == 'addpendantsetings3stone') $qwhere .=  " AND shape in ('B','PR','E')";
+			$shapestr = rtrim($shapestr, ',');
+			// Only add shape filter if user actually selected a shape
+			if ($shapestr != '') {
+				$qwhere .= " AND shape in ($shapestr)";
 			}
-*/					
-			$cutstr = '';  
+
+			// --- CUT FILTER ---
+			// Only filter if user has moved slider away from default full range (0–3)
 			$cutmin = 0;
-			$cutmax = 3;  
-			if(($this->session->userdata('cutmin'))!=null) $cutmin = round($this->session->userdata('cutmin'));
-			if(($this->session->userdata('cutmax'))!=null) $cutmax = round($this->session->userdata('cutmax'));
-			 
-			$cutarray = array('0' => 'N', '1' => 'F', '2' => 'M', '3' => 'S', '4' => 'VS' );
-			
-			for($i= $cutmin; $i<=$cutmax; $i++)
-			if($cutarray[$i] != '')$cutstr .= "'".$cutarray[$i]."',";
-		
-		 	$cutstr = substr($cutstr , 0 , (strlen($cutstr) -1));
-			if(($this->session->userdata('ispremium'))!=null){ $cutstr = "'Premium'"; }
-			if($cutstr != '')$qwhere .=  " AND cut in ($cutstr,'Excellent')";
-			
-			
-			$color = '';  
+			$cutmax = 3;
+			if ($this->session->userdata('cutmin') !== null && $this->session->userdata('cutmin') !== false) $cutmin = round($this->session->userdata('cutmin'));
+			if ($this->session->userdata('cutmax') !== null && $this->session->userdata('cutmax') !== false) $cutmax = round($this->session->userdata('cutmax'));
+			if ($cutmin > 0 || $cutmax < 3) {
+				$cutarray = array(0=>'Fair', 1=>'Good', 2=>'Very Good', 3=>'Excellent', 4=>'Ideal');
+				$cutvals = '';
+				for ($i = $cutmin; $i <= $cutmax; $i++) {
+					if (isset($cutarray[$i])) $cutvals .= "'" . $cutarray[$i] . "',";
+				}
+				$cutvals .= "'Excellent','Excell'"; // include DB typo variant
+				if ($this->session->userdata('ispremium') != null) { $cutvals = "'Excellent','Excell','Ideal'"; }
+				$qwhere .= " AND cut in ($cutvals)";
+			}
+
+			// --- COLOR FILTER ---
+			// DB values: D E F G H I J K L M N O P Q R S T U V W X Y Z
+			// Only filter if user has narrowed (default range 0–8 = D through L)
 			$colormin = 0;
 			$colormax = 8;
-			if(($this->session->userdata('colormin'))!=null) $colormin =  $this->session->userdata('colormin');
-			if(($this->session->userdata('colormax'))!=null) $colormax =  $this->session->userdata('colormax');
-			$colors = array('0' => 'N', '1' => 'F', '2' => 'M', '3' => 'S', '4' => 'VS' );
-			
-			for($i= $colormin; $i<=$colormax; $i++)
-			if($colors[$i] != '')$color .= "'".$colors[$i]."',";
-		
-		 	$color = substr($color , 0 , (strlen($color) -1));
-			
-			if($color != '')$qwhere .=  " AND color in ($color)";			
-			
-			
-			$clarity = '';  
+			if ($this->session->userdata('colormin') !== null && $this->session->userdata('colormin') !== false) $colormin = $this->session->userdata('colormin');
+			if ($this->session->userdata('colormax') !== null && $this->session->userdata('colormax') !== false) $colormax = $this->session->userdata('colormax');
+			if ($colormin > 0 || $colormax < 8) {
+				$colors = array(0=>'D',1=>'E',2=>'F',3=>'G',4=>'H',5=>'I',6=>'J',7=>'K',8=>'L',9=>'M',10=>'N',11=>'O',12=>'P',13=>'Q',14=>'R',15=>'S',16=>'T',17=>'U');
+				$colorvals = '';
+				for ($i = $colormin; $i <= $colormax; $i++) {
+					if (isset($colors[$i])) $colorvals .= "'" . $colors[$i] . "',";
+				}
+				$colorvals = rtrim($colorvals, ',');
+				if ($colorvals != '') $qwhere .= " AND color in ($colorvals)";
+			}
+
+			// --- CLARITY FILTER ---
+			// DB values: FL IF VVS1 VVS2 VS1 VS2 SI1 SI2 SI3 I1 I2 I3
+			// Only filter if user has narrowed (default 0–7 = FL through SI2)
 			$claritymin = 0;
 			$claritymax = 7;
-			if(($this->session->userdata('claritymin'))!=null) $claritymin =  $this->session->userdata('claritymin');
-			if(($this->session->userdata('claritymax'))!=null) $claritymax =  $this->session->userdata('claritymax');
-			$claritys = array('0' => 'N', '1' => 'F', '2' => 'M', '3' => 'S', '4' => 'VS' );
-			
-			for($i= $claritymin; $i<=$claritymax; $i++)
-			if($claritys[$i] != '')$clarity .= "'".$claritys[$i]."',";
-		
-		 	$clarity = substr($clarity , 0 , (strlen($clarity) -1));
-			
-			if($clarity != '')$qwhere .=  " AND clarity in ($clarity)";			
-						
-			$flurostr = '';  
+			if ($this->session->userdata('claritymin') !== null && $this->session->userdata('claritymin') !== false) $claritymin = $this->session->userdata('claritymin');
+			if ($this->session->userdata('claritymax') !== null && $this->session->userdata('claritymax') !== false) $claritymax = $this->session->userdata('claritymax');
+			if ($claritymin > 0 || $claritymax < 7) {
+				$claritys = array(0=>'FL',1=>'IF',2=>'VVS1',3=>'VVS2',4=>'VS1',5=>'VS2',6=>'SI1',7=>'SI2',8=>'SI3',9=>'I1',10=>'I2',11=>'I3');
+				$clarityvals = '';
+				for ($i = $claritymin; $i <= $claritymax; $i++) {
+					if (isset($claritys[$i])) $clarityvals .= "'" . $claritys[$i] . "',";
+				}
+				$clarityvals = rtrim($clarityvals, ',');
+				if ($clarityvals != '') $qwhere .= " AND clarity in ($clarityvals)";
+			}
+
+			// --- FLUORESCENCE FILTER ---
+			// DB values: NONE, F, N, S, M, VS, Medium, Faint, Strong, Very Strong, Slight, ''
+			// Only filter if not at default full range (0–4)
 			$fluromin = 0;
 			$fluromax = 4;
-			if(($this->session->userdata('fluromin'))!=null) $fluromin =  $this->session->userdata('fluromin');
-			if(($this->session->userdata('fluromax'))!=null) $fluromax =  $this->session->userdata('fluromax');
-			$fluroarray = array('0' => 'N', '1' => 'F', '2' => 'M', '3' => 'S', '4' => 'VS' );
-			
-			for($i= $fluromin; $i<=$fluromax; $i++)
-			if($fluroarray[$i] != '')$flurostr .= "'".$fluroarray[$i]."',";
-		
-		 	$flurostr = substr($flurostr , 0 , (strlen($flurostr) -1));
-			
-			if($flurostr != '')$qwhere .=  " AND Flour in ($flurostr)";
-			
-			
-			$polisstr = '';  
+			if ($this->session->userdata('fluromin') !== null && $this->session->userdata('fluromin') !== false) $fluromin = $this->session->userdata('fluromin');
+			if ($this->session->userdata('fluromax') !== null && $this->session->userdata('fluromax') !== false) $fluromax = $this->session->userdata('fluromax');
+			if ($fluromin > 0 || $fluromax < 4) {
+				$fluroarray = array(0=>'None',1=>'Faint',2=>'Slight',3=>'Medium',4=>'Strong',5=>'Very Strong');
+				$flurovals = '';
+				for ($i = $fluromin; $i <= $fluromax; $i++) {
+					if (isset($fluroarray[$i])) $flurovals .= "'" . $fluroarray[$i] . "',";
+				}
+				$flurovals = rtrim($flurovals, ',');
+				if ($flurovals != '') $qwhere .= " AND Flour in ($flurovals)";
+			}
+
+			// --- POLISH FILTER ---
+			// DB values: Very Good, Excellent, Good, G, VG, EX, F, Poor, ID
+			// Only filter if not at default full range (0–4)
 			$polismin = 0;
 			$polismax = 4;
-			if(($this->session->userdata('polismin'))!=null) $polismin =  $this->session->userdata('polismin');
-			if(($this->session->userdata('polismax'))!=null) $polismax =  $this->session->userdata('polismax');
-			$polisarray = array('0' => 'N', '1' => 'F', '2' => 'M', '3' => 'S', '4' => 'VS' );
-			
-			for($i= $polismin; $i<=$polismax; $i++)
-			if($polisarray[$i] != '')$polisstr .= "'".$polisarray[$i]."',";
-		
-		 	$polisstr = substr($polisstr , 0 , (strlen($polisstr) -1));
-			
-			if($polisstr != '')$qwhere .=  " AND Polish in ($polisstr)";
-			
-			
-			$symmetstr = '';  
+			if ($this->session->userdata('polismin') !== null && $this->session->userdata('polismin') !== false) $polismin = $this->session->userdata('polismin');
+			if ($this->session->userdata('polismax') !== null && $this->session->userdata('polismax') !== false) $polismax = $this->session->userdata('polismax');
+			if ($polismin > 0 || $polismax < 4) {
+				$polisarray = array(0=>'Fair',1=>'Good',2=>'Very Good',3=>'Excellent',4=>'Ideal');
+				$polisvals = '';
+				for ($i = $polismin; $i <= $polismax; $i++) {
+					if (isset($polisarray[$i])) $polisvals .= "'" . $polisarray[$i] . "',";
+				}
+				$polisvals = rtrim($polisvals, ',');
+				if ($polisvals != '') $qwhere .= " AND Polish in ($polisvals)";
+			}
+
+			// --- SYMMETRY FILTER ---
+			// DB values: Very Good, Excellent, Good, Fair, VG, F, G, EX, Poor, ID
+			// Only filter if not at default full range (0–4)
 			$symmetmin = 0;
 			$symmetmax = 4;
-			if(($this->session->userdata('symmetmin'))!=null) $symmetmin =  $this->session->userdata('symmetmin');
-			if(($this->session->userdata('symmetmax'))!=null) $symmetmax =  $this->session->userdata('symmetmax');
-			$symmetarray = array('0' => 'N', '1' => 'F', '2' => 'M', '3' => 'S', '4' => 'VS' );
-			
-			for($i= $symmetmin; $i<=$symmetmax; $i++)
-			if($symmetarray[$i] != '')$symmetstr .= "'".$symmetarray[$i]."',";
-		
-		 	$symmetstr = substr($symmetstr , 0 , (strlen($symmetstr) -1));
-			
-			if($symmetstr != '')$qwhere .=  " AND Sym in ($symmetstr)";
+			if ($this->session->userdata('symmetmin') !== null && $this->session->userdata('symmetmin') !== false) $symmetmin = $this->session->userdata('symmetmin');
+			if ($this->session->userdata('symmetmax') !== null && $this->session->userdata('symmetmax') !== false) $symmetmax = $this->session->userdata('symmetmax');
+			if ($symmetmin > 0 || $symmetmax < 4) {
+				$symmetarray = array(0=>'Fair',1=>'Good',2=>'Very Good',3=>'Excellent',4=>'Ideal');
+				$symmetvals = '';
+				for ($i = $symmetmin; $i <= $symmetmax; $i++) {
+					if (isset($symmetarray[$i])) $symmetvals .= "'" . $symmetarray[$i] . "',";
+				}
+				$symmetvals = rtrim($symmetvals, ',');
+				if ($symmetvals != '') $qwhere .= " AND Sym in ($symmetvals)";
+			}
 			
 			if(($this->session->userdata('tablemin'))!=null) $qwhere .= " AND TablePercent >= ". $this->session->userdata('tablemin');
 			if(($this->session->userdata('tablemax'))!=null) $qwhere .= " AND TablePercent <= ". $this->session->userdata('tablemax');
@@ -175,7 +200,7 @@ class Diamondmodel extends CI_Model {
 			
 		//	$minpricefilter = floatval($this->commonmodel->db_config('minpricefilter'));
 			 
-			$sql = 'SELECT  * FROM  '. $this->config->item('table_perfix').'index where 1=1 '. $qwhere . ' ' . $sort . ' '. $limit;
+			$sql = 'SELECT lot, shape, carat, color, clarity, price, ratio, cut, Depth, Polish, TablePercent, Flour, Culet, Cert, Sym, pricepercrt, certimage, Meas, length, width FROM '. $this->config->item('table_perfix').'index where 1=1 '. $qwhere . ' ' . $sort . ' '. $limit;
 //echo ($sql);
 //exit();
 //		$sql = 'SELECT  * FROM  '. $this->config->item('table_perfix').'index where price > '.$minpricefilter.'  ' . $sort . ' '. $limit;
@@ -185,12 +210,11 @@ class Diamondmodel extends CI_Model {
 	 	$result = $this->db->query($sql);
 		$results['query']  = $sql;
 		$results['result']  = $result->result_array();	
-		$sql2 = 'SELECT  lot FROM  '. $this->config->item('table_perfix').'index  where 1=1 '. $qwhere;
-//		. $qwhere;
-		//echo($sql2);
-		//exit();
+		// Use COUNT(*) instead of fetching all rows just to count them (was causing timeout on 500k+ rows)
+		$sql2 = 'SELECT COUNT(*) as cnt FROM  '. $this->config->item('table_perfix').'index  where 1=1 '. $qwhere;
 		$result2 = $this->db->query($sql2);
-    	$results['count']  = $result2->num_rows();
+		$count_row = $result2->row_array();
+    	$results['count']  = $count_row['cnt'];
 	
     	return $results;
 	}
@@ -453,7 +477,7 @@ class Diamondmodel extends CI_Model {
 			$qwhere .=  " AND color in ('')";
 		}else{
 			if($this->session->userdata('colormin') != '' && $this->session->userdata('colormax') != '' ) {
-				$colors = array('0' => 'N', '1' => 'F', '2' => 'M', '3' => 'S', '4' => 'VS' );
+				$colors = array('0' => 'D', '1' => 'E', '2' => 'F', '3' => 'G', '4' => 'H', '5' => 'I', '6' => 'J', '7' => 'K', '8' => 'L');
 				$color = '';  
 				$colormin = 0;
 				$colormax = count($colors);
@@ -767,7 +791,7 @@ class Diamondmodel extends CI_Model {
 			}else{
 			
 			    if($this->session->userdata('colormin') != '' && $this->session->userdata('colormax') != '' ) {
-				$colors = array('0' => 'N', '1' => 'F', '2' => 'M', '3' => 'S', '4' => 'VS' );
+				$colors = array('0' => 'D', '1' => 'E', '2' => 'F', '3' => 'G', '4' => 'H', '5' => 'I', '6' => 'J', '7' => 'K', '8' => 'L');
 				$color = '';  
 				$colormin = 0;
 				$colormax = count($colors);
@@ -805,7 +829,7 @@ class Diamondmodel extends CI_Model {
 //                           $qwhere .=  " AND color in ('D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','')"; 
 //                        }
                         
-			$claritys = array('0' => 'N', '1' => 'F', '2' => 'M', '3' => 'S', '4' => 'VS' );
+			$claritys = array('0' => 'IF', '1' => 'VVS1', '2' => 'VVS2', '3' => 'VS1', '4' => 'VS2', '5' => 'SI1', '6' => 'SI2', '7' => 'I1');
 			$clarity = '';  
 			$claritymin = 0;
 			$claritymax = count($claritys);
@@ -826,7 +850,8 @@ class Diamondmodel extends CI_Model {
 //                        }	
                         if($clarity != '') { $qwhere .=  " AND clarity in ($clarity)"; }
                         
-			$fluroarray = array('0' => 'N', '1' => 'F', '2' => 'M', '3' => 'S', '4' => 'VS' );	
+			$fluroarray = array('0' => 'None', '1' => 'Faint', '2' => 'Medium', '3' => 'Strong', '4' => 'Very Strong');
+	
 			$flurostr = '';  
 			$fluromin = 0;
 			$fluromax = count($fluroarray);
@@ -875,7 +900,8 @@ class Diamondmodel extends CI_Model {
                             }
 			
 			//$symmetarray = array('0' => 'N', '1' => 'F', '2' => 'M', '3' => 'S', '4' => 'VS' );		
-			$symmetarray = array('0' => 'N', '1' => 'F', '2' => 'M', '3' => 'S', '4' => 'VS' );		
+			$symmetarray = array('0' => 'Fair', '1' => 'Good', '2' => 'Very Good', '3' => 'Excellent', '4' => 'Ideal');
+		
 			$symmetstr = '';  
 			$symmetmin = 0;
 			$symmetmax = count($symmetarray);
@@ -1153,7 +1179,7 @@ class Diamondmodel extends CI_Model {
 			$qwhere .=  " AND color in ('')";
 		}else{
 			if($this->session->userdata('colormin') != '' && $this->session->userdata('colormax') != '' ) {
-				$colors = array('0' => 'N', '1' => 'F', '2' => 'M', '3' => 'S', '4' => 'VS' );
+				$colors = array('0' => 'D', '1' => 'E', '2' => 'F', '3' => 'G', '4' => 'H', '5' => 'I', '6' => 'J', '7' => 'K', '8' => 'L');
 				$color = '';  
 				$colormin = 0;
 				$colormax = count($colors);
@@ -2432,7 +2458,7 @@ class Diamondmodel extends CI_Model {
         $max_length = $meas[1] + 0.10;
 
         $minpricefilter = floatval($this->Commonmodel->db_config('minpricefilter'));
-        $qry = "SELECT * FROM ".config_item('table_perfix')."index WHERE ".$condition. " AND Cert IN ('".$diamond['Cert']."') AND ((SPLIT_STR(Meas, 'x', 1) >= ".$min_width." AND SPLIT_STR(Meas, 'x', 1) <= ".$max_width.") AND (SPLIT_STR(Meas, 'x', 2) >= ".$min_length." AND SPLIT_STR(Meas, 'x', 2) <= ".$max_length.")) AND price > $minpricefilter ORDER BY price ASC";
+        $qry = "SELECT * FROM ".config_item('table_perfix')."index WHERE ".$condition. " AND Cert IN ('".$diamond['Cert']."') AND (length >= ".$min_width." AND length <= ".$max_width.") AND (width >= ".$min_length." AND width <= ".$max_length.") AND price > $minpricefilter ORDER BY price ASC";
 
         $result = $this->db->query($qry);
         $return = $result->result_array(); 

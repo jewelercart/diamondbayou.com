@@ -1064,7 +1064,7 @@ class Collection extends CI_Controller {
         $data['heart_title'] = $this->get_heart_title($rowsring, $metal_type);
         $data['sales_price'] = $rowsring['price'] + $rsize_price;
         $data['retail_price'] = $data['sales_price'] * PRICE_PERCENT;
-        $data['saving_percent'] = ( 100 - ( ( $data['sales_price'] / $data['retail_price'] ) * 100 ) );
+        $data['saving_percent'] = ( $data['retail_price'] > 0 ? ( 100 - ( ( $data['sales_price'] / $data['retail_price'] ) * 100 ) ) : 0 );
         $data['buynow_link'] = htmlspecialchars(SITE_URL.'jewelleries/addtoshoppingcart/');
         $data['item_desc'] = get_site_title().' Jewelry can be yours for $'._nf($rowsring['price_website'], 2).'.';
         $data['our_price'] = ( $rowsring['price'] > 0 ? '$'._nf($rowsring['price'], 2) : 'Please Call ' . CONTACT_NO . ' for price' );
@@ -1359,7 +1359,7 @@ class Collection extends CI_Controller {
         $data['heart_title'] = ''.get_site_contact_info('dashboard_title').' '. $categoryName1 .' '. $categoryName2 .' '.$rowsring['item_title']; 
         $data['sales_price'] = $rowsring['price_website'] + $rsize_price;
         $data['retail_price'] = $data['sales_price'] * PRICE_PERCENT;
-        $data['saving_percent'] = ( 100 - ( ( $data['sales_price'] / $data['retail_price'] ) * 100 ) );
+        $data['saving_percent'] = ( $data['retail_price'] > 0 ? ( 100 - ( ( $data['sales_price'] / $data['retail_price'] ) * 100 ) ) : 0 );
         $data['buynow_link'] = htmlspecialchars(SITE_URL.'jewelleries/addtoshoppingcart/');
         $data['item_desc'] = get_site_title().' Jewelry can be yours for $'._nf($rowsring['price_website'], 2).'.';
         $data['our_price'] = ( $rowsring['price_website'] > 0 ? '$'._nf($rowsring['price_website'], 2) : 'Please Call ' . CONTACT_NO . ' for price' );
@@ -1528,7 +1528,7 @@ class Collection extends CI_Controller {
         $data['heart_title'] = ''.get_site_contact_info('dashboard_title').' '. $categoryName1 .' '. $categoryName2 .' '.$rowsring['item_title']; 
         $data['sales_price'] = $rowsring['CostPrice'] + $rsize_price;
         $data['retail_price'] = $data['sales_price'] * PRICE_PERCENT;
-        $data['saving_percent'] = ( 100 - ( ( $data['sales_price'] / $data['retail_price'] ) * 100 ) );
+        $data['saving_percent'] = ( $data['retail_price'] > 0 ? ( 100 - ( ( $data['sales_price'] / $data['retail_price'] ) * 100 ) ) : 0 );
         $data['buynow_link'] = htmlspecialchars(SITE_URL.'jewelleries/addtoshoppingcart/');
         $data['item_desc'] = get_site_title().' Jewelry can be yours for $'._nf($rowsring['CostPrice'], 2).'.';
         $data['our_price'] = ( $rowsring['CostPrice'] > 0 ? '$'._nf($rowsring['CostPrice'], 2) : 'Please Call ' . CONTACT_NO . ' for price' );
@@ -1707,7 +1707,7 @@ class Collection extends CI_Controller {
         $data['heart_title'] = ''.get_site_contact_info('dashboard_title').' '. $categoryName1 .' '. $categoryName2 .' '.$rowsring['item_title']; 
         $data['sales_price'] = $rowsring['CostPrice'] + $rsize_price;
         $data['retail_price'] = $data['sales_price'] * PRICE_PERCENT;
-        $data['saving_percent'] = ( 100 - ( ( $data['sales_price'] / $data['retail_price'] ) * 100 ) );
+        $data['saving_percent'] = ( $data['retail_price'] > 0 ? ( 100 - ( ( $data['sales_price'] / $data['retail_price'] ) * 100 ) ) : 0 );
         $data['buynow_link'] = htmlspecialchars(SITE_URL.'jewelleries/addtoshoppingcart/');
         $data['item_desc'] = get_site_title().' Jewelry can be yours for $'._nf($rowsring['CostPrice'], 2).'.';
         $data['our_price'] = ( $rowsring['CostPrice'] > 0 ? '$'._nf($rowsring['CostPrice'], 2) : 'Please Call ' . CONTACT_NO . ' for price' );
@@ -1876,7 +1876,7 @@ class Collection extends CI_Controller {
         $data['heart_title'] = ''.get_site_contact_info('dashboard_title').' '. $categoryName1 .' '. $categoryName2 .' '.$rowsring['item_title']; 
         $data['sales_price'] = $rowsring['CostPrice'] + $rsize_price;
         $data['retail_price'] = $data['sales_price'] * PRICE_PERCENT;
-        $data['saving_percent'] = ( 100 - ( ( $data['sales_price'] / $data['retail_price'] ) * 100 ) );
+        $data['saving_percent'] = ( $data['retail_price'] > 0 ? ( 100 - ( ( $data['sales_price'] / $data['retail_price'] ) * 100 ) ) : 0 );
         $data['buynow_link'] = htmlspecialchars(SITE_URL.'jewelleries/addtoshoppingcart/');
         $data['item_desc'] = get_site_title().' Jewelry can be yours for $'._nf($rowsring['CostPrice'], 2).'.';
         $data['our_price'] = ( $rowsring['CostPrice'] > 0 ? '$'._nf($rowsring['CostPrice'], 2) : 'Please Call ' . CONTACT_NO . ' for price' );
@@ -2218,7 +2218,7 @@ class Collection extends CI_Controller {
         $data['heart_title'] = $rowsring['productName'];
         $data['sales_price'] = $rowsring['price1'];
         $data['retail_price'] = $data['sales_price'] * PRICE_PERCENT;
-        $data['saving_percent'] = ( 100 - ( ( $data['sales_price'] / $data['retail_price'] ) * 100 ) );
+        $data['saving_percent'] = ( $data['retail_price'] > 0 ? ( 100 - ( ( $data['sales_price'] / $data['retail_price'] ) * 100 ) ) : 0 );
         $data['buynow_link'] = htmlspecialchars(SITE_URL.'jewelleries/addtoshoppingcart/');
         $data['item_desc'] = get_site_title().' Jewelry can be yours for $'._nf($rowsring['price1'], 2).'.';
         $data['our_price'] = ( $rowsring['price1'] > 0 ? '$'._nf($rowsring['price1'], 2) : 'Please Call ' . CONTACT_NO . ' for price' );
@@ -2355,7 +2355,7 @@ class Collection extends CI_Controller {
         $data['heart_title'] = $this->get_heart_title($rowsring);
         $data['sales_price'] = $rowsring['price'] + $rsize_price;
         $data['retail_price'] = $data['sales_price'] * PRICE_PERCENT;
-        $data['saving_percent'] = ( 100 - ( ( $data['sales_price'] / $data['retail_price'] ) * 100 ) );
+        $data['saving_percent'] = ( $data['retail_price'] > 0 ? ( 100 - ( ( $data['sales_price'] / $data['retail_price'] ) * 100 ) ) : 0 );
         $data['buynow_link'] = htmlspecialchars(SITE_URL.'jewelleries/addtoshoppingcart/');
         $data['item_desc'] = get_site_title().' Jewelry can be yours for $'._nf($rowsring['price_website'], 2).'.';
         $data['our_price'] = ( $rowsring['price'] > 0 ? '$'._nf($rowsring['price'], 2) : 'Please Call ' . CONTACT_NO . ' for price' );
@@ -2910,7 +2910,7 @@ class Collection extends CI_Controller {
                 
         $data['sales_price'] = $rowsring['gold_polished_1300'] + $rsize_price;
         $data['retail_price'] = $data['sales_price'] * PRICE_PERCENT;
-        $data['saving_percent'] = ( 100 - ( ( $data['sales_price'] / $data['retail_price'] ) * 100 ) );
+        $data['saving_percent'] = ( $data['retail_price'] > 0 ? ( 100 - ( ( $data['sales_price'] / $data['retail_price'] ) * 100 ) ) : 0 );
         $data['buynow_link'] = htmlspecialchars(SITE_URL.'jewelleries/addtoshoppingcart/');
         $ringBoxDesc = str_replace("/", ', ', $rowsring['categories_name']);
         $data['item_desc'] = get_site_title().' stunning '.$ringBoxDesc . ' can be yours for $'._nf($rowsring['gold_polished_1300'], 2).'.';

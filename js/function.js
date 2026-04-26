@@ -400,6 +400,9 @@ function setDiamondTabs(e, t) {
         a[i] === e ? ($("#" + e).show(), $("#" + t).addClass("activeBg")) : ($("#" + a[i]).hide(), $("#" + s[i]).removeClass("activeBg")), 0;
 }
 function setsession(e, t) {
+    if (t === undefined || t === null || t === '' || (typeof t === 'number' && isNaN(t)) || t + '' === 'NaN') {
+        return; // silently skip invalid values
+    }
     (urllink = base_url + "site/setsession/" + e + "/" + t), $.ajax({ type: "POST", url: urllink, success: function (e) {}, error: function () {} });
 }
 function changeEaringSetting(id_value) {

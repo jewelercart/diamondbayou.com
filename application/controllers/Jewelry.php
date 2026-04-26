@@ -83,9 +83,8 @@ class Jewelry extends CI_Controller {
 	}
 	/////// build earing
 	function build_earings(){
-		// Keep legacy URL but send users into the working builder flow.
-		redirect('jewelry/search', 'location', 302);
-		return;
+		// Map directly to the functional builder flow.
+		return $this->search();
 
             $data = $this->getCommonData(); 
             $data['title'] = 'Build Earrings';
@@ -115,9 +114,8 @@ class Jewelry extends CI_Controller {
 	}
 	/////// build diamond pendant
 	function buildiamond_pendant(){
-		// Keep legacy URL but send users into the working builder flow.
-		redirect('jewelry/build_diamond_pendant', 'location', 302);
-		return;
+		// Map directly to the functional builder flow.
+		return $this->build_diamond_pendant();
 
             $data = $this->getCommonData(); 
             $data['title'] = 'Build Diamond Pendant';
@@ -129,9 +127,8 @@ class Jewelry extends CI_Controller {
 	}
 	/////// build three stone ring
 	function buildthree_stonesring(){
-		// Keep legacy URL but send users into the working builder flow.
-		redirect('jewelry/build_three_stone_ring', 'location', 302);
-		return;
+		// Map directly to the functional builder flow.
+		return $this->build_three_stone_ring(56);
 
             $data = $this->getCommonData(); 
             $data['title'] = 'Build Three Stone Rings';
@@ -929,6 +926,7 @@ class Jewelry extends CI_Controller {
 		$data['metals_option'] = $metal;
 		$burl = SITE_URL;
 		$data['cateview_list'] = '';
+        $unique_price_list = array();
 		
 		if($details){
 			$minprice =  250; //$this->diamondmodel->getMinPrice();
@@ -1012,7 +1010,8 @@ class Jewelry extends CI_Controller {
             }
             
                 
-            $data['detail_list'] = $this->threed_rings_list( $data['threestonerings'], $metal );
+            $threed_list_res = $this->threed_rings_list( $data['threestonerings'], $metal );
+            $data['detail_list'] = $threed_list_res['product_lists'];
 	    $output = $this->load->view('jewelry/threestonering' , $data , true);
 	    $this->output($output , $data,false);	
 	}

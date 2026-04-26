@@ -68,6 +68,10 @@ class Engagement extends CI_Controller {
 
     }
 
+    function get_workbench_ajax() {
+        echo $this->workbenchRighSidebar();
+    }
+
 
 
     private function getCommonData($banner = '') {
@@ -566,6 +570,11 @@ class Engagement extends CI_Controller {
 
         $data['page'] = 'engagement';
 
+		if(is_numeric($diamondid)) {
+			$this->session->set_userdata('diamnd_id', $diamondid);
+		}
+		$this->session->set_userdata('addoption', $addoption);
+
         $data['addoption'] = $addoption;
 
         $data['lot'] = $diamondid;
@@ -635,12 +644,6 @@ class Engagement extends CI_Controller {
         $cert = '';
 
         $cut = '';
-
-		if(is_numeric($diamondid)) {
-
-			$this->session->set_userdata('diamond_id', $diamondid);
-
-		}
 
 		$ringID = $this->session->userdata('ringID');
 
@@ -1948,6 +1951,20 @@ function getRingsByCate($id='', $pageLimit=9)
         $start = ($page == 'undefined') ? 0 : $page;
 
         $lot = ($lot == 'undefined') ? 0 : $lot;
+        $shape = ($shape == 'Ascher' || $shape == 'Asscher') ? 'AS' : $shape;
+        $shape = ($shape == 'Round') ? 'B' : $shape;
+        $shape = ($shape == 'Princess') ? 'PR' : $shape;
+        $shape = ($shape == 'Radiant') ? 'R' : $shape;
+        $shape = ($shape == 'Emerald') ? 'E' : $shape;
+        $shape = ($shape == 'Oval') ? 'O' : $shape;
+        $shape = ($shape == 'Marquise') ? 'M' : $shape;
+        $shape = ($shape == 'Pear shape') ? 'P' : $shape;
+        $shape = ($shape == 'Heart') ? 'H' : $shape;
+        $shape = ($shape == 'Cushion') ? 'C' : $shape;
+
+        if ($shape != 'all' && !empty($shape)) {
+            $this->session->set_userdata('shape', $shape);
+        }
 
         $category = $this->session->userdata('category');
 
@@ -2572,7 +2589,7 @@ function getRingsByCate($id='', $pageLimit=9)
 
 	/* complete ring page */
 
-    function complete_youring($d_id=false, $ring_id, $option) {
+    function complete_youring($d_id=false, $ring_id, $option, $catid='') {
 
 		$d_id	 = urldecode($d_id);
 
@@ -2656,6 +2673,14 @@ function getRingsByCate($id='', $pageLimit=9)
 			$this->session->set_userdata('ring_type', $rtype);
 
 			$this->session->set_userdata('rqring_fields', $required_sfield);
+
+			if (!empty($catid)) {
+				$this->session->set_userdata('ring_cate_id', $catid);
+			}
+
+			if ($d_id != 'false' && !empty($d_id) && $d_id != '0') {
+				$this->session->set_userdata('diamnd_id', $d_id);
+			}
 		}
 
 
@@ -3016,7 +3041,7 @@ function getRingsByCate($id='', $pageLimit=9)
 
         $ringDmShape =  $this->session->userdata('shape');
 
-        $ringdm_shape = str_replace('.','',$ringDmShape);
+        $ringdm_shape = str_replace(array('.','_'),'',$ringDmShape);
 
         $view_ringdmsh = view_shape_value($ringimg, $ringdm_shape);
 
@@ -3208,7 +3233,7 @@ function getRingsByCate($id='', $pageLimit=9)
 
         $ringDmShape =  $this->session->userdata('shape');
 
-        $ringdm_shape = str_replace('.','',$ringDmShape);
+        $ringdm_shape = str_replace(array('.','_'),'',$ringDmShape);
 
         $view_ringdmsh = view_shape_value($ringimg, $ringdm_shape);
 
@@ -3368,7 +3393,7 @@ function getRingsByCate($id='', $pageLimit=9)
 
 				<h4>Select Your Diamond</h4>
 
-				<div class="leftimg"><img src="'.$shapes1_image.' TEST" width="60" alt="'.$view_shapeimg.'" /></div>
+				<div class="leftimg"><img src="'.$shapes1_image.'" width="60" alt="'.$view_shapeimg.'" /></div>
 
 				<div class="right_chosen">';
 

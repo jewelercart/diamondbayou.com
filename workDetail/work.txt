@@ -161,3 +161,143 @@ Migrate all 4 builder systems from CDEV into DiamondBayou:
 - without creating cross-dependencies between systems
 - without breaking DiamondBayou production stability
 - with improved performance and maintainability 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+check this page 
+https://cdev.jbetadev.com/engagement/engagement_ring_settings/0/addtoring#javascript;
+it gives proper data, different, but in diamond bayou it gives same item in loop filled in page.
+https://www.diamondbayou.com/engagement/engagement_ring_settings/0/addtoring#javascript;
+
+while first screen was different if i choose any item after that all was same
+
+also i could see so many calls to endpoints like
+
+https://www.diamondbayou.com/site/setsession/caratmin/0.07
+https://www.diamondbayou.com/site/setsession/caratmax/15
+with status 204 and no data in single page load in 
+https://www.diamondbayou.com/diamonds/search/true/false/toearring/false/1#javascript and other
+
+you might need to check db for duplicate items and replace with data in cdev database for all 4 builders
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+DIAMONDS
+Search
+ Submit
+
+Lot
+Shape
+Carat
+Color
+Clarity
+Ratio
+Cut
+Cert
+Polish
+Sym
+Fluor
+Price
+View
+ 
+
+25  
+Page 
+1
+ of 1Processing, please wait ...
+loading
+
+in this it keeps loading
+
+i can see this in console if it helps
+jquery-1.11.3.min.js:1 
+ POST https://www.diamondbayou.com/site/setsession/claritymax/NaN 400 (Bad Request)
+
+jquery-1.11.3.min.js:1 
+ POST https://www.diamondbayou.com/site/setsession/colormax/NaN 400 (Bad Request)
+jquery-1.11.3.min.js:1 
+ POST https://www.diamondbayou.com/site/setsession/cutmax/NaN 400 (Bad Request)
+jquery-migrate-1.2.1.js:41 JQMIGRATE: jQuery.browser is deprecated
+jquery-migrate-1.2.1.js:43 console.trace
+migrateWarn	@	jquery-migrate-1.2.1.js:43
+get	@	jquery-migrate-1.2.1.js:58
+$.addFlex	@	flexigrid.js:858
+(anonymous)	@	flexigrid.js:1419
+u	@	jquery-1.11.3.min.js:1
+fireWith	@	jquery-1.11.3.min.js:1
+ready	@	jquery-1.11.3.min.js:1
+q	@	jquery-1.11.3.min.js:1
+101.js:1 
+ GET https://connect.facebook.net/en_US/fbevents.js net::ERR_BLOCKED_BY_CLIENT
+jquery-1.11.3.min.js:1 
+ POST https://www.diamondbayou.com/site/setsession/polismax_maxs/NaN 400 (Bad Request)
+jquery-1.11.3.min.js:1 
+ POST https://www.diamondbayou.com/site/setsession/symmet_maxs/NaN 400 (Bad Request)
+jquery-1.11.3.min.js:1 
+ POST https://www.diamondbayou.com/site/setsession/fluro_maxs/NaN 400 (Bad Request)
+﻿
+
+Press ctrl i to turn on code suggestions. Press ctrl x to disable code suggestions.
+ctrl
+i
+ to turn on code suggestions. Don't show again NEW
+
+
+
+https://www.diamondbayou.com/diamonds/get_diamond_shape
+was returning
+Radiant Shape Diamond
+https://www.diamondbayou.com/diamonds/getsearchresult/toearring/1
+was returning
+{
+page: 1,
+sortname: "carat",
+total: 0,
+rows: []
+}
+
+so many this format url returning 204 blank
+https://www.diamondbayou.com/site/setsession/depth_minx/49.00
+
+if data missing in db copy from dev
