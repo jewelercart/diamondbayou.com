@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+    <?php include('include/head.php');?>
+</head>
+
+<body>
+    <!-- header section -->
+    <?php include('include/header.php');?>
+    <!-- header section -->
+
+    <!-- home-slider-section -->
+    <main class="mainsection">
+        <!-- home-slider-section -->
+        <section class="home-slider-section">
+            <div class="hs-slider">
+                <?php for($i=1; $i<=5; $i++){?>
+                <div class="contant" style="--databgcolor:#<?php switch($i){
+                    case 1 :echo 'F8F2E6'; break;
+                    case 2 :echo 'EAF3FB'; break;
+                    case 3 :echo 'FDF3F0'; break;
+                    case 4 :echo 'E4F2E8'; break;
+                    case 5 :echo 'ECF6FB'; break;
+                }?>; background-image:url('<?=base_url()?>assets_new_home/img/banner.png')">
+                    <div class="container">
+                        <div class="text">
+                            <h3>say <span> “yes “<small>to eternal</small></span>sparkle & love</h3>
+                            <a href="https://diamondbayou.com/diamonds/engagement-rings/halo-style" class="btn-theme">shop engagement ring</a>
+                        </div>
+                    </div>
+                </div>
+                <?php } ?>
+            </div>
+        </section>
+        <!-- home-slider-section -->
+        <!-- forever-section -->
+        <section class="main-section forever-section">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-sm-7">
+                        <div class="image">
+                            <img src="<?=base_url()?>assets_new_home/img/forever-starts-here.png" alt="">
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="content">
+                            <h3>Forever Starts Here !</h3>
+                            <p>Shop exquisite diamond wedding rings today</p>
+                            <p>
+                                <a href="#!" class="btn-theme">shop wedding ring</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- forever-section -->
+    <section class="main-section shop-style">
+        <div class="container">
+            <div class="hadding-card">
+                <img src="<?=base_url()?>assets_new_home/img/icone/title-logo.svg" alt="">
+                <h3>Shop By style</h3>
+                <p>Explore our selection of classic styles to wear with everything.</p>
+            </div>
+            <div class="ss-cards">
+                <div class="ssc-slider">
+                    <?php for($i=1; $i<=4; $i++){?>
+                    <div class="ssc-s-times">
+                        <?php switch($i){
+                                    case 1 : $link ="https://diamondbayou.com/diamonds/engagement-rings/halo-style"; break;
+                                    case 2 : $link ="https://diamondbayou.com/#"; break;
+                                    case 3 : $link ="https://diamondbayou.com/diamonds/engagement-rings/halo-style"; break;
+                                    case 4 : $link ="https://diamondbayou.com/#"; break;
+                                    
+                                }?>
+                        <a href="<?=$link?>">
+                            <div class="image">
+                                <img src="<?=base_url()?>assets_new_home/img/shop-by-style<?= $i ?>.png" alt="">
+                                <span class="icone">
+                                    <?php include('assets_new_home/img/icone/right-up.svg');?>
+                                </span>
+                            </div>
+                            <div class="content">
+                                <h4><?php switch($i){
+                                    case 1 : echo "Colored Engagement Rings"; break;
+                                    case 2 : echo "Men’s Rings"; break;
+                                    case 3 : echo "Engagement Rings"; break;
+                                    case 4 : echo "Men’s Rings"; break;
+                                    
+                                }?></h4>
+                            </div>
+                        </a>
+                    </div>
+                    <?php } ?>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- trending-now -->
+
+    <section class="main-section trending-now">
+        <div class="container">
+            <div class="hadding-card h-left">
+                <div class="hl-left">
+                    <h3>Trending now</h3>
+                    <p>Our diamond and gemstone fine jewelry collection offers hand-crafted pieces of unforgettable
+                        luxury
+                        that are perfect for any occasion..</p>
+                </div>
+                <div class="hl-right">
+                    <a href="#!" class="btn-theme-icone">
+                        <span>Explore</span>
+                        <span class="icone">
+                            <?php include('assets_new_home/img/icone/right-up.svg');?>
+                        </span>
+                    </a>
+                </div>
+                <div class="h-shadow">Bling for a cause</div>
+            </div>
+            <div class="grid-cards">
+                <?php for($i=1; $i<=5; $i++){?>
+                <div class="gridc-card">
+                    <a href="#!">
+                        <div class="gcc-items" style="background-image:url('<?=base_url()?>assets_new_home/img/trending-now0<?= $i ?>.png');">
+                            <?php switch($i){
+                                case 1 : echo '<div class="gcci-content">
+                                                <h4>Custom diamond Pendant & gold diamond chain</h4>
+                                                <p>The epitome of luxury with our custom diamond and gold chains.</p>
+                                            </div>';
+                                break; 
+                               case 2:
+                                        ob_start();
+                                        include(base_url()."assets_new_home/img/icone/express-delivery1.svg");
+                                        $iconContent = ob_get_clean();
+
+                                        echo '<div class="gcci-content">
+                                                <h5>Get upto </h5>
+                                                <h3>25% off</h3>
+                                                <h6>' . $iconContent . ' On Quick Delivery</h6>
+                                            </div>';
+                                        break;
+                                case 3 : echo '<div class="gcci-content">
+                                                <h4>Radiant Reflections Collection</h4>
+                                                <p>Experience timeless elegance with stones that sparkle brilliantly from every angle.</p>
+                                            </div>';
+                                break; 
+                                case 4 : echo '<div class="gcci-content">
+                                                <h4>Timeless Treasures Collection</h4>
+                                                <p>Cherish every moment with diamonds that symbolize everlasting love and elegance.</p>
+                                            </div>';
+                                break; 
+                                case 5 : echo '<div class="gcci-content">
+                                                <h4>Eternal Elegance Collection </h4>
+                                                <p>Meticulously crafted, every piece in this collection exudes luxury and grace, perfect for those who appreciate enduring beauty.</p>
+                                            </div>';
+                                break; 
+                             
+                            }?>
+                        </div>
+                    </a>
+                </div>
+                <?php } ?>
+            </div>
+        </div>
+    </section>
+    <!-- trending-now -->
+      <!-- fine-jewelry -->
+    <section class="main-section fine-jewelry">
+        <div class="container">
+            <div class="hadding-card h-left">
+                <div class="hl-left">
+                    <h3>Fine jewelry</h3>
+                </div>
+                <div class="hl-right">
+                    <a href="#!" class="btn-theme-icone">
+                        <span>Shop now</span>
+                        <span class="icones">
+                            <span class="icone-naves prev-arrow"><i class="bi bi-chevron-left"></i></span>
+                            <span class="icone-naves next-arrow"><i class="bi bi-chevron-right"></i></span>
+                        </span>
+                    </a>
+                </div>
+            </div>
+            <div class="nevtebBar-box">
+                <div class="nevtebBar-tebs">
+                    <?php for($i=1; $i<=6; $i++){?>
+                    
+                    <?php switch($i){
+                            case 1 : $price = "250"; break;
+                            case 2 : $price = "500"; break;
+                            case 3 : $price = "1000"; break;
+                            case 4 : $price = "2000"; break;
+                            case 5 : $price = "2500"; break;
+                            case 6 : $price = "5000"; break;
+                        }?>
+                    <a href="<?=base_url('diamonds/all-jewelry/').$price?>"><div class="tebHendlers <?php switch($i){case 1 : echo "active"; break;}?>"
+                        tebdataid="Offerings<?= $i ?>">
+                        <h4>under $<?php switch($i){
+                            case 1 : echo "250"; break;
+                            case 2 : echo "500"; break;
+                            case 3 : echo "1000"; break;
+                            case 4 : echo "2000"; break;
+                            case 5 : echo "2500"; break;
+                            case 6 : echo "5000"; break;
+                        }?></h4>
+                    </div></a>
+                    <?php } ?>
+                </div>
+                <div class="fj-sliders">
+                    <div class="fj-cards fj-slider">
+                        <?php for($j=1; $j<=3; $j++){?>
+                        <?php switch($j){
+                                    case 1 : $cat = "Necklaces"; break;
+                                    case 2 : $cat = "Earrings"; break;
+                                    case 3 : $cat = "Bracelets"; break;
+                                    
+                                }?>
+                        <div class="fj-times">
+                            <a href="<?=base_url('diamonds/all-jewelry/9999/').$cat?>">
+                                <div class="image">
+                                    <img src="<?=base_url()?>assets_new_home/img/fine-jewelry<?= $j ?>.png" alt="">
+                                    <h3 class="hover"><?php switch($j){
+                                    case 1 : echo "Necklaces"; break;
+                                    case 2 : echo "Earrings"; break;
+                                    case 3 : echo "Bracelets"; break;
+                                    
+                                }?>
+                                </div>
+                                <div class="content">
+                                    </h3>
+                                    <h4><?php switch($j){
+                                    case 1 : echo "Necklaces"; break;
+                                    case 2 : echo "Earrings"; break;
+                                    case 3 : echo "Bracelets"; break;
+                                    
+                                }?></h4>
+                                    <span class="icone">
+                                        <?php include('assets_new_home/img/icone/right-up.svg');?>
+                                    </span>
+                                </div>
+                            </a>
+                        </div>
+                        <?php } ?>
+                        <div class="fj-times more-view">
+                            <a href="#!">
+                                <div class="image">
+                                    <img src="<?=base_url()?>assets_new_home/img/fine-jewelry6.png" alt="">
+                                </div>
+                                <div class="content">
+                                    <h4>New arrivals <span>under $5000</span></h4>
+
+                                    <span class="icone">
+                                        <?php include('./assets/img/icone/right-up.svg')?>
+                                    </span>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+    <!-- fine-jewelry -->
+
+    <section class="main-section create-own-ring" style="background-image: url(<?=base_url()?>assets_new_home/img/create-your-own-ring.png);">
+        <div class="container">
+            <div class="hadding-card h-left">
+                <div class="hl-left">
+                    <p>25% off on quick delivery</p>
+                    <h3>Create Your Own Ring</h3>
+                    <p>Bring your love to life with a handcrafted design that perfectly suits your relationship, budget
+                        and style. Our expert artisans will pour their passion into every detail of your beautiful
+                        custom engagement ring.</p>
+                    <div class="btn-box">
+                        <a href="#!" class="btn-theme1">Shop Setting </a>
+                        <a href="#!" class="btn-theme">shop diamond </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+    <section class="main-section stand-for-tomorrow"
+        style="background-image: url(<?=base_url()?>assets_new_home/img/stand-for-tomorrow.png);">
+        <div class="container">
+            <div class="hadding-card ">
+                <div class="h-shadow">Bling for a cause</div>
+                <h3>Create Your Own Ring</h3>
+                <p>We want our customers to have a say in how your purchase creates change. <b>“Pick your style. Pick
+                        your stand.”</b> is another way for you to be involved with giving at diamond bayou. When you
+                    purchase a diamond bayou product, you can also pick an issue area that you stand for, and your
+                    purchase helps direct our giving to the issue area you choose.</p>
+            </div>
+            <div class="sft-slider-caeds">
+                <div class="sfts-slider">
+                    <?php for($i=1; $i<=6; $i++){?>
+                    <div class="sftss-itmes">
+                        <div class="sftssi-cards">
+                            <a href="#!">
+                                <div class="image">
+                                    <img src="<?=base_url()?>assets_new_home/img/stand-for-tomorrow-s<?= $i?>.png" alt="">
+                                    <div class="content">
+                                        <h5><?php switch($i){
+                                            case 1 :echo "Bling for stop hunger"; break;
+                                            case 2 :echo "Bling for mental health"; break;
+                                            case 3 :echo "Bling for stop domestic violence"; break;
+                                            case 4 :echo "Bling for College ScholarShips"; break;
+                                            case 5 :echo "Bling for clean air"; break;
+                                        }?></h5>
+                                        <span class="icone">
+                                            <?php include('assets_new_home/img/icone/right-up.svg');?>
+                                        </span>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                    <?php } ?>
+                </div>
+                <div class="nav-bax">
+                    <span class="icones">
+                        <span class="icone-naves sfts-prev-arrow slick-arrow" style="" aria-disabled="false"><i
+                                class="bi bi-chevron-left"></i></span>
+                        <span class="icone-naves sfts-next-arrow slick-arrow " style="" aria-disabled="true"><i
+                                class="bi bi-chevron-right"></i></span>
+                    </span>
+                </div>
+            </div>
+            <div class="sft-pys-sec">
+                <div class="sftps-card">
+                    <div class="h-hading">Pick your stand</div>
+                    <ul class="sftps-lists">
+                        <?php for($i=1; $i<=3; $i++){?>
+                        <li>
+                            <div class="content">
+                                <div class="image">
+                                    <?php include('assets_new_home/img/pick-your-stand' . $i . '.svg');?>
+                                </div>
+                                <div class="atext">
+                                    <h6><?php switch($i){
+                                            case 1 : echo 'Save water'; break;
+                                            case 2 : echo 'Justice'; break;
+                                            case 3 : echo 'Equality'; break;
+                                        }?></h6>
+                                    <p><?php switch($i){
+                                            case 1 : echo "780 Million people don't have access to safe water."; break;
+                                            case 2 : echo 'Promote fairness and justice to build a more equitable future.'; break;
+                                            case 3 : echo 'Celebrate differences and champion equal rights for everyone.'; break;
+                                        }?></p>
+                                </div>
+                            </div>
+                        </li>
+                        <?php } ?>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    </section>
+    <!-- footer section -->
+    <?php include('include/footer.php');?>
+    <!-- footer section -->
+    <script>
+        // $(document).ready(function(){
+        //     alert("hii");
+        // })
+        
+        
+    </script>
+
+</body>
+
+</html>

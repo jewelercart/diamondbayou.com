@@ -1,0 +1,316 @@
+<style>
+    .clarity-labels {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin-top: 10px;
+      margin-bottom: 0;
+      font-size: 14px;
+      color: #222;
+    }
+    
+    .clarity-labels span {
+      flex: 1 1 0;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .gemstone-dividers {
+      position: absolute;
+      left: 0; right: 0; top: 0; bottom: 0;
+      height: 8px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    
+    .gemstone-dividers .divider {
+      position: absolute;
+      top: 0;
+      width: 15px;
+      height: 100%;
+      background: #fff;
+      box-shadow: 0 0 1px #bbb;
+    }
+    
+    #gemstone_slider .noUi-connect {
+      background: #E5EDEF !important;
+      height: 3px !important;
+      top: 2px;
+    }
+</style>
+
+<div class="offcanvas offcanvas-end w-40" tabindex="-1" id="filterSidebar" aria-labelledby="filterSidebarLabel">
+  <div class="offcanvas-header border-bottom">
+    <button type="button" class="btn" data-bs-dismiss="offcanvas" aria-label="Close">
+      <svg width="48" height="45" viewBox="0 0 48 45" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0.5" width="46.5789" height="45" rx="22.5" fill="white"/>
+        <rect x="0.894737" y="0.394737" width="45.7895" height="44.2105" rx="22.1053" stroke="#0C4C7F" stroke-opacity="0.11" stroke-width="0.789474"/>
+        <path d="M33.6587 12.6316L13.9219 32.3684M13.9219 12.6316L33.6587 32.3684" stroke="#080908" stroke-width="2.36842" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <h5 class="offcanvas-title mx-auto" id="filterSidebarLabel">FILTERS</h5>
+    <!-- Empty space to balance header -->
+    <span style="width: 1.5rem;"></span>
+  </div>
+  <div class="offcanvas-body px-5">
+
+    <div class="mb-4">
+      <label class="form-label fw-semibold d-flex justify-content-between align-items-center">
+        Custom Price
+      </label>
+    
+      <div class="d-flex justify-content-between mb-3">
+        <div class="w-45">
+          <label class="form-label small">Min Price</label>
+          <input type="text" class="form-control price-input w-75" id="price-min" value="$0">
+        </div>
+        <div class="w-45">
+          <label class="form-label small">Max Price</label>
+          <input type="text" class="form-control price-input w-75" id="price-max" value="$100000">
+        </div>
+      </div>
+    
+      <div id="price_slider"></div>
+      
+      <div class="mt-4">
+        <label class="form-label fw-semibold">Select From Range</label>
+        <div class="row gy-3 text-dark">
+          <div class="col-md-4">
+            <div class="form-check form-check-custom">
+              <input class="form-check-input price-range p-6" type="checkbox" id="range1" data-min="0" data-max="1000">
+              <label class="form-check-label" for="range1">Under $1000</label>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="form-check form-check-custom">
+              <input class="form-check-input price-range p-6" type="checkbox" id="range2" data-min="1000" data-max="2000">
+              <label class="form-check-label" for="range2">$1000 - $2000</label>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="form-check form-check-custom">
+              <input class="form-check-input price-range p-6" type="checkbox" id="range3" data-min="2000" data-max="3000">
+              <label class="form-check-label" for="range3">$2000 - $3000</label>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="form-check form-check-custom">
+              <input class="form-check-input price-range p-6" type="checkbox" id="range4" data-min="3000" data-max="5000">
+              <label class="form-check-label" for="range4">$3000 - $5000</label>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="form-check form-check-custom">
+              <input class="form-check-input price-range p-6" type="checkbox" id="range5" data-min="10000" data-max="50000">
+              <label class="form-check-label" for="range5">$10,000 - $50,000</label>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="form-check form-check-custom">
+              <input class="form-check-input price-range p-6" type="checkbox" id="range6" data-min="10000" data-max="100000">
+              <label class="form-check-label" for="range6">Above $100,000</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-4 mt-5 border-bottom">
+      <div class="d-flex justify-content-between align-items-center">
+        <label class="form-label fw-semibold">Earring Style</label>
+        <button class="btn p-0 border-0 bg-transparent" type="button" data-bs-toggle="collapse" data-bs-target="#earringFilter">
+          <i class="bi bi-chevron-down"></i>
+        </button>
+      </div>
+    
+      <div class="collapse show text-dark" id="earringFilter">
+        <div class="form-check form-check-custom my-2">
+          <input class="form-check-input custom-p-2 setting-style" type="checkbox" value="all" id="styleAll">
+          <label class="form-check-label" for="styleAll">All</label>
+        </div>
+        <div class="form-check form-check-custom my-2">
+          <input class="form-check-input custom-p-2 setting-style" type="checkbox" value="stud" id="styleStud">
+          <label class="form-check-label" for="styleStud">Stud</label>
+        </div>
+        <div class="form-check form-check-custom my-2">
+          <input class="form-check-input custom-p-2 setting-style" type="checkbox" value="bezel" id="styleBezel">
+          <label class="form-check-label" for="styleBezel">Bezel</label>
+        </div>
+        <div class="form-check form-check-custom my-2">
+          <input class="form-check-input custom-p-2 setting-style" type="checkbox" value="heart" id="styleHeart">
+          <label class="form-check-label" for="styleHeart">Heart</label>
+        </div>
+        <div class="form-check form-check-custom my-2">
+          <input class="form-check-input custom-p-2 setting-style" type="checkbox" value="solitaire" id="styleSolitaire">
+          <label class="form-check-label" for="styleSolitaire">Solitaire</label>
+        </div>
+      </div>
+    </div>
+    
+    <div class="mb-4 mt-5">
+      <div class="col-md-12 mt-3">
+        <label class="form-label fw-semibold">Metal</label>
+      </div>
+      <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 g-3">
+    
+        <!-- Silver -->
+        <div class="col metal-item silver">
+            <label class="text-center cursor-pointer">
+              <input type="radio" name="metal" value="silver" class="d-none" />
+              <div class="rounded-circle metal-option" style="width: 40px; height: 40px; background: linear-gradient(135deg, silver 0%, white 50%, silver 100%);"></div>
+              <div class="small mt-1">Silver</div>
+            </label>
+        </div>
+    
+        <!-- Gold -->
+        <div class="col metal-item gold">
+            <label class="text-center cursor-pointer">
+              <input type="radio" name="metal" value="gold" class="d-none" />
+              <div class="rounded-circle metal-option" style="width: 40px; height: 40px; background: linear-gradient(135deg, #C8AB6E 0%, #EBA54266 50%, #C8AB6E 100%);"></div>
+              <div class="small mt-1">Gold</div>
+            </label>
+        </div>
+    
+        <!-- Platinum -->
+        <div class="col metal-item platinum">
+            <label class="text-center cursor-pointer">
+              <input type="radio" name="metal" value="platinum" class="d-none" />
+              <div class="rounded-circle metal-option" style="width: 40px; height: 40px; background: linear-gradient(135deg, #d9d9d9 0%, #E2D8D5A1 50%, #e6e6e6 100%);"></div>
+              <div class="small mt-1">Platinum</div>
+            </label>
+        </div>
+        
+        <!-- Rose Gold -->
+        <div class="col metal-item rose_gold">
+            <label class="text-center cursor-pointer">
+              <input type="radio" name="metal" value="rose_gold" class="d-none" />
+              <div class="rounded-circle metal-option" style="width: 40px; height: 40px; background: linear-gradient(135deg, #f4c2c2 0%, #FF9C6766 50%, #ffaaaa 100%);"></div>
+              <div class="small mt-1">Rose Gold</div>
+            </label>
+        </div>
+        
+        <!-- 18K Yellow -->
+        <div class="col metal-item k_yellow">
+            <label class="text-center cursor-pointer">
+              <input type="radio" name="metal" value="yellow_gold" class="d-none" />
+              <div class="rounded-circle metal-option" style="width: 40px; height: 40px; background: linear-gradient(135deg, #EDDCAE 0%, #FFCF6766 50%, #EDDCAE 100%);"></div>
+              <div class="small mt-1">18K Yellow</div>
+            </label>
+        </div>
+        
+        <!-- 18K White -->
+        <div class="col metal-item k_white">
+            <label class="text-center cursor-pointer">
+              <input type="radio" name="metal" value="white_gold" class="d-none" />
+              <div class="rounded-circle metal-option" style="width: 40px; height: 40px; background: linear-gradient(135deg, #E9EDEC 0%, #C1BEBDA1 50%, #E9EDEC 100%);"></div>
+              <div class="small mt-1">18K White</div>
+            </label>
+        </div>
+        
+        <!-- 14K White -->
+        <div class="col metal-item k_white">
+            <label class="text-center cursor-pointer">
+              <input type="radio" name="metal" value="white_gold" class="d-none" />
+              <div class="rounded-circle metal-option" style="width: 40px; height: 40px; background: linear-gradient(135deg, #DED6C7 0%, #B9AF9CA1 50%, #DED6C7 100%);"></div>
+              <div class="small mt-1">14K White</div>
+            </label>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="mt-5">
+        <div class="row">
+            <div class="col-md-6">
+                <button class="btn btn-light px-4 py-3 col-md-12">Clear Filters</button>
+            </div>
+            
+            <div class="col-md-6">
+                <button class="btn btn-primary bg-light px-3 py-3 col-md-12 border border-1 border-dark text-dark" id="apply_filters">Apply Filters</button>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const priceSlider = document.getElementById('price_slider');
+  const inputMin = document.getElementById('price-min');
+  const inputMax = document.getElementById('price-max');
+  const checkboxes = document.querySelectorAll('.price-range');
+
+  function formatCurrency(value) {
+    return '$' + Number(value).toLocaleString();
+  }
+
+  function parseCurrency(value) {
+    return Number(value.replace(/[^0-9.-]+/g, ""));
+  }
+
+  if (priceSlider && typeof noUiSlider !== 'undefined') {
+    noUiSlider.create(priceSlider, {
+      start: [0, 100000],
+      connect: true,
+      range: {
+        min: 0,
+        max: 100000
+      },
+      step: 100,
+      behaviour: 'tap-drag',
+      tooltips: false,
+    });
+
+    priceSlider.noUiSlider.on('update', function (values) {
+      inputMin.value = formatCurrency(values[0]);
+      inputMax.value = formatCurrency(values[1]);
+    });
+
+    inputMin.addEventListener('change', function () {
+      const val = parseCurrency(this.value);
+      priceSlider.noUiSlider.set([val, null]);
+      uncheckAll();
+    });
+
+    inputMax.addEventListener('change', function () {
+      const val = parseCurrency(this.value);
+      priceSlider.noUiSlider.set([null, val]);
+      uncheckAll();
+    });
+
+    checkboxes.forEach(cb => {
+      cb.addEventListener('change', function () {
+        if (this.checked) {
+          // Uncheck all others
+          checkboxes.forEach(other => {
+            if (other !== this) other.checked = false;
+          });
+
+          const min = parseInt(this.dataset.min);
+          const max = parseInt(this.dataset.max);
+          priceSlider.noUiSlider.set([min, max]);
+        }
+      });
+    });
+
+    function uncheckAll() {
+      checkboxes.forEach(cb => cb.checked = false);
+    }
+  }
+});
+
+const metalOptions = document.querySelectorAll('input[name="metal"]');
+metalOptions.forEach((input) => {
+  input.addEventListener('change', function () {
+    document.querySelectorAll('.metal-option').forEach(el => {
+      el.classList.remove('border-dark-blue');
+    });
+
+    if (this.checked) {
+      this.nextElementSibling.classList.add('border-dark-blue');
+    }
+  });
+});
+  
+</script>

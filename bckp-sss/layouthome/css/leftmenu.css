@@ -1,0 +1,49 @@
+#MenuLeft{
+	clear: both;
+	position: relative;
+}
+
+ul.lst-menu-left{
+	margin:0;
+	padding:0;
+}
+ul.lst-menu-left li{
+	font-weight: bold;
+	padding: 2px 0;
+}
+ul.lst-menu-left li a{
+	display: block;
+	width: 100%;
+	padding: 2px 0;
+}
+
+ul.lst-menu-left li ul {
+	padding: 0;
+	margin: 0; 
+	width: 180px;	
+}
+ul.lst-menu-left li ul  li ul{
+	margin-left: 10px;
+}
+ul.lst-menu-left li ul  li ul a{
+	font-weight: normal;
+}
+div.categoryPopout{	
+	top: 10px;
+	left: 80px;
+	position: absolute;
+	display: none;
+	background: #fff;
+	border: 1px solid #F1D031;
+	width: 180px;
+}
+div.categoryPopout ul{
+	margin: 0;
+	padding: 0;
+}
+div.categoryPopout ul a{
+	color: #000;
+}
+li.active div.categoryPopout{
+	display: block;
+}

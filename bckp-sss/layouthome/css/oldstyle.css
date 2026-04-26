@@ -1,0 +1,1458 @@
+
+.button{ background: url(../images/buttonbg.jpg) repeat-x ; border: 1px solid #305D83; font-size:11px; color: #000000; padding: 2px; margin: 10px; cursor: help;}
+.adminbutton{ background:#F0F0F0; padding: 8px; border: 1px #003300 solid; color: #000000; font-weight: bold;}
+.adminbutton:hover{ background:#F0F0F0; padding: 8px; border: 1px #003300 solid; }
+
+
+.error,.require{
+color:#FFFF00;
+font-weight: bold;
+border: 1px solid #ff0000;
+background: #ff0000;
+}
+.boxdiv{
+font-size:12px;
+padding: 3px;
+color:#666666;
+font-family:Verdana, Arial, Helvetica, sans-serif;
+}
+
+.boxdiv h1 a{
+font-size: 12px;
+color: #666666;
+/*background: #c0c2c5;*/
+}
+
+.boxdiv h1 {
+font-size: 12px;
+color: #666666;
+/*background: #c0c2c5;*/
+}
+
+.boxdiv ul{
+margin-top: 10px;
+}
+.boxdiv ul li{
+padding: 4px 0px 4px 0px;
+}
+.boxdiv ul li a{
+font-size: 12px;
+font-weight: normal;
+color:#666666;
+
+}
+.boxdiv li a{
+color:#666666;
+font-family:Verdana, Arial, Helvetica, sans-serif;
+}
+.pad10{padding: 0x 0px 0px 0px;}
+.pad5{padding:0px;}
+.pad05{padding:0px px 0px 0px;}
+
+.boxdiv ul li a:hover,.boxdiv ul li a.active{ /*background: url(../images/arrowactive.jpg) no-repeat; */ color: #blue;}
+.greena,a.greena{color: #65A157; font-size: 11px;}
+.cbg{background:#626363;}
+.w950px{width: 1150px;}
+.w600px{width: 600px;}
+.w700px{width: 700px; }
+.w400px{width: 400px; }
+.w195px{width: 210px;}
+.floatr{float:right;}
+.floatra{float:left; margin-top: 10px;}
+.floatl,.lispace,.top_menu_ir,.top_menu_im,.top_menu_il,.atop_menu_ir,.atop_menu_im,.atop_menu_il{font-size:12px;font-family:verdana;float: left; color:#000000;}
+.clear{clear: both;}
+.minh500px{ min-height: 400px;
+margin-bottom: 10px;
+
+}
+.floatRight {
+float:right;
+}
+.m10,.footer img{
+margin: 10px 10px 0px 10px;
+}
+.pad10{padding: 10px 10px 0px 10px;}
+.pad101{  float: left;
+    margin-top: -10px;
+    padding: 10px 10px 0;
+    width: 577px;}
+.white a:hover{text-decoration: underline;}
+a{text-decoration:none; color:#000000;;}
+
+.txtcenter{text-align: center;margin-left:10px;} 
+
+.txtcenter2{  
+	float: left;
+    margin-left: 10px;
+    text-align: center;
+    width: 171px;} 
+	
+.black{
+color:#000000;}	
+.txtleft{text-align: left;} 
+.txtright{ text-align:center;} 
+
+
+.txtleft{text-align: left;} 
+.txtright{ text-align:center;} 
+.center{
+margin: 0px auto;
+padding: 0px;
+}
+img {border:0}
+.pagingdiv ul li{float:left; margin-left:10px; list-style:none}
+
+
+
+
+ 
+ 
+#facebox .b {  background:url(../images/b.png); }
+
+#facebox .tl {  background:url(../images/tl.png);}
+
+#facebox .tr {  background:url(../images/tr.png);}
+
+#facebox .bl {  background:url(../images/bl.png);}
+
+#facebox .br {  background:url(../images/br.png);}
+
+#facebox {  
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  text-align: left;
+}
+
+#facebox .popup {  position: relative;}
+
+#facebox table {  border-collapse: collapse;}
+
+#facebox td {  border-bottom: 0;  padding: 0;font-family:verdana;font-size:12px; background:#ffffff!important;color:#000000;}
+
+#facebox .body {
+  padding: 10px;
+  background: #ffffff;
+/* url(../images/boxdivback.jpg) repeat-x */
+  width: 370px;
+}
+
+#facebox .loading {  text-align: center; }
+
+#facebox .image {  text-align: center; }
+
+#facebox img {
+  border: 0;
+  margin: 0;
+}
+
+#facebox .ffooter {
+  border-top: 1px solid #DDDDDD;
+  padding-top: 5px;
+  margin-top: 10px;
+  text-align: right;
+}
+
+#facebox .tl, #facebox .tr, #facebox .bl, #facebox .br {
+  height: 10px;
+  width: 10px;
+  overflow: hidden;
+  padding: 0;
+}
+
+#facebox_overlay {
+  position: fixed;
+  top: 0px;
+  left: 0px;
+  height:100%;
+  width:100%;
+}
+
+.facebox_hide {  z-index:-100; }
+
+.facebox_overlayBG {  background-color: #000;  z-index: 99; }
+
+* html #facebox_overlay { /* ie6 hack */
+  position: absolute;
+  height: expression(document.body.scrollHeight > document.body.offsetHeight ? document.body.scrollHeight : document.body.offsetHeight + 'px');
+}
+
+
+
+.bodytop{/*background: url(../images/bodytop.jpg) no-repeat;*/width: 720px; height: 12px;}
+.bodymid{/*background: url(../images/bodymid.jpg) repeat-y;*/ width: 500px; padding: 0px 5px; float:left;}
+.bodymid a{color:#000000;}
+.bodybottom{/*background:url(../images/bodybottom.jpg) no-repeat;*/width: 720px; height: 12px;}
+ 
+.bodytop_detail{/*background: url(../images/bodytop_detail.jpg) no-repeat;*/width: 850px; height: 12px;}
+.bodymid_detail{/*background: url(../images/bodymid_detail.jpg) repeat-y; */width: 850px; padding: 0px 5px;}
+.bodymid_detail a{color:#000000;;}
+.bodybottom_detail{/*background:url(../images/bodybottom_detail.jpg) no-repeat;*/width: 850px; height: 12px;}
+ 
+.gray
+{
+	color:#000000;
+}
+.w85px
+{
+	color:#000000;
+}
+.w50px
+{
+	color:#000000;
+}
+.w124px
+{
+
+	color:#000000;
+}
+.w125px
+{
+	color:#000000;
+}
+.selectedtab a
+{
+ 	color:#000000;
+}
+.tabheader a
+{
+	color:#000000;
+}
+.w124px a
+{
+	color:#000000;
+}
+
+.searchdiamondsshape img {
+border:1px solid #EEEEEE;
+float:left;
+height:15px;
+margin:1px;
+opacity:0.8;
+overflow:hidden;
+width:15px;
+}
+
+/*New CSS*/
+#background
+{
+background:url(images/background_2.jpg) repeat-y;
+}
+#logo
+{
+background:url(images/Logo.jpg);
+float:left;
+width:300px;
+height:42px;
+margin-left:10px;
+margin-top:20px;
+}
+#log_in
+{
+float:left;
+color:#000000;
+margin-left:490px;
+}
+#Shoping_cart
+{
+float:left;
+color:#000000;
+margin-left:40px;
+}
+/*#search_left
+{
+background:url(images/search_left.jpg);
+width:10px;
+height:35px;
+float:left;
+margin-left:430px;
+margin-top:10px;
+}
+#search_middle
+{
+background:url(images/Search_middle.jpg) repeat-x;
+width:135px;
+height:35px;
+float:left;
+margin-left:0px;
+margin-top:10px;
+}
+#search_right
+{
+background:url(images/search_right.jpg);
+width:10px;
+height:35px;
+float:left;
+margin-left:0px;
+margin-top:10px;
+}
+#Go
+{
+background-image:url(images/Go.jpg);
+float:left;
+margin-left:5px;
+width:55px;
+height:35px;
+margin-top:7px;
+}*/
+#top_line
+{
+background-image:url(images/Top_line.jpg);
+float:left;
+margin-left:10px;
+width:948px;
+height:10px;
+margin-top:10px;
+}
+#menu_1
+{
+background-image:url(images/diamond_menu.jpg);
+float:left;
+margin-left:10px;
+margin-top:8px;
+width:115px;
+height:27px;
+}
+#menu_2
+{
+background-image:url(images/engagement_menu.jpg);
+float:left;
+margin-left:16px;
+margin-top:8px;
+width:260px;
+height:27px;
+}
+#menu_3
+{
+background-image:url(images/diamond_jewelery_menu.jpg);
+float:left;
+margin-left:16px;
+margin-top:8px;
+width:195px;
+height:26px;
+}
+
+/*Footer*/
+#secured
+{
+background-image:url(images/Secured.jpg);
+float:left;
+width:106px;
+height:61px;
+margin-left:10px;
+margin-top:32px;
+/*margin-bottom:20px;*/
+}
+#ul
+{
+float:left;
+margin-left:10px;
+margin-top:0px;
+margin-bottom:5px;
+}
+#ul li
+{
+list-style:none;
+color:#000000;
+}
+#ul li a
+{
+text-decoration:none;
+color:#000000;
+}
+#Story_information
+{
+list-style:none;
+text-transform:uppercase;
+color:#000000;
+}
+#copy_right
+{
+float:left;
+text-transform:uppercase;
+color:#000000;
+margin-left:125px;
+margin-top:105px!important;
+}
+
+/*Main*/
+#diamond_search
+{
+text-transform:uppercase;
+color:#000000;
+text-decoration:underline;}
+#ul_main
+{
+float:left;
+margin-left:-27px;
+margin-top:25px;
+line-height:30px;
+}
+#ul_main li
+{
+list-style:none;
+color:#000000;
+}
+#ul_main li a
+{
+text-decoration:none;
+color:#000000;
+}
+#line_2
+{
+background-image:url(images/line_2.jpg);
+float:left;
+height:577px;
+width:12px;
+margin-left:10px;
+}
+#Advertising_left
+{
+background:url(images/Advertising_space_left.jpg);
+float:left;
+width:45px;
+height:142px;
+margin-left:10px;
+}
+#Advertising_middle
+{
+background:url(images/Advertising_spacing_middle.jpg) repeat-x;
+float:left;
+height:142px;
+width:560px;
+}
+#Advertising_right
+{
+background:url(images/Advertising_space_right.jpg);
+float:left;
+width:42px;
+height:142px;
+}
+#head{
+margin-top:45px;
+color:#6f6e6e;
+letter-spacing:7px;
+font-size:35px;
+}
+#right_bg
+{
+background:url(images/right_bg.jpg);
+float:left;
+margin-left:10px;
+width:649px;
+}
+#Diamond_main
+{
+float:left;
+margin-left:10px;
+}
+#chose
+{
+float:left;
+color:#000000;
+margin-left:115px;
+margin-top:10px;
+}
+#Box_1
+{
+background-image:url(images/Diamond_box.jpg);
+float:left;
+margin-left:116px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Box_2
+{
+background-image:url(images/Diamond_box.jpg);
+float:left;
+margin-left:80px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Box_3
+{
+background-image:url(images/Diamond_box.jpg);
+float:left;
+margin-left:63px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Box_4
+{
+background-image:url(images/Diamond_box.jpg);
+float:left;
+margin-left:56px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Box_5
+{
+background-image:url(images/Diamond_box.jpg);
+float:left;
+margin-left:70px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Box_6
+{
+background-image:url(images/Diamond_box.jpg);
+float:left;
+margin-left:116px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Box_7
+{
+background-image:url(images/Diamond_box.jpg);
+float:left;
+margin-left:70px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Box_8
+{
+background-image:url(images/Diamond_box.jpg);
+float:left;
+margin-left:70px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Box_9
+{
+background-image:url(images/Diamond_box.jpg);
+float:left;
+margin-left:70px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Box_10
+{
+background-image:url(images/Diamond_box.jpg);
+float:left;
+margin-left:70px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Text_field
+{
+float:left;
+margin-left:15px;
+margin-top:45px;
+color:#000000;
+}
+#Text_field a
+{
+color:#000000;
+text-transform:uppercase;
+}
+#input
+{
+background:#000000;
+border:0px;
+color:#000000;
+}
+
+
+
+
+<!--////////////////////////////////////////////////////////////////////////////////////////////////-->
+
+
+@charset "utf-8";
+/* CSS Document */
+body {padding:0px; padding-bottom:0px; padding-left:0px; padding-right:0px; padding-top:0px; margin:0px; margin-left:0px; margin-top:0px; color:#7f7f7f; font-family:"Times New Roman", Times, serif}
+.header_top {background:url(../images/newtemp/header_top.jpg);width:1004px; height:16px;}
+.header_bg{width:1004px;}
+.header_devider {background:url(../images/newtemp/header_divider.jpg); width:1004px; height:18px;}
+.main_menu { float:left;color:#000000;; font-size:18px; font-family:"Times New Roman", Times, serif; width:100%;}
+
+.first_menu{font-size:24px; }
+li {list-style:none}
+.img_1{background:url(../images/newtemp/content_img2.jpg); height:174px; width:293px}
+.img_2{background:url(../images/newtemp/content_img3.jpg); height:235px; width:293px}
+p{font-size:12px; color:#000000; font-family:"Times New Roman", Times, serif; font-weight:normal;/* text-decoration:underline*/}
+a {text-decoration:none; color:#000000;}
+.diomend{font-size:9px; color:#000000; font-family:"Times New Roman", Times, serif; text-decoration:underline }
+.diamond_name{text-align:center;}
+.diamond_edu{background:url(../images/newtemp/content_img6.jpg); width:304px; height:201px;}
+h2{color:color:#000000;;
+	font-family:"Times New Roman", Times, serif;
+	}
+label {color:#000000;}
+.left_cut{font-size:9px}
+.spacing{letter-spacing:25px}
+.clarity{font-size:9px; letter-spacing:-1px}
+/*.search {background:url(../images/newtemp/header_search.jpg); height:34px; width:147px;}*/
+
+#search_grid
+{
+	margin-left:245px;
+	margin-top:-30px;
+	/*margin-bottom:10px;	*/
+}
+*+html #search_grid   /*for IE 7*/
+
+{
+	margin-left:250px;
+	margin-top:-620px;
+	/*margin-bottom:10px;*/
+}
+.first_menuGo{font-size:34px;}
+
+.font
+{
+font-size:12px;
+}
+/*input
+{
+color:#000000;;
+background:#000000;
+border: 0px solid #781351
+}	*/
+
+
+/*waqas*/
+@charset "utf-8";
+/* CSS Document */
+
+#background
+{
+background:url(../images/newtemp/background_2.jpg) repeat-y;
+}
+#logo
+{
+background:url(../images/newtemp/Logo.jpg);
+float:left;
+width:300px;
+height:42px;
+margin-left:10px;
+margin-top:20px;
+}
+#log_in
+{
+float:left;
+color:#000000;
+margin-left:490px;
+}
+#Shoping_cart
+{
+float:left;
+color:#000000;
+margin-left:40px;
+}
+#search_left 
+{
+background:url(../images/newtemp/search_left.jpg);
+width:10px;
+height:35px;
+float:left;
+margin-left:465px;
+margin-top:10px;
+}
+
+
+
+
+#search_middle
+{
+background:url(../images/newtemp/Search_middle.jpg) repeat-x;
+width:135px;
+height:35px;
+float:left;
+margin-left:0px;
+margin-top:10px;
+}
+#search_right
+{
+background:url(../images/newtemp/search_right.jpg);
+width:10px;
+height:35px;
+float:left;
+margin-left:0px;
+margin-top:10px;
+}
+#Go
+{
+background-image:url(../images/newtemp/Go1.jpg);
+float:left;
+margin-left:5px;
+width:55px;
+height:35px;
+margin-top:7px;
+}
+#top_line
+{
+background-image:url(../images/newtemp/Top_line.jpg);
+float:left;
+margin-left:10px;
+width:948px;
+height:10px;
+margin-top:10px;
+}
+#menu_1
+{
+background-image:url(../images/newtemp/diamond_menu.jpg);
+float:left;
+margin-left:10px;
+margin-top:8px;
+width:115px;
+height:27px;
+}
+#menu_2
+{
+background-image:url(../images/newtemp/engagement_menu.jpg);
+float:left;
+margin-left:16px;
+margin-top:8px;
+width:260px;
+height:27px;
+}
+#menu_3
+{
+background-image:url(../images/newtemp/diamond_jewelery_menu.jpg);
+float:left;
+margin-left:16px;
+margin-top:8px;
+width:195px;
+height:26px;
+}
+
+/*Footer*/
+#secured
+{
+background-image:url(../images/newtemp/Secured.jpg);
+float:left;
+width:106px;
+height:61px;
+margin-left:20px;
+margin-top:32px;
+/*margin-bottom:20px;*/
+}
+#ul
+{
+float:left;
+margin-left:10px;
+margin-top:0px;
+margin-bottom:5px;
+}
+*+html #ul   /*for IE 7*/
+{
+float:left;
+margin-left:50px;
+margin-top:0px;
+margin-bottom:5px;
+}
+#ul li
+{
+list-style:none;
+color:#000000;
+}
+#ul li a
+{
+text-decoration:none;
+color:#000000;
+}
+#Story_information
+{
+list-style:none;
+text-transform:uppercase;
+color:#000000;
+}
+#copy_right
+{
+float:left;
+text-transform:uppercase;
+color:#000000;
+margin-left:125px;
+margin-top:50px;
+}
+
+/*Main*/
+#diamond_search
+{
+font-size:12px;
+color:#000000;
+text-decoration:underline;}
+#ul_main
+{
+float:left;
+margin-left:-22px;
+margin-top:25px;
+line-height:30px;
+}
+*+html #ul_main
+{
+float:left;
+margin-left:20px;
+margin-top:25px;
+line-height:30px;
+}
+
+
+#ul_main li
+{
+list-style:none;
+color:#000000;
+}
+#ul_main li a
+{
+text-decoration:none;
+color:#000000;
+}
+#line_2
+{
+background-image:url(../images/newtemp/line_2.jpg);
+float:left;
+height:577px;
+width:12px;
+margin-left:10px;
+}
+#Advertising_left
+{
+background:url(../images/newtemp/Advertising_space_left.jpg);
+float:left;
+width:45px;
+height:142px;
+margin-left:10px;
+}
+#Advertising_middle
+{
+background:url(../images/newtemp/Advertising_spacing_middle.jpg) repeat-x;
+float:left;
+height:142px;
+width:560px;
+}
+#Advertising_right
+{
+background:url(../images/newtemp/Advertising_space_right.jpg);
+float:left;
+width:42px;
+height:142px;
+}
+#head_w{
+margin-top:45px;
+color:#6f6e6e;
+letter-spacing:7px;
+font-size:35px;
+}
+#right_bg
+{
+float:left;
+margin-left:10px;
+width:649px;
+}
+#Diamond_main
+{
+float:left;
+margin-left:10px;
+}
+#Diamond_1
+{
+background-image:url(../images/newtemp/diamond_a.jpg);
+background-repeat:no-repeat;
+float:left;
+width:86px;
+height:87px;
+margin-left:-227px;
+margin-top:40px;
+}
+#chose
+{
+float:left;
+color:#000000;
+margin-left:115px;
+margin-top:10px;
+}
+#Diamond_2
+{
+background-image:url(../images/newtemp/diamond_b.jpg);
+background-repeat:no-repeat;
+float:left;
+width:95px;
+height:87px;
+margin-left:-126px;
+margin-top:40px;
+}
+#Diamond_3
+{
+background-image:url(../images/newtemp/diamond_c.jpg);
+background-repeat:no-repeat;
+float:left;
+width:65px;
+height:87px;
+margin-left:-16px;
+margin-top:40px;
+}
+#Diamond_4
+{
+background-image:url(../images/newtemp/diamond_d.jpg);
+background-repeat:no-repeat;
+float:left;
+width:75px;
+height:87px;
+margin-left:20px;
+margin-top:40px;
+}
+#Diamond_5
+{
+background-image:url(../images/newtemp/diamond_e.jpg);
+background-repeat:no-repeat;
+float:left;
+width:90px;
+height:87px;
+margin-left:10px;
+margin-top:40px;
+}
+#Box_1
+{
+background-image:url(../images/newtemp/Diamond_box.jpg);
+float:left;
+margin-left:116px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Box_2
+{
+background-image:url(../images/newtemp/Diamond_box.jpg);
+float:left;
+
+margin-left:80px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Box_3
+{
+background-image:url(../images/newtemp/Diamond_box.jpg);
+float:left;
+margin-left:63px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Box_4
+{
+background-image:url(../images/newtemp/Diamond_box.jpg);
+float:left;
+margin-left:56px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Box_5
+{
+background-image:url(../images/newtemp/Diamond_box.jpg);
+float:left;
+margin-left:70px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Diamond_6
+{
+background-image:url(../images/newtemp/diamond_f.jpg);
+background-repeat:no-repeat;
+float:left;
+width:90px;
+height:87px;
+margin-left:85px;
+margin-top:20px;
+}
+#Diamond_7
+{
+background-image:url(../images/newtemp/diamond_g.jpg);
+background-repeat:no-repeat;
+float:left;
+width:90px;
+height:87px;
+margin-left:10px;
+margin-top:20px;
+}
+#Diamond_8
+{
+background-image:url(../images/newtemp/diamond_h.jpg);
+background-repeat:no-repeat;
+float:left;
+width:90px;
+height:87px;
+margin-left:10px;
+margin-top:20px;
+}
+#Diamond_9
+{
+background-image:url(../images/newtemp/diamond_i.jpg);
+background-repeat:no-repeat;
+float:left;
+width:90px;
+height:87px;
+margin-left:10px;
+margin-top:20px;
+}
+#Diamond_10
+{
+background-image:url(../images/newtemp/diamond_j.jpg);
+background-repeat:no-repeat;
+float:left;
+width:90px;
+height:87px;
+margin-left:10px;
+margin-top:20px;
+}
+#Box_6
+{
+background-image:url(../images/newtemp/Diamond_box.jpg);
+float:left;
+margin-left:116px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Box_7
+{
+background-image:url(../images/newtemp/Diamond_box.jpg);
+float:left;
+margin-left:70px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Box_8
+{
+background-image:url(../images/newtemp/Diamond_box.jpg);
+float:left;
+
+margin-left:70px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Box_9
+{
+background-image:url(../images/newtemp/Diamond_box.jpg);
+float:left;
+margin-left:70px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Box_10
+{
+background-image:url(../images/newtemp/Diamond_box.jpg);
+float:left;
+margin-left:70px;
+margin-top:25px;
+width:30px;
+height:30px;
+}
+#Text_field
+{
+float:left;
+margin-left:15px;
+margin-top:45px;
+color:#000000;
+}
+#Text_field a
+{
+color:#000000;
+text-transform:uppercase;
+}
+#input
+{
+background:#000000;
+border:0px;
+color:#000000;
+}
+
+
+/*Ring Search*/
+#line_3
+{
+background-image:url(../images/newtemp/line_2.jpg);
+float:left;
+height:577px;
+width:12px;
+margin-left:60px;
+}
+#free_left
+{
+background:url(../images/newtemp/Free_left.jpg);
+float:left;
+width:19px;
+height:58px;
+margin-left:10px;
+margin-top:10px;
+}
+#free_middle
+{
+background:url(../images/newtemp/Free_middle.jpg);
+float:left;
+height:58px;
+width:560px;
+margin-top:10px;
+}
+#free_right
+{
+background:url(../images/newtemp/Right.jpg);
+float:left;
+width:18px;
+height:58px;
+margin-top:10px;
+}
+#hed{
+margin-top:17px;
+color:#6f6e6e;
+letter-spacing:5px;
+}
+#right_bg
+{
+float:left;
+margin-left:10px;
+width:649px;
+}
+#chose_r
+{
+float:left;
+color:#000000;
+margin-left:7px;
+margin-top:10px;
+}
+#main_img_1
+{
+background-image:url(../images/newtemp/Main_img_1.jpg);
+float:left;
+width:170px;
+height:204px;
+margin-left:-121px;
+margin-top:55px;
+}
+#main_img_2
+{
+background-image:url(../images/newtemp/Main_img_2.jpg);
+float:left;
+width:170px;
+height:204px;
+margin-left:50px;
+margin-top:55px;
+}
+#main_img_3
+{
+background-image:url(../images/newtemp/Main_img_3.jpg);
+float:left;
+width:170px;
+height:204px;
+margin-left:50px;
+margin-top:55px;
+}
+#main_img_4
+{
+background-image:url(../images/newtemp/Main_img_4.jpg);
+float:left;
+width:170px;
+height:204px;
+margin-left:13px;
+margin-top:25px;
+}
+#main_img_5
+{
+background-image:url(../images/newtemp/Main_img_5.jpg);
+float:left;
+width:170px;
+height:204px;
+margin-left:50px;
+margin-top:25px;
+}
+#main_img_6
+{
+background-image:url(../images/newtemp/Main_img_6.jpg);
+float:left;
+width:170px;
+height:204px;
+margin-left:50px;
+margin-top:25px;
+}
+#main_box
+{
+float:left;
+width:220px;
+margin-left:10px;
+margin-top:10px;
+}
+#select_ring
+{
+list-style:none;
+float:left;
+margin-left:10px;
+margin-top:10px;
+color:#000000;
+text-decoration:underline;
+width:220px;
+
+font-size:22px;}
+#ring_1
+{
+background-image:url(../images/newtemp/rings_1.jpg);
+float:left;
+width:55px;
+height:55px;
+margin-left:-220px;
+margin-top:55px;
+}
+#ring_1_text
+{
+float:left;
+margin-left:-220px;
+margin-top:125px;
+color:#000000;
+}
+#setting
+{
+float:left;
+margin-left:10px;
+margin-top:10px;
+font-weight:bold;
+color:#000000;
+}
+#ring_2
+{
+background-image:url(../images/newtemp/rings_2.jpg);
+float:left;
+width:55px;
+height:55px;
+margin-left:10px;
+margin-top:15px;
+}
+#ring_3
+{
+background-image:url(../images/newtemp/rings_3.jpg);
+float:left;
+width:55px;
+height:55px;
+margin-left:10px;
+margin-top:15px;
+}
+#pave
+{
+float:left;
+margin-left:10px;
+margin-top:10px;
+color:#000000;
+}
+#solarity
+{
+float:left;
+margin-left:34px;
+margin-top:10px;
+color:#000000;
+}
+#anni
+{
+float:left;
+margin-left:19px;
+margin-top:10px;
+color:#000000;
+}
+#ring_4
+{
+background-image:url(../images/newtemp/rings_4.jpg);
+float:left;
+width:55px;
+height:55px;
+margin-left:10px;
+margin-top:15px;
+}
+#ring_5
+{
+background-image:url(../images/newtemp/rings_5.jpg);
+float:left;
+width:55px;
+height:55px;
+margin-left:10px;
+margin-top:15px;
+}
+#ring_6
+{
+background-image:url(../images/newtemp/rings_6.jpg);
+float:left;
+width:55px;
+height:55px;
+margin-left:10px;
+margin-top:15px;
+}
+#Three_stone
+{
+float:left;
+width:30px;
+margin-left:11px;
+margin-top:10px;
+color:#000000;
+}
+#Side_stone
+{
+float:left;
+width:48px;
+margin-left:34px;
+margin-top:10px;
+color:#000000;
+}
+#wedding
+{
+float:left;
+width:15px;
+margin-left:19px;
+margin-top:10px;
+color:#000000;
+}
+#White_gold
+{
+float:left;
+margin-left:19px;
+margin-top:10px;
+color:#000000;
+}
+#ring_7
+{
+background-image:url(../images/newtemp/rings_7.jpg);
+float:left;
+width:55px;
+height:55px;
+margin-left:10px;
+margin-top:15px;
+}
+#mettle
+{
+float:left;
+margin-left:23px;
+margin-top:15px;
+font-weight:bold;
+color:#000000;
+}
+#ring_8
+{
+background-image:url(../images/newtemp/rings_8.jpg);
+float:left;
+width:55px;
+height:55px;
+margin-left:10px;
+margin-top:15px;
+}
+#ring_9
+{
+background-image:url(../images/newtemp/rings_9.jpg);
+float:left;
+width:55px;
+height:55px;
+margin-left:10px;
+margin-top:15px;
+}
+#ring_10
+{
+background-image:url(../images/newtemp/rings_10.jpg);
+float:left;
+width:55px;
+height:55px;
+margin-left:10px;
+margin-top:15px;
+}
+#set_price
+{
+float:left;
+margin-left:10px;
+margin-top:20px;
+font-weight:bold;
+color:#000000;
+}
+
+#slider
+{
+background-image:url(../images/newtemp/Slider.jpg);
+float:left;
+width:188px;
+height:40px;
+margin-left:26px;
+margin-top:10px;
+}
+#form
+{
+float:left;
+margin-left:25px;
+margin-top:10px;
+color:#000000;
+}
+#form2
+{
+float:left;
+margin-left:40px;
+margin-top:10px;
+color:#000000;
+}
+#combo
+{
+float:left;
+margin-left:10px;
+margin-top:15px;
+color:#000000;
+}
+#shap
+{
+float:left;
+ margin-left:35px;
+margin-top:15px;
+color:#000000;
+}
+#input1
+{
+background:#000000;
+border:0px;
+color:#000000;
+}
+
+p11{ color: #000000;
+    font-family: "Times New Roman",Times,serif;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: underline;}
+	
+.bodymid2{
+  float: left;
+    padding: 0 5px 0 65px;
+    width: 640px;
+
+}	
+.popmain{ background-color:#000000; color:#000000; border:0px;
+
+}
+.popmain tr{ background-color:#000000; color:#000000;border:0px;
+
+}
+
+.popmain tr td{ background-color:#000000; color:#000000;border:0px;
+
+}
+
+
+/*	
+	font-family=Times New Roman,Times,serif; float=left;*/
+.innerp{ color:#000000}
+.innerp p{ color:#000000}
+.floatla
+{font-size:12px;font-family:verdana;float: right; margin-right:45px; color:#000000;}
+.clr{ clear:both}
+
+.pic_tabular{float:left; width:640px;}
+.pic_tabular ul{float:left; width:640px;}
+.pic_tabular ul li{float:left; padding-top:10px; padding-bottom:5px; padding-left:5px; width:100px;}
+
+
+

@@ -1,0 +1,92 @@
+.tophheadr_bk{text-align:center;padding:10px 0}
+input[type=submit]{cursor:pointer}
+ul.topmain_menu{text-align:right;margin-right:2em;padding-bottom:20px}
+ul.topmain_menu li{padding-right:20px;display:inline}
+ul.topmain_menu li a{color:#B1B0B0;text-transform:uppercase}
+ul.mainmenu_list{text-transform:uppercase;padding:20px 0 0}
+ul.mainmenu_list li{padding:0 15px;display:inline}
+ul.mainmenu_list li a{color:#000}
+.mainbv_baner{background:url(../images/whsaler_img/main_baner.jpg);width:1048px;height:371px;position:relative;float:right;line-height:20px;color:#fff;text-align:right;font-size:16px}
+.mainbv_baner h3{text-transform:uppercase;font-size:20px;font-weight:400;padding-bottom:4px}
+.bannr_block{position:absolute;bottom:0;right:150px}
+.learnmore_bk{border:1px solid #E0B814;text-align:center;width:110px;padding:6px 0;text-transform:uppercase;float:right;margin-top:10px}
+.learnmore_bk a{color:#E0B814;font-size:14px}
+.bannr_block div a img{padding-bottom:10px}
+.footer_topmenu ul{text-transform:uppercase}
+.footer_topmenu ul li{display:inline}
+ul.footer_firstmenu li{padding:0 20px}
+ul.footer_firstmenu li a{color:#000}
+footer,.footer_topmenu{text-align:center;padding:10px 0}
+.footer_topmenu	.setcolr li a{color:#BAB9B9}
+.footer_topmenu .social_icons{padding:20px 0 10px}
+.footer_topmenu .social_icons img{padding:0 10px}
+.payment_table{border:1px solid #CCC;border-collapse:collapse!important;width:100%;border-radius:3px;-moz-border-radius:3px;-webkit-border-radius:3px;text-align:center}
+.payment_table tr td{border:1px solid #CCC;color:#757575;padding:10px}
+.payment_table tr:nth-of-type(1){background:#242424}
+.payment_table tr:nth-of-type(1) td{color:#fff}
+.payment_table tr:nth-of-type(2){background:#FAF708;color:#232524}
+.inputFields input{border:1px solid transparent;border-radius:3px;-moz-border-radius:3px;-webkit-border-radius:3px;padding:4px;width:105px}
+.search_btnst{background:#7CAC1A;letter-spacing:1px;color:#fff;cursor:pointer;width:95px!important}
+.checkno_field{width:125px!important}
+.newlabel{color:#81BD10;font-style:italic}
+.setfieldalign{text-align:left;padding-left:20px}
+.fieldrow{margin-bottom:10px}
+.fieldleft{float:left;width:40%}
+.fieldright{float:right;width:55%}
+ul.listdata{margin-left:20px}
+ul.listdata li{list-style-image:url(whsaler_img/csdesign_list.jpg);line-height:20px;padding-bottom:6px}
+.rightpage_content{color:#444;line-height:20px}
+.rightpage_content h3,.rightpage_content h4{font-size:20px;padding-bottom:10px;font-weight:400}
+.rightpage_content input[type=text],.rightpage_content input[type=email],.rightpage_content textarea,.rightpage_content select{border:1px solid #ccc;border-radius:3px;-moz-border-radius:3px;-webkit-border-radius:3px;width:100%;padding:8px}
+.rightpage_content textarea{height:100px;margin:10px 0 20px;resize:none}
+.setext{font-size:16px}
+.imageUpload{margin:15px 0}
+.submitRequest{text-align:right}
+.submitRequest input[type=submit]{background:#7BAC19;color:#fff;border:1px solid #7BAC19;padding:10px 20px;font-size:16px;border-radius:3px;-moz-border-radius:3px;-webkit-border-radius:3px}
+.activeMenu a{color:#fff!important}
+.acountBlock,.loginBlock,.pagesb_block input{border:1px solid #ccc;border-radius:2px;-moz-border-radius:2px;-webkit-border-radius:2px}
+.acountBlock{float:left;width:48.999%}
+.loginBlock{float:right;width:48.999%}
+.whContentHead{font-size:24px;color:#000;font-weight:700}
+.fieldlabel{float:left;width:26%;padding-right:10px;padding-top:5px}
+.fieldvalue{float:left;width:70%}
+.fieldvalue input{border:1px solid #ccc!important;padding:5px 10px;width:70%}
+.pagesb_block h3{background:#FBD81E;padding:10px;font-size:18px;text-transform:uppercase;margin-bottom:15px}
+.formrow{padding:10px 10px 10px 20px}
+.fieldvalue input[type=submit]{background:#7CAC1A;color:#fff;text-transform:uppercase;border:0!important;width:auto;border:0!important;padding:10px 20px}
+.erorMesage{color:red;font-size:14px;padding:0 0 10px 20px}
+ul.whmenu .main-nav-column{width:100%!important}
+ul.whmenu .main-nav > li > div{max-width:250px!important}
+.orderBtn{text-align:right}
+.orderBtn a.btnLinkStyle{background:#FBD81E;border-radius:2px;-moz-border-radius:2px;-webkit-border-radius:2px;text-transform:uppercase;color:#000;padding:11px 15px 8px 18px;font-size:18px}
+.accountForm input[type=text]{width:95%;padding:3px 5px;margin-bottom:-5px}
+.accountForm select{width:95%;padding:2px;margin-bottom:-4px}
+.accountForm .rightValue{padding:6px 10px 9px!important}
+.accountForm textarea{width:100%;height:62px}
+.setmonthfield{width:65px!important}
+.setcodefield{width:45px!important;text-align:center}
+.cartsButon{text-align:right}
+.buttonStyle{background:#7CAC1A;color:#fff;text-transform:uppercase;width:auto;border:0!important;padding:10px 20px;display:inline-block;border-radius:3px;-moz-border-radius:3px;-webkit-border-radius:3px;border:1px solid #ccc;color:#fff}
+.discouver_bg{background:url(../images/whsaler_img/discouver_bg.jpg);width:1048px;height:399px;position:relative}
+.roama_bvlgari{background:url(../images/whsaler_img/roama_bvlgari.jpg);width:1048px;height:302px;position:relative}
+.accessories_bg{background:url(../images/whsaler_img/accessories_bg.jpg);width:1048px;height:434px;position:relative}
+.bvgari_cocktail{background:url(../images/whsaler_img/bvgari_cocktail.jpg);width:1048px;height:442px;position:relative}
+.bvlgari_aguragrates{background:url(../images/whsaler_img/bvlgari_aguragrates.jpg);width:1048px;height:351px;position:relative}
+.roama_bvlgari .banerbgContent{bottom:94px!important;right:265px!important}
+.accessories_bg .banerbgContent{bottom:180px!important;right:290px!important}
+.bvgari_cocktail .banerbgContent{bottom:180px!important;right:250px!important}
+.bvlgari_aguragrates .banerbgContent{top:30px!important;left:65px!important;background:transparent!important;opacity:1!important;filter:alpha(opacity=100)!important;width:405px;line-height:18px;font-size:12px}
+.bvlgari_aguragrates .stcontent{text-align:justify!important}
+.bvlgari_aguragrates h4{font-size:18px!important;line-height:26px;padding-bottom:10px}
+.banerbgContent{background:#000;opacity:.6;filter:alpha(opacity=60);color:#fff;position:absolute;right:175px;line-height:18px;bottom:145px;text-align:right;padding:10px}
+.banerbgContent a{color:#fff;font-style:italic}
+.banerbgContent h4{text-transform:uppercase;font-size:24px;font-weight:400;padding-bottom:4px}
+.tophheadr_bk #main-menu{text-align:left}
+.returnmsg{color:#0C0;font-size:18px;padding:5px 0 10px}
+.settrialinks{display:inline-block!important;text-align:right}
+.settrialinks a{display:inline-block;padding-bottom:5px}
+.setalign{text-align:left!important;font-weight:700}
+.setsbTable{width:45%}
+.setsbTable tr td{padding:5px}
+.setsbTable tr:nth-of-type(2){background:#fff}
+.card_form{color:#fff}

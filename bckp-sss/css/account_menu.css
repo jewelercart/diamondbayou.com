@@ -1,0 +1,49 @@
+.wsmegamenu{width:100%;left:0;position:absolute;top:50px;color:#000;z-index:1000;margin:0;text-align:left;padding:14px 5px;font-size:15px;border:solid 1px #eee;background-color:#ffffffe6}
+.wsmegamenu .title{font-size:14px;padding:5px 5px 2px 0;font-size:17px;color:#424242;margin:25px 0 0;text-align:left}
+.wsmegamenu .wsmwnutxt{width:100%;font-size:14px;text-align:justify;line-height:22px;color:#424242;margin-top:10px}
+.wsmegamenu .link-list li{display:block;text-align:center;white-space:nowrap;text-align:left}
+.wsmegamenu .link-list li a{line-height:14px;border-right:none;text-align:left;padding:6px 0;background:transparent;background-image:none;color:#666;border-right:0 none;display:block;background-color:transparent;color:#424242;font-size:13px}
+.wsmegamenu li .fa{margin-right:5px;text-align:center;width:18px}
+.wsmegamenu li a:hover{background:transparent;text-decoration:underline}
+.wsmegamenu .link-list li .fa{font-size:12px}
+.wsmegamenu li .fa{margin-right:5px;text-align:center;width:18px}
+.wsmegamenu .mrgtop{margin-top:15px}
+.wsmegamenu .show-grid div{padding-bottom:10px;padding-top:10px;background-color:#dbdbdb;border:1px solid #e7e7e7;color:#6a6a6a;margin:2px 0;font-size:13px}
+.wsmegamenu.halfmenu{width:30%;right:auto;left:auto}
+.wsmegamenu.halfdiv{width:20%;right:auto;left:auto}
+.wsmegamenu .menu_form{width:100%;display:block}
+.wsmegamenu .menu_form input[type="text"]{width:100%;border:1px solid #e2e2e2;color:#000;font-size:13px;padding:8px 5px;margin-bottom:8px}
+.wsmegamenu .menu_form textarea{width:100%;border:1px solid #e2e2e2;color:#000;font-size:13px;padding:8px 5px;margin-bottom:8px;min-height:122px}
+.wsmegamenu .menu_form input[type="submit"]{width:25%;display:block;height:32px;float:right;border:none;margin-right:15px;cursor:pointer;background-color:#e1e1e1;-webkit-border-radius:2px;-moz-border-radius:2px;border-radius:2px}
+.wsmegamenu .menu_form input[type="button"]{width:25%;display:block;height:32px;float:right;border:none;cursor:pointer;background-color:#e1e1e1;-webkit-border-radius:2px;-moz-border-radius:2px;border-radius:2px}
+.wsmegamenu .carousel-inner .item img{width:100%}
+.wsmegamenu .carousel-control-next{opacity:.8}
+.wsmegamenu .carousel-control-prev{opacity:.8}
+.wsmegamenu .carousel-caption{bottom:0;background-color:rgba(0,0,0,0.7);font-size:13px;height:31px;left:0;padding:7px 0;right:0;width:100%}
+.wsmegamenu .typography-text{padding:0;font-size:14px}
+.wsmegamenu .typography-text ul{padding:0;margin:0}
+.wsmegamenu .typography-text p{text-align:justify;line-height:24px;color:#656565}
+.wsmegamenu .typography-text ul li{display:block;padding:2px 0;line-height:22px}
+.wsmegamenu .typography-text ul li a{color:#656565}
+@media only screen and (max-width: 991px) {
+.wsmegamenu{color:#666;display:none;position:relative;top:0;padding:10px 0;border:solid 0;transform:none;opacity:1;visibility:visible;-webkit-transform:none;-moz-transform:none;-ms-transform:none;-o-transform:none;transform:none;-webkit-transition:inherit;-moz-transition:inherit;transition:inherit;border-bottom:1px solid rgba(0,0,0,0.13);-webkit-transform-style:flat}
+.wsmegamenu.halfmenu{width:100%;margin:0;padding:5px 0 10px}
+.wsmegamenu .title{color:#666;font-size:15px;padding:10px 8px 10px 0}
+.wsmegamenu>ul{width:100%;margin:0;padding:0;font-size:13px}
+.wsmegamenu>ul>li>a{padding:9px 14px;line-height:normal;font-size:13px;background-color:#e7e7e7;color:#666}
+.wsmegamenu>ul>li>a:hover{background-color:#000}
+.wsmegamenu ul li.title{line-height:26px;color:#666;margin:0;font-size:15px;padding:7px 0;background-color:transparent}
+.wsmegamenu.halfdiv{width:100%}
+.wsmegamenu .menu_form{padding:5px 0 62px}
+.wsmegamenu .show-grid div{margin:0}
+.wsmegamenu .menu_form input[type="button"]{width:46%}
+.wsmegamenu .menu_form input[type="submit"]{width:46%}
+.wsmegamenu .menu_form textarea{min-height:100px}
+}
+.wsmegamenu.halfdiv{background-color:#fff;width:100%;right:-20px;top:32px;min-width:400px;display:none}
+.wsmegamenu.halfdiv hr{box-sizing:content-box;height:0;overflow:visible;margin:0 0 10px!important;max-width:100%}
+.top-bar-full-width-button{width:100%!important;background-color:#111!important;color:#fff!important;height:40px!important;border:solid 1px #111!important;margin-top:10px}
+.top-bar-full-width-white-button{width:100%!important;background-color:#fff!important;color:#111!important;height:40px!important;border:solid 1px #111!important;margin-top:10px}
+span.label{color:#000;font-size:18px;font-weight:700!important}
+span.amount{color:#000;font-size:18px;font-weight:700!important}
+div.cartcontent .itemTitle{margin-top:0}

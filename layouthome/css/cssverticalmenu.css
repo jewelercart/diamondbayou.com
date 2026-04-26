@@ -1,0 +1,42 @@
+#MenuLeft{
+	clear: both;
+}
+
+ul.lst-menu-left{
+	margin:0;
+	padding:0;
+}
+ul.lst-menu-left li{
+	font-weight: bold;
+	padding: 2px 0;
+	position: relative;
+}
+ul.lst-menu-left li a{
+	display: block;
+	width: 100%;
+	padding: 2px 0;
+}
+
+ul.lst-menu-left li ul {
+	position: absolute;
+	top: -5px;
+	left: 100px;
+	padding: 0;
+	margin: 0; 
+	width: 180px;
+	background: #fff;
+	border: 1px solid #F1D031;	
+}
+ul.lst-menu-left li ul li{
+	margin: 0;
+	padding: 0;
+	color: #000;
+}
+ul.lst-menu-left li ul li a{
+	font-weight: normal;
+	color: #000;
+}
+ul.lst-menu-left li ul li ul{
+	border: none;
+	left: 20px;
+}

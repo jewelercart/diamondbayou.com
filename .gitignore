@@ -1,0 +1,37 @@
+# Large Media Folders
+images/
+scrapper/
+diamonds/
+scrapping/
+selection/
+jewelryimages/
+collection_images/
+stuller/
+rudracomputech/
+backup/
+assets_new_home/
+img/
+assets/
+jewelry_blog/
+uploads/
+ci_sessions/
+
+# Reference Systems
+cdev.jbetadev.com/
+
+# Zip, SQL, and Archive files
+*.sql
+*.zip
+*.rar
+*.gz
+*.tar
+*.xls
+*.csv
+
+# Cache and temporary folders
+application/cache/*
+!application/cache/index.html
+
+# System files
+.DS_Store
+Thumbs.db

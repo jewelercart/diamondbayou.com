@@ -1,0 +1,394 @@
+/*styles for remote calling of header file*/
+#header, #footer {
+  display: block;
+  position: relative;
+  font-family: arial, helvetica, sans-serif;
+  font-size: 11px;
+}
+#header a, #header a:link, #header a:visited, #header a:active,
+#footer a, #footer a:link, #footer a:visited, #footer a:active {
+    color: #5d5d5d;
+    text-decoration: none;
+}
+#header_menu a:hover, #footer a:hover {
+    text-decoration: underline;
+}
+#header_menu .main a, #footer .main a{
+    color: #C4C4C4;
+	font-family: 'BookmanOldStyle-Bold';
+}
+
+#header_menu .main a:hover, #footer .main a:hover{
+    text-decoration: none;
+}
+
+#header_menu ul, #footer ul {
+  list-style: none;
+  margin:0px;
+  padding:0px;
+}
+#header_menu ul > li, #footer ul > li {
+  float: left;
+}
+#header_menu ul > li > a, #footer ul > li > a {
+  display: block;
+}
+#footer {
+  z-index: 22;
+}
+#header_menu {
+  z-index: 23;
+  height: 0px;
+}
+#header_menu nav.utility {
+  z-index: 21;
+}
+#header_menu .inner {
+  /* margin-left: 20px; */
+  position: relative;
+  bottom: 0;
+  left: 0;
+}
+#header_menu nav.utility { 
+  font-family: arial, helvetica, sans-serif;
+  position: absolute;
+  top: 20px;
+  right: 0px;
+}
+#header_menu nav.utility li {
+  margin-right: 15px;
+}
+#header_menu nav.utility li .cslink, #header_menu nav.utility li .cslink:visited {
+  color: #ffffff;
+  display: inline;
+}
+#header_menu nav.utility li.search {
+  margin-top: -2px;
+}
+#header_menu nav.utility li.search input.text {
+  width: 120px;
+  background: none;
+  border: solid 1px #ccc;
+  font-size: 10px;
+  padding: 2px;
+}
+#header_menu nav.utility li.search input.submit {
+  background: none;
+  border: none;
+  width: 20px;
+  height: 19px;
+  background-image: url(../../images/update/button-search.jpg);
+  background-repeat: no-repeat;
+}
+#header_menu nav.utility li.search .box {
+  margin-right: 5px;
+}
+#header_menu nav.main {
+  z-index: 20;
+  font-family: times new roman;
+}
+#header_menu nav.main ul li {
+  position: relative;
+}
+.cols li:hover a{
+	color: #fff;
+}
+
+#header_menu nav.main ul li:hover .drop {
+  display: block;
+}
+#header_menu nav.main ul li.bridal {
+  margin-left: -2px;
+}
+#header_menu nav.main ul li > a {
+  line-height: 15px;
+
+   font-size: 14px;
+   font-family:Century Gothic,Arial;
+   line-height:22px;
+   color:#fff;padding:10px 13px 8px 16px;
+}
+#header_menu nav.main ul li ul li> a{
+	font-weight: normal!important;
+	font-family: arial, helvetica, sans-serif !important;
+	color: #ccc;
+}
+#header_menu nav.main ul li ul li> a:hover{
+	color: #fff;
+}
+
+.edge .Jav,.cobalt .prime{margin-top:5px;}
+
+.view-bag { min-width:119px; }
+#footer {
+  clear: both;
+}
+#footer .inner {
+  width: 976px;
+  margin: auto;
+}
+#footer nav {
+  clear: both;
+  font-family: 'starling heavy', 'starling-heavy', georgia, times, serif;
+  text-transform: uppercase;
+}
+#footer nav ul li {
+  margin-right: 26px;
+  position: relative;
+}
+#footer nav ul li:hover .drop {
+  display: block;
+}
+#footer nav ul li.social a {
+  float: left;
+  margin-right: 2px;
+}
+#footer nav ul li > a {
+  line-height: 11px;
+  padding-top: 7px;
+}
+#footer nav ul li.title > a {
+  padding-top: 0px;
+}
+
+nav { display: block; }
+nav ul, nav ol {
+  list-style: none;
+  list-style-image: none;
+  margin: 0px;
+  padding: 0px;
+}
+
+.clearfix { clear: both; }
+
+/* DROPDOWNS
+*****************************************************/
+.drop {
+  position: absolute;
+  width: 680px;
+  height: 240px;
+  bottom: -245px;
+  left: -7px;
+  background: url('../../images/update/000000x50.png');
+  display: none;
+  overflow: hidden;
+  font-family: arial, helvetica, sans-serif;
+  padding: 5px 0px 0px 7px;
+}
+#header_menu nav.main ul li ul li, 
+#footer ul li ul li, 
+.drop ul li {
+  float: none;
+}
+.drop dl {
+  margin: 0px;
+  padding: 0px;
+}
+.drop dl dt {
+  font-family: 'starling heavy', 'starling-heavy', georgia, times, serif;
+}
+.drop dl dd {
+  margin: 0px;
+  padding: 10px 0px;
+  text-transform: capitalize;
+  overflow: hidden;
+}
+.drop dl dd .title {
+  text-transform: uppercase;
+  line-height: 11px;
+  margin-bottom: 7px;
+}
+.drop dl dd .title:hover {
+  background: none;
+}
+.drop dl dd ul {
+  width: 115px;
+  height: 180px;
+  background: url('../../images/update/drop_col_border.png') right top no-repeat;
+  float: left;
+}
+
+.drop .cols ul{
+  width: 120px;
+  height: 180px;
+  float: left;
+}
+
+.vertBar,
+.urstyle,
+.collection,
+.categ 
+{ width: 115px;
+    background: url('../../images/update/drop_col_border.png') right top no-repeat;
+    float: left;
+    }
+.collection {background: none!important;}
+.drop dl dd ul li.title,
+.drop .cols ul li.title,
+.edge .title,
+.cobalt .title{
+  text-transform: uppercase;
+  line-height: 11px;
+  margin-bottom: 7px;
+}
+
+ul li.title{
+	color: #fff;
+}
+.ddroptitle{ color: #fff;}
+
+.drop dl dd ul li.title:hover,
+.drop .cols ul li.title:hover,
+.edge .title:hover,
+.cobalt .title:hover {
+  background: none !important;
+}
+
+#header_menu nav.main ul li ul li,
+#footer ul li ul li, 
+.drop dl dd ul li,
+.drop .cols ul li {
+  padding-left: 15px;
+  margin-right: 0px;
+}
+.drop dl dd ul li:hover,
+.drop .cols ul li:hover,.edge li:hover,.cobalt li:hover {
+  background: url('../../images/update/drop_text_hover.png') 5px 3px no-repeat;
+}
+#footer .drop .cols ul li:hover {
+    background-position: 5px 11px;
+}
+.drop dl dd ul.edge,
+.drop .cols ul.edge {
+  background: none;
+}
+#drop-bridal .sk-cobalt {
+  margin-top: 23px;
+}
+#drop-bridal {
+  bottom: -242px;
+  height: 240px;
+      background-color: #202020;
+    border: 1px solid;
+	z-index: 999999;
+}
+#drop-bridal .ddroptitle { margin:5px 15px; }
+#drop-fashion-ladies,
+#drop-fashion-mens {
+  padding-top:10px;
+  height:210px;
+  bottom:-213px;
+  width: 360px;
+  padding-left:0px;
+}
+#drop-build-own{
+  padding-top:10px;
+  height:210px;
+  bottom:-213px;
+  width: 121px;
+  padding-left:0px;
+}
+#drop-build-own ul{
+	background: none !important;
+}
+
+#drop-gifts {
+  width: 130px;
+  bottom: -208px;
+  height: 203px;
+}
+#drop-gifts ul {
+  background: none;
+  height: auto;
+}
+#drop-inspirations {
+  padding-left: 0px;
+  width: 170px;
+  height: 95px;
+  bottom: -100px;
+}
+#drop-inspirations ul {
+  width: 165px;
+}
+#drop-scott {
+  width: 95px;
+  height: 55px;
+  bottom: -60px;
+  padding-left: 0px;
+}
+#drop-education {
+  text-transform: none;
+  top: -150px;
+  padding-left: 0px;
+  padding-top: 10px;
+  height: 140px;
+  width: 390px;
+}
+#drop-education .edge {
+  width: 150px;
+}
+
+.main li.bridal,
+.main li.ladies,
+.main li.mens,
+.main li.inspirations,
+.main li.scott
+{
+   
+    }
+    
+ /*  .main li.inspirations,
+   .main li.scott
+   {
+       margin-right:63px;
+       }
+*/
+/* --------------- Mini Cart -------------- */
+#user-bag { z-index:5000; position:relative; }
+#user-bag-contents { display:none; position:absolute; top:17px; left:-90px; z-index:5500; width:319px; padding:15px; background-color:#000; }
+#mybaglink { cursor:pointer; color:#C1C1C1; }
+#bag-contents, #bag-controls { color:#fff; }
+#bag-contents { }
+#bag-contents .bag-item { padding-bottom:10px; margin-bottom:10px; border-bottom:solid 2px #424242; }
+.bag-item .item-desc { clear:both; float:right; text-transform:none; width:230px; }
+.bag-item .item-img { float:left; display:block; height:80px; width:80px; overflow:hidden; }
+.bag-item .item-title { float:left; width:102px; margin-right:10px; }
+.bag-item .item-quantity { float:left; width:20px; margin-right:10px; }
+.bag-item .item-price { float:left; width:55px; margin-right:10px; }
+.bag-item .delete { float:left; width:12px; }
+#bag-total { height:14px; line-height:14px; overflow:visible; text-align:right; text-transform:uppercase; padding-right:55px; clear:both; padding-bottom:10px; margin-bottom:10px; border-bottom:solid 2px #424242; }
+#bag-controls a { display:block; color:#fff; font-weight:bold; }
+#bag-controls #bag-view { float:left; background:url('/images/btn-minicart-view.png') no-repeat; }
+#bag-controls #bag-checkout { float:right;  }
+#user-bag-contents .productSpec { text-align:center; }
+#user-bag #bagheader_menu { height:20px; margin-top:10px; color:#fff; font-weight:bold; padding-bottom:10px; margin-bottom:10px; border-bottom:solid 2px #424242; text-align:left; }
+#user-bag #bagheader_menu .lblqtymc { margin-left:170px; }
+#user-bag #bagheader_menu .lblpricemc { margin-left:10px; }
+
+
+/* --------------- Solr Search -------------- */
+.slider_railSolr { position:relative;  background-color:#E1F0FF;  height:22px;  width:80px; } 
+.slider_handleSolr { position:absolute;  height:22px;  width:10px; } 
+.cssSizeButton { margin:2px;  text-align:center; }
+.CssApplyFilter { margin-top:10px; }
+.listitem2 { color:#00A;  background-color:rgb(247, 247, 247);  z-index:100; } 
+.CompletionList { font-size:12px;  color:#333;  padding:3px 5px;  border:1px solid #999;  background-color:rgb(247, 247, 247);  width:400px !important;  float:left;  z-index:100;  position:absolute;  margin-left:0px;  display:block; }
+.buttonapply { background:#CCCCCC;  border:solid 1px grey;  font-size:12px;  font-weight:bold;  color:#001563;   height:25px; }
+.buttonapply:hover { background:#CCCCCC;  border:solid 1px grey;  font-size:12px;  font-weight:bold;  color:Red;  height:25px;   }
+.sidebar a, .sidebar a:visited { color:#333;  text-decoration:none;  text-transform:capitalize; }
+.sidebar a:hover { color:#666666;  text-decoration:none;  text-transform:capitalize; }
+.facetlink { font-size:12px;  line-height:16px;  text-align:left; }
+.facetclearlink { display:block;  font-size:10px;  line-height:15px;  margin: 5px 0px 5px 0px; }
+.SolrNavTitle { display:block;  margin-bottom:5px;  padding-top:5px;  font-weight:bold;  font-size:12px;  line-height:16px;  text-align:left; }
+.sidebar .navsep { margin-left:-20px;  margin-top:15px;  margin-bottom:0px; }
+.selected {color:#FFFFFF;}
+
+li.inspirations, li.mens, li.ladies, li.bridal, li.scott, li.retailer{
+	margin-right: 20px;
+}
+.utility a{
+	color: black !important;
+}
+
+
+   
