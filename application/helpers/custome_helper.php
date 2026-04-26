@@ -575,96 +575,51 @@ function accordian_left_menu($var='', $cateid='') {
 		
 
 		switch ($shapes){
-
 			case 'B':
-
 				$shape = 'Round';
-
-				$image_shape = 'actual-dime.jpg';
-
+				$image_shape = 'round.jpg';
 				break;
-
 			case 'PR':
-
 				$shape = 'Princess';
-
-				$image_shape = 'princesss.jpg';
-
+				$image_shape = 'princess.jpg';
 				break;
-
 			case 'R':
-
 				$shape = 'Radiant';
-
 				$image_shape = 'radiant.jpg';
-
 				break;
-
 			case 'E':
-
 				$shape = 'Emerald';
-
-				$image_shape = 'emeraled.jpg';
-
+				$image_shape = 'emerald.jpg';
 				break;
-
 			case 'AS':
-
 				$shape = 'Asscher';
-
 				$image_shape = 'asscher.jpg';
-
 				break;
-
 			case 'O':
-
 				$shape = 'Oval';
-
 				$image_shape = 'oval.jpg';
-
 				break;
-
 			case 'M':
-
 				$shape = 'Marquise';
-
 				$image_shape = 'marquise.jpg';
-
 				break;
-
 			case 'P':
-
 				$shape = 'Pear';
-
 				$image_shape = 'pear.jpg';
-
 				break;
-
 			case 'H':
-
 				$shape = 'Heart';
-
 				$image_shape = 'heart.jpg';
-
 				break;
-
 			case 'C':
-
 				$shape = 'Cushion';
-
-				$image_shape = 'cushion_cut_diamond.jpg';
-
+				$image_shape = 'cushion.jpg';
 				break;								  	
-
 			default:
-
 				$shape = 'Round';
-
-				$image_shape = 'actual-dime.jpg';
-
+				$image_shape = 'round.jpg';
 				break;
-
-		  }	
+		  }
 
 		  return $shape;
 

@@ -3,6 +3,7 @@ var nonLinearSliderPrice;
 var nonLinearSliderCarat;
 var nonLinearSliderDepth;
 var nonLinearSliderTable;
+
 function getPriceRangeSliderView(slider_getid, minvalue, maxvalue, startval, endval) {
 	var nonLinearSlider = document.getElementById(slider_getid);
 	var input0 = document.getElementById('searchminprice');
@@ -90,7 +91,6 @@ function getCaratRangeDecimalValue(slider_getid, minvalue, maxvalue, startval, e
 		setsession(minvalue, claritymin);
 		setsession(maxvalue, clarity_max);
 		setTimeout(slidersearchdiamondslist, diamond_time_load);
-
 	});
 	nonLinearSliderCarat = nonLinearSlider
 }
@@ -128,7 +128,7 @@ function getRangecolorSliderView(slider_getid, minvalue, maxvalue, startval, end
 			if(claritymin!=0){
 				claritymin = Math.round(parseInt(claritymin)/2);
 			}
-			if(claritymax!=0 && h<2){
+			if(claritymax!=null && !isNaN(claritymax) && h<2){
 				claritymax = Math.round(parseInt(claritymax)/2)-1;
 			}
 			$.cookies.set(minvalue, claritymin);
@@ -186,7 +186,7 @@ function getRangecutSliderView(slider_getid, minvalue, maxvalue, startval, endva
 			if(claritymin!=0){
 				claritymin = Math.round(parseInt(claritymin)/2);
 			}
-			if(claritymax!=0 && h<2){
+			if(claritymax!=null && !isNaN(claritymax) && h<2){
 				claritymax = Math.round(parseInt(claritymax)/2)-1;
 			}
 			$.cookies.set(minvalue, claritymin);
@@ -245,7 +245,7 @@ function getRangeclaritySliderView(slider_getid, minvalue, maxvalue, startval, e
 			if(claritymin!=0){
 				claritymin = Math.round(parseInt(claritymin)/2);
 			}
-			if(claritymax!=0 && h<2){
+			if(claritymax!=null && !isNaN(claritymax) && h<2){
 				claritymax = Math.round(parseInt(claritymax)/2)-1;
 			}
 			$.cookies.set(minvalue, claritymin);
@@ -475,7 +475,7 @@ function getRangeClaritSliderView1(slider_getid, minvalue, maxvalue, startval, e
 			if(claritymin!=0){
 				claritymin = Math.round(parseInt(claritymin)/2);
 			}
-			if(claritymax!=0 && h<2){
+			if(claritymax!=null && !isNaN(claritymax) && h<2){
 				claritymax = Math.round(parseInt(claritymax)/2)-1;
 			}
 			$.cookies.set(minvalue, claritymin);
@@ -538,7 +538,7 @@ function getRangeSliderViewPolish(slider_getid, minvalue, maxvalue, startval, en
 			{
 				claritymin = Math.round(parseInt(claritymin)/2);
 			}
-			if(claritymax!=0 && h<2)
+			if(claritymax!=null && !isNaN(claritymax) && h<2)
 			{
 				claritymax = Math.round(parseInt(claritymax)/2)-1;
 			}
@@ -617,7 +617,7 @@ function getRangeSliderViewSymetry(slider_getid, minvalue, maxvalue, startval, e
 			{
 				claritymin = Math.round(parseInt(claritymin)/2);
 			}
-			if(claritymax!=0 && h<2)
+			if(claritymax!=null && !isNaN(claritymax) && h<2)
 			{
 				claritymax = Math.round(parseInt(claritymax)/2)-1;
 			}
@@ -698,7 +698,7 @@ function getRangeSliderViewFluorescence(slider_getid, minvalue, maxvalue, startv
 			{
 				claritymin = Math.round(parseInt(claritymin)/2);
 			}
-			if(claritymax!=0 && h<2)
+			if(claritymax!=null && !isNaN(claritymax) && h<2)
 			{
 				claritymax = Math.round(parseInt(claritymax)/2)-1;
 			}

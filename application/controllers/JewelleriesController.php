@@ -45,7 +45,7 @@ class JewelleriesController extends CI_Controller {
      $output	.= $this->load->view('jewellery/detail', $data, true);
      // $output .= $this->load->view($this->config->item('template') . 'footer_demo', $data, true);
      $this->output->set_output($output);
-	 $this->output->cache(n);
+	 $this->output->cache(5);
   }
   
   function detail_oval() {
@@ -64,7 +64,7 @@ class JewelleriesController extends CI_Controller {
      $output	.= $this->load->view('jewellery/detail-oval', $data, true);
      // $output .= $this->load->view($this->config->item('template') . 'footer_demo', $data, true);
      $this->output->set_output($output);
-	 $this->output->cache(n);
+	 $this->output->cache(5);
   }
 } 
 

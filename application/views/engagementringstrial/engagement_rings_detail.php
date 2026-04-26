@@ -20,7 +20,7 @@
 
 <?php
     $options_list = array('addpendantsetings3stone','tothreestone');
-    $addring_link = config_item('base_url').'engagement/engagement_ring_settings/'.$rowsring['id'].'/addtoring';
+    $addring_link = config_item('base_url').'engagement/complete_youring/0/'.$rowsring['id'].'/addtoring/'.$catgory_id;
     $priceRetail = $rowsring['retail_price'];
     $get_diamond_price      = 0;
     $get_carat_value_d_i    = 0;
@@ -33,7 +33,7 @@
     $get_measure            = '';
     $get_shape_find_dia     = 'B';
     $get_Stock_n            = '94423274';
-    $suport_shape			= 'Support any shape';
+    $suport_shape			= ( !empty($suport_shape) ? $suport_shape : 'Support any shape' );
     $carat_margin			= '22.22em';
     $ringtitle = get_site_contact_info('dashboard_title').$rowsring['description'];
     $ringtitle=str_replace("Godstonediamonds","Jewelercart",$ringtitle);
@@ -107,12 +107,18 @@
             	<input type="hidden" name="prid" value="<?php echo $rowsring['id'];?>">
             	<input type="hidden" name="item_type" value="ring" />
             	<input type="hidden" name="txt_addoption" value="addjewelry" />
-            	<input type="hidden" name="vendors_name" value="" />
-            	<input type="hidden" name="vendor_number" value="" />
+            	<input type="hidden" name="vendors_name" value="Unique Setting" />
+            	<input type="hidden" name="vendor_number" value="716-889-4803" />
             	<input type="hidden" name="table_name" value="dev_engagement_rings" />
             	<input type="hidden" name="item_title" value="<?php echo $ringtitle ?>" />
             	<input type="hidden" name="item_url" value="<?php echo $actual_link = (isset($_SERVER['HTTPS']) ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]"; ?>" />
             	<input type="hidden" name="product_type" value="Rings" />
+                <input type="hidden" name="txt_ringtype" value="generic_ring">
+                <input type="hidden" name="txt_ringsize" value="<?php echo $set_ring_size ?>" />
+                <input type="hidden" name="txt_metal" value="<?php echo $default_metal; ?>" />
+                <input type="hidden" name="diamnd_count" value="<?php echo $rowsring['supplied_stones'];?>">
+                <input type="hidden" name="ring_shape" value="<?php echo $rowsring['shape'];?>">
+                <input type="hidden" name="ring_carat" value="<?php echo $rowsring['metal_weight']; ?>">
               </form>
                         
                 <div class="col-md-4">
@@ -174,6 +180,9 @@
                     <!--</select>-->
                     <input class="form-control col-md-12 mb-4 fs-4 bg-white" style="height:40px;" value="<?= $set_ring_size ?>" readonly="true">
                     
+                    <?php if( !empty($addtoring_link) ) { ?>
+                    <a class="btn btn-dark col-md-12 cart-button mb-2" href="#javascript" rel="nofollow" onclick="addcartsubmit('<?php echo $addtoring_link; ?>')" id="addtoshopping">CHOOSE THIS SETTING</a>
+                    <?php } ?>
                     <a class="btn btn-dark col-md-12 cart-button" href="#javascript" rel="nofollow" onclick="addcartsubmit('<?php echo $buynow_link; ?>')" id="addtoshopping"><?php include('assets_new_home/img/icone/cart.svg'); ?> <span class="ms-3">Add To Cart</span></a>
                     <div class="col-md-12 mt-4 p-0 m-0 row">
                         <div class="col-md-6 ps-1"><button class="btn btn-secondary col-md-12 text-dark"><i class="iconfont iconfont-mail"></i> Email Us</button></div>

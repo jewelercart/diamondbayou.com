@@ -461,7 +461,7 @@ class Selection extends CI_Controller {
 
 		$output = $this->load->view('engagementringstrial/unique_wedding_bands_detail' , $data , true);
 		$this->output($output, $data);
-		$this->output->cache(n);
+		$this->output->cache(5);
 	}
 	
 	function heart_diamond_collection_similler_list($cid=0, $subcid=0,  $start=0, $limit=4, $cols=2, $type='') {
@@ -1386,7 +1386,7 @@ class Selection extends CI_Controller {
 		<meta name="revisit-after" content="7 days">';
 		$output = $this->load->view('engagementringstrial/wedding_band_detail' , $data , true);
 		$this->output($output, $data);
-		$this->output->cache(n);
+		$this->output->cache(5);
 	}
 
 	/* Product detail page */
@@ -1440,6 +1440,9 @@ class Selection extends CI_Controller {
 		$data['retail_price'] = $rowsring[0]['retail_price'];
 		$data['our_price'] = $rowsring[0]['price'];
 		$data['saving_percent'] = calc_save_percent($rowsring[0]['retail_price'] * PRICE_PERCENT);
+		$ctstone_shape = $data['rowsring']['additional_stones']; 
+		$find_ctsahpe = getCenterStoneShape($ctstone_shape);
+		$data['suport_shape'] = ( !empty($ctstone_shape) ? strtoupper( implode(', ', $find_ctsahpe) ) : 'Support any shape' );
 		$this->session->set_userdata('ringID',$product_id);
 		$d_id = $this->session->userdata('diamnd_id');
 		$dm_id = ( !empty($d_id) ? $d_id : 'false' );
@@ -1580,7 +1583,7 @@ class Selection extends CI_Controller {
 
 		$output = $this->load->view('engagementringstrial/engagement_rings_detail' , $data , true);
 		$this->updated_output($output, $data);
-		$this->output->cache(n);
+		$this->output->cache(5);
 	}
     
     function jwellery1_detail($prod_id=0, $ring_size='6', $ring_metal='14KW', $avsizes=''){
@@ -1792,7 +1795,7 @@ $data['rowsring'] = $rowsring[0];
 		
 		$output = $this->load->view('diamond/jwellery1_detail' , $data , true);
 		$this->output($output, $data);
-		$this->output->cache(n);
+		$this->output->cache(5);
 	}
 	
 	
@@ -2005,7 +2008,7 @@ $data['rowsring'] = $rowsring[0];
 		
 		$output = $this->load->view('diamond/jwellery_women_detail' , $data , true);
 		$this->output($output, $data);
-		$this->output->cache(n);
+		$this->output->cache(5);
 	}
 	
 	
@@ -2218,7 +2221,7 @@ $data['rowsring'] = $rowsring[0];
 		
 		$output = $this->load->view('diamond/jwellery_men_detail' , $data , true);
 		$this->updated_output($output, $data);
-		$this->output->cache(n);
+		$this->output->cache(5);
 	}
 	
 	
@@ -2431,7 +2434,7 @@ $data['rowsring'] = $rowsring[0];
 		
 		$output = $this->load->view('diamond/jwellery_search_pecision_detail' , $data , true);
 		$this->output($output, $data);
-		$this->output->cache(n);
+		$this->output->cache(5);
 	}
 
     

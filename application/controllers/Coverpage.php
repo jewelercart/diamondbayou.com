@@ -13,7 +13,7 @@ class Coverpage extends CI_Controller {
         $output	.= $this->load->view('cover_pages/home_cover', $data, true);
         $output	.= $this->load->view($this->config->item('template') .'footer_demo', $data, true);
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
 
 	function loose_diamonds() {
@@ -23,7 +23,7 @@ class Coverpage extends CI_Controller {
         $output	.= $this->load->view('cover_pages/loose-diamonds', $data, true);
         $output .= $this->load->view('cover_pages/include/footer', $data, true);
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
 
 	function engagement_ring() {
@@ -35,7 +35,7 @@ class Coverpage extends CI_Controller {
         $output .= $this->load->view('cover_pages/include/footer', $data, true);
         
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
     
     function about_us() {
@@ -45,7 +45,7 @@ class Coverpage extends CI_Controller {
         $output .= $this->load->view('cover_pages/include/footer', $data, true);
         
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
 
 	function wedding_rings() {
@@ -57,7 +57,7 @@ class Coverpage extends CI_Controller {
         $output .= $this->load->view('cover_pages/include/footer', $data, true);
 
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
 
 	function fine_jewelry() {
@@ -68,7 +68,7 @@ class Coverpage extends CI_Controller {
         $output .= $this->load->view('cover_pages/fine-jewelry', $data, true);
         $output .= $this->load->view('cover_pages/include/footer', $data, true);
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
 
 	function learn() {
@@ -80,7 +80,7 @@ class Coverpage extends CI_Controller {
         $output .= $this->load->view('cover_pages/learn', $data, true);
         $output .= $this->load->view('cover_pages/include/footer', $data, true);
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
 
 	function faq() {
@@ -92,7 +92,7 @@ class Coverpage extends CI_Controller {
         $output .= $this->load->view('cover_pages/include/footer', $data, true);
 
         $this->output->set_output($output);
-		$this->output->cache(n);
+		$this->output->cache(5);
     }
 
 }

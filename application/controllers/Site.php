@@ -540,13 +540,9 @@ class Site extends CI_Controller {
 			echo 'invalid';
 			return;
 		}
-		$old = $this->session->userdata($sessionvar);
-		if((string)$old === (string)$sessionvalue_raw) {
-			$this->output->set_status_header(204);
-			return;
-		}
+		// Always save and confirm - removing 204 short-circuit that showed blank response
 		$this->session->set_userdata($sessionvar, $sessionvalue_raw);
-		$this->output->set_status_header(204);
+		echo '1';
 	}
 
 	function clearsessions(){
@@ -1156,7 +1152,7 @@ class Site extends CI_Controller {
 			$data['addtoring_link'] = htmlspecialchars(config_item('base_url').'diamonds/search/true/'.$set_diamond_shape.'/tothreestone/true/'.$id);
 			$this->session->set_userdata('build_3stone', 'unique');
 		} else {
-			$data['addtoring_link'] = htmlspecialchars(config_item('base_url').'engagement/complete_youring/'.$dm_id.'/'.$id.'/addtoring/');
+			$data['addtoring_link'] = htmlspecialchars(config_item('base_url').'engagement/complete_youring/'.$dm_id.'/'.$id.'/addtoring/'.$catid);
 		}
 		$data['catgory_id'] = $catid;
 		$data['buynow_link']    = htmlspecialchars(config_item('base_url').'jewelleries/addtoshoppingcart/');

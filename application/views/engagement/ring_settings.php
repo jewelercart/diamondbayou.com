@@ -193,7 +193,9 @@ $(document).ready(function() {
         <div class="rightbox_head">&nbsp;</div>
         <div class="workbench_block">
             <div class="rightbox_head">Workbench</div>
-            <?php echo $work_bench; ?>
+            <div id="right_workbench">
+                <?php echo $work_bench; ?>
+            </div>
         </div>
         <div style="float:left; padding-left:18px; display:none; font-size:" class="left_select_ring_menu">
 				<?php if(isset($details) && !empty($details)){?>
@@ -475,16 +477,16 @@ $(document).ready(function() {
 					<div style="color:#FFFFFF" class="">
 						Select Shape <select name="shape" id="ringshape" onchange="getringresults()">
 							<option value="all" selected>All Shapes</option>
-						    <option value="Round">Round</option>
-						    <option value="Princess">Princess</option>
-						    <option value="Radiant">Radiant</option>
-						    <option value="Emerald">Emerald</option>
-						    <option value="Ascher">Ascher</option>
-						    <option value="Oval">Oval</option>
-						    <option value="Marquise">Marquise</option>
-						    <option value="Pear shape">Pear shape</option>
-						    <option value="Heart">Heart</option>
-						    <option value="Cushion">Cushion</option>
+						    <option value="B">Round</option>
+						    <option value="PR">Princess</option>
+						    <option value="R">Radiant</option>
+						    <option value="E">Emerald</option>
+						    <option value="AS">Asscher</option>
+						    <option value="O">Oval</option>
+						    <option value="M">Marquise</option>
+						    <option value="P">Pear shape</option>
+						    <option value="H">Heart</option>
+						    <option value="C">Cushion</option>
 						 </select>
 					</div>
 				</div>

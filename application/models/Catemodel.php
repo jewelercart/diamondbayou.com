@@ -1200,6 +1200,7 @@ class Catemodel extends CI_Model {
 				$resultsview['total'] = 0;
 			}
 			$sqlsring = "SELECT ud.*, ur.*, ud.id ring_id, ur.priceRetail * $priceMargin * 1.7 AS priceRetail".$sqlFromWhere;
+			$sqlsring .= " GROUP BY ur.productId";
 			if($sort == 'Random'){
 				$sqlsring .= " ORDER BY RAND() LIMIT $limit";
 			}else{

@@ -506,7 +506,7 @@ $ringtitle =  str_replace('KP', 'KT', $ringtitle);
 						<input type="hidden" name="center_stone_id" id="center_stone_id" />
 						<input type="hidden" name="txt_qty" value="1" />
 						<div class="form-group mb5 ir309-choose-setting">
-							<a class="btn btn-lg btn-block btn-success add_cyoring add_button" href="#javascript" rel="nofollow" onclick="addcartsubmit('<?php echo $buynow_link; ?>')" id="addtoshopping">CHOOSE THIS SETTING</a>
+							<a class="btn btn-lg btn-block btn-success add_cyoring add_button" href="#javascript" rel="nofollow" onclick="addcartsubmit('<?php echo $addtoring_link; ?>')" id="addtoshopping">CHOOSE THIS SETTING</a>
 						</div>
 					</form>
 					<ul class="ir218-social-contact ir309-social-contact text-33 clearfix" data-acsb-menu="ul" role="navigation" aria-label="Page Menu">
