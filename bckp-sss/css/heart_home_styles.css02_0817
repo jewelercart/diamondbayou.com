@@ -1,0 +1,26 @@
+.set_contact_no{font-weight: bold; color: #282828;}
+.set_contact_no span{color: #D52241;}
+.header_bottom_line{border-bottom: 1px solid #9D9D9D; margin-bottom: 10px;}
+.usd_eng_flag:before {content: url('../../img/heart_home_imgs/english_usd_flag.jpg'); float: left; width: 32px; height: 16px; padding-right: 10px;}
+.espanol_flag:before {content: url('../../img/heart_home_imgs/espanol_flag.jpg'); float: left; width: 32px; height: 16px; padding-right: 10px;}
+.set_top_header{padding: 8px 0px;}
+.top_header_list{text-align: right; font-size: 13px;}
+.top_header_list a{display: inline-block;}
+.top_header_list a:hover{color: #D52241;}
+.top_header_list li{display: inline-block; padding: 0px 10px; border-right: 1px solid #B2B2B2; height: 15px;}
+.top_header_list li:last-child, .set_right_headinfo li:last-child{border-right: 0px; padding-right: 0px;}
+
+.set_right_headinfo{}
+.set_right_headinfo li{display: inline-block; border-right: 1px solid #B2B2B2; height: 20px; padding: 0px 18px;}
+.set_header_logo{padding: 15px 0px 0px 0px;}
+.search_input_field{border: 1px solid #CDCED3; border-radius: 28px; padding: 5px 20px 7px 10px; width: 100px; margin-right: -17px;}
+.shopping_count{background: #B0393C; color: #fff; border-radius: 20px; vertical-align: middle; text-align: center; display: inline-block; min-width: 24px; font-size: 12px; padding: 5px;}
+.jewelry_block{text-align: center;}
+.jewelry_block h3{margin: 0px; padding: 20px 0px 18px 0px; background: #FFF6F6; text-transform: uppercase; color: #414142; border-right: 1px solid #DADDE3; font-weight: normal; font-size: 18px; text-align: center; margin-bottom: 15px;}
+.jew_link_btn{display: block; background: #920D1E; color: #fff; text-transform: uppercase; width: 250px; padding: 16px 0px; font-size: 17px; border-radius: 20px; margin: 0px auto;}
+.jew_link_btn:hover{color: #fff;}
+.jew_link_list{width: 300px; margin: 0px auto; padding: 15px 0px;}
+.jew_link_list li{display: block; text-align: right; border-bottom: 1px solid #F08F9F; padding: 12px 0px;}
+.jew_link_list li a{display: block;}
+.jew_link_list li a:after{content: url('../../img/heart_home_imgs/link_list_icon_arrow.jpg'); width: 35px; height: 16px; float: right; margin: -8px 0px 0px 8px;}
+.jewelry_block img{ max-width: 335px; max-height: 180px; width: 100%; height: 100%; margin: 0px 0px 20px 0px;}

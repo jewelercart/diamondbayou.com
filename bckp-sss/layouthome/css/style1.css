@@ -1,0 +1,206 @@
+
+/* Main CSS Start */
+body {
+font-size: 12px;
+font-family: Arial, Helvetica, sans-serif;
+color: #666;
+padding: 0px 0;
+}
+
+.rolex {
+	width:70px;
+	border:0px;
+	margin:0 auto;
+	opasity:10;
+	background:url(../images/watches/rolexdesign.jpg) no-repeat;
+	height:70px;
+	text-align:right;
+	vertical-align:baseline;
+	margin-right:10px;
+	border:1px solid #E5E5E5;
+}
+
+
+#wrapper {
+width: 960px;
+margin: 0 auto;
+}
+h1{
+font-size:17px;
+color:#fff;
+}
+h2{
+font-size:15px;
+color:#00507C;
+padding:0 0 7px 0;
+}
+h3{
+font-size:14px;
+color:#26558B;
+padding:0 0 10px 0;
+}
+h4{
+font-size:13px;
+color:#26558B;
+padding:0 0 10px 0;
+}
+h5{
+font-size:12px;
+color:#26558B;
+padding:0 0 10px 0;
+}
+h6{
+font-size:12px;
+color:#8a4355;
+padding:0 0 10px 0;
+} 
+ul{
+float:left;
+padding:0 0 12px 30px;
+}
+ul li{
+}
+ol{
+float:left;
+padding:0 0 10px 37px;
+}
+ol li{
+}
+a{
+color:#3096b8;
+text-decoration:underline;
+}
+a:hover{
+text-decoration:none;
+}
+p{
+padding:0 0 15px 0;
+color:#636363;
+}
+img.centered{
+display: block;
+margin-left: auto;
+margin-right: auto;
+margin-bottom:23px;
+}
+img.alignright{
+padding: 0px;
+margin:0 0 10px 10px;
+display: inline;
+}
+img.alignleft{
+padding: 0px;
+margin:5px 10px 5px 0;
+display: inline;
+}	
+img.aligncenter{
+display: block;
+padding: 0px;
+margin:0 10px 0 10px;
+}
+.alignright{
+float: right;
+}
+.alignleft
+{float: left;
+}
+
+/* Main CSS End */
+
+/* Header CSS Start */
+
+#header{
+height: 130px;
+background: url(../images/back_ground.jpg) repeat-x;
+}
+
+#h_mono{ float:left; }
+#h_right{ float:left; margin-left:175px;margin-top: 15px;}
+.h_search{float:left; margin-left:5px;}
+.h_go{ background:url(../images/head_go_backgd.jpg) repeat-x; width:31px; height:28px; margin-left:5px; float:left; color:#666666; border:none; font-size:19px;}
+.h_font{font-size:16px; font-family:Arial, Helvetica, sans-serif;}
+.h_go div{ margin-left:2px;}
+.goog{ margin-left:143px; margin-top:5px;}
+.goog_chat{ float:left; margin-top:13px;}
+.goog_chat_img{ float:left; margin-left:5px; margin-top:5px;}
+.h_font_call{font-size:25px; font-family:Arial, Helvetica, sans-serif;}
+.h_call{margin-left:40px; margin-top:15px;}
+/* Header CSS End */
+
+/* Menu CSS Start */
+
+#menu {
+height: 50px;
+
+}
+.menu_left{ background-image:url(../images/men_left_btn.jpg); width:17px; height:52px; float:left; }
+.menu_cent{ background:url(../images/men_center_btn.jpg) repeat-x; height:52px; float:left; }
+.menu_cent div{ margin-top:15px;}
+.menu_right{ background-image: url(../images/men_right_btn.jpg); width:17px; height:52px; float:left; }
+.menu_ul{ list-style:none;}
+.menu_ul li{ float:left; margin-left:50px; font-size:20px; font-family: "Times New Roman", Times, serif}
+/*.men_ul_li_left{margin-left:-16px;}
+.men_ul_li_right{margin-right:5px;} */
+
+/* Menu CSS End */
+
+/* Content CSS Start */
+
+#content {
+
+margin-top:10px;
+}
+#col-1 {
+width: 28%;
+/* height: 500px; /* Don't use height, make it flexible */
+float: left;
+
+}
+.nav_top{ background-image:url(../images/nav_top.jpg); width:240px; height:69px;}
+.nav_cent{ background:url(../images/nav_center.jpg) repeat-y; width:275px; height:345px;}
+.nav_botom{ background-image:url(../images/nav_botom.jpg); width:239px; height:14px;}
+.nav_our_service{ margin-left:13px; padding-top:22px;}
+.nav_ul_li{ list-style-image:url(../images/nav_ul_icon.jpg); margin-top:-15px; font-size:15px; font-family:Arial, Helvetica, sans-serif;}
+.nav_ul_li > li{   margin-top:15px; font-size:15px; font-family:Arial, Helvetica, sans-serif;list-style-image:url(../images/nav_ul_icon.jpg);}
+#cont_lower{ margin-left:-8px; margin-top:25px;}
+#cont_lower div{ float:left;}
+.cont_move_btn{margin-top:20px; margin-left: 20px;}
+.cont_loose_img{margin-left: 28px;}
+
+#cont_lower2{ margin-left:-45px; margin-top:10px;}
+#cont_lower2 div{ float:left;margin-left:10px;}
+.cont_lower1{ margin-left:10px; margin-top:10px;}
+
+
+
+
+
+#col-2 {
+width: 70%;
+/* height: 500px; /* Don't use height, make it flexible */
+float: left;
+
+}
+#col-3 {
+width: 20%;
+height: 500px; /* Don't use height, make it flexible */
+float: right;
+background: orange;
+}
+
+/* Content CSS End */
+
+/* Footer CSS Start */
+
+#footer {
+height: 100px;
+background: gray;
+}
+
+/* Footer CSS End */
+#footer {}
+.foot_men{ float:left;margin-top: 0px; }
+.foot_ul{ list-style:none;}
+.foot_ul li{ list-style:none;color:#666666;float:left; margin-left:10px; font-size:12px; font-family: Arial, Helvetica, sans-serif;}
+.foot_ul li a{ list-style:none;color:#666666;float:left;  font-size:12px; font-family: Arial, Helvetica, sans-serif;}
+.foot_rights{margin-left:290px; margin-top:25px;}

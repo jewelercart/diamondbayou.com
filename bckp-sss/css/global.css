@@ -1,0 +1,1188 @@
+.JewelrySearch {
+    clear: both;
+    color: #560000;
+    font-family: "Palatino Linotype","Book Antiqua",Palatino,FreeSerif,serif;
+    margin-top: 10px;
+    position: relative;
+    width: 100%;
+}
+.JewelrySearch p {
+    font-size: 13px;
+}
+.jew-filter {
+    color: #393939;
+    margin: 10px 15px 0;
+}
+.jew-filter h4 {
+    color: #560000;
+    font-size: 14px;
+    left: 0;
+    line-height: 19px;
+    margin-bottom: 5px;
+    position: absolute;
+    top: 0;
+}
+.filter-con {
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 10;
+}
+.filter-con ul {
+    margin-left: 57px;
+}
+.filter-con li {
+    border: 1px solid #B1B0D7;
+    cursor: pointer;
+    float: left;
+    height: 21px;
+    line-height: 21px;
+    margin: 0 10px 0 0;
+    position: relative;
+    width: 150px;
+    z-index: 100;
+}
+.filter-con li.hover {
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+}
+.filter-con li span {
+    background: none repeat scroll 0 0 #E5E5E5;
+    display: block;
+    font-weight: bold;
+    padding-left: 7px;
+}
+.filter-con li span s {
+    background: none repeat scroll 0 0 #393766;
+    height: 21px;
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 21px;
+}
+.filter-con li span b {
+    -moz-transition: -moz-transform 0.2s ease-in 0s;
+    border-color: #FFFFFF transparent transparent;
+    border-style: solid;
+    border-width: 5px;
+    font-size: 0;
+    height: 0;
+    line-height: 0;
+    position: absolute;
+    right: 5px;
+    top: 8px;
+    width: 0;
+}
+.filter-con li.hover span b {
+    -moz-transform: rotate(180deg);
+    -moz-transform-origin: 50% 25%;
+    border-color: #FFFFFF transparent transparent;
+}
+.filter-pager li {
+    display: inline;
+    line-height: 19px;
+    padding: 0 3px;
+}
+.filter-pager li.divider {
+    padding: 0;
+}
+.filter-pager li a {
+    color: #623542;
+    font-weight: bold;
+}
+.filter-pager .count {
+    margin-right: 20px;
+}
+.filter-pager {
+    color: #560000;
+    float: right;
+    margin-top: -25px;
+    position: relative;
+}
+.filter-dd {
+    background: none repeat scroll 0 0 rgba(229, 229, 229, 0.9);
+    border: 1px solid #B1B0D7;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+    display: none;
+    margin-left: -1px;
+    position: absolute;
+    width: 150px;
+    z-index: 100;
+}
+.filter-dd dd {
+    height: 16px;
+    line-height: 16px;
+    padding: 5px 8px;
+}
+.filter-dd dd:hover {
+    background: none repeat scroll 0 0 #FFFFFF;
+}
+.jew-sub {
+    -moz-border-bottom-colors: none;
+    -moz-border-image: none;
+    -moz-border-left-colors: none;
+    -moz-border-right-colors: none;
+    -moz-border-top-colors: none;
+    border-color: -moz-use-text-color #B1B0D7 #B1B0D7;
+    border-right: 1px solid #B1B0D7;
+    border-style: none solid solid;
+    border-width: 0 1px 1px;
+    float: left;
+    position: relative;
+    width: 217px;
+}
+.jew-sub h3 {
+    background: url("../images/jewelry/j1.gif") no-repeat scroll 0 0 #393766;
+    height: 20px;
+    margin: 0 -1px;
+    text-indent: -999em;
+}
+.Jew-pre .jew-sub h3 {
+    background: url("../images/jewelry/j4.gif") no-repeat scroll 0 0 #393766;
+}
+.jew-sub h4 {
+    color: #393766;
+    font-size: 16px;
+    padding: 10px 0 5px;
+    text-align: center;
+}
+.Jew-pre .jew-sub h6 {
+    color: #393766;
+    padding: 10px 0 0 14px;
+}
+.jew-main .inner {
+    background: url("../images/jewelry/bg1.gif") repeat-x scroll 0 0 #FFFFFF;
+    width: 100%;
+}
+.grid-stud-cate ul {
+    margin: 0 -5px;
+    overflow: hidden;
+    position: relative;
+    width: 200px;
+}
+.grid-stud-cate ul li {
+    display: inline;
+    float: left;
+    height: 63px;
+    margin: 4px 0;
+    width: 64px;
+}
+.grid-stud-cate ul li a {
+    background: url("../images/stud/stud-sprites.jpg") no-repeat scroll 0 0 transparent;
+    display: block;
+    height: 63px;
+    text-indent: -999em;
+    width: 64px;
+}
+.grid-stud-cate ul li.prong3 a {
+    background-position: 0 -73px;
+}
+.grid-stud-cate ul li.prong3 a.active {
+    background-position: 0 0;
+}
+.grid-stud-cate ul li.prong4 a {
+    background-position: 0 -219px;
+}
+.grid-stud-cate ul li.prong4 a.active {
+    background-position: 0 -146px;
+}
+.grid-stud-cate ul li.bezel a {
+    background-position: 0 -365px;
+}
+.grid-stud-cate ul li.bezel a.active {
+    background-position: 0 -292px;
+}
+.jew-sub .gridlabel, .jew-sub .grid label {
+    font-size: 10px;
+    font-weight: bold;
+    position: absolute;
+    right: 3px;
+    top: 0;
+    white-space: nowrap;
+    width: 37px;
+}
+.jew-sub .grid label b {
+    font-size: 9px;
+}
+.jew-sub .grid input {
+    vertical-align: middle;
+}
+.resetL10 {
+    color: #5E3333 !important;
+    font-size: 10px;
+    font-weight: bold;
+    position: absolute;
+    right: 3px;
+    text-decoration: underline !important;
+    top: 1px;
+}
+.grid-ring-size h5 {
+    background-position: 0 -65px;
+}
+.gdd {
+    margin: 10px 0 10px 30px;
+    position: relative;
+    z-index: 19;
+}
+.gdd .c {
+    border: 1px solid #5E3333;
+    color: #5E3333;
+    float: left;
+    height: 15px;
+    padding: 0 2px;
+    width: 96px;
+}
+.gdd .a {
+    background: url("../images/diamondsearch/a2.gif") no-repeat scroll 0 0 transparent;
+    border: 1px solid #5E3333;
+    cursor: pointer;
+    float: left;
+    height: 15px;
+    margin-right: 5px;
+    overflow: hidden;
+    text-indent: -999em;
+    width: 15px;
+}
+.gdd dl {
+    -moz-border-bottom-colors: none;
+    -moz-border-image: none;
+    -moz-border-left-colors: none;
+    -moz-border-right-colors: none;
+    -moz-border-top-colors: none;
+    background: none repeat scroll 0 0 #FFFFFF;
+    border-color: -moz-use-text-color #5E3333 #5E3333;
+    border-right: 1px solid #5E3333;
+    border-style: none solid solid;
+    border-width: 0 1px 1px;
+    display: none;
+    left: 0;
+    position: absolute;
+    top: 17px;
+    width: 117px;
+    z-index: 999;
+}
+.gdd dl a {
+    color: #5E3333;
+    display: block;
+    height: 15px;
+    padding: 2px 3px;
+}
+.gdd dl a:hover {
+    background: none repeat scroll 0 0 #E9EAEE;
+    text-decoration: underline;
+}
+.jew-sub-bottom {
+    background: none repeat scroll 0 0 #393766;
+    bottom: 0;
+    height: 24px;
+    left: 0;
+    margin: 0 -1px;
+    position: absolute;
+    width: 219px;
+}
+.jew-sub-bottom a {
+    position: absolute;
+    right: 10px;
+    top: 3px;
+}
+.jew-main {
+    -moz-border-bottom-colors: none;
+    -moz-border-image: none;
+    -moz-border-left-colors: none;
+    -moz-border-right-colors: none;
+    -moz-border-top-colors: none;
+    border-color: -moz-use-text-color #B1B0D7 #B1B0D7;
+    border-right: 1px solid #B1B0D7;
+    border-style: none solid solid;
+    border-width: 0 1px 1px;
+}
+.jew-main h3 {
+    background: url("../images/jewelry/j1.gif") no-repeat scroll 0 -20px #393766;
+    height: 20px;
+    margin: 0 -1px;
+    text-indent: -999em;
+}
+.jew-main .jew-desc {
+    background: url("../images/jewelry/t18.jpg") no-repeat scroll 100% 100% transparent;
+    border-bottom: 1px solid #9291AB;
+    margin-left: 15px;
+    padding: 8px 0 10px;
+}
+.Jew-pre .jew-main .jew-desc {
+    background: url("../images/jewelry/t23.jpg") no-repeat scroll 100% 0 transparent;
+    border-bottom: 0 none;
+    margin-left: 0;
+    padding: 2px 0 5px 15px;
+}
+.Jew-pre .jew-main .jew-sear {
+    color: #5E3333;
+    font-weight: bold;
+    margin: 10px 0 0 10px;
+}
+.jew-main .jew-desc p {
+    color: #C2B7C1;
+    font-weight: bold;
+}
+.Jew-pre .jew-main .jew-desc dl {
+    background: url("../images/jewelry/t22.jpg") no-repeat scroll 0 0 transparent;
+    color: #393766;
+    font-weight: bold;
+    padding: 15px 0 5px 120px;
+}
+.Jew-pre .jew-main .jew-desc dd span {
+    padding-right: 10px;
+}
+.Jew-pre .jew-change {
+    float: right;
+    margin: -15px 10px 0 0;
+}
+.jew-main .jew-desc h5 span {
+    color: #5E3333;
+}
+.jew-main .jew-img {
+    overflow: hidden;
+    padding: 0 5px 5px;
+    position: relative;
+}
+.Jew-pre .jew-main .jew-img {
+    padding: 8px 5px;
+}
+.jew-main .jew-img ul {
+    border: 1px solid #FFFFFF;
+    display: inline;
+    float: left;
+    margin: 3px 7px 3px 18px;
+    overflow: hidden;
+    position: relative;
+    width: 280px;
+}
+.jew-main .jew-img ul:hover {
+    border: 1px solid #EBEAF1;
+    box-shadow: 0 0 5px #E5E5E5;
+}
+.jew-main .jew-img ul li a {
+    color: #623542;
+    text-decoration: none;
+}
+.jew-main .jew-img ul li.img {
+    background: url("../images/jewelry/ajax-loader.gif") no-repeat scroll 50% 42% transparent;
+    text-align: center;
+}
+.jew-main .jew-img ul li.j-price {
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: -25px;
+    text-align: center;
+}
+.jew-img li.info {
+    bottom: 52px;
+    left: 0;
+    padding: 0 10px;
+    position: absolute;
+    text-align: center;
+    width: 260px;
+}
+.jew-img li.info-pend {
+    bottom: auto;
+    top: 10px;
+}
+.jew-main .jew-img ul li.action {
+    background: none repeat scroll 0 0 #F4F4FA;
+    border: 1px solid #ECEBF1;
+    height: 20px;
+    margin-top: 5px;
+    position: relative;
+}
+.jew-main .jew-img ul li.action .view img {
+    left: 8px;
+    position: absolute;
+    top: 4px;
+}
+.jew-main .jew-img ul li.action label {
+    color: #8D414E;
+    font-size: 10px;
+    font-weight: bold;
+    position: absolute;
+    right: 5px;
+    top: 3px;
+}
+.jew-main .jew-img ul li.action input {
+    vertical-align: top;
+}
+.jew-main .jew-main-bottom {
+    background: none repeat scroll 0 0 #393766;
+    height: 24px;
+    margin: 0 -1px;
+    position: relative;
+}
+.jew-main .jew-main-bottom p {
+    color: #FFFFFF;
+    font-weight: bold;
+    padding-top: 4px;
+    text-align: center;
+    text-transform: uppercase;
+}
+.jew-main .jew-main-bottom a.jew-compare {
+    left: 10px;
+    position: absolute;
+    top: 3px;
+}
+.ii {
+    cursor: pointer;
+    height: 10px;
+    left: 2px;
+    position: absolute;
+    top: 1px;
+    width: 10px;
+}
+.jew-pagination {
+    background: none repeat scroll 0 0 #5E3333;
+    border: 1px solid #AEADBB;
+    position: absolute;
+    right: 10px;
+    top: 5px;
+}
+.jew-pagination a {
+    color: #FFFFFF;
+    float: left;
+    font-size: 10px;
+    font-weight: bold;
+    height: 11px;
+    line-height: 11px;
+    padding: 0 5px;
+}
+.jew-showall {
+    position: absolute;
+    right: 140px;
+    top: 2px;
+}
+.ringBuilderStep {
+    color: #393766;
+    font-family: "Palatino Linotype","Book Antiqua",Palatino;
+    margin: 15px 0;
+}
+.ringBuilderStep dt a {
+    color: #393766;
+    text-decoration: none;
+}
+.ringBuilderStep dd a {
+    color: #C1C1C1;
+}
+.ringBuilderStep dd a:hover, .ringBuilderStep dd.cur a {
+    color: #FFFFFF;
+    text-decoration: none;
+}
+.ringBuilderStep dt {
+    background: url("../images/jewelry/arrow20101009.gif") no-repeat scroll 100% 50% transparent;
+    float: left;
+    font-size: 14px;
+    font-weight: bold;
+    height: 34px;
+    line-height: 14px;
+    margin-right: 10px;
+    padding: 1px 20px 0 0;
+}
+.ringBuilderStep dd {
+    background: none repeat scroll 0 0 #343263;
+    color: #C1C1C1;
+    float: left;
+    font-size: 13px;
+    font-weight: bold;
+    height: 32px;
+    line-height: 14px;
+    margin-right: 11px;
+    padding: 3px 15px 0 0;
+    width: 110px;
+}
+.ringBuilderStep dd.cur, .ringBuilderStep dd:hover {
+    color: #FFFFFF;
+}
+.ringBuilderStep dt.resetall {
+    background: url("../images/jewelry/arrow20101212.png") no-repeat scroll 0 50% transparent;
+    color: #560000;
+    cursor: pointer;
+    line-height: 32px;
+    padding: 1px 10px 0 20px;
+}
+.ringBuilderStep dd span {
+    background: none repeat scroll 0 0 #474471;
+    float: left;
+    font-size: 14px;
+    height: 34px;
+    margin: -3px 5px 0 0;
+    padding-top: 1px;
+    text-align: center;
+    width: 18px;
+}
+.ringBuilderStep dd.cur span {
+    background: none repeat scroll 0 0 #7C0000;
+}
+.JewelryCompareER {
+    background: url("../images/jewelry/JCERbg.png") no-repeat scroll 0 0 transparent;
+    color: #623542;
+    display: none;
+    font-family: "Palatino Linotype","Book Antiqua",Palatino,FreeSerif,serif;
+    font-weight: bold;
+    height: 564px;
+    left: 50%;
+    margin-left: -435px;
+    position: absolute;
+    top: 200px;
+    width: 877px;
+    z-index: 99;
+}
+.JewelryCompareER h4 {
+    text-indent: -999em;
+}
+.JCER h5 {
+    background: url("../images/jewelry/JCERh5.gif") no-repeat scroll 0 0 transparent;
+    text-indent: -999em;
+}
+.JCER h6 {
+    background: url("../images/jewelry/JCERsearching.gif") no-repeat scroll 0 0 transparent;
+    float: left;
+    height: 24px;
+    margin-bottom: 10px;
+    margin-left: -1px;
+    text-indent: -999em;
+    width: 131px;
+}
+.JCER .ring-details {
+    background: none repeat scroll 0 0 #D3D2DC;
+    float: left;
+    font-weight: bold;
+    padding: 4px 0 4px 10px;
+    white-space: nowrap;
+    width: 650px;
+}
+.JCER .ring-details h5 {
+    background: none repeat scroll 0 0 transparent;
+    text-indent: 0;
+}
+.JCER .ring-details span {
+    padding: 0 5px;
+    text-transform: uppercase;
+}
+.JewelryCompareER .inner {
+    margin: 20px 0 0 20px;
+    position: relative;
+}
+.JCERal {
+    background: url("../images/jewelry/JCERarrow.png") no-repeat scroll 0 0 transparent;
+    height: 19px;
+    left: 110px;
+    position: absolute;
+    text-indent: -999em;
+    top: 100px;
+    width: 12px;
+}
+.JCERar {
+    background: url("../images/jewelry/JCERarrow.png") no-repeat scroll 0 -57px transparent;
+    height: 19px;
+    position: absolute;
+    right: 50px;
+    text-indent: -999em;
+    top: 100px;
+    width: 12px;
+}
+.JCERal:hover {
+    background-position: 0 0;
+}
+.JCERar:hover {
+    background-position: 0 -19px;
+}
+.JCER .JCERdata {
+    background: url("../images/jewelry/JCERdata.jpg") no-repeat scroll 0 0 transparent;
+    clear: both;
+    overflow: hidden;
+    width: 830px;
+}
+.JCERdata ul {
+    float: left;
+}
+.JCERdata ul.last li {
+    width: 152px !important;
+}
+.JCERdata ul li.blank span {
+    height: 15px;
+}
+.JCERdata ul li.nobg span {
+    background: none repeat scroll 0 0 transparent !important;
+}
+.JCERdata ul li.view-btn span {
+    padding: 22px 0 0 !important;
+    position: relative;
+}
+.JCERdata ul li.view-btn span a {
+    display: block;
+    height: 18px;
+}
+.JCERdata ul li.select-btn span a {
+    display: block;
+    height: 15px;
+}
+.JCERdata ul li.topbb {
+    border-bottom: 1px solid #4C4A75;
+}
+.JCERdata ul.Jtitle {
+    padding-top: 128px;
+    text-align: right;
+    width: 128px;
+}
+.JCERdata ul.Jtitle li {
+    display: inline;
+    float: left;
+    margin-left: 3px;
+    width: 125px;
+}
+.JCERdata ul.Jtitle li span {
+    background: url("../images/jewelry/JCERcircle.png") no-repeat scroll 8px 50% transparent;
+    display: block;
+    font-weight: bold;
+    padding: 4px 13px 4px 0;
+    width: 112px;
+}
+.JCERdata ul.Jdata {
+    background: url("../images/jewelry/JCERviewbg2.gif") no-repeat scroll 0 150px transparent;
+    width: 170px;
+}
+.JCERdata ul.Jdata li {
+    float: left;
+    width: 170px;
+}
+.JCERdata ul.Jdata li.img {
+    margin-top: 6px;
+}
+.JCERdata ul.Jdata li.img span {
+    background: none repeat scroll 0 0 #FFFFFF;
+    border-top: 1px solid #730000;
+    padding-bottom: 7px;
+    padding-top: 0;
+    position: relative;
+}
+.JCERdata ul.Jdata li.img img {
+    border-bottom: 1px solid #4C4A75;
+    padding: 2px 5px;
+}
+.JCERdata ul.Jdata a.JCERclose {
+    color: #730000;
+    font-size: 10px;
+    height: 15px;
+    position: absolute;
+    right: 1px;
+    top: 1px;
+    width: 15px;
+}
+.JCERdata ul.Jdata li.view-btn a.JCERclose {
+    color: #FFFFFF;
+    right: 1px;
+    top: 25px;
+}
+.JCERdata ul.Jdata li span {
+    border-left: 1px solid #730000;
+    border-right: 1px solid #730000;
+    display: block;
+    font-weight: bold;
+    padding: 4px 0;
+    text-align: center;
+    width: 150px;
+}
+.JCERdata ul li.odd {
+    background: url("../images/jewelry/JCERstrips.png") repeat scroll 0 0 transparent;
+}
+.JCERnote {
+    color: #8584A1;
+    font-weight: bold;
+    margin-left: 130px;
+}
+.JCER .pagnation {
+    color: #393766;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: -5px;
+    text-align: center;
+}
+.JCER .pagnation span {
+    padding: 0 15px;
+}
+.JewelryComb {
+    display: none;
+}
+.JewelryComb .JC-title {
+    left: 10px;
+    margin-bottom: 0;
+    position: absolute;
+    top: -20px;
+}
+.JewelryComb .pri {
+    overflow: visible !important;
+    position: relative;
+}
+.JewelryComb .allbtn {
+    right: 40px !important;
+}
+.JewelryComb .Dpar-wrap {
+    background: url("../images/diamondsearch/dd/big-l.gif") no-repeat scroll -1px -1px #D5D6E0;
+    position: relative;
+}
+.JewelryComb .Dpar {
+    background: url("../images/diamondsearch/dd/big-r.gif") no-repeat scroll 100% -1px transparent;
+    margin-bottom: 0 !important;
+    padding: 10px;
+    width: 180px;
+}
+.JewelryComb .Dpar li {
+    color: #3C0000;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 17px;
+    margin-bottom: 0 !important;
+}
+.JewelryComb .Dpar li span {
+    color: #393766;
+    padding-left: 8px;
+}
+.JewelryComb .JC-price-wrap {
+    background: url("../images/diamondsearch/dd/big-l-2.gif") no-repeat scroll -1px -1px #D5D6E0;
+    position: relative;
+}
+.JewelryComb .JC-price {
+    background: url("../images/diamondsearch/dd/big-r-2.gif") no-repeat scroll 100% -1px transparent;
+    margin-bottom: 0 !important;
+    padding: 5px 10px;
+    width: 180px;
+}
+.JewelryComb .JC-priceh5 {
+    margin: 10px 0 7px 10px !important;
+}
+.JewelryComb .JC-price li {
+    clear: both;
+    color: #3C0000;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 17px;
+    margin-bottom: 2px !important;
+    overflow: hidden;
+    width: 180px;
+}
+.JewelryComb .JC-price li span {
+    color: #393766;
+    float: left;
+    padding-right: 5px;
+    text-align: right;
+    width: 100px;
+}
+.GiftCard {
+    background: url("../images/jewelry/expand-view-bg.png") no-repeat scroll 0 0 transparent;
+    color: #2A284B;
+    display: none;
+    font-family: "Palatino Linotype","Book Antiqua",Palatino,FreeSerif,serif;
+    height: 558px;
+    left: 50%;
+    margin-left: -449px;
+    position: absolute;
+    top: 200px;
+    width: 906px;
+    z-index: 100;
+}
+a.XX {
+    background: url("../images/jewelry/comp_close.gif") no-repeat scroll -64px 0 transparent;
+    height: 19px;
+    position: absolute;
+    right: 27px;
+    text-indent: -999em;
+    top: 3px;
+    width: 64px;
+    z-index: 101;
+}
+a.XX:hover {
+    background: url("../images/jewelry/comp_close.gif") no-repeat scroll 0 0 transparent;
+}
+.GiftCard .JEVimg {
+    margin: 0 auto;
+    padding-top: 33px;
+    width: 670px;
+}
+.GiftCard .JEVtitle {
+    left: 1.5em;
+    top: 3.5em;
+}
+.GiftCard .JEVlogo {
+    right: 5em;
+    top: 3.5em;
+}
+.GiftCard .JEVtab li.tab1 {
+    left: 113px;
+    top: 145px;
+}
+.GiftCard .JEVtab li.tab2 {
+    left: 113px;
+    top: 213px;
+}
+.GiftCard .JEVtab li.tab3 {
+    left: 113px;
+    top: 291px;
+}
+.GiftCard .JEVtab li.tab4 {
+    right: 140px;
+    top: 145px;
+}
+.GiftCard .JEVtab li.tab5 {
+    right: 140px;
+    top: 213px;
+}
+.GiftCard .JEVtab li.tab6 {
+    right: 140px;
+    top: 291px;
+}
+.GiftCard .JEVengagering {
+    margin: 20px 0 0 315px;
+    text-align: center;
+    width: 250px;
+}
+.GiftCard .JEVengagering h6 {
+    color: #3C0000;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+}
+.GiftCard .JEVengagering p {
+    font-size: 10px;
+    font-weight: bold;
+}
+.GiftCard a.JEVreturnto {
+    background: url("../images/jewelry/expanded-arrow3.gif") no-repeat scroll 0 50% transparent;
+    bottom: 3em;
+    color: #393766;
+    font-family: "Palatino Linotype";
+    font-size: 11px;
+    font-weight: bold;
+    left: 1.5em;
+    padding-left: 15px;
+    width: 100px;
+}
+.giftcardSurvey {
+    background: url("../images/home/giftcard.png") no-repeat scroll 0 0 transparent;
+}
+.giftcardSurveyForm {
+    margin-top: 20px;
+}
+.giftcardSurveyForm h1 {
+    display: none;
+}
+.giftcardSurveyForm td {
+    padding: 0.3em 0.1em;
+}
+.giftcardSurveyForm td input[type="text"], .giftcardSurveyForm td textarea {
+    border: 1px solid #4E0101;
+    padding: 0.3em 0.1em;
+}
+.giftcardSurveyForm td input.smallSubmit {
+    background: none repeat scroll 0 0 #3C0000;
+    border: 0 none;
+    color: #FDFDFD;
+    cursor: pointer;
+    font: bold 11px/15px "Palatino Linotype","Book Antiqua",Palatino,FreeSerif,serif;
+    padding: 0 4px;
+    text-transform: uppercase;
+}
+
+
+article, aside, details, figcaption, figure, footer, header, hgroup, nav, section {
+    display: block;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-size: 100%;
+}
+
+ button, input, select, textarea {
+    color: #222222;
+    font-family: Arial,'Liberation Sans',FreeSans,sans-serif;
+}
+a {
+    color: #4A4A7A;
+    text-decoration: none;
+}
+a:hover, a:active {
+    color: #393766;
+    outline: 0 none;
+    text-decoration: underline;
+}
+abbr[title] {
+    border-bottom: 1px dotted;
+}
+b, strong {
+    font-weight: bold;
+}
+blockquote {
+    margin: 1em 10px;
+}
+dfn {
+    font-style: italic;
+}
+hr {
+    -moz-border-bottom-colors: none;
+    -moz-border-image: none;
+    -moz-border-left-colors: none;
+    -moz-border-right-colors: none;
+    -moz-border-top-colors: none;
+    border-color: #CCCCCC -moz-use-text-color -moz-use-text-color;
+    border-right: 0 none;
+    border-style: solid none none;
+    border-width: 1px 0 0;
+    display: block;
+    height: 1px;
+    margin: 1em 0;
+    padding: 0;
+}
+hr.nb {
+    border-top: 0 none;
+    margin: 5px 0;
+}
+ins {
+    background: none repeat scroll 0 0 #FFFF99;
+    color: #000000;
+    text-decoration: none;
+}
+mark {
+    background: none repeat scroll 0 0 #FFFF00;
+    color: #000000;
+    font-style: italic;
+    font-weight: bold;
+}
+pre, code, kbd, samp {
+    font-family: monospace,monospace;
+    font-size: 1em;
+}
+pre {
+    white-space: pre-wrap;
+}
+q {
+    quotes: none;
+}
+q:before, q:after {
+    content: none;
+}
+small {
+    font-size: 85%;
+}
+sub, sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+}
+sup {
+    top: -0.5em;
+}
+sub {
+    bottom: -0.25em;
+}
+address {
+    margin: 0 0 1em 1em;
+}
+.center {
+    text-align: center;
+}
+.gr {
+    color: #4A7801 !important;
+}
+.bro {
+    color: #882101 !important;
+}
+ul, ol {
+    list-style: none outside none;
+}
+img {
+    border: 0 none;
+    vertical-align: middle;
+}
+img.fl {
+    float: left;
+    margin: 0 10px 10px 0;
+}
+img.fr {
+    float: right;
+    margin: 0 0 10px 10px;
+}
+figure {
+    margin: 0;
+}
+form {
+    margin: 0;
+}
+fieldset {
+    border: 0 none;
+    margin: 0;
+    padding: 0;
+}
+legend {
+    border: 0 none;
+    padding: 0;
+}
+label {
+    cursor: pointer;
+}
+button, input, select, textarea {
+    font-size: 100%;
+    margin: 0;
+    vertical-align: baseline;
+}
+button, input {
+    line-height: normal;
+}
+input[type="text"] {
+    border: 1px solid #BCBCBE;
+}
+button, input[type="button"], input[type="reset"], input[type="submit"] {
+    cursor: pointer;
+}
+textarea {
+    overflow: auto;
+    vertical-align: top;
+}
+table {
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+.ir {
+    background-repeat: no-repeat;
+    display: block;
+    overflow: hidden;
+    text-align: left;
+    text-indent: -999em;
+}
+.ir br {
+    display: none;
+}
+.hidden {
+    display: none;
+    visibility: hidden;
+}
+.br12 {
+    border-radius: 12px 12px 12px 12px;
+}
+.invisible {
+    visibility: hidden;
+}
+.clear {
+    clear: both;
+    font-size: 0;
+    line-height: 0;
+}
+.clearfix:before, .clearfix:after {
+    content: "";
+    display: table;
+}
+.clearfix:after {
+    clear: both;
+}
+.clearfix {
+}
+.ajaxSucBgDiv {
+    background-color: #DEDEE6;
+    border: 1px solid #393766;
+    color: #393766;
+    display: none;
+    font-family: "Palatino Linotype","Book Antiqua",Palatino,FreeSerif,seri;
+    font-size: 10px;
+    height: 100px;
+    left: 350px;
+    position: absolute;
+    top: 300px;
+    width: 400px;
+}
+.ajaxSucSpan {
+    background: none repeat scroll 0 0 #393766;
+    height: 20px;
+}
+.ajaxSucContent {
+    background-color: #DEDEE6;
+    margin: 1px 7px;
+}
+.ajaxSucMsgText {
+    table-layout: fixed;
+    text-align: start;
+    vertical-align: baseline;
+    word-wrap: break-word;
+}
+.ajaxSucBgDiv .ajaxSucSpan a.close {
+    background: url("../images/close-png.png") no-repeat scroll 0 0 transparent;
+    height: 15px;
+    position: absolute;
+    right: 2px;
+    text-indent: -999em;
+    top: 2px;
+    width: 51px;
+}
+.ajaxSucBgDiv .ajaxSucSpan a.close:hover {
+    background-position: -52px 0;
+}
+.poptest {
+    color: #585465;
+    font-family: Verdana;
+    width: 288px;
+    z-index: 10000;
+}
+.poptest2 {
+    display: none;
+    margin: 12px 0 0 70px;
+    position: absolute;
+}
+.poptest3 {
+    display: none;
+    left: 95px;
+    position: absolute;
+    top: -40px;
+}
+.poptest h5 {
+    background: url("../images/popup-top.gif") no-repeat scroll 0 0 transparent;
+    height: 21px;
+    text-indent: -999em;
+}
+.poptest .poptest-inner {
+    background: url("../images/popup-bg.png") no-repeat scroll 0 100% transparent;
+    height: auto !important;
+    min-height: 120px;
+    padding: 0 14px 10px;
+}
+.poptest .poptest-inner p {
+    color: #4A4A7A;
+    font-weight: normal;
+    line-height: 1.6em;
+    padding: 5px 0;
+}
+.poptest .poptest-inner p span {
+    color: #3A0000;
+    font-family: "Palatino Linotype","Book Antiqua",Palatino,FreeSerif,serif;
+    font-size: 14px;
+    font-weight: bold;
+    text-transform: capitalize;
+}
+.poptest span.poparrow {
+    background: url("../images/popup-arrow.png") no-repeat scroll 0 0 transparent;
+    height: 25px;
+    left: -21px;
+    position: absolute;
+    top: 40px;
+    width: 22px;
+    z-index: 200;
+}
+.enlargecon {
+    background: url("../images/bg.png") no-repeat scroll 0 0 transparent;
+    display: none;
+    height: 562px;
+    left: 50px;
+    position: absolute;
+    width: 900px;
+    z-index: 1001;
+}
+.enlargecon img {
+    margin-top: 22px;
+}
+#ivouch .header {
+    margin-top: 0 !important;
+}
+#ivouch .headername {
+    color: #393766 !important;
+}

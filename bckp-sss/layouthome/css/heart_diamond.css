@@ -1,0 +1,287 @@
+body{font: 14px arial; padding: 0px; margin: 0px; line-height: 20px;}
+.main_page_wrapper{width: 1150px; margin: 0px auto;}
+.tophead {
+    background: #282828;
+    color: #fff;
+    text-transform: uppercase;
+    font-size: 12px;
+}
+a, a:hover{text-decoration: none; color: inherit;}
+.tophead a {
+    color: #fff;
+}
+.topmiddle {
+    border-bottom: 1px solid #3D3D3D;
+}
+.topmiddle_link {
+    float: left;
+    width: 90%;
+    text-transform: uppercase;
+    color: #8C8C8C;
+}
+.linksinfo {
+    padding: 14px 0px 0px 0px;
+}
+.head_left{float: left; width: 49.99%; padding: 14px 0px 0px 0px;}
+.head_right{float: right; width: 49.99%;}
+.head_left span, .head_right span{display: inline-block; text-transform: uppercase;}
+.contact_icon:before {content: url('../../img/heart_diamond/contact_ic.jpg'); width: 12px; height: 13px; padding: 0px 20px 0px 20px;}
+.mail_icon:before {content: url('../../img/heart_diamond/email_ic.jpg'); width: 14px; height: 11px; padding: 0px 20px 0px 20px;}
+.head_right input[type=text]{background: #DBDBDB; color: #696969; border: 1px solid #DBDBDB; float: left; padding: 4px 8px 2px 8px;}
+.search_block{float: left; width: 42%; border-right: 1px solid #A6A6A6; padding: 10px 0px 10px 0px; margin-right: 15px;}
+.link_block{float: left; width: 50%; padding: 13px 0px;}
+.head_right span{ padding: 0px 10px;}
+
+.topmiddle_link span {
+    display: inline-block;
+    font-size: 11px;
+    padding: 0px 11px 0px 12px;
+}
+.contacts_section{float: left; width: 650px; border-right: 1px solid #3D3D3D; padding: 15px 0px 12px 0px;}
+.linksinfo span:nth-of-type(2):before {content: url('img/find_store_ic.jpg'); width: 8px; height: 12px; padding-right: 10px;}
+.linksinfo span:nth-of-type(3):before {content: url('img/bag_ic.jpg'); width: 14px; height: 14px; padding-right: 10px;}
+.linksinfo span:nth-of-type(4):before {content: url('img/wishlist_icon.jpg');  width: 14px; height: 12px; padding-right: 10px;}
+.contacts_section span:nth-of-type(2):before {content: url('img/chat_ic.jpg'); width: 15px; height: 13px; padding-right: 10px;}
+.contacts_section span:nth-of-type(3):before {content: url('img/contact_ic.jpg'); width: 15px; height: 12px; padding-right: 10px;}
+.contacts_section input[type=text]{border:0px; padding: 4px 4px; width: 185px; background: transparent;}
+.linksinfo{padding: 14px 0px 0px 0px;}
+.linksinfo span:first-child{padding: 0px 2px 0px 16px;}
+.topmiddle_link span a {
+    color: #8C8C8C;
+}
+.clear{clear: both;}
+ul{margin: 0px; padding: 0px;}
+ul li{list-style-type: none;}
+.main_site_menu{ font-size: 13px;}
+.main_site_menu ul li{ padding: 0px 0px; text-transform: uppercase;}
+.main_site_menu ul li a{color: #282828;}
+.main_site_baner{ text-align: center;}
+.main_site_baner img{width: 100%; max-width: 1150px; max-height: 460px; height: 100%;}
+.content_heading{font-size: 20px; text-transform: uppercase; text-align: center; color:#ED9F2E;}
+.leftrow span{color: #ED9F2E;}
+.leftrow{border-bottom: 1px solid #363636; padding: 15px 0px; margin: 10px 0px;}
+.link_button{display:inline-block; background: #ED9F2E; color: #0A0A0A; padding: 10px 0px; text-align: center; min-width: 170px; text-transform: uppercase; font-size: 15px; margin-left: 14px; font-weight: bold;}
+.testimonial_block{text-align: center;}
+.button_align{width: 100%; margin: 0px auto;}
+.builder_icons a img{margin-left: -7px;}
+.body_content{padding: 10px 0px; width: 95%; margin: 0px auto;}
+.rightrow{padding: 10px 0px;}
+.right_leftcols{float: left; width: 40%;}
+.right_rightcols{float: right; width: 50%;}
+.set_price_label{font-size: 18px; color: #ED9F2E;}
+.blog_title{text-transform: uppercase; font-size: 16px; color: #9B9B9B;}
+img{border: 0px;}
+.other_jewelry_view a img{ width: 346px; margin-left: -5px;}
+.content_list li:before{content: url('img/list_content_icon.jpg'); width: 11px; height: 16px; padding-right: 10px; position: relative; top: 6px;}
+.content_list li{padding-bottom: 10px;}
+.content_list_left{float: left; width: 47.5%; padding: 0px 10px;}
+.content_list_right{float: right; width: 46%; padding: 0px 10px;}
+.diamond_wedding_img a img{ margin-left: -2px;}
+.dwedd_cols{float: left; width:31%; padding-left: 10px;}
+.dwedd_cols .content_heading{font-size: 15px; font-weight: bold;}
+.horizontal_line{border-bottom: 1px solid #3D3D3D !important; border: 0px; padding: 10px 0px;}
+.dblock_left{float:left; width: 47%; padding: 10px 10px;}
+.diamond_block .button_align{width:230px;}
+.diamond_block  .button_align a{ color: #0A0A0A;}
+.diamond_block .link_button{width: 200px;}
+.footer_col_1{float: left; width: 20%; text-transform: uppercase; padding: 11px 0px 0px 0px;}
+.footer_col_1 a{display: inline-block; padding: 0px 5px;}
+.footer_col_2{float: right; text-transform: uppercase; text-align: right;}
+.subscribe_btn{background: #A91D21; color: #fff; border: 0px; cursor: pointer; text-transform: uppercase; padding: 13px 20px; font-weight: bold;
+              margin-left: 10px; font-size: 13px !important;}
+.subscribe_btn:hover, .subscribe_btn:active, .subscribe_btn:focus{color: #fff !important;}
+.subsc_form input[type=email], .subs_email_field{background: transparent; color: #282828; border: 0px; padding: 5px; text-transform: uppercase; border-bottom: 2px solid #484848; width: 280px; margin-right: 10px;}
+.footer_col_2 form{display: inline-block;}
+.footer_col_3 a img{padding: 0px 10px;}
+.footer_cols{float: left; width: 20%;}
+.foter_cols{margin-right: 10px;}
+.footer_list{display: block; padding-bottom: 10px;}
+.footer_list li a{ color: #535353; text-transform: uppercase;}
+.footer_heading{text-transform: uppercase; font-size: 14px; color: #282828; padding-bottom: 10px; font-weight: bold; letter-spacing: 1px;}
+.footer_columns{padding: 20px 20px;}
+.footer_logos{background: #fff; text-align: center; padding: 15px 0px;}
+.footer_logos a img{padding: 0px 10px;}
+
+.main_site_logo{text-align: center; padding: 8px 0px 0px 0px;}
+.content_left{float: left; width: 49.99%;}
+.content_right{float: right; width: 49.99%;}
+.content_left img{width: 100%;}
+.things_collection{background:#FEF8F5; padding: 25px 0px; text-align: center;}
+.things_collection div ul li{padding: 30px 24px; display: inline-block;}
+.celebrate_left{float: left; width: 48.99%; padding-right: 10px;}
+.celebrate_right{float: left; width: 49.99%;}
+.celeberat_block{padding: 10px 0px;}
+.celeberat_block img{width: 100%; max-height: 310px; max-width: 598px; height: 100%;}
+.footer_block{background: #F5F5F5; padding: 20px 20px;  font-size: 13px; line-height: 22px;}
+.footer_left{float: left; width:20%;}
+.footer_right{float: right; width:80%; text-align: right;}
+.footer_right a img{padding: 0px 5px;}
+.footer_setting{padding: 15px 20px;}
+
+/* ring page style */
+.ring_page_heading{border-top: 1px solid #9D9D9D; border-bottom: 1px solid #CECECE; padding: 6px 0px 6px 10px;}
+.leftpage_heading{text-transform: uppercase;}
+.leftpage_heading h1{font-weight: normal; font-size: 23px; padding: 15px 0px 0px 0px; margin: 0px;}
+.rightpage_cols{float: right; width: 40%;}
+.dropdown_cols{float: right; width: 42%; border-right: 1px solid #C9C9C9; margin-left: 10px; padding: 13px 25px; text-align: right;}
+.dropdown_cols select{width: 134px; padding: 5px 5px; text-transform: uppercase; font-size: 12px; font-weight: bold; border: 0px;}
+.rings_type_row{border-bottom: 1px solid #CECECE; padding: 16px 10px 8px 0px;}
+.rings_type_row ul li{display: inline-block; padding: 0px 8px; text-transform: uppercase; line-height: 22px; letter-spacing: 1px;}
+.rings_cols{text-align: center; margin: 15px 0px;}
+.detail_row{text-align: left; padding: 0px 20px 0px 4em;}
+.paginate_row{text-align: center; padding: 15px 0px 8px 0px; border-top: 1px solid #E1E1E1; border-bottom: 1px solid #E1E1E1; max-width: 600px; width: 100%; margin: 0px auto; 
+             margin-top: 15px;}
+.paginate_row ul li{display: inline-block; font-weight: bold;}
+.paginate_row ul li:hover, .paginate_row ul li a:hover{ background: #282828; color: #fff;}
+.paginate_row ul li a, .paginate_row ul li a:hover{display: inline-block; padding: 7px 10px;}
+.paginate_row ul li:hover:first-child, .paginate_row ul li:hover:last-child{background: transparent; padding: 7px 10px;}
+.content_head{font-size: 14px; font-weight: bold; padding: 20px 0px 15px 0px; text-align: left; text-transform: uppercase; color: #282828;}
+.bottom_content{max-width: 850px; width: 100%; margin: 0px auto; line-height: 22px; padding: 0px 15px;}
+
+.half_block_cols{}
+.half_block_cols .rings_cols{width: 45.99% !important;}
+
+/* ring detail page style */
+hr{border-top: 1px solid #B1B1B1 !important; border: 0px; margin: 0px 0px 10px 0px !important;}
+.set_steps_bar{text-align: center; padding: 4px 0px 15px 0px;}
+.set_steps_bar img{width:100%;}
+.detail_left{text-align: center;}
+.detail_center{padding: 0px 30px;}
+.detail_right{}
+.left_cols_head{text-transform: capitalize; font-size: 16px; font-weight: bold; padding-bottom: 10px;}
+.left_cols_head span{font-size:24px; line-height: 28px;}
+.ring_img_block{text-align: center;}
+.detail_bk_row:nth-child(even){background: #FDF2F2;}
+.detail_bk_row:nth-child(odd){ background: #fff;}
+.detail_bk_row{padding: 8px 8px;}
+.detail_left_cols{float: left; width: 49.99%;}
+.detail_right_cols{float: right; width: 49.99%; text-align: right; clear: right;}
+.need_help_left{float: left; width: 66%; border-right: 2px solid #A91D21; padding-right: 10px;}
+.need_help_right{float: right; width: 28%;}
+.help_head{font-weight: bold; text-transform: uppercase; color: #A91D21; padding-bottom: 3px;}
+.need_help_right{color: #A91D21; line-height: 30px;}
+.chat_icon:before{content: url('../../img/heart_diamond/live_chat_icon.jpg'); width: 15px; height: 14px; padding-right: 5px; position: relative; top: 2px;}
+.contact_ic:before{content: url('../../img/heart_diamond/phone_contact_icon.jpg'); width: 13px; height: 14px; padding-right: 5px; position: relative; top: 1px;}
+.email_icon:before{content: url('../../img/heart_diamond/email_icon.jpg'); width: 16px; height: 12px; padding-right: 5px; position: relative; top: 1px;}
+.learn_about { padding: 10px 0px;}
+.prices_label{font-size: 24px; margin-top: 5px;}
+.payment_option {float: right; margin: 10px;}
+.payment_option span{display: inline-block;}
+.set_pmt_bg{background: #FDF2F2; text-align: center; padding: 8px 15px; width: 200px; margin-right: 20px; font-weight: bold;}
+.cut_diamond{font-size: 16px; font-weight: bold; line-height: 20px; margin-bottom: 10px; }
+.button_link{display: block; border: 2px solid #939393; text-align: center; padding: 8px 15px; width: 200px; margin-right: 10px; font-weight: bold; text-transform: uppercase; margin: 0px 0px 15px 30px;}
+.set_buton_bg .button_link{background: #282828; border: 2px solid #282828; color: #fff;}
+.set_link_color{color:#A91D21; text-align: center;}
+.ring_heading{font-size: 24px; text-align: center;}
+.ring_cols{text-align: center;}
+.ring_price_label{color:#A91D21; font-weight: bold;}
+.set_red_color{color:#A91D21;}
+.expert_advice_bg{background: #A91D21; text-align: center; padding: 30px 0px; line-height: 20px; color: #fff;}
+.view_faq{font-style: italic; text-transform: uppercase; font-size: 16px;}
+.jew_consultant{font-size: 26px; line-height: 30px;}
+.expert_advice{text-transform: uppercase; font-size: 12px;}
+.selection_tabs_bk{width: 62%; float: right; margin-right: -5px;}
+.selection_tabs{display: inline-block; text-align: center; width: 353px; background: #ED7478; color: #fff; border-left: 1px solid #fff; border-top: 1px solid #fff; padding: 7px 0px 4px 0px; text-transform: uppercase; margin-right: -4px; height: 34px;}
+.selection_tabs:hover, .sel_active_tabs{background: url('../../img/heart_diamond/selector_bar_bg.jpg') center no-repeat; color: #fff; width: 353px; height: 44px;}
+.detail_bk_right{float: right;}
+.detail_bk_right .rightdetail{width: 100%; }
+.detail_bk_head{font-size: 18px; margin-bottom: 15px;}
+.detail_inner_bk{width: 100%; margin: 0px auto; text-align: center;}
+.clarity_cols{float: left; width: 33%; font-weight: bold;}
+.total_price_label{font-style: italic; color: #282828;}
+.link_style{color: #A91D21; font-size: 12px; line-height: 18px;}
+.detail_inner_bk .button_link{min-width: 270px;}
+
+.center_stone_dm{border: 2px solid #A4A4A4; border-radius: 2px;}
+.center_stone_head{background: #E8E8E8; border-bottom: 2px solid #A4A4A4; padding:10px;}
+.center_stone_left{float: left; width: 60%; font-size: 11px; text-align: left;}
+.center_stone_left span{font-size: 20px;}
+.center_stone_right{float: right; width: 38%; text-align: right;}
+.credentials{text-transform: uppercase; font-size: 12px; font-weight: bold;}
+.set_review_link{text-transform: uppercase; color: #A91D21; margin: 0px 0px 0px 6px; font-size: 12px; display: inline-block; position: relative; top: -2px;}
+.center_stone_content{padding: 10px; text-align: left;}
+.center_stone_content .button_link{margin: 0px; padding: 5px 2px; font-size: 13px;}
+.diamond_result{ width: 660px; height: 352px; overflow-y: scroll; float: right; position: relative; top: -168px; right: 56px; margin-bottom: -11.5em;}
+.diamond_result table{width: 642px; border-collapse: collapse; text-align: left; font-size: 12px;}
+.diamond_result table thead tr{background: #8E8E8E; color: #fff;}
+.diamond_result table thead th{padding: 4px 0px 4px 8px;}
+.diamond_result table tbody tr{background: #E1E1E1; color: #2A2A2A;}
+.diamond_result table tbody tr:first-child td{border-top: 6px solid #fff;}
+.diamond_result table tbody td{padding: 4px 0px 4px 8px; border-bottom: 6px solid #fff;}
+.diamond_result table tbody tr td div:first-child{font-weight: bold;}
+.table_link{color: #A91D21; text-transform: uppercase; font-size: 11px;}
+.ringsThumb{text-align: center;}
+.ringsThumb li{list-style-type: none; display: inline-block; padding:0px 5px !important; float: none !important; width: auto !important; margin: 15px 0px 0px 0px;}
+.rings_cols div a.img_block{min-height: 159px; display: inline-block;}
+.sterncollection .detail_row{text-align: center; font-weight: bold; text-transform: uppercase;}
+.builder_imgs ul li{ display: inline-block; width: 273px; margin-right: -4px;}
+.rings_cols h3{font-size: 14px;}
+/* ring detail page new design */
+h1{margin: 0px; padding: 0px;}
+.ndetail_left{float:left; width: 70%;}
+.ndetail_right{float:right; width: 23%;}
+.text-uppercase{text-transform: uppercase;}
+.detail_page_head h1{text-transform: uppercase; font-size: 30px; line-height: 40px; font-weight: normal;}
+.item_id_style{font-size: 18px;}
+.ndetail_imgbk{ margin: 0px auto; text-align: center;}
+
+.select_boxst{border: 1px solid #E1E1E1; border-radius: 1px; -webkit-border-radius: 1px; -moz-border-radius: 1px; text-transform: uppercase; 
+        width: 248px !important; padding: 10px 13px !important; height: auto;}
+.button_box{border: 2px solid #686868; width: 248px; text-align: center; text-transform: uppercase; margin-bottom: 4px; display: inline-block; padding: 3px 0px;
+font-size: 12px; font-weight: bold; }
+.cart_button_style{background: #D92526; width: 163px; text-align: center; color: #fff; display: inline-block; padding: 16px 0px;
+    text-transform: uppercase; font-size: 15px; font-weight: bold;}
+.cart_button_style:hover{color: #fff;}
+.qty_box{border: 1px solid #E6E6E6; color: #202020; text-align: center; width:30px; height: 50px;}
+.bottom-line{border-bottom: 1px solid #E1E1E1; width: 248px; margin: 0px auto; margin-bottom: 20px;}
+.set_redcolr{color:#D82525; padding: 10px 0px; display: inline-block;}
+.set_redcolr:hover{color:#D82525;}
+.cart_row{padding: 10px 0px; margin: 12px 0px;}
+.cart_row span{text-transform: uppercase; font-weight: bold; display: inline-block; padding: 0px 2px;}
+
+.top_bar_cart{background: #F9F9F9; box-shadow: 0px 10px 24px -14px #292929; position: fixed; width: 1150px; top: 0;}
+.topbar_left{float: left; width: 40%; padding: 10px 16px 0px 16px;}
+.topbar_right{float: right; width: 40%; text-align: right;}
+.topbar_imgleft{float: left; width: 20%;}
+.topbar_imgright{float: right; width: 80%; padding-top: 6px;}
+.topbar_heading{font-size: 18px; text-transform: uppercase;}
+.topbar_cart_left{float: left; width:78%;}
+.topbar_cart_right{float: right; width:17%;}
+.addtocart_btn{background: #A91D21; width: 195px; padding: 16px 0px; text-align: center; text-transform: uppercase; display: inline-block; color: #fff;
+              margin-top: 17px;}
+.addtocart_btn:hover{color:#fff;}
+.topbar_section{position: relative; width:1150px; margin: 0px auto;}
+
+/** ring builder page **/
+.bread_crumb{ padding: 5px 0px 10px 2px;}
+.bread_crumb ul li{display: inline-block; padding-right: 10px;}
+.bread_crumb ul li a{text-decoration: underline; color: #282828;}
+.explore_ring_seting{background: #FDFDFD; padding: 1.5em 1.5em 3em 1.5em; text-align: center;}
+.rings_cols_bk{float: left; width: 25%;}
+.rings_cols_bk img{max-width: 182px; max-height: 80px; width: 100%; height: 100%;}
+.pendants_rowcols .rings_cols_bk img{max-width: 139px; max-height: 159px; width: 100%; height: 100%;}
+.setting_heading{color: #A91D21; font-size: 18px; padding-bottom: 20px;}
+.cols_ring_head{text-transform: uppercase; color: #A91D21; letter-spacing: 1px; padding: 20px 0px 5px 0px; font-weight: bold;}
+.cols_ring_desc{font-size: 13px; padding-top: 10px;}
+.beats_classics{background: #FDFDFD; padding: 3em 4em; color: #8D8D8D;}
+.upgrade_program{background: #FDF2F2; padding:3em 4em; color: #8D8D8D;}
+.beats_heading{color: #A91D21; font-size: 40px; line-height: 44px; padding-bottom: 20px;}
+.beats_left{float: left; width: 60%;}
+.beats_right{float: right; width: 35%;}
+.beats_right img{width: 100%;}
+.three_stone_st img{width: 100%; max-width: 142px;}
+.beats_left p{color: #555555; padding: 0px; margin: 0px;}
+.testimonial_link{padding: 12px 0px;}
+.testimonial_link a{font-size: 18px; color: #A91D21; text-transform: uppercase; font-style:italic;}
+.heart_button{display: inline-block; background: #A91D21; color: #FDF2F2; min-width: 150px; padding: 10px 0px; text-align: center; text-transform: uppercase;}
+.heart_button:hover{color: #FDF2F2;}
+.upgrad_heading{font-size: 12px; color: #A91D21; text-transform: uppercase; font-weight: bold; padding: 10px 0px 20px 0px; line-height: 18px;}
+.text_center{text-align: center;}
+.personal_left{background: #A91D21; color: #FDFDFD; text-align: center; padding: 0px 30px 2px 30px;}
+.personal_right{}
+.personal_viewall{font-size: 16px; text-transform: uppercase; font-style: italic; }
+.personal_heading{font-size: 14px; font-weight: bold; text-transform: uppercase; padding: 32px 0px 20px 0px; line-height: 18px;}
+.personal_right span img{margin-right: -4px;}
+.collection_cate div a img{border:1px solid #ccc; margin-bottom: 10px;}
+.set_builder_image div{margin-right: -3px;}
+.shop_collection_link{font-size: 20px; padding: 10px 0px; text-align: center; color: #A91D21; text-transform: uppercase;}

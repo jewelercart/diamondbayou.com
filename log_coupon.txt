@@ -1,0 +1,24 @@
+MASUK METHOD
+RAW JSON: {"addoption":"addunique","lot":"8882","itemId":"295","couponCode":"12345","itemType":"338"}
+MASUK METHOD
+RAW JSON: {"addoption":"addunique","lot":"8882","itemId":"295","couponCode":"12345","itemType":"338"}
+DECODED JSON: Array
+(
+    [addoption] => addunique
+    [lot] => 8882
+    [itemId] => 295
+    [couponCode] => 12345
+    [itemType] => 338
+)
+
+MASUK METHOD
+RAW JSON: {"addoption":"addunique","lot":"8882","itemId":"295","couponCode":"12345","itemType":"338"}
+DECODED JSON: Array
+(
+    [addoption] => addunique
+    [lot] => 8882
+    [itemId] => 295
+    [couponCode] => 12345
+    [itemType] => 338
+)
+

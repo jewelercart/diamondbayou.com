@@ -1,0 +1,22 @@
+.left_select_ring_menu{
+float: left; width: 230px;
+}
+.ringbody
+{ width:1020px;
+margin:0px auto;
+}
+.bigcontainerL { width:200px;
+
+}
+.clr{ clear:both}
+
+#search_left 
+{
+background:url(../images/newtemp/search_left.jpg);
+width:10px;
+height:35px;
+float:left;
+margin-left:465px;
+margin-top:29px;
+}
+	

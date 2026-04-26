@@ -1,0 +1,45 @@
+.custom_form_block{width:816px;margin:0 auto}
+.clear{clear:both}
+.custom_content{padding:10px 0}
+.custom_form_block input[type=text],.custom_form_block input[type=email],.custom_form_block select{border:2px solid #353535;background:#CACDD8;padding:8px 10px!important;text-align:left;font-size:14px;margin-bottom:5px;width:100%}
+.common_style{text-align:center;float:left;text-transform:uppercase;font-size:12px;margin:0 20px 5px 0}
+.set_right_margin{margin-right:0}
+.name_field{width:260px}
+.date_field{width:116px}
+.phone_field{width:160px}
+.email_field{width:220px}
+.mail_field{width:606px}
+.fax_field{width:190px}
+.bottom_border_line{border-bottom:1px dashed #757373;margin-right:-14px;padding:5px 0}
+.budget_content{background:#231F20;color:#fff;font-size:11px;padding:5px;float:right;width:611px;line-height:14px;margin-right:-15px}
+.form_content_row{margin:10px 0}
+.meas_left{float:left;width:54%;margin-left:-12px;text-align:center}
+.meas_right{float:right;width:45%;margin-right:-16px}
+.budget_left{float:left;width:40%}
+.budget_left input[type=text]{width:65px;margin:0 6px 8px}
+.budget_right{float:right;width:60%;padding:10px 6px!important}
+.set_content_bg{background:#231F20;color:#fff;font-size:11px;padding:5px;line-height:14px}
+.set_kt_content{float:right;width:68%;text-align:left}
+.set_kt_field{float:left;width:26%;margin-left:12px}
+.set_label_bg{background:#231F20;color:#fff;text-align:center;width:41px;text-transform:uppercase;display:inline-block;font-size:10px;padding:4px 0}
+.set_label_bg1{background:#231F20;color:#fff;text-align:center;width:80px;text-transform:uppercase;display:inline-block;font-size:14px;padding:6px 0;margin-top:5px}
+.setLabelBg{background:#231F20;color:#fff;text-align:left;text-transform:uppercase;display:inline-block;font-size:12.8px;padding:11px 10px;margin-top:5px}
+.set_diamond_info{width:84%}
+.set_diamond_info1{width:56%}
+.diamond_color_row input[type=text]{width:140px;margin-right:-15px}
+.diamond_color_row{margin:10px -3px 10px 0}
+.stone_left{float:left;width:49%}
+.stone_right{float:right;width:51%;border:2px solid #696767;margin-right:-15px;font-size:12px;padding:5px;line-height:14px}
+.set_label_font{font-size:11px}
+.set_form_content{font-size:12px;line-height:16px;text-align:justify;margin-right:-15px}
+.set_sumry_text{font-size:12px;text-transform:capitalize;padding:7px 10px}
+.set_message_box{border:2px solid #565964;background:#F1F4FF;padding:8px 10px;text-align:left;font-size:14px;margin:3px 0 5px;height:300px;width:100%;resize:none;font:14px arial}
+.set_end_notes{font-size:12px;line-height:16px;color:#F85624;font-weight:700}
+.submit_form{text-align:right;margin-right:-25px}
+.submit_req_btn{width:200px!important;text-align:center;background:#231F20;border:0;color:#fff!important;padding:10px 0;margin:10px 0;text-transform:uppercase;cursor:pointer}
+select{cursor:pointer;height:38px}
+.diamond_color_option{display:inline-block;margin-right:-14px}
+.diamond_color_option select{width:140px!important}
+.fileUpload{position:relative;overflow:hidden;border-radius:0;margin-left:-4px;margin-top:-2px}
+.fileUpload input.upload{position:absolute;top:0;right:0;margin:0;padding:0;font-size:20px;cursor:pointer;opacity:0;filter:alpha(opacity=0)}
+.submit_inquiry{color:green;font-weight:700;text-align:center;font-size:18px;text-decoration:underline}

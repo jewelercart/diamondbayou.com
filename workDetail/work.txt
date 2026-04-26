@@ -1,0 +1,163 @@
+You are working on a production server with two CodeIgniter applications.
+
+
+start tracing 
+DIAMOND ESSENTIALS
+Build Your Own Diamond Engagement Ring
+Build Your Own Diamond Earrings
+Build Your Own Diamond Pendant
+Build Your Own Diamond Three Stone Ring
+in frontend then step by step fix all Ui API and all.
+
+DO NOT RUN ANY COMMANDS AS ROOT.
+Only operate under the current SSH user (diabayou or equivalent).
+Never modify server configuration. Only modify application-level code safely.
+
+--------------------------------------------------
+SYSTEM STRUCTURE
+--------------------------------------------------
+
+1. DIAMONDBAYOU (LIVE PRODUCTION SITE)
+Path:
+- /home/diabayou/public_html
+
+Website:
+https://www.diamondbayou.com
+
+This is the live production system.
+
+RULES:
+- Do NOT break existing functionality
+- Do NOT modify header/footer/layout system unless explicitly required
+- Only extend or safely integrate new features
+- All changes must be production-safe
+
+--------------------------------------------------
+
+2. CDEV SOURCE SYSTEM (REFERENCE + LOGIC SOURCE)
+Path:
+- /home/diabayou/public_html/cdev.jbetadev.com
+
+Website:
+https://cdev.jbetadev.com
+
+This is a FULL CodeIgniter application used as the source system.
+
+RULES:
+- Treat as READ-ONLY source of truth
+- Extract logic directly from this codebase
+- Do NOT assume functionality without reading code
+
+--------------------------------------------------
+
+3. DATABASE RULE (CRITICAL)
+
+- Always read database configuration from CDEV codebase:
+  /home/diabayou/public_html/cdev.jbetadev.com/application/config/database.php
+
+- Use CDEV database schema as reference for:
+  - products
+  - diamonds
+  - carts
+  - builder configurations
+
+- If DiamondBayou DB differs:
+  - adapt queries safely
+  - NEVER break existing DiamondBayou schema
+
+--------------------------------------------------
+
+4. MEDIA / ASSET RULE (VERY IMPORTANT)
+
+- All images, media, and assets MUST follow this rule:
+
+  ✔ Use ONLY original source paths defined inside CDEV database or CDEV code
+  ✔ DO NOT create cross-references from DiamondBayou back into CDEV folders
+  ✔ DO NOT map or alias DiamondBayou paths to CDEV paths
+  ✔ DO NOT use DiamondBayou as a bridge to access CDEV media
+
+- If required assets are missing in DiamondBayou:
+  - fetch or copy ONLY the specific required files
+  - copy must be one-way: CDEV → DiamondBayou only
+  - NEVER reference DiamondBayou paths inside CDEV logic
+
+- No reverse dependency is allowed under any condition.
+
+--------------------------------------------------
+
+5. MIGRATION TARGETS
+
+Migrate ONLY builder modules from CDEV into DiamondBayou.
+
+--------------------------------------------------
+
+BUILDER MAPPINGS
+--------------------------------------------------
+
+1. Build Your Own Ring
+
+FROM:
+cdev.jbetadev.com/engagement/engagement_ring_settings/0/addtoring
+
+TO:
+https://www.diamondbayou.com/engagement/search
+
+
+2. Build Your Own Earrings
+
+FROM:
+cdev.jbetadev.com/jewelry/search
+
+TO:
+https://www.diamondbayou.com/jewelry/build_earings
+
+
+3. Build Your Own Three Stone Ring
+
+FROM:
+cdev.jbetadev.com/jewelry/buildthree-stonesring
+
+TO:
+https://www.diamondbayou.com/jewelry/buildthree_stonesring
+
+
+4. Build Your Own Pendant
+
+FROM:
+cdev.jbetadev.com/jewelry/buildiamond-pendant
+
+TO:
+https://www.diamondbayou.com/jewelry/buildiamond_pendant
+
+--------------------------------------------------
+
+6. IMPLEMENTATION RULES
+
+- Copy ONLY required builder logic from CDEV
+- Preserve DiamondBayou UI (header/footer/layout must remain unchanged)
+- Do NOT overwrite existing DiamondBayou core controllers unless necessary
+- Integrate builder modules cleanly into existing structure
+- Ensure compatibility between both systems
+- Avoid introducing tight coupling between CDEV and DiamondBayou
+
+--------------------------------------------------
+
+7. PERFORMANCE REQUIREMENTS
+
+- Optimize database queries
+- Avoid unnecessary file loading
+- Reduce heavy asset processing
+- Ensure fast builder page load times
+- Remove redundant or unused dependencies
+
+--------------------------------------------------
+
+FINAL OBJECTIVE
+
+Migrate all 4 builder systems from CDEV into DiamondBayou:
+- using CDEV as the only source of logic
+- using CDEV DB schema as reference
+- copying only required assets (one-way only if needed)
+- without creating cross-dependencies between systems
+- without breaking DiamondBayou production stability
+- with improved performance and maintainability 

@@ -1,0 +1,121 @@
+.pageheader{font-size:20px;<!-- color:#FFFFFF;--> font-family:Georgia,Century Schoolbook L,Palatino,serif;}
+.pageheader2{text-align:center;}
+.divheader{font-size:16px;<!-- color:#FFFFFF;--> font-family:Georgia,Century Schoolbook L,Palatino,serif;font-weight:normal;}
+.tileheader{font-size:11px;<!-- color:#FFFFFF;--> font-family:Georgia,Century Schoolbook L,Palatino,serif;font-weight:normal;}
+.tilecontainer{font-size:9px;}
+ul.arrowlist li{background:url(../images/tamal/arrow_sm.jpg) no-repeat;padding-left:6px;}
+.welcomediv{width:410px;}
+.bigcontainerL{width:195px;padding:20px;}
+.bigcontainerL1{width:210px;}
+.bigcontainerR{width:315px;}
+.tile{width:250px;}
+.tile0{width:220px;}
+.tileL{width:100px;}
+.tileR{width:140px;}
+.w20px{width:20px;}
+.w25px{width:25px;}
+.w35px{width:35px;}
+.w50px{width:50px;}
+.w60px{width:60px;margin:2px;}
+.w80px{width:80px;}
+.w85px{width:85px;}
+.w100px{width:75%;color:#000;height:28px;font-size:20px;padding-left:8px;}
+.w125px{width:125px;}
+.w150px{width:150px;}
+.w200px{width:200px;}
+.w350px{width:350px;}
+.inboxcolumn{width:240px;}
+.column{width:255px;}
+.triplecolumn{width:160px;font-size:12px;text-align:center;}
+.leftImageColmn{width:220px !important;margin-bottom:20px;}
+.vsmall{font-size:11px;color:#f1f2f2;}
+.more{background:url(../images/tamal/more.jpg) no-repeat;width:40px;height:16px;border:none;}
+.hr{border-bottom:1px #fffffff solid;padding:5px;}
+.line{border-bottom:1px #999999 solid;}
+.ui-slider{}
+.ui-slider-handle{position:absolute;z-index:1;height:17px !important;width:20px !important;top:0px;left:0px;background:url(../images/scroll_img_slider.png) no-repeat;}
+.priceRang{background:transparent;color:#F0F0F0;width:50px;text-align:left !important;border:0px;font-size:11px;}
+.priceRang1{background:transparent;color:#F0F0F0;width:50px;text-align:left;border:0px;text-align:right;font-size:11px;position:absolute;width:75px!important;margin:-7px 0px 0px 2px;}
+.ui-slider a + a .ui-slider-handle{}
+.ui-slider-handle-active{border:none;}
+.ui-slider-range{position:absolute;background:url(../images/byo_sliderHandle_c.gif) repeat-x;opacity:1.0;filter:alpha(opacity=10);width:100%;height:100%;}
+.ui-slider, .ui-slider-1{}
+.ui-slider-2{}
+.ui-slider-3{}
+.blue{}
+.gold{<!-- <!-- color:#FFFFFF;--> -->}
+.gray{<!-- color:#FFFFFF;-->}
+.bgblue{<!-- color:#FFFFFF;--> font-weight:normal;}
+.bgblue1{<!-- color:#FFFFFF;--> font-weight:normal;}
+.white{<!-- color:#FFFFFF;-->}
+.selectedtab{font-size:13px;width:164px;border:1px solid #FFffFFFF;height:35px;text-align:left;font-weight:normal;margin:2px;margin-bottom:0px;}
+.tabheader{<!-- background-color:#000000;-->color:#000000;font-size:13px;width:164px;border:1px solid #282A29;height:35px;text-align:left;font-weight:normal;margin:2px;margin-bottom:0px;}
+.smalltabheader{background:#282A29;font-size:10px;width:155px;height:auto !important;text-align:left;font-weight:normal;margin:2px;}
+.smalltabselected{background:#0000000;font-size:10px;width:155px;height:40px;text-align:left;font-weight:normal;margin:2px;}
+.txtsmall{font-size:12px;font-weight:normal !important;line-height:14px;}
+ul.buttonlist li{background:url(../images/tamal/diamond_lst.jpg) no-repeat;height:9px;border:none;}
+.linkmanu{position:relative;top:4px;left:30px;background:#B1BDCD;width:inherit;}
+ul.lhight14 li{list-style-image:url(../images/tamal/diamond_lst.jpg);margin-left:15px;text-decoration:underline;}
+.relativediv{display:block;position:relative;margin:0 auto;width:200px;}
+.txtred{color:#FF0000;}
+.headerbg{background:#F0EEEF;}
+.topdiv{text-align:center;font-size:14px;<!-- color:#FFFFFF;--> font-family:Verdana, Arial, Helvetica, sans-serif;}
+.topdiv a{<!-- color:#FFFFFF;-->}
+.marginR5{margin-right:5px;}
+.newtileheader{font-size:13px;<!-- color:#f1f2f2;--> font-family:Georgia,Century Schoolbook L,Palatino,serif;font-weight:normal;}
+.fakaline{line-height:18px;}
+.boxrow{width:480px;border:#E5E5E5;border:1px solid #E5E5E5;margin:10px;}
+.boxitem{width:230px;border:#E5E5E5;border:1px solid #E5E5E5;margin:10px;}
+.tbuttonx{background:url(../images/tamal/button_bg.jpg) repeat-x;font-size:11px;font-family:Verdana, Arial, Helvetica, sans-serif;font-weight:bold;color:#0289A9;}
+.searchdiamondbtn{background:#000000;width:97px !important;height:30px;border:0px;cursor:pointer;margin-left:10px !important;font-size:14px;color:#fff;padding:3px;}
+.resumebtn{background:url(../images/tamal/resume_last_src.png) no-repeat;width:87px !important;height:30px !important;border:none;padding-top:2px;}
+.buildearringbtn{background:url(../images/tamal/build_earring_btn.png) no-repeat;width:147px;height:20px;border:none;margin:10px;}
+.commonheader h3{color:#fff !important;}
+.m2{margin:2px 2px 0px;}
+.m5{margin:5px 5px 0px;}
+.m7{margin:7px 7px 0px;}
+.m10{margin:10px 10px 0px 10px;}
+.ml4{margin-left:4px;}
+.vmiddle{vertical-align:middle;}
+.border{border:1px solid #fff;margin:4px 20px 4px 0px;}
+.borderrigth{border-right:1px #e0e0e0 solid;}
+.txtcenter1{margin:0 auto;width:150px;}
+.depthpercent{left:150px;padding-bottom:2px;padding-left:2px;padding-right:2px;padding-top:2px;text-align:center;top:90px;width:40px;position:relative;}
+.depthpercent1{left:190px;padding-bottom:2px;padding-left:2px;padding-right:2px;padding-top:2px;text-align:center;top:110px;width:40px;position:relative;}
+.tablepercent{left:67px;padding-bottom:2px;padding-left:2px;padding-right:2px;padding-top:2px;position:relative;text-align:center;top:-39px;width:40px;}
+.tablepercent1{left:67px;padding-bottom:2px;padding-left:2px;padding-right:2px;padding-top:2px;position:relative;text-align:center;top:-54px;width:40px;}
+.depth{left:-8px;padding-bottom:2px;padding-left:2px;padding-right:2px;padding-top:2px;position:relative;text-align:center;top:25px;width:40px;}
+.culet{left:112px;padding-bottom:2px;padding-left:2px;padding-right:2px;padding-top:2px;position:relative;text-align:center;top:67px;width:40px;}
+.depth1{left:-8px;padding-bottom:2px;padding-left:2px;padding-right:2px;padding-top:2px;position:relative;text-align:center;top:40px;width:40px;}
+.culet1{left:64px;padding-bottom:2px;padding-left:2px;padding-right:2px;padding-top:2px;position:relative;text-align:center;top:86px;width:40px;}
+.sidedetail{height:178px;width:189px;}
+.hiddendiv{width:55px;height:37px;background:none;display:block;}
+.underline{}
+.tablaheader{background-color:#F8EB17;color:#000;border:1px solid #FFFFFF;border-collapse:separate;height:28px;font-weight:bold;}
+tr.tablaheader td{padding-left:5px;}
+.rowstyleodd{background:#fff;}
+.commonheader{font-weight:normal;height:20px;padding-left:5px;padding-top:6px;color:#fff;margin:15px 0px 5px 0px;font-size:18px;}
+.dmjewelry_table{width:500px;border-collapse:collapse;}
+.dmjewelry_table tr td{border-bottom:1px solid #282A29;padding:2px 0px 3px 4px;}
+.jewelry_img img{margin-left:10px;}
+.smallbox:hover{border-color:#D6DEFC;border-style:solid;border-width:1px 1px 5px;opacity:1;}
+.smallbox{background:#FFFFFF none repeat scroll 0;border-color:#FFFFFF #FFFFFF;border-style:solid;border-width:1px 1px 5px;display:block;padding:10px 10px 0 0;width:150px;}
+.w124px a{color:#000000;}
+.tbutton{background-color:wheat;<!-- color:#FFFFFF;--> font-size:9px;border:none;cursor:pointer;}
+.tbutton2{background-color:#2e2a2b;<!-- color:#FFFFFF;--> font-size:9px;border:none;cursor:pointer;height:20px;font-weight:bold;margin:5px 2px 5px 2px;vertical-align:middle;}
+.tbutton3{background:url(../images/tamal/tbutton.jpg) no-repeat;height:25px;width:108px;text-align:center;vertical-align:middle;border:none;<!-- color:#FFFFFF;--> font-size:10px;cursor:pointer;padding-bottom:2px;}
+.quantity{width:37px;vertical-align:middle;color:#000;margin:3px;text-align:center;height:26px;border:0px;font-size:15px;}
+.rowborder{border:1px solid #044352;}
+.cartrowodd{background-color:#888;}
+.cartroweven{background-color:#CCCCCC;}
+.cartheader{border-bottom:1px solid white;color:#FFF;font-weight:bold;height:20px;padding-left:5px;padding-top:6px;margin-top:5px;}
+.remove,a.remove{background:url(../images/delete.png) no-repeat;padding:0px 10px 10px 10px;}
+.update,a.update{background:url(../images/update.png) no-repeat;padding:0px 10px 10px 10px;}
+.lebelfield{width:125px;text-align:right;margin:0px 5px 5px 5px;}
+.inputfield{width:350px;text-align:left;margin:0px 5px 5px 5px;}
+.lebelfieldsmall{width:80px;text-align:left;margin:5px 5px 0px 0px;}
+.inputfieldsmall{width:140px;text-align:left;margin:5px 5px 0px 0px;}
+.valignmiddle{vertical-align:bottom;}
+.required{color:#FF0000;}
+.resultheader{font-size:16px;font-weight:bold;color:#0289A9;}
+.noresult{font-size:16px;font-weight:bold;color:#FF0000;}

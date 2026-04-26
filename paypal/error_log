@@ -1,0 +1,8 @@
+[16-Nov-2025 13:29:39 UTC] PHP Notice:  Undefined index: website_protocol in /home/diabayou/public_html/paypal/PayflowRecurring_process.php on line 142
+[16-Nov-2025 13:29:39 UTC] PHP Notice:  Undefined index: companyPhone_country in /home/diabayou/public_html/paypal/PayflowRecurring_process.php on line 142
+[16-Nov-2025 13:29:39 UTC] PHP Notice:  Undefined index: description in /home/diabayou/public_html/paypal/PayflowRecurring_process.php on line 142
+[16-Nov-2025 13:29:39 UTC] PHP Notice:  Undefined index: primaryPromotionalMethod in /home/diabayou/public_html/paypal/PayflowRecurring_process.php on line 142
+[16-Nov-2025 13:29:39 UTC] PHP Notice:  Undefined index: secondaryPromotionalMethod in /home/diabayou/public_html/paypal/PayflowRecurring_process.php on line 142
+[16-Nov-2025 13:29:39 UTC] PHP Warning:  implode(): Invalid arguments passed in /home/diabayou/public_html/paypal/PayflowRecurring_process.php on line 142
+[16-Nov-2025 13:29:39 UTC] PHP Notice:  Undefined index: publisherParams_countries in /home/diabayou/public_html/paypal/PayflowRecurring_process.php on line 142
+[16-Nov-2025 13:29:39 UTC] PHP Warning:  implode(): Invalid arguments passed in /home/diabayou/public_html/paypal/PayflowRecurring_process.php on line 142

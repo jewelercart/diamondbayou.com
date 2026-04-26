@@ -1,0 +1,18 @@
+.products-grid li.item{border: 0px;}
+.products-grid li.item .product-grid-quick .product-image img{ max-width: 236px !important; width: 100% !important; height: 237px !important; border: 1px solid #f0f0f0;}
+ul.prduct-list .product-image{margin-bottom: 20px;}
+.price-box .old-price, .our-price{text-align: center;}
+
+.prod_detail_view{}
+
+.prod_detail_view li.item{width:100%;}
+.prod_detail_view li.item div.box-detail-over, .prod_detail_view .top-seller li.item div.box-detail-over {left: 255px !important;}
+.prod_detail_view li .quick-view{left: 9% !important;}
+.prod_detail_view .product-image{ text-align: left; float: left;}
+.prod_detail_view .prduct-list h3{text-align: left;}
+.detail_content_block{float: right; width:65%; text-align: left;}
+.prod_detail_view .product-grid-quick{width:32%;}
+.prod_detail_view h3{text-align: left !important;}
+.prod_detail_view h3 a{font-size: 20px !important;}
+.prod_detail_view .price-box .old-price, .prod_detail_view .our-price{text-align: left; margin: 20px 0px 0px 0px;}
+.prod_detail_view li.item {height: 250px !important; min-height: 200px !important;}

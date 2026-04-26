@@ -1,0 +1,11 @@
+#bigPic{width:385px;height:400px;padding:1px;border:1px solid #CCC;background-color:#FFF;margin-bottom:10px;}
+#bigPic img{position:absolute;display:none;}
+ul#thumbs li.active{border:1px solid #dcdada;}
+ul#thumbs, ul#thumbs li{margin:0;padding:0;list-style:none;}
+ul#thumbs li{float:left;margin-right:20px;margin-bottom:5px;border:1px solid #dcdada;cursor:pointer;}
+ul#thumbs img{float:left;width:114px;height:114px;line-height:80px;overflow:hidden;position:relative;z-index:1;}
+#tabs{width:735px;}
+#tabs ul li{float:left;background:#0b2542;color:#FFFFFF;padding:4px 10px;margin-right:3px;list-style:none inside;cursor:pointer;text-transform:uppercase;font-weight:bold;}
+#tabs ul li.active{background:#ededed repeat-x bottom;color:#0b2542;padding-bottom:6px}
+#tabs div{clear:both;background:#eee;border:1px solid #3d607d;padding:10px}
+#tabs div.hide{display:none}

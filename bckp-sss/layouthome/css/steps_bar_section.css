@@ -1,0 +1,215 @@
+body.WideBody{font-family: CenturyGothic; margin: 0;}
+ul.funnel-container {
+    background-color: #fff4f4;
+    background: linear-gradient(135deg,#fff8f8 0%,#fff8f8 0%,#fff0f0 100%) repeat scroll 0 0 rgba(0,0,0,0);
+    border: 1px solid #ffa5a5;
+    border-radius: 0 0 6px 6px;
+    box-sizing: border-box;
+    display: table;
+    height: 69px;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+.funnel-step {
+    border-radius: 0 0 6px 6px;
+    display: table-cell;
+    font-size: 50px;
+    position: relative;
+}
+.funnel-step a{color: #282828 !important;}
+ul.funnel-container>li.step-active>div {
+    background: url(https://ion.r2net.com/images/funnel-active-background.png) repeat scroll 0 0 rgba(0,0,0,0);
+    border-color: #ffa5a5;
+    border-image: none;
+    border-style: none none solid solid;
+    border-width: 0 0 1px 1px;
+    box-shadow: 3px 3px 0 #e1e0e0;
+    height: 75px;
+    left: -1px;
+    width: 95%;
+}
+.funnel-step-container {
+    position: absolute;
+    width: 100%;
+}
+li.funnel-step.step-active:after {
+    background-color: #fff;
+    background-image: url(https://ion.r2net.com/images/funnel_sprite_new.png);
+    background-position: -305px -8px;
+    content: "";
+    height: 81px!important;
+    position: absolute;
+    right: 0;
+    top: -3px!important;
+    width: 27px!important;
+}
+.step_active_bk:after{background-position: -305px -8px !important;}
+.funnel-container>li:not(:last-child).funnel-step:after {
+    background-color: #fff;
+    background-image: url(https://ion.r2net.com/images/funnel_sprite_new.png);
+    background-position: -341px -8px;
+    content: "";
+    display: block;
+    height: 70px;
+    line-height: 0;
+    margin: 0;
+    padding: 0;
+    position: absolute;
+    right: 0;
+    top: -3px;
+    width: 24px;
+}
+.WideBody li span {
+    font-family: inherit!important;
+}
+.WideBody span {
+    font-weight: normal!important;
+}
+.funnel-step-content {
+    padding-left: 14px;
+}
+.completeFunnel {
+    background-position: -375px -75px;
+    height: 34px !important;
+    right: 20px;
+    line-height: 0;
+    margin: 0!important;
+    padding: 0!important;
+    position: absolute;
+    top: 18px;
+    width: 28px !important;
+}
+.title_3 {
+    font-size: 18px;
+    line-height: .9;
+    padding-left: 10px!important;
+    padding-top: 14px;
+    position: absolute;
+    z-index: 10;
+    line-height: 1;
+}
+.img_3 {
+    padding-left: 234px!important;
+    padding-top: 8px;
+    position: absolute;
+}
+.img_1, .img_2, .img_3 {
+    z-index: 1;
+}
+.price_3 {
+    color: #ff6464;
+    font-size: 15px!important;
+    font-weight: bold;
+    top: 17px;
+    right: -65px;
+    margin: 0!important;
+    padding: 0!important;
+    position: absolute;
+}
+.funnel-step-content {
+    padding-left: 14px;
+}
+.title_1 {
+    font-size: 18px;
+    line-height: .9;
+    padding-left: 6px!important;
+    padding-top: 14px;
+    position: absolute;
+    line-height: 1;
+}
+.box1, .box2, .box3, .spliter1, .spliter2, .noring1, .noring2, .nodiamond1, .nodiamond2, .completeFunnel, .nopendant1, .noearrings1, .notwostone1, .nodiamondspair2, .nodiamondspair1, .noearrings2 {
+    background-image: url(https://ion.r2net.com/images/funnel_sprite4.png);
+    display: inline-block;
+    height: 270px;
+    margin-right: 5px;
+    width: 410px;
+}
+.noring1, .noring2, .nopendant1, .noearrings1, .notwostone1, .nodiamondspair2, .nodiamondspair1, .noearrings2 {
+    background-position: -377px -7px;
+    height: 36px;
+    right: 26px;
+    line-height: 0;
+    margin: 0!important;
+    padding: 0!important;
+    position: absolute;
+    top: 16px;
+    width: 25px;
+    z-index: 13;
+}
+.title_2 {
+    font-size: 18px;
+    line-height: .9;
+    padding-left: 10px!important;
+    padding-top: 14px;
+    position: absolute;
+    line-height: 1;
+}
+.nodiamond1, .nodiamond2 {
+    background-position: -376px -46px;
+    height: 23px;
+    right: 26px;
+    line-height: 0;
+    margin: 0!important;
+    padding: 0!important;
+    position: absolute;
+    top: 24px;
+    width: 30px;
+}
+a, div, span, img{outline: none;}
+
+#FunnelPane {z-index:4;}
+.share_complete .print {
+border:1px solid #ccc !important;
+height:24px !important;
+
+}
+.title_1 span, .title_2 span, .title_3 span {
+    font-size: 12px;
+}
+.change_1, .change_2 {
+    font-size: 10px;
+    position: absolute;
+    right: 24px;
+    top: 36px;
+}
+.price_1, .price_2 {
+    color: #ff6464;
+    font-size: 12px;
+    font-weight: bold;
+    position: absolute;
+    top: 17px;
+    right: 32px;
+}
+.img_1, .img_2 {
+    height: 45px;
+    position: absolute;
+    width: 45px;
+    top: 0px;
+    right: 110px;
+}
+.edit_1 {
+    font-size: 12px;
+    line-height: .9;
+    padding-left: 55px;
+    padding-top: 39px;
+    position: absolute;
+    z-index: 1;
+}
+.viewchange {
+    text-decoration: underline !important;
+    cursor: pointer; font-size: 11px;
+}
+.steps_img{border: 1px solid #cccccc; width:45px; height: 45px;}
+.set_active_img:before{background-image: url(https://ion.r2net.com/images/funnel_sprite_new.png);}
+li.funnel-step.step-active:before {
+    background-position: -12px -94px!important;
+    content: "";
+    height: 84px!important;
+    position: absolute;
+    top: -3px!important;
+    width: 27px!important;
+    left: -25px;
+    z-index: 12;
+}
+.complete_step:after{background-position: -331px -721px!important;}

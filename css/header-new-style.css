@@ -1,0 +1,251 @@
+.w3l_header_left ul{margin:0!important}
+.h1,.h2,h1,h2{color:#222}
+.mainPageHeading h2{color:#fff!important}
+.gridProduct{padding:30px}
+li.dropdown{z-index:5}
+#view_search_itemlist{width:400px;max-width:300px;font-size:12px!important;max-height:500px;right:0;border-width:1px;background:#333;border:5px solid #012351;min-height:323px;overflow:auto;position:absolute;top:90px;border-radius:0 0 3px 3px;-webkit-transition:all .3s ease .15s;-moz-transition:all .3s ease .15s;-o-transition:all .3s ease .15s;-ms-transition:all .3s ease .15s;transition:all .3s ease .15s;display:none;z-index:99999}
+#view_search_itemlist ul li{font:14px arial;padding:5px 10px;text-align:left;float:none;display:block;color:#fff}
+#view_search_itemlist ul li span a{color:#fff}
+.w3l_header_left{float:right;margin:-1.3em 0 0}
+.main-nav div{background:#333;border:10px solid #012351;border-radius:0 0 3px 3px;display:block;min-height:323px;left:0;max-width:991px;opacity:0;overflow:hidden;position:absolute;top:36px;transition:all .3s ease .15s;visibility:hidden;width:100%;border-radius:0 0 3px 3px;-webkit-transition:all .3s ease .15s;-moz-transition:all .3s ease .15s;-o-transition:all .3s ease .15s;-ms-transition:all .3s ease .15s;transition:all .3s ease .15s}
+.main-nav{top:7px!important}
+.main-nav:hover #view_search_itemlist{visibility:visible;opacity:1}
+.diamond_carat_bg div span{text-align:center}
+.search-button{width:35px!important;height:28px;margin-top:0!important;background-color:#000;color:#fff;border:solid 1px #000}
+.dropdown-menu.columns-2{min-width:400px}
+.dropdown-menu.columns-3{min-width:600px}
+.multi-column-dropdown li a{padding:5px 15px;font-weight:300}
+.multi-column-dropdown{list-style:none;margin:0;padding:0}
+.dropdown-menu li a{display:block;clear:both;line-height:1.428571429;color:#333;white-space:normal}
+.multi-column-dropdown li a{display:block;clear:both;line-height:1.428571429;color:#333;white-space:normal}
+.multi-column-dropdown li a:hover{text-decoration:none;color:#262626;background-color:#000}
+#primary_nav_wrap ul li{padding:0!important}
+@media (max-width:767px) {
+.dropdown-menu.multi-column{min-width:240px!important;overflow-x:hidden}
+.gold-source-header-banner{margin-top:50px}
+.w3l_header_left ul li{display:inline-block}
+.gold-source-main-logo{margin-top:20px}
+}
+.navbar-default .navbar-nav>li>a{font-weight:300;letter-spacing:1px;padding:0 0 1em;margin:0 .5em;font-size:12px}
+.subscribe-button-box{padding:20px}
+.wedding-bands-bg{background-position-x:50%;background-position-y:50%;background-size:auto auto;background-size:cover!important;width:100%;height:250px}
+.collections-page-header{background-color:#000;color:#fff!important;padding:7px 0}
+.collection-filters ul li a{position:relative;line-height:18px;color:#2c2c2c;font-size:12px;text-transform:uppercase;padding:10px 0;display:block}
+.collection-filters ul li{list-style:none;border-bottom:1px solid #e5e5e5}
+label{font-weight:500}
+.navbar-nav>li>.dropdown-menu{width:300px!important;text-align:left!important}
+.dropdown-menu li a{padding-left:10px}
+.navbar-default .navbar-nav>li>a{padding:0 15px 10px;color:#333}
+.dropdown .fa{display:none}
+*{padding:0;margin:0;-webkit-box-sizing:border-box;-moz-box-sizing:border-box;box-sizing:border-box}
+.nav-bar{display:none}
+header nav{background:#222;z-index:1000;width:100%;margin:auto}
+header nav ul{list-style:none}
+.navbar-default .navbar-nav>li>a{font-weight:700;font-size:14px}
+nav ul li a{color:#222;font-weight:700;padding:0 5px;text-decoration:none}
+header nav:after{content:"";display:block;clear:both}
+header nav ul li a{color:#fff;display:block;padding:13px 15px;text-decoration:none;font-size:15px;font-weight:300;font-family:inherit}
+header nav ul li:hover{background:#34495e}
+header nav ul li:hover i{color:#ff0}
+header nav ul li i{margin-right:10px}
+header nav ul li:hover .children{display:block}
+header nav ul li .children{display:none;background:#222;position:absolute;width:150%;z-index:1000}
+header nav ul li .children span{display:none}
+header nav ul li .children li{display:block;width:100%;border-bottom:1px solid #ffffff99}
+header nav ul li .children li a{margin-left:30px}
+header nav ul li .fa-angle-down{position:relative;top:3px}
+#footer-top-subscribe-form input[type=email]{height:35px;padding:10px;color:#000;font-size:15px}
+#footer-top-subscribe-form input[type=submit]{height:35px;padding:0 16px;color:#fff;font-size:16px;background-color:#009ddc;border:solid 1px #009ddc;font-weight:700;text-transform:uppercase}
+.vc_custom_1447611493039{border-right-width:1px!important;border-right-color:#55acee!important;border-right-style:dashed!important;border-radius:35px!important}
+.widget_contact_info ul li{position:relative;display:block;margin:0 0 8px;padding:0 0 0 25px;line-height:20px}
+.mk-custom-boxed{min-height:400px;padding:30px 40px;background-image:url(images/9.png);background-attachment:scroll;background-repeat:repeat;background-color:#bababa;background-position:center center;margin-bottom:50px;border:1px solid #eaeaea}
+.mk-blur-parent-white{min-height:400px;padding:30px 40px;background-image:url(images/29.png);background-attachment:scroll;background-repeat:repeat;background-color:rgba(0,68,126,.62);background-position:center center;margin-bottom:50px;border:1px solid #eaeaea}
+.mk-accordion.fancy-style .mk-accordion-tab{padding:8px}
+.animated-column-desc-new{opacity:0;text-align:center;padding-top:15px;line-height:24px}
+#animated-columns-5b6c80a49760f .animated-column-item:hover{background-color:#333;color:#fff}
+#animated-columns-5b6c80a49760f .animated-column-item:hover .animated-column-desc-new{opacity:1}
+.mk-button.savvy-dimension.small{padding-top:10px;padding-bottom:10px}
+.mk-button.small{padding:12px 18px;padding-top:12px;padding-bottom:12px;font-size:10px;line-height:100%}
+.mk-button.savvy-dimension{border-width:2px!important;border-style:solid!important;overflow:hidden}
+.mk-animated-columns.four-column .animated-column-item{width:25%}
+.animated-column-item{float:left;overflow:hidden;text-align:center;position:relative;-webkit-transition:background .2s ease-out 0;-moz-transition:background .2s ease-out 0;-o-transition:background .2s ease-out 0;transition:background .2s ease-out 0;border-right-width:0;border-style:solid;-webkit-box-sizing:border-box;-moz-box-sizing:border-box;box-sizing:border-box}
+.animated-column-holder{top:0;position:absolute;width:100%;height:100%;display:block;-webkit-box-sizing:border-box;-moz-box-sizing:border-box;box-sizing:border-box;padding:20px;padding-top:20px}
+.animated-column-btn{position:relative;top:100%;text-align:center;width:100%}
+.animated-column-desc{line-height:26px;font-size:14px;position:relative;padding:20px 30px 50px;top:100%;width:100%;text-align:center;-webkit-box-sizing:border-box;-moz-box-sizing:border-box;box-sizing:border-box}
+#animated-columns-5b6c80a49760f .animated-column-title{font-size:24px}
+.header-top-bar{background-color:#000;padding:10px 0}
+.header-top-bar p{color:#ccc;text-transform:uppercase;text-align:center;margin:0;font-size:14px!important}
+.header-3-column-area{padding:10px 0;font-size:16px}
+.logo-area{text-align:center}
+#dcutters_top_section li{float:left;margin:0 10px}
+.header-left-side{text-align:left;padding:20px 0}
+.header-right-side{text-align:right;padding:20px 0}
+.header-right-side ul{float:right}
+.dcutters_top_area i{color:#666;margin:0 5px}
+#bs-example-navbar-collapse-1{width:770px;margin:auto;margin-top:-20px}
+nav.navbar.navbar-default{padding:0}
+.navbar-nav input[type=text]{margin-top:0}
+#bs-example-navbar-collapse-1 .search-button{height:37px}
+.footer ul{margin:0!important}
+.agileits_w3layouts_banner_nav{height:45px}
+.half_block_cols{line-height:55px}
+.top-banner-part{height:500px;background-repeat:no-repeat!important;background-size:cover!important;background-position:center center!important;padding:5% 0;text-align:center}
+.top-banner-part a{color:#fff;background-color:#009ddc;padding:15px 20px;text-transform:uppercase;margin-top:20px;display:inline-block;font-size:15px}
+.top-banner-part a:hover{color:#fff;background-color:#222;font-size:15px}
+.top-banner-part h2{color:#333;font-size:35px;font-weight:700;font-family:JosefinSans Bold,sans-serif!important}
+.top-banner-part em,.top-banner-part h3{font-family:AlexBrush Regular,sans-serif!important;color:#009ddc;font-size:120px;font-weight:700}
+.area-of-section{padding:50px 0}
+.wg-column-area h2{margin:20px 0;text-align:center}
+.wg-column-area,.wg-column-area p{text-align:center;color:#555!important}
+.section-title{font-size:35px;font-weight:700;margin-bottom:30px;text-transform:capitalize}
+.ethinical-stunning-area{background-color:#f7f7f7}
+.ethinical-stunning-area h2{text-transform:capitalize}
+.discover-our-showrooms p{font-size:22px;line-height:25px;margin:30px 0}
+.discover-our-showrooms a{font-size:22px;line-height:25px;text-decoration:underline}
+.text-center{text-align:center}
+.shop-diamonds-by-shape .col-md-1{width:10%;text-align:center}
+.shop-diamonds-by-shape a{display:block}
+.only-for-mobile-menu{display:none}
+.w3layouts_getin a{background:#009ddc;border-radius:0!important}
+.footer-top-4column-area{background-color:#f1eff0}
+.footer-top-4column-area h2{margin-top:15px;font-size:20px;color:#71b0e3;text-transform:capitalize}
+.footer-top-4column-area p{color:#666;font-size:15px}
+.about_content_bk{display:none}
+.bottom_content{max-width:100%;width:100%;margin:0 auto;line-height:22px;padding:0;font-size:18px}
+.footer-top-4column-area .col-md-3,.footer-top-4column-area p{text-align:center}
+.prduct-list h3 a{color:#1f1f1f;font-size:16px!important;font-style:normal;text-align:center!important;font-weight:600!important}
+.prduct-list h3{margin:25px 0 8px;text-align:center!important;min-height:50px!important}
+.priceLable{color:#333!important;font-size:20px!important;text-transform:capitalize;text-align:center!important;font-weight:700!important}
+.addto_cart_icon a{width:auto!important}
+.bread_crumb_list li a{font-size:13px!important;font-weight:700!important}
+.ring_page_heading{border-top:none!important;border-bottom:none!important;padding:0 0 0 1px !important}
+.dropdown_cols{border-right:none!important}
+.dropdown_cols select{width:230px!important;border:solid 1px #ccc!important;height:40px!important}
+.inner-page-top-banner h4{font-family:AlexBrush Regular,sans-serif!important;color:#fff;font-size:60px;font-weight:700;text-align:left;text-align:center}
+.inner-page-top-banner h5{color:#fff;font-size:40px;font-weight:700;text-align:left;text-align:center}
+.inner-page-top-banner{padding:50px 0;background-repeat:no-repeat!important;background-size:cover!important;background-position:center center!important;text-align:center;min-height:350px}
+.inner-page-top-banner p{color:#fff;font-size:20px;line-height:25px;margin:15px 0;text-align:center}
+.ring_listing_row .detail_row{padding:0!important;font-size:18px!important}
+.groupPrice{font-size:18px;margin:10px 0}
+.containerFix .image-responsive{margin:0 0 20px}
+.resultsFlex .caption{border-bottom:solid 1px #ebebeb;margin-bottom:20px}
+ul#viewingbar{margin:0}
+ul#viewingbar li{float:left;margin-right:15px}
+#containerContent #containerContent_Inner{width:96%;border-top:solid 1px #ccc;padding-top:15px}
+#itemNum{margin-left:15px;margin-bottom:20px;font-size:18px;color:#555}
+#product-details-view-model{font-family:JosefinSans Regular,sans-serif!important}
+#priceBlock{font-size:22px;margin-bottom:18px;font-weight:700}
+.productDescription{font-size:30px!important;font-weight:700!important;margin:20px 0 0!important}
+h1.product-title{line-height:35px!important;color:#222!important}
+.bread_crumb_list li a{color:#222!important}
+.item_lable_style{text-align:center}
+.item_lable_style a{color:#222;text-decoration:none}
+.addtocart_icon{position:absolute;bottom:15px;left:3%;border:1px solid #999;text-transform:capitalize;padding:7px 15px;font-size:14px;background:#fff;color:#000!important;width:93%;text-align:center}
+.addtocart_icon a{color:#222}
+#details-and-purchase,#product-description,#setting-information-table,.moredetail_bgblock,.similar_diamonds{font-size:16px}
+.need_help_cols p{font-size:16px!important}
+#set_material span,#set_metal_carat span{font-size:15px!important}
+.agile_short_dropdown li a{padding:.8em 10px!important}
+.signInNowBox a{font-size:13px!important}
+.fieldsize{width:300px!important;height:38px;border:solid 1px #999!important}
+.signInBoxOuter{height:350px!important}
+.createAccountBox{max-width:418px;float:left;width:100%;margin:11px 40px 20px!important;height:350px;border:#dedfde 1px solid;padding:10px}
+.signInBoxOuter input[type=password],.signInBoxOuter input[type=text]{width:300px!important;height:30px;border:solid 1px #999!important}
+.createAccountBox ul{padding:0!important;margin:0!important}
+.createAccountBox li{padding:0!important;margin:0!important}
+.steps_rgarow img{z-index:1}
+.lading-inner-page-top-banner h2{font-size:75px}
+.lading-inner-page-top-banner .col-md-6{padding:20px 0}
+.lading-inner-page-top-banner h5{font-size:20px;text-transform:capitalize;color:#000}
+.margin-top-50{margin-top:50px}
+.margin-top-30{margin-top:30px}
+.padding-top-30{padding-top:30px}
+.padding-top-80{padding-top:80px}
+.text-align-center{text-align:center}
+.home-social-icons{margin-top:30px}
+.home-social-icons li{float:left;margin:0 10px}
+.home-social-icons a{color:#999;font-size:26px}
+.home-social-icons a:hover{color:#019cde}
+#top-filtering-area label{display:block}
+#top-filtering-area select{width:100%}
+.shipping-details-area{background-color:#f3f3f3;padding:60px 0}
+.shipping-details-area .ship-date{border-top:solid 1px #ccc;border-bottom:solid 1px #ccc;padding:20px 0;margin:20px 0}
+.margin-bottom-40{margin-bottom:40px}
+.shipping-details-area li{list-style-type:disc}
+.ship-date span{color:#059cdb}
+.shipping-right-side-area{padding:15px;border:solid 1px #ccc;text-align:center}
+.shipping-right-side-area p{text-align:center}
+.shipping-right-side-area h3{text-transform:uppercase;font-size:18px}
+.shipping-right-side-area .shipping-section{margin:30px 0}
+#sliders{margin-top:48px;width:100%}
+#color_table_list img{margin-left:-7px;margin-top:-5px}
+.ui-slider .ui-slider-handle{height:20px!important;margin-top:-4px!important;border-radius:50%!important}
+.ui-slider.ui-slider-horizontal{height:8px!important;border:none;margin-top:6px}
+.ui-slider .ui-slider-range{margin-top:-1px!important}
+.diamond-search-input{width:80px;height:25px;text-align:center}
+.ui-slider{background:#e5e5e5!important}
+.ui-widget-content{background:purple}
+#clarity_slider_range .ui-slider-range{background:red}
+#clarity_table_new_list td{width:10%;text-align:right;vertical-align:bottom;padding-top:5px;position:relative;left:12px}
+.tabs_content_area{padding:3px 15px!important}
+.main_content_bg{padding:15px 0!important}
+.hover-jewelery-img-area{position:relative}
+.overlay-quick-view{position:absolute;top:40%;left:35%;-webkit-box-sizing:border-box;-moz-box-sizing:border-box;box-sizing:border-box;text-align:center;color:#fff;background-color:#e6a431;padding:5px;font-size:15px;cursor:pointer}
+.overlay-details-view{position:absolute;top:55%;left:30%;-webkit-box-sizing:border-box;-moz-box-sizing:border-box;box-sizing:border-box;text-align:center;color:#e6a431;padding:5px;text-transform:uppercase;font-size:15px;font-weight:700;cursor:pointer}
+.overlay-more-details-view{position:absolute;top:0;right:-100%;padding:10px;width:307px;font-size:14px;background-color:#fff;border:1px solid #1d5c57;z-index:9999}
+.new-price-qv,.price-label-qv,.price-qv,.special-price-label-qv{font:11px Arial,Helvetica,sans-serif;color:#4b4b4b}
+.overlay-quick-view-show{display:none}
+.hover-jewelery-img-area:hover .overlay-quick-view-show{display:inline-block}
+.overlay-more-details-view h4{font:12px Arial,Helvetica,sans-serif!important;color:#333;font-weight:600!important;text-transform:uppercase}
+#qty{width:80px;border:solid 1px #ccc}
+.add_to_cart_btn_new{border:solid 1px #e6a431;color:#fff;background-color:#e6a431;width:100px!important;margin:10px 5px 10px 0;height:33px;border-radius:3px}
+.add_to_cart_btn_new:hover{border:solid 1px #222;background-color:#222}
+.filter_show_hide .col-sm-6{min-height:90px}
+@media all and (max-width:800px) {
+#fancy-title-5b69e005311e9{color:#111!important}
+.full-width-5b69e0052fdbe{min-height:380px!important;padding:10px 0 0!important;margin-bottom:0}
+.w3_agile_footer_grid p{text-align:center!important}
+.only-for-mobile-menu ul{margin:0}
+.only-for-mobile-menu{display:block}
+.navbar-default{width:150px}
+.agileits_top_menu,.navbar-toggle,.w3l_header_left{display:none}
+.gold-source-header-banner{margin-top:18px}
+.nav-bar{display:block;width:100%;position:relative;top:0;background:#fff}
+.nav-bar span{float:left;font-size:20px;padding:20px;color:#fff}
+.nav-bar .fa-bars{display:block;padding:15px;color:#bea46c;overflow:hidden;font-size:22px;font-weight:700;text-decoration:none;float:right}
+header nav{width:70%;height:auto;position:fixed;right:100%;top:0;overflow:hidden;height:100%}
+header nav ul li{display:block;border-bottom:1px solid #666;width:100%;text-align:initial}
+header ul li a{display:block}
+header nav ul li .children{width:100%;position:relative;overflow:hidden;display:none}
+header nav ul li:hover .children{display:none}
+header nav ul li ul li:first-child{border-top:1px solid #555}
+header nav ul li .children span{display:inline-block;margin-right:10px}
+header nav ul li .children a{margin-left:10px;padding:5px 0}
+header nav ul li .fa-angle-down{position:relative;top:3px}
+header nav ul li a{font-size:22px}
+.block-search .label{top:80px}
+}
+@media (max-width:767px) {
+header nav ul li{float:left;position:inherit;text-align:left}
+.top-banner-part-blank{height:210px;padding:20px 0!important}
+.agileits_w3layouts_banner_nav{display:none}
+.shop-diamonds-by-shape .col-md-1{width:50%;text-align:center;float:left;margin:15px 0}
+.container{padding-right:15px;padding-left:15px}
+.section-title{font-size:25px}
+.top-banner-part{padding:40% 0}
+header nav{overflow:scroll}
+.dropdown-menu.multi-column{min-width:240px!important;overflow-x:hidden}
+.thestonery-main-top-menu-bar{display:none}
+#mobile-area-for-responsive{display:block}
+.half_block_cols{display:none}
+.hidden-on-mobile-engagedd{display:none}
+.thestoneryjewelry-logo-area img{width:300px;margin-top:-33px}
+.thestoneryjewelry-logo-area{height:33px}
+.fa-bars::before{content:""}
+.nav-bar .fa-bars{display:block;padding:8px;color:#bea46c;overflow:hidden;font-size:16px;font-weight:700;text-decoration:none;float:right;text-transform:uppercase;border:solid 1px;margin-top:15px;margin-right:0}
+.top-banner-part h2{font-size:25px}
+.top-banner-part em,.top-banner-part h3{font-size:70px}
+}
+@media (max-width:467px) {
+.top-banner-part-blank{height:180px;padding:20px 0!important}
+}

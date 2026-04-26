@@ -1,0 +1,52 @@
+.quality_label{float: left; width: 80px; padding: 4px 0px;}
+.quality_pr{float: right; width: 132px;}
+table.stuller_table_view th { border: 1px solid #ccc; padding: 10px 10px !important; vertical-align: top; }
+.selectbkbg {background:#FF9; padding:10px; font-weight:bold; font-size:14px; margin: 8px 0px;}
+.sendebaybtn {padding: 5px 15px; border: 1px solid #444; background-color: #ccc; width: 200px; display: inline-block;}
+.deletebtn{padding: 5px 15px; border: 1px solid #444; background-color: #ccc;}
+.sendform{margin-bottom: 5px;}
+.comboStyle{width:100px;height:165px;}
+.filterBox{border:1px solid #efefef;padding:2px;height:190px;float:left;}
+.filterBox1{border:1px solid #efefef;padding:2px;height:190px; width: 215px;float:left; overflow-x: auto;}
+.amountBox{width:25px;height:27px;}
+.filtrBox{border:1px solid #efefef;width:150px;height:190px;float:left;}
+.labelFields{padding-top: 65px;padding-left:10px;border:1px solid #efefef;width:130px;height:125px;float:left;}
+.saveSearch{border:1px solid #efefef;width: 550px;height:190px; margin: 15px 0px 0px 0px; overflow:scroll;}
+.setmanufact{}
+.discfield{width: 52px;}
+.settable{width: 100%;}
+.removerow{color: red; font-weight: bold; font-size: 14px;}
+.content_heading{padding: 10px 0px 0px 10px;}
+.category_option{padding: 10px 0px 15px 10px;}
+.table_border td, th {
+    vertical-align: top !important;
+}
+.details_tab_right {
+    width: 70%;
+}
+.unique_diamond_table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.center_stonelist{width:100% !important;}
+.set_cate_options{ margin: 10px 0px 10px 10px; clear: both; font-weight: bold; text-transform: uppercase;}
+.set_link_field{ width: 94px;}
+.item_collection_tbl tbody tr td div{text-align: center !important; width:inherit !important;}
+.item_collection_tbl thead tr th, .item_collection_tbl tbody tr td, .item_collection_tbl tr td div{width:99px; text-align: left !important; }
+
+.jewitem_model, 
+.jewitem_model, .modal-header,
+.jewitem_model .modal-dialog, .jewitem_model .modal-body,
+.jewitem_model .modal-footer {width: 100% !important;}
+.jewitem_model .modal-content{width: 700px !important; margin: 0px auto;}
+
+.jewitem_table{max-width: 670px; width: 670px;border-bottom: 1px solid #ccc;}
+.jewitem_table tr th, .jewitem_table tr td{width:120px !important; border-bottom: 1px solid #ccc; padding: 10px 0px 8px 0px; text-align: left;}
+.jewitem_table tr, .jewitem_table tr th, .jewitem_table tr td{background: #fff !important;}
+.items_row{}
+.jitemCols{float: left; width:100px;}
+.carat_label{ font-weight: bold; margin: 0px 10px 0px 0px;}
+.carat_field{}
+.carat_field input[type=text]{}
+.carat_field_row{ margin: 10px 0px 10px 0px;}
+.set_carat_field{width:80px; text-align: center;}

@@ -1,0 +1,12 @@
+@charset "utf-8";
+/* CSS Document */
+body{font: 14px arial; margin: 0px; padding: 0px;}
+.main_form_block{width: 400px; margin: 0px auto}
+.categform_block form input[type=submit], .categform_block form select{cursor: pointer; padding: 5px 1px;}
+.categform_block form input[type=text]{ width: 200px; padding: 5px 1px; }
+.categform_block form select{ width: 205px;}
+.categform_block form input[type=submit], .button_style{ background: #5cb85c; color:#fff; border: none; border-radius: 2px; padding: 8px 14px; text-decoration: none; display: inline-block;}
+.formslabel{float:left; width: 150px;}
+.formsfield{float: left; min-width: 250px; margin-bottom: 13px;}
+.clear{clear: both;}
+.submit_msg{color: green; font-size: 18px; padding: 2px 0px 20px 0px;}
