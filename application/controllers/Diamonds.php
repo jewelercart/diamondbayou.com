@@ -18889,17 +18889,18 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
 
 
     function getsearchresultBomi($addoption = '', $settingsid = '') {
-
-        $page = isset($_POST ['page']) ? $_POST ['page'] : 1;
-
-        $rp = isset($_POST ['rp']) ? $_POST ['rp'] : 15;
+        $page = isset($_POST ['page']) ? (int)$_POST ['page'] : 1;
+        $rp = isset($_POST ['rp']) ? (int)$_POST ['rp'] : 15;
+        $cache_key = 'dm_json_' . md5(json_encode($_POST) . $page . $rp . $addoption . $settingsid);
+        if ($cached_json = $this->cache->get($cache_key)) {
+            header("Content-type: application/json");
+            echo $cached_json;
+            return;
+        }
 
         $sortname = isset($_POST ['sortname']) ? $_POST ['sortname'] : 'price';
-
         $sortorder = isset($_POST ['sortorder']) ? $_POST ['sortorder'] : 'desc';
-
         $query = isset($_POST ['query']) ? $_POST ['query'] : '';
-
         $qtype = isset($_POST ['qtype']) ? $_POST ['qtype'] : 'title';
 
 
@@ -18926,54 +18927,71 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
         );
 
         if (strcmp($addoption, 'toearring') === 0) {
-            $result = array_chunk($results ['result'], 2);
             foreach ($results ['result'] as $row) {
-                $matchstone = $this->Diamondmodel->getEarRingSideStone($row);
-                if ($matchstone) {
-                    $row2 = $matchstone;
-                    $shape = $this->getShape($row['shape']);
-                    $settingsid = ($settingsid != '') ? $settingsid : 'false';
+                // Map the pre-fetched match data from the JOIN query
+                $row2 = array(
+                    'lot' => $row['lot2'],
+                    'carat' => $row['carat2'],
+                    'color' => $row['color2'],
+                    'clarity' => $row['clarity2'],
+                    'price' => $row['price2'],
+                    'ratio' => $row['ratio2'],
+                    'cut' => $row['cut2'],
+                    'Depth' => $row['Depth2'],
+                    'Polish' => $row['Polish2'],
+                    'TablePercent' => $row['TablePercent2'],
+                    'Flour' => $row['Flour2'],
+                    'Culet' => $row['Culet2'],
+                    'Cert' => $row['Cert2'],
+                    'Sym' => $row['Sym2'],
+                    'pricepercrt' => $row['pricepercrt2'],
+                    'certimage' => $row['certimage2'],
+                    'length' => $row['length2'],
+                    'width' => $row['width2']
+                );
 
-                    $cell = array();
-                    $cell[] = '<input type=\'checkbox\' name=\'products[]\' value=\'' . $row['lot'] . '\'><a href="#" onclick="viewDiamondDetails(\'' . $row['lot'] . '\',\'' . $addoption . '\',' . $settingsid . ',\'' . $row2['lot'] . '\')" >View Details</a>';
-                    $cell[] = $shape;
-                    $cell[] = ($row['carat'] + $row2['carat']);
-                    $cell[] = $row['color'] . '<br>' . $row2['color'];
-                    $cell[] = $row['clarity'] . '<br>' . $row2['clarity'];
-                    $cell[] = '<span style="color:red;">Call for Pricing</span>';
-                    $cell[] = $row['ratio'] . '<br>' . $row2['ratio'];
-                    $cell[] = $row['cut'] . '<br>' . $row2['cut'];
-                    $cell[] = $row['Depth'] . '<br>' . $row2['Depth'];
-                    $cell[] = $row['Polish'] . '<br>' . $row2['Polish'];
-                    $cell[] = $row['TablePercent'] . '<br>' . $row2['TablePercent'];
-                    $cell[] = $row['Flour'] . '<br>' . $row2['Flour'];
-                    $cell[] = $row['Culet'] . '<br>' . $row2['Culet'];
+                $shape = $this->getShape($row['shape']);
+                $settingsid = ($settingsid != '') ? $settingsid : 'false';
 
-                    $cimage = trim($row['certimage']);
-                    $cimage2 = trim($row2['certimage']);
+                $cell = array();
+                $cell[] = '<input type=\'checkbox\' name=\'products[]\' value=\'' . $row['lot'] . '\'><a href="#" onclick="viewDiamondDetails(\'' . $row['lot'] . '\',\'' . $addoption . '\',' . $settingsid . ',\'' . $row2['lot'] . '\')" >View Details</a>';
+                $cell[] = $shape;
+                $cell[] = ($row['carat'] + $row2['carat']);
+                $cell[] = $row['color'] . '<br>' . $row2['color'];
+                $cell[] = $row['clarity'] . '<br>' . $row2['clarity'];
+                $cell[] = '<span style="color:red;">Call for Pricing</span>';
+                $cell[] = $row['ratio'] . '<br>' . $row2['ratio'];
+                $cell[] = $row['cut'] . '<br>' . $row2['cut'];
+                $cell[] = $row['Depth'] . '<br>' . $row2['Depth'];
+                $cell[] = $row['Polish'] . '<br>' . $row2['Polish'];
+                $cell[] = $row['TablePercent'] . '<br>' . $row2['TablePercent'];
+                $cell[] = $row['Flour'] . '<br>' . $row2['Flour'];
+                $cell[] = $row['Culet'] . '<br>' . $row2['Culet'];
 
-                    if (isset($cimage) && $cimage != '') {
-                        $c = '<a class="blue" onclick="viewChart(\'' . $row['lot'] . '\')" href="#" >' . $row['Cert'] . '</a>';
-                    } else {
-                        $c = $row['Cert'];
-                    }
+                $cimage = trim($row['certimage']);
+                $cimage2 = trim($row2['certimage']);
 
-                    if (isset($cimage2) && $cimage2 != '') {
-                        $c2 = '<a class="blue" onclick="viewChart(\'' . $row2['lot'] . '\')" href="#" >' . $row2['Cert'] . '</a>';
-                    } else {
-                        $c2 = $row2['Cert'];
-                    }
-
-                    $cell[] = $c . '<br>' . $c2;
-                    $cell[] = $row['Sym'] . '<br>' . $row2['Sym'];
-                    $cell[] = $row['pricepercrt'] . '<br>' . $row2['pricepercrt'];
-                    $cell[] = '';
-
-                    $output_json['rows'][] = array(
-                        'lot' => $row['lot'],
-                        'cell' => $cell
-                    );
+                if (isset($cimage) && $cimage != '') {
+                    $c = '<a class="blue" onclick="viewChart(\'' . $row['lot'] . '\')" href="#" >' . $row['Cert'] . '</a>';
+                } else {
+                    $c = $row['Cert'];
                 }
+
+                if (isset($cimage2) && $cimage2 != '') {
+                    $c2 = '<a class="blue" onclick="viewChart(\'' . $row2['lot'] . '\')" href="#" >' . $row2['Cert'] . '</a>';
+                } else {
+                    $c2 = $row2['Cert'];
+                }
+
+                $cell[] = $c . '<br>' . $c2;
+                $cell[] = $row['Sym'] . '<br>' . $row2['Sym'];
+                $cell[] = $row['pricepercrt'] . '<br>' . $row2['pricepercrt'];
+                $cell[] = '';
+
+                $output_json['rows'][] = array(
+                    'lot' => $row['lot'],
+                    'cell' => $cell
+                );
             }
         } else {
             foreach ($results['result'] as $row) {
@@ -19028,7 +19046,9 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
             }
         }
 
-        echo json_encode($output_json);
+        $final_json = json_encode($output_json);
+        $this->cache->save($cache_key, $final_json, 3600);
+        echo $final_json;
     }
 
 

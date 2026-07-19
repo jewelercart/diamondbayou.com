@@ -6,10 +6,18 @@
   	}
   	
   	function db_config($v){
-  		$this->db->where('variable',$v);
+  		if ($cached = $this->cache->get('site_config')) {
+  			return isset($cached[$v]) ? $cached[$v] : '';
+  		}
+  		
   		$query = $this->db->get($this->config->item('table_perfix').'siteconfig');
-  		$result = $query->result();
-  		return isset($result[0]) ? $result[0]->value : '';
+  		$config = array();
+  		foreach ($query->result() as $row) {
+  			$config[$row->variable] = $row->value;
+  		}
+  		$this->cache->save('site_config', $config, 86400); // 24 hours
+  		
+  		return isset($config[$v]) ? $config[$v] : '';
   	}
   	
   	   //////
@@ -306,8 +314,10 @@ function inventoryPriceMargin($categoryid=0, $option='') {
     }
 	
   	function getHeadMenu(){
-//		ini_set('display_errors', 1);
-//error_reporting(E_ALL);
+		$cache_key = 'head_menu_html';
+		if ($cached = $this->cache->get($cache_key)) {
+			return $cached;
+		}
   		$curcntlr = $this->uri->segment(1);
 		
   		$menuhtml = '<ul id="mainmenu">
@@ -407,10 +417,15 @@ function inventoryPriceMargin($categoryid=0, $option='') {
 							</ul>
 						</li>
 					<li><a href="'.config_item('base_url').'jewelry/search">Earrings</a></li>*/
+		$this->cache->save($cache_key, $menuhtml, 86400);
   		return $menuhtml;
   	}
   	  	
 		function getLeftMenu(){
+		$cache_key = 'left_menu_html_' . $this->uri->uri_string();
+		if ($cached = $this->cache->get($cache_key)) {
+			return $cached;
+		}
   		
   		$curentManu 	=  $this->uri->segment(1);
   		$curentSubManu 	=  $this->uri->segment(2);
@@ -562,10 +577,15 @@ function inventoryPriceMargin($categoryid=0, $option='') {
   				break; 				
   				
   		}
+		$this->cache->save($cache_key, $html, 86400);
   		return $html;
   	}
 	
   	function getFooterMenu(){
+		$cache_key = 'footer_menu_html';
+		if ($cached = $this->cache->get($cache_key)) {
+			return $cached;
+		}
   		$menuhtml ='  <div class="footerlink">
 					         <ul>
 							   <li><a href="'.config_item('base_url').'masters/page/faq">FAQ</a></li>
@@ -599,6 +619,7 @@ function inventoryPriceMargin($categoryid=0, $option='') {
 							 </ul>
 					 </div>';
   		
+		$this->cache->save($cache_key, $menuhtml, 86400);
   		return $menuhtml;
         
   	}  
@@ -718,29 +739,47 @@ function get_table_column_val($id='', $field='', $tablename='', $pkid='id') {
 
     function getcompanyinfo($topic = 'aboutus')
     {
+        $cache_key = 'company_info_' . $topic;
+        if ($cached = $this->cache->get($cache_key)) {
+            return $cached;
+        }
 
         $sql 	 = 'SELECT content FROM '. $this->config->item('table_perfix').'companyinfo where topicid=\'' . $topic . '\'';
         $result  = $this->db->query($sql);
         $content = $result->result_array();
-        return isset($content[0]['content']) ? $content[0]['content'] : '' ;
+        $res = isset($content[0]['content']) ? $content[0]['content'] : '' ;
+        $this->cache->save($cache_key, $res, 86400);
+        return $res;
     }
 
     function getLocationsList()
     {
+        $cache_key = 'locations_list';
+        if ($cached = $this->cache->get($cache_key)) {
+            return $cached;
+        }
         $sql 	 = "SELECT * FROM dev_companyinfo WHERE page_type = 'LC' ORDER BY `head_title` ASC";
         $result  = $this->db->query($sql);
         $returns = $result->result_array();
         
+        $this->cache->save($cache_key, $returns, 86400);
         return $returns;
 
     }
 	///// get companyinfo row
 	function getCompanyInfoRow($topic = 'aboutus')
   	{  		
+        $cache_key = 'company_info_row_' . $topic;
+        if ($cached = $this->cache->get($cache_key)) {
+            return $cached;
+        }
+
   		$sql 		= 	'SELECT * FROM '. $this->config->item('table_perfix').'companyinfo where topicid=\'' . $topic . '\'';
 		$result 	= 	$this->db->query($sql);
 		$content	=	$result->result_array();
-		return isset($content[0]) ? $content[0] : '' ;	 
+		$res = isset($content[0]) ? $content[0] : '' ;
+        $this->cache->save($cache_key, $res, 86400);
+        return $res;	 
   	}
   	function getUserLeftMenu($page = 'myaccount'){
   		$usermenu =  '';

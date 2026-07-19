@@ -17,7 +17,7 @@
             $returns = 	$this->db->query($qry);
             $result['total'] = $returns->num_rows();
             
-            $qry .= " LIMIT $start, $per_page";
+            $qry .= " LIMIT ".(int)$start.", ".(int)$per_page;
 
             $return = $this->db->query($qry);
             $result['results'] = $return->result_array();
@@ -43,7 +43,7 @@
         $returns = 	$this->db->query($qry);
         $result['total'] = $returns->num_rows();
 
-        $qry .= " LIMIT $start, $per_page";
+        $qry .= " LIMIT ".(int)$start.", ".(int)$per_page;
 
         $return = $this->db->query($qry);
         $result['results'] = $return->result_array();
@@ -83,7 +83,7 @@
             $returns = 	$this->db->query($qry);
             $result['total'] = $returns->num_rows();
             
-            $qry .= " LIMIT $start, $per_page";
+            $qry .= " LIMIT ".(int)$start.", ".(int)$per_page;
 
             $return = $this->db->query($qry);
             $result['results'] = $return->result_array();
@@ -104,7 +104,7 @@
             $returns = 	$this->db->query($qry);
             $result['total'] = $returns->num_rows();
             
-            $qry .= " LIMIT $start, $per_page";
+            $qry .= " LIMIT ".(int)$start.", ".(int)$per_page;
 
             $return = $this->db->query($qry);
             $result['results'] = $return->result_array();
@@ -120,7 +120,7 @@
             $returns = 	$this->db->query($qry);
             $result['total'] = $returns->num_rows();
             
-            $qry .= " LIMIT $start, $per_page";
+            $qry .= " LIMIT ".(int)$start.", ".(int)$per_page;
 
             $return = $this->db->query($qry);
             $result['results'] = $return->result_array();	

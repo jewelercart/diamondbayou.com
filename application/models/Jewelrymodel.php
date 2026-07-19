@@ -211,12 +211,17 @@
 	}
 
 	function getPendants(){
+		$cache_key = 'pendants_collection';
+		if ($cached = $this->cache->get($cache_key)) {
+			return $cached;
+		}
 		$qry = "SELECT *
 				FROM ".config_item('table_perfix')."jewelries
 				WHERE section = 'Jewelry' AND collection = 'Pendants'
 				";
 		$return = 	$this->db->query($qry);
 		$result = $return->result_array();	
+		$this->cache->save($cache_key, $result, 86400);
 		return isset($result) ? $result : false;
 	}
 	

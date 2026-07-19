@@ -81,7 +81,7 @@
     </div>
     <div class="container ">
         <div class="copyright">
-            <div class="f-logo"><a href="index.php"><?php include('assets/img/f-logo.svg');?></a></div>
+            <div class="f-logo"><a href="index.php"><?php include('assets_new_home/img/logo.svg');?></a></div>
             <p class=""><span>United States of America © 2024 - All Rights Reserved</span></p>
             
                 <ul class="acs-row">

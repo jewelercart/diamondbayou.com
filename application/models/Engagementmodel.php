@@ -58,6 +58,11 @@ class Engagementmodel extends CI_Model {
 			$limit = "LIMIT $start, $rp";
 			 
 			$qwhere = "";
+
+			$cache_key = 'engagement_rings_' . md5($start . $rp . $isPave . $Solitaire . $Sidestone . $platinum . $gold . $whitegold . $isAnniversary . $isWeddingband . $minprice . $maxprice . $shape . $isMarkt . $isErd . $isVatche . $isDaussi . $isAntique . $isThreestone . $isHalo . $isMatching);
+			if ($cached_res = $this->cache->get($cache_key)) {
+				return $cached_res;
+			}
 			 
 			  $qwhere .= " AND price >= ". str_replace('_','.',$minprice);
 			  $qwhere .= " AND price <= ". str_replace('_','.',$maxprice);
@@ -113,9 +118,12 @@ class Engagementmodel extends CI_Model {
 	//	exit(0);
 	 	$result = $this->db->query($sql);
 		$results['result']  = $result->result_array();	
-		$sql2 = 'SELECT  stock_number FROM  '. $this->config->item('table_perfix').'jewelries  where 1=1 '. $qwhere;
+		$sql2 = 'SELECT COUNT(*) as cnt FROM  '. $this->config->item('table_perfix').'jewelries  where 1=1 '. $qwhere;
 		$result2 = $this->db->query($sql2);
-    	$results['count']  = $result2->num_rows();
+		$count_row = $result2->row_array();
+    	$results['count']  = $count_row['cnt'];
+		
+		$this->cache->save($cache_key, $results, 3600);
  		
 		//var_dump($results); 
 		//exit(0);
@@ -133,6 +141,11 @@ class Engagementmodel extends CI_Model {
 		
 		if( $ckcate > 0 ) {
 			$results['cate'] = $rscate->result_array();
+		}
+
+		$cache_key = 'generic_products_' . md5($sid . $signate_shape . $ringsshape . $other_design . $shape . $start . $rp);
+		if ($cached_res = $this->cache->get($cache_key)) {
+			return $cached_res;
 		}
 		
 		$sql = "SELECT *, ud.id ring_id, ur.priceRetail FROM dev_us AS ud INNER JOIN dev_us_prices AS ur ON ud.`name` = ur.productId WHERE 1=1";
@@ -162,8 +175,12 @@ class Engagementmodel extends CI_Model {
 		$result = $this->db->query($sql_paged);
 		$results['result']  = $result->result_array();
 		
-		$result2 = $this->db->query($sql_base);
-    	$results['count']  = $result2->num_rows();
+		$sql_count = "SELECT COUNT(DISTINCT ud.name) as cnt FROM dev_us AS ud INNER JOIN dev_us_prices AS ur ON ud.`name` = ur.productId WHERE 1=1" . (strpos($sql_base, "WHERE 1=1") !== false ? substr($sql_base, strpos($sql_base, "WHERE 1=1") + 9) : "");
+		$result2 = $this->db->query($sql_count);
+		$count_row = $result2->row_array();
+    	$results['count']  = $count_row['cnt'];
+
+		$this->cache->save($cache_key, $results, 3600);
 		return $results;
 	}
 	function getproduct($id,$start = 0 , $rp =20 , $extra =CategoryID){

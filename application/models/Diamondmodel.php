@@ -51,15 +51,15 @@ class Diamondmodel extends CI_Model {
 			$limit = "LIMIT $start, $rp";
 			 
 			$qwhere = "";
-			if ($query) $qwhere .= " AND $qtype LIKE '%$query%' ";
-			if($oid != '') $qwhere .= " AND id = $oid";
+			if ($query && !empty($qtype)) $qwhere .= " AND dev_index.$qtype LIKE '%$query%' ";
+			if($oid != '') $qwhere .= " AND dev_index.id = $oid";
 		
-			if(($this->session->userdata('searchminprice'))!=null) $qwhere .= " AND price >= ". str_replace(array('$', ',', '&#36;'), "", $this->session->userdata('searchminprice'));
-			if(($this->session->userdata('searchmaxprice'))!=null) $qwhere .= " AND price <= ". str_replace(array('$', ',', '&#36;'), "", $this->session->userdata('searchmaxprice'));
-			if(($this->session->userdata('depthmin'))!=null) $qwhere .= " AND Depth >= ". $this->session->userdata('depthmin');
-			if(($this->session->userdata('depthmax'))!=null) $qwhere .= " AND Depth <= ". $this->session->userdata('depthmax');
-			if(($this->session->userdata('caratmin'))!=null) $qwhere .= " AND carat >= ". $this->session->userdata('caratmin');
-			if(($this->session->userdata('caratmax'))!=null) $qwhere .= " AND carat <= ". $this->session->userdata('caratmax');
+			if(($this->session->userdata('searchminprice'))!=null) $qwhere .= " AND dev_index.price >= ". str_replace(array('$', ',', '&#36;'), "", $this->session->userdata('searchminprice'));
+			if(($this->session->userdata('searchmaxprice'))!=null) $qwhere .= " AND dev_index.price <= ". str_replace(array('$', ',', '&#36;'), "", $this->session->userdata('searchmaxprice'));
+			if(($this->session->userdata('depthmin'))!=null) $qwhere .= " AND dev_index.Depth >= ". $this->session->userdata('depthmin');
+			if(($this->session->userdata('depthmax'))!=null) $qwhere .= " AND dev_index.Depth <= ". $this->session->userdata('depthmax');
+			if(($this->session->userdata('caratmin'))!=null) $qwhere .= " AND dev_index.carat >= ". $this->session->userdata('caratmin');
+			if(($this->session->userdata('caratmax'))!=null) $qwhere .= " AND dev_index.carat <= ". $this->session->userdata('caratmax');
 			// file_put_contents("somefile.sql.txt",$searchtype,FILE_APPEND);
 			
 			// --- SHAPE FILTER ---
@@ -88,7 +88,7 @@ class Diamondmodel extends CI_Model {
 			$shapestr = rtrim($shapestr, ',');
 			// Only add shape filter if user actually selected a shape
 			if ($shapestr != '') {
-				$qwhere .= " AND shape in ($shapestr)";
+				$qwhere .= " AND dev_index.shape in ($shapestr)";
 			}
 
 			// --- CUT FILTER ---
@@ -105,7 +105,7 @@ class Diamondmodel extends CI_Model {
 				}
 				$cutvals .= "'Excellent','Excell'"; // include DB typo variant
 				if ($this->session->userdata('ispremium') != null) { $cutvals = "'Excellent','Excell','Ideal'"; }
-				$qwhere .= " AND cut in ($cutvals)";
+				$qwhere .= " AND dev_index.cut in ($cutvals)";
 			}
 
 			// --- COLOR FILTER ---
@@ -122,7 +122,7 @@ class Diamondmodel extends CI_Model {
 					if (isset($colors[$i])) $colorvals .= "'" . $colors[$i] . "',";
 				}
 				$colorvals = rtrim($colorvals, ',');
-				if ($colorvals != '') $qwhere .= " AND color in ($colorvals)";
+				if ($colorvals != '') $qwhere .= " AND dev_index.color in ($colorvals)";
 			}
 
 			// --- CLARITY FILTER ---
@@ -139,7 +139,7 @@ class Diamondmodel extends CI_Model {
 					if (isset($claritys[$i])) $clarityvals .= "'" . $claritys[$i] . "',";
 				}
 				$clarityvals = rtrim($clarityvals, ',');
-				if ($clarityvals != '') $qwhere .= " AND clarity in ($clarityvals)";
+				if ($clarityvals != '') $qwhere .= " AND dev_index.clarity in ($clarityvals)";
 			}
 
 			// --- FLUORESCENCE FILTER ---
@@ -156,7 +156,7 @@ class Diamondmodel extends CI_Model {
 					if (isset($fluroarray[$i])) $flurovals .= "'" . $fluroarray[$i] . "',";
 				}
 				$flurovals = rtrim($flurovals, ',');
-				if ($flurovals != '') $qwhere .= " AND Flour in ($flurovals)";
+				if ($flurovals != '') $qwhere .= " AND dev_index.Flour in ($flurovals)";
 			}
 
 			// --- POLISH FILTER ---
@@ -173,7 +173,7 @@ class Diamondmodel extends CI_Model {
 					if (isset($polisarray[$i])) $polisvals .= "'" . $polisarray[$i] . "',";
 				}
 				$polisvals = rtrim($polisvals, ',');
-				if ($polisvals != '') $qwhere .= " AND Polish in ($polisvals)";
+				if ($polisvals != '') $qwhere .= " AND dev_index.Polish in ($polisvals)";
 			}
 
 			// --- SYMMETRY FILTER ---
@@ -190,32 +190,46 @@ class Diamondmodel extends CI_Model {
 					if (isset($symmetarray[$i])) $symmetvals .= "'" . $symmetarray[$i] . "',";
 				}
 				$symmetvals = rtrim($symmetvals, ',');
-				if ($symmetvals != '') $qwhere .= " AND Sym in ($symmetvals)";
+				if ($symmetvals != '') $qwhere .= " AND dev_index.Sym in ($symmetvals)";
 			}
 			
-			if(($this->session->userdata('tablemin'))!=null) $qwhere .= " AND TablePercent >= ". $this->session->userdata('tablemin');
-			if(($this->session->userdata('tablemax'))!=null) $qwhere .= " AND TablePercent <= ". $this->session->userdata('tablemax');
-			if(($this->session->userdata('pricePerCaratmin'))!=null) $qwhere .= " AND pricepercrt >= ". $this->session->userdata('pricePerCaratmin');
-			if(($this->session->userdata('pricePerCaratmax'))!=null) $qwhere .= " AND pricepercrt <= ". $this->session->userdata('pricePerCaratmax');
+			if(($this->session->userdata('tablemin'))!=null) $qwhere .= " AND dev_index.TablePercent >= ". $this->session->userdata('tablemin');
+			if(($this->session->userdata('tablemax'))!=null) $qwhere .= " AND dev_index.TablePercent <= ". $this->session->userdata('tablemax');
+			if(($this->session->userdata('pricePerCaratmin'))!=null) $qwhere .= " AND dev_index.pricepercrt >= ". $this->session->userdata('pricePerCaratmin');
+			if(($this->session->userdata('pricePerCaratmax'))!=null) $qwhere .= " AND dev_index.pricepercrt <= ". $this->session->userdata('pricePerCaratmax');
 			
-		//	$minpricefilter = floatval($this->commonmodel->db_config('minpricefilter'));
+			$cache_key = 'dm_search_' . md5($qwhere . $sort . $limit . $searchtype);
+			if ($cached_res = $this->cache->get($cache_key)) {
+				return $cached_res;
+			}
+
+			if (strcmp($searchtype, 'toearring') === 0) {
+				// JOIN based pairing is much faster and allows correct pagination of pairs
+				$sql = "SELECT d1.*, d2.lot as lot2, d2.carat as carat2, d2.color as color2, d2.clarity as clarity2, d2.price as price2, d2.ratio as ratio2, d2.cut as cut2, d2.Depth as Depth2, d2.Polish as Polish2, d2.TablePercent as TablePercent2, d2.Flour as Flour2, d2.Culet as Culet2, d2.Cert as Cert2, d2.Sym as Sym2, d2.pricepercrt as pricepercrt2, d2.certimage as certimage2, d2.length as length2, d2.width as width2 
+						FROM dev_index d1 
+						INNER JOIN dev_index d2 ON d1.shape = d2.shape AND d1.Cert = d2.Cert 
+						  AND d2.length BETWEEN d1.length - 0.1 AND d1.length + 0.1 
+						  AND d2.width BETWEEN d1.width - 0.1 AND d1.width + 0.1 
+						  AND d1.lot < d2.lot 
+						WHERE 1=1 " . str_replace('dev_index.', 'd1.', $qwhere) . " 
+						ORDER BY d1.price ASC " . $limit;
+				
+				$sql_count = "SELECT COUNT(*) as cnt FROM dev_index d1 WHERE 1=1 " . str_replace('dev_index.', 'd1.', $qwhere);
+			} else {
+				$sql = 'SELECT lot, shape, carat, color, clarity, price, ratio, cut, Depth, Polish, TablePercent, Flour, Culet, Cert, Sym, pricepercrt, certimage, Meas, length, width FROM '. $this->config->item('table_perfix').'index where 1=1 '. $qwhere . ' ' . $sort . ' '. $limit;
+				$sql_count = 'SELECT COUNT(*) as cnt FROM  '. $this->config->item('table_perfix').'index  where 1=1 '. $qwhere;
+			}
 			 
-			$sql = 'SELECT lot, shape, carat, color, clarity, price, ratio, cut, Depth, Polish, TablePercent, Flour, Culet, Cert, Sym, pricepercrt, certimage, Meas, length, width FROM '. $this->config->item('table_perfix').'index where 1=1 '. $qwhere . ' ' . $sort . ' '. $limit;
-//echo ($sql);
-//exit();
-//		$sql = 'SELECT  * FROM  '. $this->config->item('table_perfix').'index where price > '.$minpricefilter.'  ' . $sort . ' '. $limit;
-		 
-	//	file_put_contents("somefile.sql.txt",$sql,FILE_APPEND);	
-		
 	 	$result = $this->db->query($sql);
 		$results['query']  = $sql;
 		$results['result']  = $result->result_array();	
-		// Use COUNT(*) instead of fetching all rows just to count them (was causing timeout on 500k+ rows)
-		$sql2 = 'SELECT COUNT(*) as cnt FROM  '. $this->config->item('table_perfix').'index  where 1=1 '. $qwhere;
-		$result2 = $this->db->query($sql2);
+		
+		$result2 = $this->db->query($sql_count);
 		$count_row = $result2->row_array();
     	$results['count']  = $count_row['cnt'];
 	
+			$this->cache->save($cache_key, $results, 3600);
+
     	return $results;
 	}
 
@@ -2458,21 +2472,9 @@ class Diamondmodel extends CI_Model {
         $max_length = $meas[1] + 0.10;
 
         $minpricefilter = floatval($this->Commonmodel->db_config('minpricefilter'));
-        $qry = "SELECT * FROM ".config_item('table_perfix')."index WHERE ".$condition. " AND Cert IN ('".$diamond['Cert']."') AND (length >= ".$min_width." AND length <= ".$max_width.") AND (width >= ".$min_length." AND width <= ".$max_length.") AND price > $minpricefilter ORDER BY price ASC";
-
+        $qry = "SELECT * FROM ".config_item('table_perfix')."index WHERE ".$condition. " AND Cert IN ('".$diamond['Cert']."') AND (length >= ".$min_width." AND length <= ".$max_width.") AND (width >= ".$min_length." AND width <= ".$max_length.") AND price > $minpricefilter ORDER BY price ASC LIMIT 1";
         $result = $this->db->query($qry);
-        $return = $result->result_array(); 
-        if(is_array($return)) {
-			foreach($return as $index=>$value) {
-				$lengthDiff = $diamond['length'] - $value['length'];
-				$widthDiff =  $diamond['width'] - $value['width'];
-				$lengthDiff = ($lengthDiff < 0 ) ? -($lengthDiff) : $lengthDiff;
-				$widthDiff = ($widthDiff < 0 ) ? -($widthDiff) : $widthDiff;
-				if($widthDiff <= .10 && $lengthDiff  <= .10) {
-					return $value;
-				} 
-			}
-		}
+        return $result->row_array(); 
     }
 
 	function Earringsidestonecondition($diamond){			

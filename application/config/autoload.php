@@ -79,7 +79,7 @@ $autoload['libraries'] = array('database', 'session', 'pagination', 'email', 'up
 |	$autoload['drivers'] = array('cache' => 'cch');
 |
 */
-$autoload['drivers'] = array();
+$autoload['drivers'] = array('cache');
 
 /*
 | -------------------------------------------------------------------

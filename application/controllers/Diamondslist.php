@@ -2753,7 +2753,7 @@ print $all_pro; exit;
                 break;
         }
 
-        if ($addoption = 'addtoring' || $addoption = 'tothreestone') {
+        if ($addoption == 'addtoring' || $addoption == 'tothreestone') {
             $output = $this->load->view('diamond/viewdiamond', $data, true);
         } else
             $output = $this->load->view('diamond/index', $data, true);
@@ -2821,7 +2821,7 @@ print $all_pro; exit;
                 break;
 		}
 
-        if ($addoption = 'addtoring' || $addoption = 'tothreestone') {
+        if ($addoption == 'addtoring' || $addoption == 'tothreestone') {
             $output = $this->load->view('diamond/diamonddetails', $data, true);
         } else
             header('location: ' . config_item('base_url') . 'diamonds/search');

@@ -1495,7 +1495,7 @@ class Selection extends CI_Controller {
 		}
 
 		$currMetalSizes = $this->session->userdata('setmetal_list');
-		if( count((array)$currMetalSizes) > 0 ) {
+		if( is_array($currMetalSizes) && count($currMetalSizes) > 0 ) {
 			$ringWeight .= '<option value="">Available Sizes</option>';
 			foreach($currMetalSizes as $rows_avsize) {
 				$metaLink = SITE_URL.'selection/engagement-ring-detail/'.trim($rows_avsize['ring_id']).'/'.$defaultRingSz.'/'.$defaultMetal.'/'.$product_id;			
