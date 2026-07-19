@@ -517,12 +517,12 @@
               <ul class="cart-fev">
                 <li><a href="<?= base_url() ?>addtocart" class="carticon">
                   <?php include('assets_new_home/img/icone/cart.svg'); ?>
-                  <span class="count"><?php echo count($mycartitems);?></span></a>
+                  <span class="count"><?php echo (is_array($mycartitems) ? count($mycartitems) : 0);?></span></a>
                   <div class="dropdown-content bagg  text-center">
                     <p class="shopping-bag">Shopping Bag</p>
                     <?php
 					//print_r($mycartitems); 
-					if(count($mycartitems)>0)
+					if(is_array($mycartitems) && count($mycartitems)>0)
 					{
 						foreach ($mycartitems as $items) {
 						    $shape = 'default';

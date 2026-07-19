@@ -31,6 +31,29 @@ cdev.jbetadev.com/
 # Cache and temporary folders
 application/cache/*
 !application/cache/index.html
+application/logs/*
+!application/logs/index.html
+cache/*
+
+# Demo copies and staging outputs
+demo/_application/
+demo/admin_libs/
+demo/application/
+demo/js/
+demo/new-admin/
+demo/scripts/
+demo/system/
+staging/
+
+# Local/runtime noise
+error_log
+import.log
+*.log
+*.bak
+*.bak_*
+*.orig
+*.swp
+*.swo
 
 # System files
 .DS_Store

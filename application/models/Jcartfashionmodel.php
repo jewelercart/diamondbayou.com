@@ -177,7 +177,7 @@ class Jcartfashionmodel extends CI_Model{
             $sqlSubCat .= " ORDER BY category_name ASC";
             $resultSubCat = $this->db->query($sqlSubCat);	
             $subcat = $resultSubCat->row();
-            $qwhere .= " AND (`subcategory` LIKE '". $subcat->category_name ."' OR `subcategory2` LIKE '". $subcat->category_name ."')";
+            $qwhere .= " AND `subcategory` LIKE '". $subcat->category_name ."'";
         }  
         $qwhere .= " AND `vendor_name` LIKE 'Overnight Mountings'";
 
