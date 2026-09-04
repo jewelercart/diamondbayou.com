@@ -235,27 +235,14 @@
 								<li> 
 									<a href="#" onclick="showDropDownMenuAdmin('stuller-bands-submenu')"><i class="fa fa-cogs nav_icon"></i>Third Party Jewelry<span class="nav-badge">8</span> <span class="fa arrow"></span></a>
 									<ul class="nav nav-second-level" id="stuller-bands-submenu" <?php checkActiveParentPage('tpj'); ?>>
-										<li><a <?php checkActivePage('tpj', 'tpj3'); ?> href="<?=SITE_URL?>admin/virtual_boutique_diamond_listing/view/jewelercart/337?pc=tpj&cp=tpj3"><span class="glyphicon glyphicon-import"></span>Copy Virtual Boutique</a> </li>
-										<li><a <?php checkActivePage('tpj', 'tpd4'); ?> href="<?=SITE_URL?>jcart_fashion_jewelry/copy_richard_cannon_listing/view/jewelercart/341?pc=tpj&cp=tpd4"><span class="glyphicon glyphicon-import"></span>Copy Richard Cannon</a> </li>
-										<li><a <?php checkActivePage('tpj', 'tpj12'); ?> href="<?=SITE_URL?>admin/copy_stuller/copy_stuller?pc=tpj&cp=tpj12"><span class="glyphicon glyphicon-import"></span>Copy Stuller</a> </li>
-										<li><a <?php checkActivePage('tpj', 'tpj13'); ?> href="<?=SITE_URL?>jcart_fashion_jewelry/stuller_fashionjew_listing/view/jewelercart/337?pc=tpj&cp=tpj13"><span class="glyphicon glyphicon-import"></span> Overnight Mounting</a> </li>
-										<li><a <?php checkActivePage('tpj', 'tpd18'); ?> href="<?=SITE_URL?>jcart_fashion_jewelry/diamond_traces_listing/view/jewelercart/340?pc=tpj&cp=tpd18"><span class="glyphicon glyphicon-import"></span> Diamond Bayou Engagement Rings</a> </li>
-										<li><a <?php checkActivePage('tpj', 'tpd19'); ?> href="<?=SITE_URL?>jcart_fashion_jewelry/jwellery_men/view/jewelercart/341?pc=tpj&cp=tpd19"><span class="glyphicon glyphicon-import"></span>Men</a> </li>
-										<li><a <?php checkActivePage('tpj', 'tpd20'); ?> href="<?=SITE_URL?>jcart_fashion_jewelry/jwellery_women/view/jewelercart/341?pc=tpj&cp=tpd20"><span class="glyphicon glyphicon-import"></span>Women</a> </li>
-										<li><a <?php checkActivePage('tpj', 'tpd21'); ?> href="<?=SITE_URL?>jcart_fashion_jewelry/jewelry_unlimited_products_2/view/jewelercart/341?pc=tpj&cp=tpd21"><span class="glyphicon glyphicon-import"></span>Diamond Bayou Urban Jewelry</a> </li>
+										<li><a <?php checkActivePage('tpj', 'tpj3'); ?> href="<?=SITE_URL?>virtual_boutique_admin/listing?pc=tpj&cp=tpj3"><span class="glyphicon glyphicon-import"></span> Loose Diamonds</a> </li>
+										<li><a <?php checkActivePage('tpj', 'tpd4'); ?> href="<?=SITE_URL?>richard_cannon_admin/listing?pc=tpj&cp=tpd4"><span class="glyphicon glyphicon-import"></span> Richard Cannon</a> </li>
+										<li><a <?php checkActivePage('tpj', 'tpj12'); ?> href="<?=SITE_URL?>stuller_admin/listing?pc=tpj&cp=tpj12"><span class="glyphicon glyphicon-import"></span> Stuller</a> </li>
+										<li><a <?php checkActivePage('tpj', 'tpj13'); ?> href="<?=SITE_URL?>overnight_mounting_admin/listing?pc=tpj&cp=tpj13"><span class="glyphicon glyphicon-import"></span> Overnight Mounting</a> </li>
+										<li><a <?php checkActivePage('tpj', 'tpj22'); ?> href="<?=SITE_URL?>urban_jewelry_admin/listing?pc=tpj&cp=tpj22"><span class="glyphicon glyphicon-import"></span> Urban Jewelry</a> </li>
+										<li><a <?php checkActivePage('tpj', 'tpj21'); ?> href="<?=SITE_URL?>odoo_cron_log/listing?pc=tpj&cp=tpj21"><span class="glyphicon glyphicon-time"></span> Odoo Cron History</a> </li>
 										<li><a <?php checkActivePage('tpj', 'tpj1'); ?> href="<?=SITE_URL?>engagement_rings_fashion_jewelry/stuller_engagement_rings_listing/view/engagement_rings/325?pc=tpj&cp=tpj1"><span class="glyphicon glyphicon-import"></span> Unique Settings</a> </li>
-										<li><a <?php checkActivePage('tpj', 'tpj14'); ?> href="<?=SITE_URL?>jcart_fashion_jewelry/virtual_boutique_diamond_listing/view/jewelercart/337?pc=tpj&cp=tpj14"><span class="glyphicon glyphicon-import"></span> Virtual Boutique</a> </li>
-										<li><a <?php checkActivePage('tpj', 'tpd2'); ?> href="<?=SITE_URL?>jcart_fashion_jewelry/costar_listing/view/jewelercart/338?pc=tpj&cp=tpd2"><span class="glyphicon glyphicon-import"></span> Costar Jewelry</a> </li>
-										<li><a <?php checkActivePage('tpj', 'tpd15'); ?> href="<?=SITE_URL?>jcart_fashion_jewelry/richard_cannon_listing/view/jewelercart/341?pc=tpj&cp=tpd15"><span class="glyphicon glyphicon-import"></span> Richard Cannon</a> </li>
-										<li><a <?php checkActivePage('tpj', 'tpj2_2'); ?> href="<?=SITE_URL?>jcart_fashion_jewelry/quality_gold_listing/view/jewelercart/339?pc=tpj&cp=tpj2_2"><span class="glyphicon glyphicon-import"></span> Quality Gold </a> </li>
-										<li><a <?php checkActivePage('tpj', 'tpj16'); ?> href="<?=SITE_URL?>admin/diamond_stuller_earing/wedding_bands_diamond?pc=tpj&cp=tpj16"><span class="glyphicon glyphicon-import"></span>Stuller Diamond Wedding Bands</a> </li>
-										<li> <a <?php checkActivePage('tpj', 'tpj17'); ?> href="<?=SITE_URL?>admin/diamond_stuller_earing/wedding_bands_ladies?pc=tpj&cp=tpj17"><span class="glyphicon glyphicon-import"></span> Stuller Ladies Wedding Bands</a> </li>
-										<li> <a <?php checkActivePage('tpj', 'tpj5'); ?> href="<?=SITE_URL?>admin/diamond_stuller_earing/wedding_bands_platinum?pc=tpj&cp=tpj5"><span class="glyphicon glyphicon-import"></span> Stuller Wedding Bands</a> </li>
-										<li> <a <?php checkActivePage('tpj', 'tpj6'); ?> href="<?=SITE_URL?>admin/diamond_stuller_earing/wb_mens?pc=tpj&cp=tpj6"><span class="glyphicon glyphicon-import"></span> Stuller Men's Wedding Bands</a> </li>
-										<li> <a <?php checkActivePage('tpj', 'tpj7'); ?> href="<?=SITE_URL?>admin/diamond_stuller_earing/wb_studs?pc=tpj&cp=tpj7"><span class="glyphicon glyphicon-import"></span> Stuller Diamond Stud Earrings</a> </li>
-										<li> <a <?php checkActivePage('tpj', 'tpj8'); ?> href="<?=SITE_URL?>admin/diamond_stuller_earing/wb_hoops?pc=tpj&cp=tpj8"><span class="glyphicon glyphicon-import"></span> Stuller Diamond Hoops</a> </li>
-										<li> <a <?php checkActivePage('tpj', 'tpj9'); ?> href="<?=SITE_URL?>admin/diamond_stuller_earing/gemstone?pc=tpj&cp=tpj9"><span class="glyphicon glyphicon-import"></span> Stuller Gemstone Earrings</a> </li>
-										<li><a <?php checkActivePage('tpj', 'tpj10'); ?> href="<?=SITE_URL?>admin/diamond_stud_earing?pc=tpj&cp=tpj10"><span class="glyphicon glyphicon-import"></span> Stuller Diamond Stud Audit</a> </li>
+										<li><a <?php checkActivePage('tpj', 'tpd2'); ?> href="<?=SITE_URL?>jcart_fashion_jewelry/costar_listing/view/jewelercart/338?pc=tpj&cp=tpd2"><span class="glyphicon glyphicon-import"></span> Costar Jewelry</a> </li> 
 										<li> <a <?php checkActivePage('tpj', 'tpj11'); ?> href="<?=SITE_URL?>admin/video_certifications?category=thrid_party_jewelery&pc=tpj&cp=tpj11"><span class="glyphicon glyphicon-facetime-video"></span> Video Certifications</a></li>
 									</ul>
 								</li>

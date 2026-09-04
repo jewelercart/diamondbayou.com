@@ -1,0 +1,135 @@
+<?php defined('BASEPATH') OR exit('No direct script access allowed');
+/**
+ * Internal product detail page for non-Urban-Jewelry sources (Richard
+ * Cannon / Overnight / Stuller / Diamonds) - see Shop::product_details().
+ * Mirrors urban_product_detail.php's layout/Add-to-Cart pattern so every
+ * category has the same "View More Details" + cart experience.
+ */
+$p = isset($product) ? $product : array();
+$placeholder = defined('SITE_URL') ? SITE_URL . 'images/no-image.png' : base_url('images/no-image.png');
+$title = !empty($p['name']) ? $p['name'] : 'Diamond Bayou';
+$main_img = !empty($p['image']) ? $p['image'] : $placeholder;
+$price_raw = isset($p['price']) ? preg_replace('/[^0-9.]/', '', (string) $p['price']) : '';
+$price_num = ($price_raw !== '' && is_numeric($price_raw)) ? (float) $price_raw : 0;
+$site_email = defined('SITE_EMAIL') ? SITE_EMAIL : 'orders@godstonediamonds.com';
+$site_phone = defined('CONTACT_NO') ? CONTACT_NO : '';
+$site_phone_tel = preg_replace('/[^0-9+]/', '', $site_phone);
+$specs = !empty($p['detail_specs']) ? $p['detail_specs'] : array();
+?>
+<style>
+.upd-wrap { --ink:#0a2b49; --muted:#6b7280; --line:#e6e8eb; padding: 28px clamp(16px,3vw,28px) 60px; max-width: 1100px; margin: 0 auto; }
+.upd-back { display:inline-block; margin-bottom: 18px; font-size: 13px; color: var(--muted); text-decoration:none; }
+.upd-back:hover { color: var(--ink); }
+.upd-grid { display:grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+@media (max-width: 820px) { .upd-grid { grid-template-columns: 1fr; } }
+.upd-main-img { width:100%; aspect-ratio:1/1; object-fit:cover; border:1px solid var(--line); background:#fff; cursor:zoom-in; }
+.upd-title { font-size:24px; font-weight:600; color:var(--ink); margin:0 0 6px; }
+.upd-sku { color:var(--muted); font-size:13px; margin:0 0 18px; }
+.upd-source { display:inline-block; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); border:1px solid var(--line); padding:3px 8px; margin-bottom:12px; }
+.upd-price { font-size:28px; font-weight:700; color:var(--ink); margin-bottom: 20px; }
+.upd-price small { display:block; font-size:12px; font-weight:500; color:var(--muted); }
+.upd-specs { border-top:1px solid var(--line); margin-top: 10px; }
+.upd-specs .row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; gap: 16px; }
+.upd-specs .row span:first-child { color:var(--muted); text-transform:uppercase; font-size:11px; letter-spacing:.03em; flex: 0 0 auto; }
+.upd-specs .row span:last-child { text-align:right; }
+.upd-contact { display:flex; gap:10px; margin-top: 24px; }
+.upd-contact a { flex:1; text-align:center; padding:12px; border:1px solid var(--ink); text-decoration:none; font-size:13px; font-weight:600; color:var(--ink); }
+.upd-contact a.primary { background:var(--ink); color:#fff; }
+.upd-addcart { display:block; width:100%; padding:14px; border:0; background:#0a1e3d; color:#fff; text-align:center; text-decoration:none; font-size:14px; font-weight:700; letter-spacing:.02em; cursor:pointer; }
+.upd-addcart:hover { background:var(--ink); color:#fff; }
+.upd-modal { display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.85); }
+.upd-modal.is-open { display:flex; align-items:center; justify-content:center; }
+.upd-modal img { max-width:90vw; max-height:90vh; object-fit:contain; }
+.upd-modal-close { position:absolute; top:20px; right:30px; color:#fff; font-size:38px; line-height:1; font-weight:300; cursor:pointer; background:none; border:0; }
+</style>
+
+<script>
+    window.addcartsubmit = function(pageURL){
+        var form = document.getElementById('gpdForm1');
+        if (form) {
+            form.action = pageURL;
+            form.submit();
+        } else {
+            window.location.href = pageURL;
+        }
+    }
+    window.gpdOpenImageModal = function(src){
+        var modal = document.getElementById('gpdImageModal');
+        var img = document.getElementById('gpdModalImg');
+        if (!modal || !img) { return; }
+        img.src = src;
+        modal.classList.add('is-open');
+    }
+    window.gpdCloseImageModal = function(){
+        var modal = document.getElementById('gpdImageModal');
+        if (modal) { modal.classList.remove('is-open'); }
+    }
+</script>
+
+<div class="upd-wrap">
+  <a class="upd-back" href="<?php echo htmlspecialchars($back_url, ENT_QUOTES, 'UTF-8'); ?>">&larr; Back to listing</a>
+
+  <form name="gpdForm1" id="gpdForm1" method="post" action="<?php echo htmlspecialchars(SITE_URL . 'jewelleries/addtoshoppingcart'); ?>" style="display:none;">
+    <input type="hidden" name="price" value="<?php echo intval(ceil($price_num)); ?>,normal">
+    <input type="hidden" name="main_price" value="<?php echo intval(ceil($price_num)); ?>">
+    <input type="hidden" name="vender" value="<?php echo htmlspecialchars($source, ENT_QUOTES, 'UTF-8'); ?>">
+    <input type="hidden" name="vendors_name" value="<?php echo htmlspecialchars(isset($p['source_label']) ? $p['source_label'] : '', ENT_QUOTES, 'UTF-8'); ?>">
+    <input type="hidden" name="vendor_number" value="">
+    <input type="hidden" name="url" value="<?php echo htmlspecialchars($main_img, ENT_QUOTES, 'UTF-8'); ?>">
+    <input type="hidden" name="prodname" value="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>">
+    <input type="hidden" name="prid" value="<?php echo isset($p['id']) ? (int) $p['id'] : 0; ?>">
+    <input type="hidden" name="item_type" value="">
+    <input type="hidden" name="txt_addoption" value="addjewelry">
+    <input type="hidden" name="table_name" value="<?php echo htmlspecialchars($table_name, ENT_QUOTES, 'UTF-8'); ?>">
+    <input type="hidden" name="item_title" value="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>">
+    <input type="hidden" name="item_url" value="<?php echo htmlspecialchars(current_url(), ENT_QUOTES, 'UTF-8'); ?>">
+    <input type="hidden" name="product_type" value="">
+  </form>
+
+  <div class="upd-grid">
+    <div>
+      <img class="upd-main-img" id="gpdMainImg" src="<?php echo htmlspecialchars($main_img, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>"
+           onclick="gpdOpenImageModal(this.src)"
+           onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'); ?>';" />
+    </div>
+
+    <div>
+      <?php if (!empty($p['source_label'])) { ?>
+        <div class="upd-source"><?php echo htmlspecialchars($p['source_label'], ENT_QUOTES, 'UTF-8'); ?></div>
+      <?php } ?>
+      <h1 class="upd-title"><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></h1>
+      <p class="upd-sku">SKU: <?php echo htmlspecialchars(isset($p['sku']) ? $p['sku'] : '', ENT_QUOTES, 'UTF-8'); ?></p>
+
+      <div class="upd-price">
+        <?php if ($price_num > 0) { ?>
+          $<?php echo number_format(ceil($price_num), 0, '.', ','); ?>
+          <small>Retail Price</small>
+        <?php } else { ?>
+          Price on request
+        <?php } ?>
+      </div>
+
+      <?php if (!empty($specs)) { ?>
+      <div class="upd-specs">
+        <?php foreach ($specs as $label => $val) { ?>
+          <div class="row"><span><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></span><span><?php echo htmlspecialchars($val, ENT_QUOTES, 'UTF-8'); ?></span></div>
+        <?php } ?>
+      </div>
+      <?php } ?>
+
+      <a href="#" class="upd-addcart" rel="nofollow" onclick="addcartsubmit('<?php echo htmlspecialchars(SITE_URL . 'jewelleries/addtoshoppingcart', ENT_QUOTES, 'UTF-8'); ?>');return false;">Add To Cart</a>
+
+      <div class="upd-contact">
+        <a href="mailto:<?php echo htmlspecialchars($site_email, ENT_QUOTES, 'UTF-8'); ?>" class="primary">Email Us</a>
+        <?php if ($site_phone !== '') { ?>
+          <a href="tel:<?php echo htmlspecialchars($site_phone_tel, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($site_phone, ENT_QUOTES, 'UTF-8'); ?></a>
+        <?php } ?>
+      </div>
+    </div>
+  </div>
+
+  <div class="upd-modal" id="gpdImageModal" onclick="if(event.target===this){gpdCloseImageModal();}">
+    <button type="button" class="upd-modal-close" onclick="gpdCloseImageModal()" aria-label="Close">&times;</button>
+    <img id="gpdModalImg" src="" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>" />
+  </div>
+</div>

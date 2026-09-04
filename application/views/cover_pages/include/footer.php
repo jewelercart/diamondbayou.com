@@ -95,8 +95,6 @@
 
 <script src="//code.tidio.co/evvd4n9yhximpvtibamdyuab6hqwoccv.js" async></script>
 <script src="<?=base_url()?>assets_new_home/js/jquery.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 <!-- DataTables CSS & JS -->
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">

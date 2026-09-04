@@ -165,7 +165,9 @@
 
                       $isOvernightMounting = strpos($item['table_name'], 'overnight_mounting_api') !== false;
 
-                      
+                      $isUrbanJewelry = strpos($item['table_name'], 'urban_jewelry') !== false;
+
+
 
                       $url = "";
 
@@ -237,9 +239,11 @@
 
                             ?? $details['item_number']
 
-                            ?? $details['id']
-
                             ?? $details['productSKU']
+
+                            ?? $details['sku']
+
+                            ?? $details['id']
 
                             ?? 'N/A';
 
@@ -454,6 +458,16 @@
                             <?php } ?>
 
                                 
+
+                            <?php } else if($isUrbanJewelry){ ?>
+
+                                <div class="mt-3"><span>Karat: </span> <span class="text-dark"><?= $details['karat'] ?></span></div>
+
+                                <div><span>Metal Color: </span>  <span class="text-dark"><?= $details['metal_color'] ?></span></div>
+
+                                <div><span>Stone Type: </span> <span class="text-dark"><?= $details['stone_type'] ?></span></div>
+
+                                <div><span>Category: </span> <span class="text-dark"> <?= $details['menu_category'] ?></span></div>
 
                             <?php } else{ ?>
 

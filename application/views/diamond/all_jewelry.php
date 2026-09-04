@@ -46,6 +46,8 @@ if(!empty($segment)){
 #ring_grid_length{display:none}
 #sort_by{display:none}
 #ring_grid_filter{display:none}
+#ring_grid_paginate{text-align:center;float:none;margin:20px auto}
+#ring_grid_info{text-align:center;float:none}
 table#ring_grid {
   width: 100%;
   border-collapse: collapse;
@@ -479,8 +481,8 @@ var dataTable = $('#ring_grid').DataTable({
   "processing": true,
   "lengthMenu": [[10, 20, 30, 40, 50, 100, 200], [10, 20, 30, 40, 50, 100, 200]],
   "pageLength": 20,
-  "paging": false,
-  "info": false,
+  "paging": true,
+  "info": true,
   'oLanguage': {
       "sSearch": "Enter Sku Number:",
       sProcessing: ''
@@ -489,8 +491,13 @@ var dataTable = $('#ring_grid').DataTable({
     url: "<?php echo SITE_URL; ?>diamonds/all_jewelry_realtime/",
     type: "post",
     data: function (data) {
-      data.start = Math.max(0, currentPage * data.length);
-      data.length = data.length;
+      // data.start / data.length are already correctly set by DataTables
+      // itself based on which page was clicked — they were previously
+      // being overwritten here with a "currentPage" variable that's only
+      // ever incremented by an already-commented-out infinite-scroll
+      // handler below, so every request silently re-fetched page 1
+      // regardless of which page the user clicked. That's why paging had
+      // to be disabled; removing the override lets real pagination work.
 
 				/* Amount */
 				var amount_min      = $('#amount').val();

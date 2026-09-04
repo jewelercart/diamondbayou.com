@@ -152,44 +152,108 @@ class Jcartfashionmodel extends CI_Model{
 		return $results;
     }
 
-	function getStullerItemOvermountingRows($viewType='', $filter_id=0, $category='', $page = 0, $rp = 8, $sortname = 'title', $sortorder = 'desc', $query = '', $qtype = 'id', $oid = '') {
+	/**
+	 * Overnight Mounting admin listing (filter 337).
+	 * Reads ALL rows from overnight_mounting_api (Odoo CSV import table).
+	 */
+	function getStullerItemOvermountingRows($viewType='', $filter_id=0, $category='', $page = 0, $rp = 8, $sortname = 'id', $sortorder = 'desc', $query = '', $qtype = 'id', $oid = '') {
 		$results = array();
-	//	$sort = "ORDER BY $sortname $sortorder";
+		$page = max(1, (int) $page);
+		$rp   = max(1, (int) $rp);
 		$start = (($page - 1) * $rp);
-		//$limit = "LIMIT $start, $rp";
-        if($oid){
-			$sub_cate_id = $oid;
-        }
 
-		$qwhere = "";
-		if ($query) {
-			$qwhere .= " AND $qtype LIKE '%$query%'";
+		// Whitelist sort columns against overnight_mounting_api
+		$allowed_sort = array(
+			'id' => 'id',
+			'sku' => 'sku',
+			'stock_number' => 'id',
+			'stock_real_number' => 'sku',
+			'name' => 'name',
+			'item_title' => 'name',
+			'entity_id' => 'entity_id',
+			'ProductClass' => 'ProductClass',
+			'metalType' => 'metalType',
+			'CenterShape' => 'CenterShape',
+			'categoryvalue' => 'categoryvalue',
+			'sub_category' => 'categoryvalue',
+			'GemstoneCaratWeight1' => 'GemstoneCaratWeight1',
+		);
+		$sort_col = isset($allowed_sort[$sortname]) ? $allowed_sort[$sortname] : 'id';
+		$sortorder = (strtolower($sortorder) === 'asc') ? 'ASC' : 'DESC';
+		$sort = "ORDER BY `{$sort_col}` {$sortorder}";
+		$limit = "LIMIT " . (int) $start . ", " . (int) $rp;
+
+		$qwhere = " WHERE 1=1 ";
+
+		if ($query !== '' && $query !== null) {
+			$q = $this->db->escape_like_str($query);
+			// Map flexigrid search field names → real columns
+			$search_map = array(
+				'stock_number' => 'sku',
+				'stock_real_number' => 'sku',
+				'item_title' => 'name',
+				'id' => 'id',
+				'sku' => 'sku',
+				'name' => 'name',
+				'entity_id' => 'entity_id',
+				'categoryvalue' => 'categoryvalue',
+			);
+			$col = isset($search_map[$qtype]) ? $search_map[$qtype] : 'sku';
+			$qwhere .= " AND `{$col}` LIKE '%{$q}%' ";
 		}
-        if( !empty($category) ) {
-			$sqlCat = "SELECT category_name FROM dev_ebaycategories WHERE category_id = '".$category."'";
-            $sqlCat .= " ORDER BY category_name ASC";
-            $resultCat = $this->db->query($sqlCat);	
-            $categories = $resultCat->row();
-            $qwhere .= " AND `category` LIKE '{$categories->category_name}'";
-        }  
-        if( !empty($sub_cate_id) ) {
-			$sqlSubCat = "SELECT category_name FROM dev_ebaycategories WHERE category_id = '".$sub_cate_id."'";
-            $sqlSubCat .= " ORDER BY category_name ASC";
-            $resultSubCat = $this->db->query($sqlSubCat);	
-            $subcat = $resultSubCat->row();
-            $qwhere .= " AND `subcategory` LIKE '". $subcat->category_name ."'";
-        }  
-        $qwhere .= " AND `vendor_name` LIKE 'Overnight Mountings'";
 
-		$sql = 'SELECT * FROM ' . $this->config->item('table_perfix') . 'jewelries where 1=1 ' . $qwhere . ' ' . $sort . ' ' . $limit; 
+		if (!empty($category)) {
+			$cat = $this->db->escape_like_str(urldecode($category));
+			$qwhere .= " AND (`categoryvalue` LIKE '%{$cat}%' OR `ProductClass` LIKE '%{$cat}%') ";
+		}
+
+		// Full table listing — no vendor filter on jewelries
+		$sql = "SELECT * FROM `overnight_mounting_api` {$qwhere} {$sort} {$limit}";
 		$result = $this->db->query($sql);
-		$results['result'] = $result->result_array();
-		$sql2 = 'SELECT stock_number FROM  ' . $this->config->item('table_perfix') . 'jewelries  where 1=1 ' . $qwhere;
-		$result2 = $this->db->query($sql2);
-		$results['count'] = $result2->num_rows();
+		$rows = ($result) ? $result->result_array() : array();
 
+		// Alias fields so existing flexigrid JSON in getCollectionListings keeps working
+		$mapped = array();
+		foreach ($rows as $row) {
+			$img = '';
+			if (!empty($row['default_image_url'])) {
+				$img = $row['default_image_url'];
+			} elseif (!empty($row['image1'])) {
+				$img = $row['image1'];
+			}
+
+			// finalprice may be a dict string — keep raw for display
+			$price_display = isset($row['finalprice']) ? $row['finalprice'] : '';
+
+			$row['stock_number']      = isset($row['id']) ? $row['id'] : 0;
+			$row['stock_real_number'] = isset($row['sku']) ? $row['sku'] : '';
+			$row['item_sku']          = isset($row['sku']) ? $row['sku'] : '';
+			$row['item_title']        = isset($row['name']) ? $row['name'] : '';
+			$row['Description']       = isset($row['description']) ? $row['description'] : '';
+			$row['sub_category']      = isset($row['categoryvalue']) ? $row['categoryvalue'] : '';
+			$row['jew_image_url']     = $img;
+			$row['Images']            = '';
+			$row['ebayid']            = '-2';
+			$row['price']             = $price_display;
+			$row['Price']             = $price_display;
+			$row['diamond_weight']    = isset($row['TotalDiamondWeight']) ? $row['TotalDiamondWeight'] : '';
+			$row['metal_type']        = isset($row['metalType']) ? $row['metalType'] : '';
+			$row['center_stone_sizes']= isset($row['CenterShape']) ? $row['CenterShape'] : '';
+			$row['diamond_lot_id']    = '';
+			$mapped[] = $row;
+		}
+
+		$sql2 = "SELECT COUNT(*) AS cnt FROM `overnight_mounting_api` {$qwhere}";
+		$result2 = $this->db->query($sql2);
+		$count = 0;
+		if ($result2 && $result2->num_rows() > 0) {
+			$count = (int) $result2->row()->cnt;
+		}
+
+		$results['result'] = $mapped;
+		$results['count']  = $count;
 		return $results;
-    }
+	}
 
     function getStullerItemRowsMarketplace360_Engagement_Rings($viewType='', $filter_id=0, $category='', $page = 0, $rp = 8, $sortname = 'title', $sortorder = 'desc', $query = '', $qtype = 'id', $oid = '') {
 		$results = array();

@@ -255,6 +255,22 @@ class Jcart_fashion_jewelry extends CI_Controller {
 
 			$data['action'] = $action;
 
+			$overnight_cols_json = '[]';
+			if ((string) $filter_id === '337' || (int) $filter_id === 337) {
+				$ov_fields = $this->overnight_mounting_api_display_fields();
+				$cols_js = array();
+				foreach ($ov_fields as $fname => $meta) {
+					$cols_js[] = array(
+						'display'  => $meta['label'],
+						'name'     => $fname,
+						'width'    => (int) $meta['width'],
+						'sortable' => !empty($meta['sortable']),
+						'align'    => isset($meta['align']) ? $meta['align'] : 'left',
+					);
+				}
+				$overnight_cols_json = json_encode($cols_js);
+			}
+
 			$data['onloadextraheader'] .= "  var actionview = '".$action."';
 
 			var home_link = '".SITE_URL . 'jcart_fashion_jewelry/heart_collection_items/view/' . $link_strings."';
@@ -345,13 +361,8 @@ class Jcart_fashion_jewelry extends CI_Controller {
 
 			} else {
 
-				jQuery(\"#results\").flexigrid({
-
-					url: '" . $url . "',
-
-					dataType: 'json',
-
-					colModel : [
+				var overnightCols = ".$overnight_cols_json.";
+				var defaultCols = [
 
 						{display: 'ID', name : 'id', width : 140, sortable : true, align: 'left'},
 
@@ -373,7 +384,15 @@ class Jcart_fashion_jewelry extends CI_Controller {
 
 						{display: 'Metal Type', name : 'metal_type', width : 120, sortable : false, align: 'left'}
 
-					],
+					];
+				var isOvernight = ('".$filter_id."' == '337');
+				jQuery(\"#results\").flexigrid({
+
+					url: '" . $url . "',
+
+					dataType: 'json',
+
+					colModel : isOvernight ? overnightCols : defaultCols,
 
 					buttons : [
 
@@ -391,29 +410,37 @@ class Jcart_fashion_jewelry extends CI_Controller {
 
 					],
 
-					searchitems : [
+					searchitems : isOvernight ? [
+
+						{display: 'SKU', name : 'sku', isdefault: true},
+						{display: 'Name', name : 'name'},
+						{display: 'Entity ID', name : 'entity_id'},
+						{display: 'ID', name : 'id'},
+						{display: 'Category', name : 'categoryvalue'}
+
+					] : [
 
 						{display: 'Item Number', name : 'stock_number', isdefault: true}
 
 					],
 
-					sortname: \"stock_number\",
+					sortname: isOvernight ? \"id\" : \"stock_number\",
 
 					sortorder: \"ASC\",
 
 					usepager: true,
 
-					title: '<h1 class=\"pageheader\">Marketplace Jewelry Items</h1>',
+					title: isOvernight ? '<h1 class=\"pageheader\">Overnight Mounting — all overnight_mounting_api fields</h1>' : '<h1 class=\"pageheader\">Marketplace Jewelry Items</h1>',
 
 					useRp: true,
 
-					rp: 50,
+					rp: isOvernight ? 25 : 50,
 
 					showTableToggleBtn: false,
 
-					width:1020,
+					width: isOvernight ? 'auto' : 1020,
 
-					height: 565
+					height: isOvernight ? 650 : 565
 
 				});
 
@@ -3565,6 +3592,12 @@ function CurlEtsy($method, $url, $param = null, $data = null) {
 
 		$qtype = isset($_POST['qtype']) ? $_POST['qtype'] : 'stock_number';
 
+		// Overnight Mounting admin page (filter 337) → overnight_mounting_api
+		if ((int) $filterID === 337) {
+			$this->getOvernightMountingApiListingsJson($action, $view_type, $filterID, $cate_id, $sub_cate_id, $page, $rp, $sortname, $sortorder, $query, $qtype);
+			return;
+		}
+
 		$results = $this->jcartfashionmodel->getStullerItemOvermountingRows($view_type, $filterID, $cate_id, $page, $rp, $sortname, $sortorder, $query, $qtype, $sub_cate_id);
 
 		$delink_url = SITE_URL.'admin/deleteShapeLink/';
@@ -4623,6 +4656,135 @@ function CurlEtsy($method, $url, $param = null, $data = null) {
 	}
 
 
+
+	/**
+	 * All overnight_mounting_api columns for admin grid (label + width).
+	 */
+	function overnight_mounting_api_display_fields()
+	{
+		$fields = array(
+			'id' => array('label' => 'ID', 'width' => 60, 'sortable' => true, 'align' => 'center'),
+			'entity_id' => array('label' => 'entity_id', 'width' => 80, 'sortable' => true),
+			'sku' => array('label' => 'sku', 'width' => 110, 'sortable' => true),
+			'name' => array('label' => 'name', 'width' => 180, 'sortable' => true),
+			'description' => array('label' => 'description', 'width' => 180, 'sortable' => false),
+			'finalprice' => array('label' => 'finalprice', 'width' => 140, 'sortable' => false),
+			'goldprice' => array('label' => 'goldprice', 'width' => 80, 'sortable' => false),
+			'silverprice' => array('label' => 'silverprice', 'width' => 80, 'sortable' => false),
+			'platinumprice' => array('label' => 'platinumprice', 'width' => 90, 'sortable' => false),
+			'palladiumprice' => array('label' => 'palladiumprice', 'width' => 90, 'sortable' => false),
+			'fractioncenter' => array('label' => 'fractioncenter', 'width' => 100, 'sortable' => false),
+			'fractionsemimount' => array('label' => 'fractionsemimount', 'width' => 110, 'sortable' => false),
+			'fractioncomplete' => array('label' => 'fractioncomplete', 'width' => 110, 'sortable' => false),
+			'metalType' => array('label' => 'metalType', 'width' => 100, 'sortable' => true),
+			'metalColor' => array('label' => 'metalColor', 'width' => 90, 'sortable' => true),
+			'metaltypecolor' => array('label' => 'metaltypecolor', 'width' => 140, 'sortable' => false),
+			'finishLevel' => array('label' => 'finishLevel', 'width' => 120, 'sortable' => false),
+			'diamondQuality' => array('label' => 'diamondQuality', 'width' => 110, 'sortable' => false),
+			'FingerSize' => array('label' => 'FingerSize', 'width' => 80, 'sortable' => true),
+			'CenterShape' => array('label' => 'CenterShape', 'width' => 90, 'sortable' => true),
+			'SideDiamondNumber' => array('label' => 'SideDiamondNumber', 'width' => 110, 'sortable' => false),
+			'metalWeight' => array('label' => 'metalWeight', 'width' => 90, 'sortable' => false),
+			'shippingDay' => array('label' => 'shippingDay', 'width' => 80, 'sortable' => false),
+			'WeightUnit' => array('label' => 'WeightUnit', 'width' => 70, 'sortable' => false),
+			'TotalDiamondWeight' => array('label' => 'TotalDiamondWeight', 'width' => 110, 'sortable' => true),
+			'TotalGemstoneWeight' => array('label' => 'TotalGemstoneWeight', 'width' => 120, 'sortable' => false),
+			'BaseMetalType' => array('label' => 'BaseMetalType', 'width' => 90, 'sortable' => true),
+			'ProductClass' => array('label' => 'ProductClass', 'width' => 90, 'sortable' => true),
+		);
+
+		for ($i = 1; $i <= 10; $i++) {
+			$fields['GemstoneType' . $i] = array('label' => 'GemstoneType' . $i, 'width' => 100, 'sortable' => false);
+			$fields['NoOfGemstones' . $i] = array('label' => 'NoOfGemstones' . $i, 'width' => 100, 'sortable' => false);
+			$fields['GemstoneShape' . $i] = array('label' => 'GemstoneShape' . $i, 'width' => 100, 'sortable' => false);
+			$fields['GemstoneCaratWeight' . $i] = array('label' => 'GemstoneCaratWeight' . $i, 'width' => 120, 'sortable' => ($i === 1));
+			$fields['GemstoneLotNo' . $i] = array('label' => 'GemstoneLotNo' . $i, 'width' => 100, 'sortable' => false);
+			$fields['GemstoneLotCode' . $i] = array('label' => 'GemstoneLotCode' . $i, 'width' => 110, 'sortable' => false);
+			$fields['GemstoneSettingLaborCode' . $i] = array('label' => 'GemstoneSettingLaborCode' . $i, 'width' => 140, 'sortable' => false);
+			$fields['GemstoneDimensions' . $i] = array('label' => 'GemstoneDimensions' . $i, 'width' => 120, 'sortable' => false);
+			$fields['GemstoneQuality' . $i] = array('label' => 'GemstoneQuality' . $i, 'width' => 110, 'sortable' => false);
+			$fields['DiamondClarity' . $i] = array('label' => 'DiamondClarity' . $i, 'width' => 100, 'sortable' => false);
+			$fields['AdditionalInfo' . $i] = array('label' => 'AdditionalInfo' . $i, 'width' => 110, 'sortable' => false);
+		}
+
+		$fields['categoryvalue'] = array('label' => 'categoryvalue', 'width' => 180, 'sortable' => true);
+		$fields['default_image_url'] = array('label' => 'default_image_url', 'width' => 100, 'sortable' => false, 'type' => 'image');
+		$fields['image1'] = array('label' => 'image1', 'width' => 80, 'sortable' => false, 'type' => 'image');
+		$fields['image2'] = array('label' => 'image2', 'width' => 80, 'sortable' => false, 'type' => 'image');
+		$fields['image3'] = array('label' => 'image3', 'width' => 80, 'sortable' => false, 'type' => 'image');
+		$fields['image4'] = array('label' => 'image4', 'width' => 80, 'sortable' => false, 'type' => 'image');
+		$fields['video1'] = array('label' => 'video1', 'width' => 120, 'sortable' => false);
+		$fields['video2'] = array('label' => 'video2', 'width' => 120, 'sortable' => false);
+		$fields['video3'] = array('label' => 'video3', 'width' => 120, 'sortable' => false);
+		$fields['video4'] = array('label' => 'video4', 'width' => 120, 'sortable' => false);
+
+		return $fields;
+	}
+
+	/**
+	 * Flexigrid JSON for Overnight Mounting page (filter 337).
+	 * Shows ALL overnight_mounting_api fields.
+	 */
+	function getOvernightMountingApiListingsJson($action, $view_type, $filterID, $cate_id, $sub_cate_id, $page, $rp, $sortname, $sortorder, $query, $qtype)
+	{
+		$results = $this->jcartfashionmodel->getStullerItemOvermountingRows(
+			$view_type, $filterID, $cate_id, $page, $rp, $sortname, $sortorder, $query, $qtype, $sub_cate_id
+		);
+		$fields = $this->overnight_mounting_api_display_fields();
+
+		header("Expires: Mon, 26 Jul 1997 05:00:00 GMT");
+		header("Last-Modified: " . gmdate("D, d M Y H:i:s") . "GMT");
+		header("Cache-Control: no-cache, must-revalidate");
+		header("Pragma: no-cache");
+		header("Content-type: text/x-json");
+
+		$json = "{\n";
+		$json .= "page: " . (int) $page . ",\n";
+		$json .= "total: " . (int) $results['count'] . ",\n";
+		$json .= "rows: [";
+		$rc = false;
+
+		foreach ($results['result'] as $row) {
+			$id = isset($row['id']) ? $row['id'] : '';
+			$cells = array();
+
+			foreach ($fields as $fname => $meta) {
+				$val = isset($row[$fname]) ? $row[$fname] : '';
+				$type = isset($meta['type']) ? $meta['type'] : 'text';
+
+				if ($type === 'image') {
+					$img = trim((string) $val);
+					if ($img === '' && $fname === 'default_image_url' && !empty($row['image1'])) {
+						$img = $row['image1'];
+					}
+					if ($img !== '') {
+						$cells[] = "'<img src=\"" . addslashes($img) . "\" width=\"60\" height=\"60\" style=\"object-fit:cover\" />'";
+					} else {
+						$cells[] = "''";
+					}
+					continue;
+				}
+
+				// Truncate very long values for grid readability
+				$str = (string) $val;
+				if (strlen($str) > 120) {
+					$str = substr($str, 0, 117) . '...';
+				}
+				// Escape for JS single-quoted string
+				$str = str_replace(array("\\", "'", "\r", "\n"), array("\\\\", "\\'", ' ', ' '), $str);
+				$cells[] = "'" . $str . "'";
+			}
+
+			if ($rc) {
+				$json .= ",";
+			}
+			$json .= "\n{id:'" . addslashes($id) . "',cell:[" . implode(',', $cells) . "]}";
+			$rc = true;
+		}
+
+		$json .= "]\n}";
+		echo $json;
+	}
 
 	function getOvernightMountingCollectionListings($action='view', $view_type='HD', $filterID=0, $cate_id='', $sub_cate_id='') {
 

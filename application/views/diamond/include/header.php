@@ -32,7 +32,7 @@
           </div>
         </div>
         <div class="cols-s">
-          <div class="a-logo-col"> <a href="https://diamondbayou.com/"> <img src="<?= base_url() ?>assets_new_home/img/logo.svg" alt=""> </a> </div>
+          <div class="a-logo-col"> <a href="<?= base_url() ?>"> <img src="<?= base_url() ?>assets_new_home/img/logo.svg" alt=""> </a> </div>
         </div>
         <div class="cols-s">
           <div class="search-card">
@@ -136,375 +136,48 @@
                     </ul>
                   </div>
                 </div>
-              </li>  <li class="drodwon-list"> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Rings"><span class="text">Diamonds <i class="bi bi-chevron-down"></i></span></a>					<div class="mega-menu">    <!-- LEFT CONTENT -->  <div class="mega-left">     <div class="mm-cards">                          <ul class="list-m">		   <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Shop By Shape</h3></li></ul>	 <ul class="list-m"  style="column-count:2">            <li> <a href="/diamonds/search_shape/round"> <span><svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" fill="none" alt="Round" loading="lazy"><path stroke="#151542" stroke-linejoin="bevel" stroke-width="0.5" d="m10.363 2 .132.001m0 0a8 8 0 1 1-.3 15.998 8 8 0 0 1 .3-15.998ZM8.053 15.565l-3.142.113a7.83 7.83 0 0 0 5.288 2.18h.006zm4.607-.01-2.142 2.303a7.83 7.83 0 0 0 5.284-2.202zm-2.316-.97-2.17.904 2.187 2.33 2.171-2.333zm-5.415-2.23-.101 3.184 3.17-.113-.91-2.182zm10.841-.031-2.176.907-.9 2.185 3.19.102zM2.488 10.172a7.83 7.83 0 0 0 2.202 5.285l.1-3.143zm15.715-.03-2.293 2.15.113 3.142a7.83 7.83 0 0 0 2.18-5.287zM7.273 13.32l.85 2.037 2.037-.849zm6.137-.013-2.882 1.2 2.042.841zm-3.084-7.769L7.184 6.847 5.888 9.994l1.31 3.141 3.146 1.297 3.141-1.31 1.297-3.147-1.31-3.141zm-4.514 4.64-.84 2.042 2.04.84zm9.046-.018-1.188 2.886 2.038-.849zM4.84 7.846l-2.313 2.17 2.313 2.153.895-2.175zm10.987-.037-.893 2.167.91 2.184 2.319-2.176zM4.667 4.567a7.83 7.83 0 0 0-2.18 5.287v.006L4.78 7.709zM16 4.545l-.1 3.142 2.302 2.142A7.83 7.83 0 0 0 16 4.545Zm-9 2.38-2.038.848.85 2.037zm6.657-.015 1.2 2.881.84-2.04zm-8.85-2.427.112 3.155 2.157-.899.888-2.156zm11.055-.022-3.177.113.896 2.152 2.181.899zM8.1 4.62l-.84 2.041 2.882-1.2zm4.448-.008-2.037.849 2.886 1.188zM10.33 2.182 8.174 4.499l2.153.887 2.163-.902zm-.157-.039A7.83 7.83 0 0 0 4.89 4.345l3.142.1zm.32 0h-.006l2.15 2.292 3.143-.113a7.83 7.83 0 0 0-5.287-2.18z"></path></svg>Round</span> </a> </li>            <li> <a href="/diamonds/search_shape/princess"> <span><svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" fill="none" alt="Princess" loading="lazy"><path stroke="#151542" stroke-linejoin="bevel" stroke-width="0.5" d="M18.268 2c.043 0 .077.035.077.077v15.846a.077.077 0 0 1-.077.077H2.422a.077.077 0 0 1-.077-.077V2.077c0-.042.035-.077.077-.077zM16.01 15.775H4.68l-2.07 2.07H18.08l-2.07-2.07ZM2.5 2.263v15.474l2.07-2.072V4.335zm15.69.001-2.07 2.07v11.332l2.07 2.07zm-4.58 11.11H7.08L4.834 15.62h11.023l-2.247-2.247zM4.725 4.488v11.023l2.246-2.247V6.736zm11.24 0-2.247 2.248v6.527l2.248 2.248zm-2.4 2.292h-6.44v6.439h6.439zm2.292-2.402H4.834L7.08 6.627h6.528zm2.225-2.224H2.609l2.07 2.071h11.332z"></path></svg>Princess</span> </a> </li>            <li> <a href="/diamonds/search_shape/cushion"> <span><svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" fill="none" alt="Cushion" loading="lazy"><path stroke="#151542" stroke-linejoin="bevel" stroke-width="0.5" d="M10.543 2c.95.003 1.737.068 2.904.286 3.218.601 4.898 2.413 4.898 5.855v3.718c0 3.442-1.68 5.253-4.898 5.855a17 17 0 0 1-3.104.286h-.195c-.95-.003-1.737-.068-2.904-.286-3.219-.601-4.899-2.413-4.899-5.856V8.141c0-3.442 1.68-5.254 4.899-5.855A17 17 0 0 1 10.348 2zM8.075 15.579l-4.022.542c.693.64 1.616 1.083 2.763 1.352l.225.05q.113.024.23.046c1.157.217 1.936.28 2.877.283h.048zm4.562-.01-2.12 2.282h.03c.885-.01 1.769-.091 2.642-.24l.23-.042q.117-.021.23-.046l.226-.05c1.169-.275 2.105-.729 2.804-1.39zm-2.281-2.253-2.13 2.206 2.13 2.286 2.131-2.295zm-5.397-.924-.923 3.582 3.955-.533-.89-2.215zm-2.466-2.294v1.76c0 1.81.47 3.154 1.394 4.1l.932-3.62-.061-.023-.02-.099zm15.704-.032-2.235 2.125-.02.102-.062.024.934 3.632c.894-.923 1.36-2.223 1.382-3.961v-1.922Zm-2.456 2.306-2.152.854-.869 2.205 3.934.5zm-5.511.862H7.264l.871 2.168zm3.197 0h-2.944l2.093 2.158zm.025-6.32H7.237v6.172h6.215zM7.09 10.14 4.938 12.2l.025.024.004.012 2.122.827zm6.512-.021v2.942l2.131-.845.004-.015.025-.023zM4.802 7.91 2.605 9.998l2.226 2.1 2.178-2.086zm11.078-.024-2.2 2.105 2.187 2.085 2.218-2.109zM3.874 4.054C2.96 5 2.493 6.34 2.493 8.14v1.76l2.244-2.134.01-.053.071-.03zM7.09 6.942l-2.178.864-.001.001 2.18 2.078zm9.63-2.986-.859 3.707.073.028.01.052 2.254 2.126V8.141c0-1.864-.499-3.234-1.478-4.185Zm-3.118 2.986v2.921l2.17-2.077zM4.035 4.084l.923 3.545 2.142-.85.884-2.24zm12.532-.13-3.883.573.906 2.252 2.13.829zm-8.453.66-.848 2.152h2.936zm4.44-.01-2.088 2.162h2.959zM10.34 2.19 8.185 4.475l2.149 2.215 2.148-2.224-2.144-2.274zm-.163-.042c-.975.01-1.947.105-2.905.282-1.392.26-2.487.747-3.275 1.5l4.056.468zm.366-.001h-.041l2.113 2.24 3.943-.582c-.777-.682-1.825-1.13-3.138-1.375-1.158-.217-1.935-.28-2.877-.283Z"></path></svg>Cushion</span> </a> </li>            <li> <a href="/diamonds/search_shape/oval">  <span><svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" fill="none" alt="Oval" loading="lazy"><path stroke="#151542" stroke-linejoin="bevel" stroke-width="0.5" d="M10.468 1.502c3.135.087 5.617 3.967 5.56 8.656-.058 4.69-2.637 8.428-5.772 8.34-3.135-.087-5.618-3.967-5.56-8.656.058-4.69 2.636-8.428 5.772-8.34Zm3.675 14.585H12l-1.493 2.26c1.4-.053 2.678-.9 3.636-2.26Zm-5.418 0H6.581c.964 1.369 2.254 2.222 3.678 2.262l-.042-.002-1.493-2.26zm1.637-1.007-1.501.952 1.502 2.272 1.5-2.272zm3.838-2.435-1.521.965-.626 2.327H14.2zm-7.676 0v3.292H8.67l-.626-2.327zm1.699 1.078.583 2.17 1.418-.9zm4.278 0-2 1.269 1.417.9zm-7.663-3.519c.034 2.165.615 4.13 1.545 5.587v-3.25zm11.047 0-1.543 2.337v3.25c.932-1.464 1.517-3.442 1.544-5.635zm-5.524-5.126L8.157 6.455 7.214 9.97l.952 3.543 2.196 1.393 2.196-1.393.952-3.542-.942-3.515zm-3.22 5.165-.6 2.237 1.448.92zm6.443.001-.849 3.155 1.449-.918zm-7.155-2.65L4.85 9.96 6.43 12.35l.638-2.38zm7.867 0-.64 2.377.64 2.379 1.578-2.39zm.045-3.385v3.194l1.543 2.315c-.046-2.133-.625-4.07-1.543-5.509Zm-7.959 0C5.45 5.673 4.865 7.651 4.837 9.845l.003-.128 1.542-2.314zM7.98 6.565l-1.44.9.6 2.231zm4.763 0 .84 3.13.6-2.23zM8.652 4.063H6.524V7.3l1.513-.944zm5.548 0h-2.128l.615 2.294L14.2 7.3zm-5.41.034-.577 2.15 2.01-1.256zm3.144 0L10.5 4.99l2.01 1.255zm-1.572-2.402-1.51 2.266 1.51.943 1.51-.943zm.145-.042 1.507 2.26h2.129c-.965-1.369-2.255-2.222-3.679-2.261zm-.29 0c-1.4.054-2.678.9-3.636 2.26H8.71l1.507-2.26Z"></path></svg>Oval</span> </a> </li>            <li> <a href="/diamonds/search_shape/emerald"> <span><svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" fill="none" alt="Emerald" loading="lazy"><path stroke="#151542" stroke-linejoin="bevel" stroke-width="0.5" d="m14.441 1.5.059.024 2.088 2.078.024.058v12.594l-.024.058-2.174 2.164-.06.024H6.317l-.059-.024-2.088-2.078-.024-.06V3.747l.024-.058 2.175-2.164.059-.024zm-1.73 14.777h-4.72l-1.514 2.059h7.718zM6.612 14.98 4.36 16.355l1.947 1.937 1.534-2.089zm7.533-.055-1.284 1.278 1.504 2.088 2.031-2.02zM4.31 3.89v12.304l2.232-1.363V5.21zm7.627 10.465h-3.12L7.4 15.53l.584.582h4.736l.608-.606zm4.51-10.549L14.214 5.17v9.607l2.233 1.334zm-9.123.79-.617.616v9.63l.575.572 1.452-1.204V5.765zm6.137-.025-1.438 1.193v8.449l1.421 1.178.606-.603v-9.63zM11.858 5.81H8.899v8.381h2.959zm.916-1.922H8.037l-.595.593 1.404 1.165h3.063l1.435-1.19zm-6.39-2.172L4.36 3.73 6.62 5.067l1.285-1.28zm8.066-.008-1.533 2.09 1.227 1.223 2.253-1.376zm-.17-.043H6.55l1.512 2.058h4.704z"></path></svg>Emerald</span> </a> </li>            <li> <a href="/diamonds/search_shape/pear"> <span><svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" fill="none" alt="Pear" loading="lazy"><path stroke="#151542" stroke-linejoin="bevel" stroke-width="0.5" d="m15.277 5.937-.023-.138v-.003l-.02-.106c-.496-2.426-2.525-4.19-4.888-4.19S5.954 3.264 5.459 5.684l-.02.102-.03.181q-.053.346-.062.698l-.002.146.004.285c.03 1.292.26 2.63.686 3.984l.06.188.087.257a19.7 19.7 0 0 0 1.56 3.383l-.005-.01.018.034.14.24A22 22 0 0 0 9.6 17.644l.158.197.077.092.146.174.153.175.044.048.033.034a.2.2 0 0 0 .069.044v.093h.132v-.098a.2.2 0 0 0 .085-.055l.21-.24.145-.17.151-.185c.68-.842 1.3-1.742 1.86-2.692l.057-.099.027-.047-.005.006.128-.226a19.3 19.3 0 0 0 1.515-3.394l.01-.031.127-.406a14.2 14.2 0 0 0 .62-3.768l.002-.197.001-.016v-.217a6 6 0 0 0-.068-.728Zm0 0 .015.097a.1.1 0 0 1 .004.03zm-4.865-1.735 3.23-1.184c-.857-.837-1.995-1.35-3.23-1.366zm-.132 0v-2.55h-.033c-1.223.026-2.348.536-3.198 1.366zM5.543 5.964l3.158-.819L6.92 3.15a5.24 5.24 0 0 0-1.332 2.569l-.023.115zm9.604-.01-.024-.137a5.25 5.25 0 0 0-1.35-2.667l-1.78 1.995 3.155.819zm-3.302-.855 1.674-1.876-3.003 1.1zm-2.997 0 1.328-.777-3.002-1.1zm1.563 8.035 1.335-1.786.816-3.984-.758-2.119-1.392-.814zm-.131-.002v-8.7l-1.392.813-.759 2.12.817 3.983zm2.387-5.872 2.353-1.175-3.056-.792zM8.024 7.26l.704-1.966-3.054.792zm-1.912 3.615 1.849-3.48-2.446-1.222q-.028.236-.035.474l-.003.204.001.04c.008 1.273.215 2.592.618 3.93zm8.467-.001-.048.155c.422-1.338.65-2.66.678-3.937l.003-.201.002-.04V6.81q0-.319-.038-.639l-2.444 1.22zm-2.688.426 2.592-.317-1.823-3.435zm-3.09 0L8.03 7.55l-1.82 3.432zm-.89 3.63.886-3.478-2.605-.32.004.014.033.102c.368 1.11.867 2.233 1.485 3.336l.167.295zm4.87-.003.06-.104.126-.22a19.5 19.5 0 0 0 1.42-3.132l.074-.223.037-.115-2.603.319zm-.147-.037-.855-3.354-1.334 1.787zm-4.575 0 2.189-1.567-1.335-1.785zm2.352 3.343.203-.23.142-.17.074-.09.154-.19.162-.205a22 22 0 0 0 1.466-2.136l.067-.113-2.268-1.622zm-.131-.001v-4.753L8.012 15.1q.697 1.171 1.52 2.231l.165.211.157.195.15.18.183.213.082.091z"></path></svg>Pear</span> </a> </li>           <li> <a href="/diamonds/search_shape/asscher"> <span><svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" fill="none" alt="Asscher" loading="lazy"><path stroke="#151542" stroke-linejoin="bevel" stroke-width="0.5" d="m16.31 2 .055.023 1.957 1.956.023.055v11.852l-.023.055-2.038 2.036-.055.023H4.38l-.056-.023-1.957-1.955-.023-.056V4.115l.023-.056 2.04-2.036L4.461 2zm-1.445 14.192h-9.1l-1.228 1.652h11.538zm-10.55-1.44-1.77 1.224 1.827 1.827 1.239-1.665-1.272-1.27-.023-.056v-.06Zm12.06-.059v.065l-.023.055-1.33 1.328 1.216 1.661 1.907-1.905zm-2.844-.325h-6.41l-1.24 1.667h8.87zm1-.928-.858.858 1.256 1.715 1.29-1.288v-.138zm-8.372.038-1.687 1.167v.135l1.233 1.23 1.275-1.712zM2.5 4.262v11.556l1.815-1.255V5.496zm15.687-.08-1.813 1.255v9.069l1.813 1.232zM4.472 5.603v8.853l1.618-1.119V6.701zm11.747-.057L14.6 6.664v6.635l1.618 1.1zm-2.643.242H7.152l-.907.905v6.654l.87.867h6.423l.906-.906V6.655zM5.762 3.985l-1.29 1.29v.138L6.159 6.56l.858-.859zm9.223.003-1.274 1.713.82.82 1.688-1.166v-.134zm-.177-.023H5.94L7.16 5.63h6.408zM4.453 2.197 2.545 4.103l1.77 1.204v-.064l.024-.056 1.329-1.329zm11.865 0L15.08 3.861l1.272 1.272.023.056v.058l1.77-1.224zm-.164-.04H4.616l1.21 1.652h9.098z"></path></svg>Asscher</span> </a> </li>            <li> <a href="/diamonds/search_shape/heart">  <span><svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" fill="none" alt="Heart" loading="lazy"><path stroke="#151542" stroke-linejoin="bevel" stroke-width="0.387" d="M12.952 2.206c.996-.279 1.833-.267 2.836-.007 1.194.308 2.142 1.065 2.708 2.451.506 1.24.468 2.935.003 4.588-.473 1.685-1.219 3.07-2.294 4.311a17 17 0 0 1-1.578 1.593l-.006.095-.082.07-.09-.009A20 20 0 0 1 12.5 16.78q-.782.525-1.616.962l-.187.096-.17.084-.169.079h-.06l-.168-.08-.17-.083-.187-.096-.1-.053c-.482-.257-.995-.56-1.516-.909q-1.02-.68-1.949-1.48l-.091.008-.08-.07-.007-.095a17 17 0 0 1-1.578-1.593c-1.075-1.241-1.82-2.626-2.294-4.312-.465-1.651-.503-3.348.003-4.587.566-1.387 1.514-2.143 2.708-2.452 1.002-.26 1.84-.271 2.836.008.256.072.558.182.895.326q.245.105.509.229.485.229.957.482l.262.143.127-.07.21-.112q.435-.232.883-.442.263-.125.508-.229.438-.192.896-.327ZM11.806 15.03l-1.32 2.745.145-.072.185-.095.098-.052a18 18 0 0 0 1.504-.9 20 20 0 0 0 1.826-1.378zm-2.956 0-2.437.248q.873.742 1.826 1.377.775.52 1.602.953l.185.095.144.071zm1.502-1-1.363.945 1.339 2.785 1.34-2.786zm-4.36-2.026.182 3.068.082.071 2.549-.26-.48-2.371zm8.67 0-2.247.48-.56 2.4 2.546.26.081-.072zm2.924-.783-2.772.747-.176 2.964a17 17 0 0 0 1.456-1.48 10.6 10.6 0 0 0 1.492-2.231Zm-14.515 0c.4.804.902 1.554 1.492 2.23q.682.786 1.455 1.48l-.176-2.963zm9.163 1.385-1.755 1.332 1.237.886zm-3.736.017.446 2.2 1.299-.898zm.08-6.483-2.554.96.493 2.96 1.915 2.33 1.939 1.443 1.924-1.458 1.872-2.427.465-2.845-2.636-.878-1.588.92h-.074zm-2.1 4.107-.471 1.607 2.185.476zm7.72-.096-1.665 2.155 2.118-.453zM4.529 8.642l-1.346 2.452 2.679.723.499-1.7zm11.613.028-1.8 1.448.454 1.699 2.677-.723zm2.544-2.543-2.438 2.409v.016l1.397 2.546c.259-.537.477-1.107.658-1.718l.053-.183c.296-1.052.416-2.12.33-3.07Zm-16.715 0c-.086.95.034 2.018.33 3.07.191.68.426 1.31.71 1.9l1.404-2.555zm12.794 1.079-.447 2.741 1.77-1.424zm-8.87.025L4.619 8.522l1.724 1.389zm-.028-2.573-3.783 1.37 2.422 2.394 1.36-1.374zm8.969.017L14.79 7.02 16.174 8.4l2.398-2.37zm-4.468.921-1.595.482 1.598.915 1.445-.838zm4.32-.915-2.519 1.443 2.474.824zm-8.673-.002v2.264l2.394-.9zM12.97 2.4l-2.467 3.089 1.479.571 2.637-1.511zm-5.282 0L6.052 4.527l2.542 1.448 1.648-.498zm-3.777.349c-.684.401-1.235 1.034-1.613 1.96a4.8 4.8 0 0 0-.303 1.195L5.83 4.51zm12.86.015-1.915 1.76 3.806 1.38a5 5 0 0 0-.26-1.085l-.043-.11c-.374-.914-.916-1.543-1.588-1.945Zm-4.008-.342q-.295.1-.649.25-.242.104-.503.227c-.297.14-.595.29-.878.44l-.208.11-.16.089h-.073l-.099-.055-.269-.144q-.434-.23-.878-.44a15 15 0 0 0-.503-.227 9 9 0 0 0-.64-.247l2.474 2.983zm2.856-.11c-.92-.22-1.701-.22-2.627.04l.106-.03 1.626 2.12 1.91-1.755a4 4 0 0 0-.784-.316l-.098-.026zm-8.061.01c-.923-.241-1.71-.221-2.653.023a4 4 0 0 0-.857.328l1.9 1.746z"></path></svg>Heart</span> </a> </li>            <li> <a href="/diamonds/search_shape/radiant"> <span><svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" fill="none" alt="Radiant" loading="lazy"><path stroke="#151542" stroke-linejoin="bevel" stroke-width="0.5" d="m16.296 2 .056.023 1.97 1.956.023.055v11.852l-.023.055-2.051 2.036-.056.023H4.395l-.057-.023-1.97-1.955-.023-.056V4.115l.023-.056L4.42 2.023 4.475 2zm-1.328 14.354H5.664l-1.115 1.49h11.51zM4.217 14.99l-1.668.992 1.834 1.821 1.137-1.52zm12.253-.057-1.36 1.351 1.113 1.518 1.915-1.9zm-6.126-.036-4.384 1.301h8.716zm4.148-.349-3.893.302 4.29 1.28zm-8.296 0-.448 1.58 4.335-1.277zm-.17.019-1.64.37 1.199 1.19zm8.631-.005.393 1.561 1.248-1.24zM2.502 4.251v11.577l1.65-.98V5.21zm15.686-.08-1.65.981v9.639l1.65.959V4.17zm-12.542 6.23-1.302 4.386 1.71-.386zm9.4 0-.41 3.998 1.71.334zM10.412 5.27l-4.359.215-.292 4.508.45 4.401 4.123.34 4.146-.34.45-4.39-.227-4.52zM4.31 5.7v8.65L5.6 10zm12.07-.052L15.09 10l1.29 4.3zM4.342 5.26l1.292 4.3.263-4.08zm12.006-.052-1.487.27.202 4.062zM5.788 3.862l.258 1.467 4.079-.194zm9.183.001-4.275 1.273 4.019.192zm-9.339.022L4.398 5.109l1.486.211zm9.494.008-.25 1.422 1.422-.257zm-.38-.091H6.018l4.394 1.3zM4.465 2.197 2.552 4.098l1.667.969L5.58 3.715zm11.84 0-1.137 1.519 1.304 1.294 1.668-.992zm-.165-.04H4.63l1.093 1.488h9.303z"></path></svg>Radiant</span> </a> </li>            <li> <a href="/diamonds/search_shape/marquise"> <span><svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" fill="none" alt="Marquise" loading="lazy"><path stroke="#151542" stroke-linejoin="bevel" stroke-width="0.5" d="m10.6 1.582.08.065.11.09.06.051c.79.677 1.516 1.427 2.167 2.239 1.518 1.896 2.428 3.912 2.428 5.966 0 1.405-.428 2.83-1.184 4.145l-.074.124v.013a.2.2 0 0 1-.058.123l-.02.02a15.5 15.5 0 0 1-2.216 2.827l-.118.119-.118.116-.117.113-.171.162-.164.15-.153.136-.138.12-.121.1-.1.08-.054.038-.041.027c-.154.116-.315.125-.47.025l-.035-.024.04-.055-.043.052-.265-.222a16.6 16.6 0 0 1-2.15-2.211 13.4 13.4 0 0 1-1.303-1.926l-.01-.01.003-.004c-.717-1.307-1.12-2.66-1.12-4.037 0-2.927 2.074-6.27 4.848-8.414a.44.44 0 0 1 .506.002Zm1.815 10.772-2.056 6.003a.3.3 0 0 0 .127-.046l.072-.049.053-.038.03-.023.068-.054.119-.099.088-.076.146-.13.159-.143.166-.156.115-.11.174-.17.116-.117a15.5 15.5 0 0 0 2.205-2.815c.034-.032.045-.048.048-.073l.001-.016.01-.037.056-.095zm-4.194-.038-1.68 1.739q.546.965 1.245 1.826c.612.76 1.29 1.462 2.025 2.102l.201.172.142.117-1.933-5.956Zm.128-.066 1.922 5.925 1.972-5.754-1.739 1.238h-.08zm6.95-2.006-2.8 1.993 1.687 1.744c.67-1.191 1.067-2.47 1.113-3.737Zm-8.83 3.68 1.702-1.762-.013-.043-2.766-1.88c.045 1.253.427 2.486 1.077 3.685Zm3.946-7.437L8.331 7.998l-.68 2.1.626 1.93 2.186 1.485 1.859-1.324.717-2.091-.72-2.192zm2.102 1.567.665 2.022v.046l-.661 1.925 2.737-1.95zm-4.381.085-2.701 1.958 2.65 1.801-.576-1.777v-.044l.626-1.937ZM5.387 9.955l2.77-2.008-1.731-1.791c-.649 1.26-1.03 2.567-1.039 3.799Zm8.846-3.86-1.72 1.78 2.79 2.079v-.097c-.027-1.273-.408-2.534-1.07-3.761Zm-4.054-4.4C8.663 2.865 7.36 4.4 6.495 6.024l1.742 1.802 1.99-6.16a.3.3 0 0 0-.048.028Zm.144.136L8.403 7.77l1.97-1.428h.084l1.785 1.33zm.09-.179 2.009 6.113 1.714-1.774.085.083q-.572-1.037-1.314-1.958a16.6 16.6 0 0 0-2.15-2.218l-.114-.097-.128-.103a.3.3 0 0 0-.101-.046Z"></path></svg>Marquise</span> </a> </li>                      </ul>		               <ul class="list-m">		              			 <li> <a href="/diamonds/colored_diamonds"> <span>Colored Diamonds</span> </a> </li>			  <li> <a href="/diamonds/lab_grown_diamonds"> <span>Lab-Grown Diamonds</span> </a> </li>			   <li> <a href="/diamonds/lab_colored_diamonds"> <span>Lab-Grown Colored Diamonds</span> </a> </li>                                             </ul>        </div>        		 		    <div class="mm-cards">                 		 		      <ul class="list-m">			    <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">DIAMOND ESSENTIALS</h3></li>            <li> <a href="https://www.diamondbayou.com/engagement/search"> <span> Build Your Own Diamond Engagement Ring</span> </a> </li>			 <li> <a href="https://www.diamondbayou.com/jewelry/build_earings"> <span> Build Your Own Diamond Earrings</span> </a> </li>			  <li> <a href="https://www.diamondbayou.com/jewelry/buildiamond_pendant"> <span> Build Your Own Diamond Pendant</span> </a> </li>			   <li> <a href="https://www.diamondbayou.com/jewelry/buildthree_stonesring"> <span>Build Your Own Diamond Three Stone Ring</span> </a> </li>                              </ul>		  		  		  <ul class="list-m">			    <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">DESIGN YOUR OWN</h3></li>            <li> <a href="#"> <span>Start With A Diamond </span> </a> </li>			<li> <a href="#"> <span>Start With A Setting </span> </a> </li>                              </ul>		  		  <ul class="list-m">			    <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Education</h3></li>            <li> <a href="#"> <span> Diamond Guide</span> </a> </li>                              </ul>		          </div>		                 </div>  <!-- RIGHT IMAGES -->  <div class="mega-right">    <div class="mm-cards">          <img src="<?php echo SITE_URL; ?>images/DYOEngagement_big.459d4.jpg" class="img-fluid rounded mb-2">          <p class="fw-semibold small">Design Your Own </p>        </div>        <!-- IMAGE 2 -->        <div class="mm-cards">          <img src="<?php echo SITE_URL; ?>images/GIADiamonds_big.c1294.jpg" class="img-fluid rounded mb-2">          <p class="fw-semibold small">Gia Diamonds</p>        </div>  </div></div>    </li>
-              <li class="drodwon-list" style="display:none;"> <a href="<?= base_url().'loose-diamonds.html'; ?>"><span class="text">Diamond <i
+              </li>  <?php
+$_mm_ci = isset($this) ? $this : get_instance();
+$_mm_ci->load->view('partials/mega_menu_dropdown', array('mm_key' => 'diamonds'));
+?>
+<?php
+$_mm_ci = isset($this) ? $this : get_instance();
+$_mm_ci->load->view('partials/mega_menu_dropdown', array('mm_key' => 'wedding-bands'));
+?>
+<?php
+$_mm_ci = isset($this) ? $this : get_instance();
+$_mm_ci->load->view('partials/mega_menu_dropdown', array('mm_key' => 'necklaces'));
+?>
+<?php
+$_mm_ci = isset($this) ? $this : get_instance();
+$_mm_ci->load->view('partials/mega_menu_dropdown', array('mm_key' => 'rings'));
+?>
 
-                                                class="bi bi-chevron-down"></i></span></a>
-                <div class="mega-menu">
-                  <div class="mm-cards">
-                    <h4>STONE</h4>
-                    <ul class="list-m">
-                      <li> <a href="https://www.diamondbayou.com/diamonds/natural-diamonds-search/"> <img src="<?= base_url() ?>assets/newone/images/m1.png" alt=""> <span>Diamonds</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/natural-diamonds-search/colored-diamonds"> <img src="<?= base_url() ?>assets/newone/images/yellow-diamond.png"alt=""> <span>Color Diamonds</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/natural-diamonds-search/lab-diamonds"> <img src="<?= base_url() ?>assets/newone/images/m2.png" alt=""> <span>Lab Natural Diamonds</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/natural-diamonds-search/lab-colored-diamonds"> <img src="<?= base_url() ?>assets/newone/images/m2.png" alt=""> <span>Lab Color Diamonds</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/natural-diamonds-search/colored-yellow"> <img src="<?= base_url() ?>assets/newone/images/ethereal.png"  alt=""> <span>Yellow Diamond</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/natural-diamonds-search/colored-black"> <img src="<?= base_url() ?>assets/newone/images/vintage.png" alt=""> <span>Black Diamond</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/natural-diamonds-search/colored-champagne"> <img src="<?= base_url() ?>assets/newone/images/cluster.png" alt=""> <span>Champagne Diamond</span> </a> </li>
-                    </ul>
-                  </div>
-                  <div class="mm-cards">
-                    <h4>Select Your Shape</h4>
-                    <ul class="list-m">
-                        <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-round"> <img src="<?= base_url() ?>assets/newone/images/round.png" alt=""> <span>Round</span> </a> </li>
-                        <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-princess"> <img src="<?= base_url() ?>assets/newone/images/princess.png" alt=""> <span>Princess</span> </a> </li>
-                        <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-cushion"> <img src="<?= base_url() ?>assets/newone/images/cushions.png" alt=""> <span>Cushion</span> </a> </li>
-                        <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-emerald"> <img src="<?= base_url() ?>assets/newone/images/emerald.png" alt=""> <span>Emerald</span> </a> </li>
-                        <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-pear"> <img src="<?= base_url() ?>assets/newone/images/pear-1.png" alt=""> <span>Pear</span> </a> </li>
-                        <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-oval"> <img src="<?= base_url() ?>assets/newone/images/oval.png" alt=""> <span>Oval</span> </a> </li>
-                        <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-radiant"> <img src="<?= base_url() ?>assets/newone/images/radiant.png" alt=""> <span>Radiant</span> </a> </li>
-                        <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-asscher"> <img src="<?= base_url() ?>assets/newone/images/assher.png" alt=""> <span>Asscher</span> </a> </li>
-                        <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-marquise"> <img src="<?= base_url() ?>assets/newone/images/Marquise.png" alt=""> <span>Marquise</span> </a> </li>
-                        <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-heart"> <img src="<?= base_url() ?>assets/newone/images/heart.png" alt=""> <span>Heart</span> </a> </li>
-                        <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-marquise"> <img src="<?= base_url() ?>assets/newone/images/bague.png" alt=""> <span>Marquise</span> </a> </li>
-                      <!--<li>-->
-                      <!--    <a href="#">-->
-                      <!--        <img src="<?= base_url() ?>assets/newone/images/mixed-shapes.png" alt="">-->
-                      <!--        <span>Mixed Shapes</span>-->
-                      <!--    </a>-->
-                      <!--</li>-->
-                    </ul>
-                  </div>
-                  <!--<div class="mm-cards">-->
-                  <!--        <h4>Select Your Metal</h4>-->
-                  <!--    <ul class="list-m">-->
-                  <!--        <li>-->
-                  <!--            <a href="#">-->
-                  <!--                <img src="<?= base_url() ?>assets/newone/images/white-gold.png" alt="">-->
-                  <!--                <span>Platinum</span>-->
-                  <!--            </a>-->
-                  <!--        </li>-->
-                  <!--        <li>-->
-                  <!--            <a href="#">-->
-                  <!--                <img src="<?= base_url() ?>assets/newone/images/white-gold.png" alt="">-->
-                  <!--                <span>White Gold</span>-->
-                  <!--            </a>-->
-                  <!--        </li>-->
-                  <!--        <li>-->
-                  <!--            <a href="#">-->
-                  <!--                <img src="<?= base_url() ?>assets/newone/images/yellow-gold.png" alt="">-->
-                  <!--                <span>Yellow Gold</span>-->
-                  <!--            </a>-->
-                  <!--        </li>-->
-                  <!--        <li>-->
-                  <!--            <a href="#">-->
-                  <!--                <img src="<?= base_url() ?>assets/newone/images/rose-gold.png" alt="">-->
-                  <!--                <span>Rose Gold</span>-->
-                  <!--            </a>-->
-                  <!--        </li>-->
-                  <!--<li>-->
-                  <!--    <a href="#">-->
-                  <!--        <img src="<?= base_url() ?>assets/newone/images/mixed-metal.png" alt="">-->
-                  <!--        <span>Mixed Metal</span>-->
-                  <!--    </a>-->
-                  <!--</li>-->
-                  <!--        <li>-->
-                  <!--            <a href="#">-->
-                  <!--                <img src="<?= base_url() ?>assets/newone/images/white-gold.png" alt="">-->
-                  <!--                <span>Silver</span>-->
-                  <!--            </a>-->
-                  <!--        </li>-->
-                  <!--    </ul>-->
-                  <!--</div>-->
-                  <div class="mm-cards">
-                    <h4>Price</h4>
-                    <ul class="list-m">
-                      <li> <a href="https://www.diamondbayou.com/diamonds/natural-diamonds-search/500">
-                        <!--<img src="<?= base_url() ?>assets_new_home/img/halo-ring.png" alt="">-->
-                        <span>Under $500</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/natural-diamonds-search/500-1000">
-                        <!--<img src="<?= base_url() ?>assets_new_home/img/halo-ring.png" alt="">-->
-                        <span>$500 - $1000</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/natural-diamonds-search/1000-1500">
-                        <!--<img src="<?= base_url() ?>assets_new_home/img/halo-ring.png" alt="">-->
-                        <span>$1,000 - $1,500</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/natural-diamonds-search/1500-2000">
-                        <!--<img src="<?= base_url() ?>assets_new_home/img/halo-ring.png" alt="">-->
-                        <span>$1,500 - $2,000</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/natural-diamonds-search/2000-2500">
-                        <!--<img src="<?= base_url() ?>assets_new_home/img/halo-ring.png" alt="">-->
-                        <span>$2,000 - $2,500</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/natural-diamonds-search/2500+">
-                        <!--<img src="<?= base_url() ?>assets_new_home/img/halo-ring.png" alt="">-->
-                        <span>$2,500+</span> </a> </li>
-                    </ul>
-                  </div>
-                </div>
-              </li>
-              <li class=" drodwon-list" style="display:none;"> <a href="<?= base_url().'fine-jewelry.html'; ?>"><span class="text">Fine jewelry <i
+<?php
+$_mm_ci = isset($this) ? $this : get_instance();
+$_mm_ci->load->view('partials/mega_menu_dropdown', array('mm_key' => 'earrings'));
+?>
+<?php
+$_mm_ci = isset($this) ? $this : get_instance();
+$_mm_ci->load->view('partials/mega_menu_dropdown', array('mm_key' => 'pendants'));
+?>
+<?php
+$_mm_ci = isset($this) ? $this : get_instance();
+$_mm_ci->load->view('partials/mega_menu_dropdown', array('mm_key' => 'chains'));
+?>
+<?php
+$_mm_ci = isset($this) ? $this : get_instance();
+$_mm_ci->load->view('partials/mega_menu_dropdown', array('mm_key' => 'bracelets'));
+?>
+<?php
+$_mm_ci = isset($this) ? $this : get_instance();
+$_mm_ci->load->view('partials/mega_menu_dropdown', array('mm_key' => 'urban-jewelry'));
+?>
+<?php
+$_mm_ci = isset($this) ? $this : get_instance();
+$_mm_ci->load->view('partials/mega_menu_dropdown', array('mm_key' => 'clearance'));
+?>
 
-                                                class="bi bi-chevron-down"></i></span></a>
-                <div class="mega-menu">
-                  <div class="mm-cards">
-                    <h4>Select Your Design</h4>
-                    <ul class="list-m">
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/earrings-jewelry"> <img src="<?= base_url() ?>assets/newone/images/m1.png" alt=""> <span>Earrings</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/bracelets-jewelry"> <img src="<?= base_url() ?>assets/newone/images/m2.png" alt=""> <span>Bracelets</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/necklacesNpendants"> <img src="<?= base_url() ?>assets_new_home/img/halo-ring.png"
-
-                                                         alt=""> <span>Necklaces</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/rings-jewelry"> <img src="<?= base_url() ?>assets/newone/images/ethereal.png"
-
-                                                         alt=""> <span>Rings</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/mens-jewelry"> <img src="<?= base_url() ?>assets/newone/images/men-ring.png"
-
-                                                         alt=""> <span>Men's</span> </a> </li>
-                      <li> <a href="https://diamondbayou.com/diamonds/wedding-bands/womens"> <img src="<?= base_url() ?>assets/newone/images/yellow-diamond.png"
-
-                                                         alt=""> <span>Women's</span> </a> </li>
-                      <!--<li>-->
-                      <!--    <a href="#">-->
-                      <!--        <img src="<?= base_url() ?>assets/newone/images/ruby-ring.png" alt="">-->
-                      <!--        <span>Ruby Rings</span>-->
-                      <!--    </a>-->
-                      <!--</li>-->
-                      <!--<li>-->
-                      <!--    <a href="#">-->
-                      <!--        <img src="<?= base_url() ?>assets/newone/images/emerald-green.png" alt="">-->
-                      <!--        <span>Emerald Rings</span>-->
-                      <!--    </a>-->
-                      <!--</li>-->
-                      <!--<li>-->
-                      <!--    <a href="#">-->
-                      <!--        <img src="<?= base_url() ?>assets/newone/images/sapphire-ring.png" alt="">-->
-                      <!--        <span>Sapphire Rings</span>-->
-                      <!--    </a>-->
-                      <!--</li>-->
-                      <!--<li>-->
-                      <!--    <a href="#">-->
-                      <!--        <img src="<?= base_url() ?>assets/newone/images/moiss-ring.png" alt="">-->
-                      <!--        <span>Moissanite Engagement Rings</span>-->
-                      <!--    </a>-->
-                      <!--</li>-->
-                      <!--<li>-->
-                      <!--    <a href="#">-->
-                      <!--        <img src="<?= base_url() ?>assets/newone/images/black-diamond.png" alt="">-->
-                      <!--        <span>Black Diamond</span>-->
-                      <!--    </a>-->
-                      <!--</li>-->
-                      <!--<li>-->
-                      <!--    <a href="#">-->
-                      <!--        <img src="<?= base_url() ?>assets/newone/images/Champagne-Diamond.png" alt="">-->
-                      <!--        <span>Champagne Diamond</span>-->
-                      <!--    </a>-->
-                      <!--</li>-->
-                    </ul>
-                  </div>
-                  <div class="mm-cards">
-                    <h4>SHOP BY JEWELRY</h4>
-                    <ul class="list-m">
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/rings-jewelry"> <span>Rings</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/earrings-jewelry"> <span>Earrings</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/necklacesNpendants"> <span>Necklaces & Pendants</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/bracelets-jewelry"> <span>Bracelets</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/broochesNpins"> <span>Brooches & Pins</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/chainNcord"> <span>Chain & Cord</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/beadsNcharms"> <span>Beads & Charms</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/roses-jewelry"> <span>Roses</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/family-jewelry"> <span>Family Jewelry</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/religiousNsymbolic"> <span>Religious & Symbolic</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/mens-jewelry"> <span>Men's Jewelry</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/youth-jewelry"> <span>Youth Jewelry</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/pearl-jewelry"> <span>Pearl Jewelry</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/personalization"> <span>Personalization</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/birthstone-jewelry"> <span>Birthstone Jewelry</span> </a> </li>
-                    </ul>
-                  </div>
-                  <div class="mm-cards">
-                    <h4>SHOP BY MOUNTINGS</h4>
-                    <ul class="list-m">
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/3c-collections"> <span>3C Collections</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/bridal-collections"> <span>Bridal Collections</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/rings-collections"> <span>Rings Collections</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/neckwear-collections"> <span>Neckwear Collections</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/earrings-collections"> <span>Earrings Collections</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/family-collections"> <span>Family Jewelry Collections</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/bracelets-collections"> <span>Bracelets Collections</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/mens-collections"> <span>Men's Jewelry Collections</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/fine-jewelry/religious-collections"> <span>Religious Collections</span> </a> </li>
-                    </ul>
-                  </div>
-                  <div class="mm-cards">
-                    <h4>Price</h4>
-                    <ul class="list-m">
-                      <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/500">
-                        <!--<img src="<?= base_url() ?>assets_new_home/img/halo-ring.png" alt="">-->
-                        <span>Under $500</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/1000">
-                        <!--<img src="<?= base_url() ?>assets_new_home/img/halo-ring.png" alt="">-->
-                        <span>$500 - $1000</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/1500">
-                        <!--<img src="<?= base_url() ?>assets_new_home/img/halo-ring.png" alt="">-->
-                        <span>$1,000 - $1,500</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/2000">
-                        <!--<img src="<?= base_url() ?>assets_new_home/img/halo-ring.png" alt="">-->
-                        <span>$1,500 - $2,000</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/2500">
-                        <!--<img src="<?= base_url() ?>assets_new_home/img/halo-ring.png" alt="">-->
-                        <span>$2,000 - $2,500</span> </a> </li>
-                      <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/1000000">
-                        <!--<img src="<?= base_url() ?>assets_new_home/img/halo-ring.png" alt="">-->
-                        <span>$2,500+</span> </a> </li>
-                    </ul>
-                  </div>
-                </div>
-              </li>
-                <li class="drodwon-list" style="display:none;">
-                  <a href="#">
-                    <span class="text">Wedding Bands</span>
-                  </a>
-                  <div class="mega-menu">
-                    <div class="mm-cards">
-                    </div>
-                  </div>
-                </li>
-                
-                    <li class="drodwon-list"> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"><span class="text">Necklaces <i class="bi bi-chevron-down"></i></span></a>
-					<div class="mega-menu">
-  
-  <!-- LEFT CONTENT -->
-  <div class="mega-left">
-     <div class="mm-cards">
-         
-          <ul class="list-m"><li> <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">SHOP By Metal</h3></li>
-            <li> <a href="#">  <span>Diamond</span> </a> </li>
-            <li> <a href="#">  <span>Silver</span> </a> </li>
-            <li> <a href="#"> <span>Gold</span> </a> </li>
-            
-          </ul>		  		             <ul class="list-m"><li>  <h3 style="font-size:14px;  font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Select Your Settings</h3></li>            <li> <a href="#"> <span>Prong</span> </a> </li>            <li> <a href="#"> <span>Bezel</span> </a> </li>            <li> <a href="#"> <span>Prong|Prong</span> </a> </li>            <li> <a href="#">  <span>Prong|Prong|Prong</span> </a> </li>            <li> <a href="#"> <span>Pave</span> </a> </li>            <li> <a href="#"> <span>Prong|Bezel|Bezel</span> </a> </li>            <li> <a href="#"> <span>Bezel|Prong</span> </a> </li>          </ul>
- 
-     
-           <ul class="list-m">   <li>  <h3 style="font-size:14px;   font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Select The Category</h3></li>            <li> <a href="#">  <span> Diamonds on the Chain</span> </a> </li>            <li> <a href="#"> <span> Graduating Necklaces</span> </a> </li>            <li> <a href="#">  <span> Riviera Necklaces</span> </a> </li>             </ul>
-        </div>
-        
-          <div class="mm-cards">  <ul class="list-m">    <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Select Chain Type</h3></li>            <li> <a href="#">  <span>Cable</span> </a> </li>            <li> <a href="#"> <span>Link</span> </a> </li>            <li> <a href="#">  <span>Rolo</span> </a> </li>            <li> <a href="#"><span>Rope</span> </a> </li>            <li> <a href="#"> <span>Figaro  </span> </a> </li>            <li> <a href="#">  <span>Singapore</span> </a> </li>            <li> <a href="#"> <span>Snake</span> </a> </li>          </ul>		  
-        
-          <ul class="list-m">		    <li>  <h3 style="font-size:14px;   font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Select The Clasp</h3></li>
-            <li> <a href="#">  <span>Lobster Clasp</span> </a> </li>
-            <li> <a href="#" <span>Toggle</span> </a> </li>
-            <li> <a href="#">  <span>Spring Ring</span> </a> </li>
-   
-
-          </ul>
-        </div>
-		
-  </div>
-
-  <!-- RIGHT IMAGES -->
-  <div class="mega-right">
-    <div class="mm-cards">
-          <img src="https://ecommo--ion.bluenile.com/bn-main/DiamondEss_big.1ee51.jpg" class="img-fluid rounded mb-2">
-          <p class="fw-semibold small">INITIALS COLLECTION</p>
-        </div>
-
-        <!-- IMAGE 2 -->
-        <div class="mm-cards">
-          <img src="https://ecommo--ion.bluenile.com/bn-main/InitialCollection_big.2500c.jpg" class="img-fluid rounded mb-2">
-          <p class="fw-semibold small">DIAMOND ESSENTIALS</p>
-        </div>
-  </div>
-
-</div>
-
-      <!--div class="mega-menu">
-        <div class="mm-cards">
-          <h4>SHOP By Metal</h4>
-          <ul class="list-m">
-            <li> <a href="https://www.diamondbayou.com/diamonds/natural-diamonds-search/">  <span>Diamond</span> </a> </li>
-            <li> <a href="https://diamondbayou.com/diamonds/color-diamonds-search">  <span>Silver</span> </a> </li>
-            <li> <a href="https://www.diamondbayou.com/diamonds/lab-diamonds-search/"> <span>Gold</span> </a> </li>
-            
-          </ul>
-        </div>
-        <div class="mm-cards">
-          <h4>Select Your Settings</h4>
-          <ul class="list-m">
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-round"> <span>Prong</span> </a> </li>
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-princess"> <span>Bezel</span> </a> </li>
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-cushion"> <span>Prong|Prong</span> </a> </li>
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-emerald">  <span>Prong|Prong|Prong</span> </a> </li>
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-pear"> <span>Pave</span> </a> </li>
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-oval"> <span>Prong|Bezel|Bezel</span> </a> </li>
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-radiant"> <span>Bezel|Prong</span> </a> </li>
-
-          </ul>
-        </div>
-       
-            <div class="mm-cards">
-          <h4>Select Your Chain Type</h4>
-          <ul class="list-m">
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-round">  <span>Cable</span> </a> </li>
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-princess"> <span>Link</span> </a> </li>
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-cushion">  <span>Rolo</span> </a> </li>
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-emerald"><span>Rope</span> </a> </li>
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-pear"> <span>Figaro  </span> </a> </li>
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-oval">  <span>Singapore</span> </a> </li>
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-radiant"> <span>Snake</span> </a> </li>
-
-          </ul>
-        </div>
-        
-          <div class="mm-cards">
-          <h4>Select The Clasp</h4>
-          <ul class="list-m">
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-round">  <span>Lobster Clasp</span> </a> </li>
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-princess"> <span>Toggle</span> </a> </li>
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-cushion">  <span>Spring Ring</span> </a> </li>
-   
-
-          </ul>
-        </div>
-        
-            <!--div class="mm-cards">
-          <h4>Select The Width</h4>
-          <ul class="list-m">
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-round">  <span>Lobster Clasp</span> </a> </li>
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-princess"> <span>Toggle</span> </a> </li>
-            <li> <a href="https://diamondbayou.com/diamonds/natural-diamonds-search/shape-cushion">  <span>Spring Ring</span> </a> </li>
-   
-
-          </ul>
-        </div-->
-		
-		
-        <!--div class="mm-cards">
-          <img src="https://ecommo--ion.bluenile.com/bn-main/DiamondEss_big.1ee51.jpg" class="img-fluid rounded mb-2">
-          <p class="fw-semibold small">INITIALS COLLECTION</p>
-        </div>
-
-       
-        <div class="mm-cards">
-          <img src="https://ecommo--ion.bluenile.com/bn-main/InitialCollection_big.2500c.jpg" class="img-fluid rounded mb-2">
-          <p class="fw-semibold small">DIAMOND ESSENTIALS</p>
-        </div>
-		
-		
-      </div-->
-    </li>
-                               <li class="drodwon-list"> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Rings"><span class="text">Rings <i class="bi bi-chevron-down"></i></span></a>					<div class="mega-menu">    <!-- LEFT CONTENT -->  <div class="mega-left">     <div class="mm-cards">                    <ul class="list-m">		    <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Shop</h3></li>            <li> <a href="https://diamondbayou.com/diamonds/jwellery_men">  <span>Men</span> </a> </li>            <li> <a href="https://diamondbayou.com/diamonds/jwellery_women">  <span>Women</span> </a> </li>                                </ul>		  		             </div>        <div class="mm-cards" style="display:none;">                <ul class="list-m">		    <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Select Your Settings</h3></li>            <li> <a href="#"> <span>Prong|Prongs</span> </a> </li>            <li> <a href="#"> <span>Prongs|Prong</span> </a> </li>            <li> <a href="#"> <span>Four Prong</span> </a> </li>            <li> <a href="#">  <span>Prongs</span> </a> </li>            <li> <a href="#"> <span>Prong|Prong|Prongs</span> </a> </li>            <li> <a href="#"> <span>Prongs|Prong|Prong</span> </a> </li>            <li> <a href="#"> <span>Six Prong</span> </a> </li>			<li> <a href="#"> <span>Prongs|Prong|Prong|Prong</span> </a> </li>            <li> <a href="#"> <span>Prongs|Prong|Prong; Bezel|Prong</span> </a> </li>            <li> <a href="#"> <span>Prong|Prong; Bezel|Prongs</span> </a> </li>            <li> <a href="#">  <span>Prong|Bezel</span> </a> </li>            <li> <a href="#"> <span>Prong|Prong</span> </a> </li>                      </ul>        </div>                </div>  <!-- RIGHT IMAGES -->  <div class="mega-right">    <div class="mm-cards">          <img src="<?php echo SITE_URL; ?>images/men.jpeg" class="img-fluid rounded mb-2">          <p class="fw-semibold small">Men</p>        </div>        <!-- IMAGE 2 -->        <div class="mm-cards">          <img src="<?php echo SITE_URL; ?>images/women.jpeg" class="img-fluid rounded mb-2">          <p class="fw-semibold small">Women</p>        </div>  </div></div>    </li>
-                   <li class="drodwon-list"> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings"><span class="text">Earrings <i class="bi bi-chevron-down"></i></span></a>					<div class="mega-menu">    <!-- LEFT CONTENT -->  <div class="mega-left">     <div class="mm-cards">                   <ul class="list-m">		    <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Shop By Metal</h3></li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings">  <span>Diamond</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings">  <span>Silver</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings"> <span>Gold</span> </a> </li>                      </ul>		  		          <ul class="list-m">		  <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Select your Settings</h3></li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings"> <span>Four Prong</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings"> <span>Prong|Prong|Prongs</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings"> <span>Bezel</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings">  <span>Peg|Other</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings"> <span>Prong|Prongs</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings"> <span>Prongs</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings"> <span>Bezel|Bezel</span> </a> </li>			<li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings"> <span>Bezel|Bezel|Bezel</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings"> <span>Prong</span> </a> </li>                                  </ul>		          </div>    		 <div class="mm-cards">                   <ul class="list-m">		   <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Select The Category</h3></li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings"> <span> Color</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings"> <span> Fashion</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings"> <span> Halo</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings">  <span> Hoop Earrings</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings"> <span> Jackets</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings"> <span> Journey</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Earrings"> <span> Single Stone</span> </a> </li>			                                  </ul>        </div>                </div>  <!-- RIGHT IMAGES -->  <div class="mega-right">    <div class="mm-cards">          <img src="https://ecommo--ion.bluenile.com/bn-main/DYOEarrings_big.100e6.jpg" class="img-fluid rounded mb-2">          <p class="fw-semibold small">Design  Your Own Earrings</p>        </div>        <!-- IMAGE 2 -->        <div class="mm-cards">          <img src="https://ecommo--ion.bluenile.com/bn-main/DiamondHoops_big.33898.jpg" class="img-fluid rounded mb-2">          <p class="fw-semibold small">Diamond Hoops</p>        </div>  </div></div>    </li>
-                
-                 <li class="drodwon-list"> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"><span class="text">Pendants <i class="bi bi-chevron-down"></i></span></a>					<div class="mega-menu">    <!-- LEFT CONTENT -->  <div class="mega-left">  	 <div class="mm-cards">                   <ul class="list-m" >		     <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Select The Category</h3></li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span> 3 Stone</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>  Bar</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>  Chains</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces">  <span>  Circle</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>   Color</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>  Fashion</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>  Geometric Shapes</span> </a> </li>			   <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>  Halo</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>   Heart</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>   Infinity</span> </a> </li>            <li> <a href="#https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces">  <span>   Initials</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>    Inspirational Words</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>   Journey</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>   Keys</span> </a> </li>		   <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>   Love Knot</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>    Monograms and Disks</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>    Nameplates</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces">  <span>    Neck Centers & Slides</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>    Novelty</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>    Petite Initials (7mm tall)</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>    Religious</span> </a> </li>			<li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>     Solitaires</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>    Solitaires Plus</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>     Two-Stone</span> </a> </li>			                                  </ul>        </div>     <div class="mm-cards">                 <ul class="list-m">     <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">	Diamond Pendants   </h3></li>            <li> <a href="https://diamondbayou.com/diamonds/dev_page">  <span>Diamond Jesus Pieces</span> </a> </li>            <li> <a href="https://diamondbayou.com/diamonds/dev_page"> <span>Custom Diamond Pendants</span> </a> </li>                      </ul>          <ul class="list-m" style="display:none;">		    <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Select Your Settings</h3></li>            <li> <a href="#"> <span>Prong</span> </a> </li>            <li> <a href="#"> <span>437|Prongs</span> </a> </li>            <li> <a href="#"> <span>422|Four Prong</span> </a> </li>            <li> <a href="#">  <span>Four Prong|422|422</span> </a> </li>            <li> <a href="#"> <span>Four Prong</span> </a> </li>            <li> <a href="#"> <span>Prongs</span> </a> </li>                             </ul>		             <ul class="list-m" style="display:none;">>		    <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Select Chain Type</h3></li>            <li> <a href="#"> <span>Link</span> </a> </li>            <li> <a href="#"> <span>Box</span> </a> </li>            <li> <a href="#"> <span>Cable</span> </a> </li>            <li> <a href="#">  <span>Rolo</span> </a> </li>                                       </ul>		          <ul class="list-m" style="display:none;">		    <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Select The Clasp</h3></li>            <li> <a href="#"> <span>Lobster Clasp</span> </a> </li>            <li> <a href="#"> <span>Spring Ring</span> </a> </li>            <li> <a href="#"> <span>Lobster Lock</span> </a> </li>                                                  </ul>        </div>     								         </div>  <!-- RIGHT IMAGES -->  <div class="mega-right">    <div class="mm-cards">          <img src="<?php echo SITE_URL; ?>images/pendents.jpeg" class="img-fluid rounded mb-2">          <p class="fw-semibold small">New Arrivals</p>        </div>        <!-- IMAGE 2 -->        <div class="mm-cards">          <img src="<?php echo SITE_URL; ?>images/p2.jpeg" class="img-fluid rounded mb-2">          <p class="fw-semibold small">Custom Pieces</p>        </div>  </div></div>    </li>
-                
-               <li class="drodwon-list"> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Rings"><span class="text">Chains <i class="bi bi-chevron-down"></i></span></a>					<div class="mega-menu">    <!-- LEFT CONTENT -->  <div class="mega-left">     <div class="mm-cards">            <ul class="list-m">		<li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Select By Metal</h3></li>		      <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces">  <span>Silver</span> </a> </li>                             <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces">  <span>Silver</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Gold</span> </a> </li>                      </ul>		   <ul class="list-m">          <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Choose Clasp</h3></li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces">  <span>Spring Ring</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Lobster Clasp</span> </a> </li>			   <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces">  <span>Box Catch</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Box Clasp</span> </a> </li>			   <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces">  <span>Lobster Lock</span> </a> </li>                                 </ul>        </div>						        <div class="mm-cards">      <ul class="list-m">          <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Diamond Chains </h3></li>            <li> <a href="https://diamondbayou.com/diamonds/dev_page">  <span>Cuban Links</span> </a> </li>            <li> <a href="https://diamondbayou.com/diamonds/dev_page"> <span>Miami Cuban</span> </a> </li>			   <li> <a href="https://diamondbayou.com/diamonds/dev_page">  <span>Franco Diamond Chain</span> </a> </li>                                           </ul>          <ul class="list-m">		   <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Chain Type</h3></li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Box</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Curb</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Other</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces">  <span>Prongs</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Omega</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Rope</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Cable</span> </a> </li>			<li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Link</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Singapore</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Miami Cuban</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces">  <span>Mariner</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Wheat</span> </a> </li>			    <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Rolo</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Franco</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Snake</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces">  <span>Bead</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Figaro</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Herringbone</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Popcorn</span> </a> </li>			<li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Lumina</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Adjustable</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Heart</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces">  <span>Foxtail</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Necklaces"> <span>Strand</span> </a> </li>                      </ul>        </div>                </div>  <!-- RIGHT IMAGES -->  <div class="mega-right">    <div class="mm-cards">          <img src="<?php echo SITE_URL; ?>images/chain1.jpeg" class="img-fluid rounded mb-2">          <p class="fw-semibold small">Oval Cable Link Chain</p>        </div>        <!-- IMAGE 2 -->        <div class="mm-cards">          <img src="<?php echo SITE_URL; ?>images/chain2.jpeg" class="img-fluid rounded mb-2">          <p class="fw-semibold small">Diamond Tennis Necklace</p>        </div>  </div></div>    </li>
-                    <li class="drodwon-list"> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"><span class="text">Bracelets <i class="bi bi-chevron-down"></i></span></a>					<div class="mega-menu">    <!-- LEFT CONTENT -->  <div class="mega-left">     <div class="mm-cards">                    <ul class="list-m">              <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">SHOP By Metal</h3></li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets">  <span>Silver</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Gold</span> </a> </li>                      </ul>		               <ul class="list-m">		   <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Select Your Settings</h3></li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Bezel</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Prongs</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Prong</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets">  <span>Prong|Prongs</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>410</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Bezel|Bezel</span> </a> </li>                                 </ul>		               <ul class="list-m">		     <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Select The Clasp</h3></li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Lobster Clasp</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Lobster Lock</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Button Safety Lock</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets">  <span>Spring Ring</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Draw String Clasp</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Box Clasp</span> </a> </li>			  <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Toggle</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets">  <span>Box Catch</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Box Catch with Snap Safety</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Snap Lock</span> </a> </li>                                 </ul>        </div>        		 		    <div class="mm-cards">                 <ul class="list-m">		   <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Select The Chain Type</h3></li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Other</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Rope</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Curb</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets">  <span>Cable</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Byzantine</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Figaro</span> </a> </li>			   <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Herringbone</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Wheat</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Link</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets">  <span>Adjustable</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Box</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Mariner</span> </a> </li>              <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Rolo</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Omega</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Strand</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets">  <span>Braided Fox</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Heart</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Weave</span> </a> </li>						  <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Franco</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Basket Weave</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span>Singapore</span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets">  <span>Snake</span> </a> </li>                                 </ul>		      <ul class="list-m">			    <li>  <h3 style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">Select The Categor</h3></li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span> Bangles </span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span> Bolo </span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span> Color Stone </span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets">  <span> Diamond Chain </span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span> Fashion </span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span> In Line </span> </a> </li>			   <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span> Italian Made </span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span> Light Weight </span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span> Monograms </span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets">  <span> New </span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span> Shapes </span> </a> </li>            <li> <a href="https://www.diamondbayou.com/diamonds/all-jewelry/9999/Bracelets"> <span> Vintage </span> </a> </li>                        </ul>        </div>		                 </div>  <!-- RIGHT IMAGES -->  <div class="mega-right">    <div class="mm-cards">          <img src="https://ecommo--ion.bluenile.com/bn-main/BangleBracelets_big.576d2.jpg" class="img-fluid rounded mb-2">          <p class="fw-semibold small">Bangle Bracelets</p>        </div>        <!-- IMAGE 2 -->        <div class="mm-cards">          <img src="https://ecommo--ion.bluenile.com/bn-main/MiniTennis_big.db0c2.jpg" class="img-fluid rounded mb-2">          <p class="fw-semibold small">Mini Half Tennis Bracelet</p>        </div>  </div></div>    </li>
-              <li class="drodwon-list--"> 
-              <a href="/diamonds/all-jewelry/9999/"><span class="text">Clearance <!--i class="bi bi-chevron-down"></i--></span></a>
-              <!--div class="mega-menu"> 
-              
-              
-              </div-->
-              </li>
             </ul>
             <div class="right-icones" style="display:none;">
               <ul class="card-ef">
@@ -926,82 +599,194 @@ if (!empty($items['lot']) && !empty($items['table_name'])) {
   </ul>
 </div>
 <style>
+/* ===== Jewelry mega menu ===== */
 .mega-menu ul li{text-align: left!important;}
-.mega-menu h4{text-align: left;
+.mega-menu h4{
+    text-align: left;
     padding: 10px 4px!important;
     background: #dfe8ee;
     margin-bottom: 15px;
     position: absolute;
     top: 0;
     width: calc(100% - 30px);
-    font-size: 14px!important;}
-.mega-menu {
-  display: grid;
-  flex-wrap: nowrap; /* Prevent wrapping into multiple rows */
-  grid-template-columns: 70% 30%;
-  gap: 30px;
-  padding: 20px;
-  width: 100%;
+    font-size: 14px!important;
 }
 
-.mm-cards {
-  flex: 0 0 auto;
-  min-width: 180px;
+/* Full-width mega panel anchored to header */
+.main-header,
+.main-header .nav-col,
+.main-header .nav-col .main-mmenu,
+.main-header .nav-col .main-mmenu .list-menus{
+  position: relative !important;
 }
-.mega-menu {
-  display: flex;
+.main-header .nav-col .main-mmenu .list-menus > .drodwon-list{
+  position: static !important;
+}
+
+.main-header .nav-col .main-mmenu .list-menus .drodwon-list .mega-menu,
+.mega-menu{
+  display: flex !important;
+  flex-direction: row !important;
   justify-content: space-between;
+  align-items: flex-start;
   gap: 40px;
+  padding: 28px 40px 32px;
+  box-sizing: border-box;
+  background: #fff;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: 100% !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 100% !important;
+  margin: 0 !important;
+  z-index: 9999 !important;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.12);
 }
 
-/* LEFT SIDE → GRID */
-.mega-left {
-   display: grid;  grid-template-columns: repeat(2, 1fr);  column-gap: 25px;  row-gap: 0;
+/* Viewport-full bleed if header is inset */
+.main-header .nav-col .main-mmenu .list-menus .drodwon-list .mega-menu{
+  width: 100vw !important;
+  max-width: 100vw !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%);
+  padding-left: max(40px, calc((100vw - 1200px) / 2));
+  padding-right: max(40px, calc((100vw - 1200px) / 2));
 }
 
-/* EACH COLUMN */
-
-
-/* RIGHT SIDE IMAGES */
-.mega-right {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr); /* 4 columns per row */
-  gap: 25px;
-  flex: 1;
-  gap: 20px;
-  width: 220px;
+/* LEFT columns */
+.mega-left{
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  column-gap: 40px;
+  row-gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.mega-left.mega-left-3{
+  grid-template-columns: repeat(3, minmax(180px, 1fr)) !important;
+  column-gap: 32px !important;
 }
 
-/* Image styling */.mega-right .mm-cards{max-width:50%!important;}
-.mega-right img {
+.mega-left .mm-cards{
+  max-width: 100% !important;
+  min-width: 0;
+  padding: 0 !important;
+}
+
+.mega-left .list-m h3,
+.mega-menu .list-m h3{
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase !important;
+  color: #1a1a1a !important;
+  line-height: 1.3 !important;
+  margin: 14px 0 8px !important;
+  padding: 0 !important;
+  border-bottom: 1px solid #e8e8e8;
+  padding-bottom: 6px !important;
+}
+
+.mega-left .list-m:first-child h3,
+.mega-left .mm-cards > .list-m:first-of-type h3{
+  margin-top: 0 !important;
+}
+
+/* Links */
+ul.list-menus{margin:0 auto!important;}
+.mega-menu .list-m{
+  margin: 0 0 6px !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+.mega-menu .list-m li{
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.35 !important;
+}
+.mega-menu .list-m li a{
+  display: block !important;
+  padding: 4px 0 !important;
+  margin: 0 !important;
+  line-height: 1.35 !important;
+  font-size: 13px !important;
+  color: #333 !important;
+  text-decoration: none !important;
+}
+.mega-menu .list-m li a:hover{
+  color: #0b5a7a !important;
+  text-decoration: underline !important;
+}
+.mega-menu .list-m li a span{
+  font-size: 13px !important;
+}
+.mega-menu ul li{padding: 2px 0 !important;}
+
+.main-header .nav-col .main-mmenu .list-menus .drodwon-list .mega-menu .mm-cards{
+  padding-top: 0 !important;
+}
+
+/* 2-col lists (Style / Shape / Length) */
+.mega-menu .list-m[style*="column-count"]{
+  column-gap: 24px !important;
+}
+
+/* Metal + Shop All side by side */
+.mega-left .mm-cards > div[style*="display:flex"]{
+  display: flex !important;
+  gap: 32px !important;
+  align-items: flex-start !important;
+  flex-wrap: nowrap !important;
   width: 100%;
-  height: auto;
-  border-radius: 8px;
-}
-/* Push images to the right */
-.mega-menu .mm-cards:nth-last-child(-n+2) {
-  margin-left: auto;
+  margin-top: 4px;
 }
 
-/* Optional: Image styling */
-.mm-cards img {
-  
-  height: auto;
-  display: block;
-}
-.mega-menu {
-  display: flex;
-  justify-content: space-between;
-  gap: 40px;
-}
-
-
-.mega-right {
-  display: flex;
-  gap: 20px;
+/* RIGHT promo images — side by side, medium */
+.mega-right{
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 16px !important;
+  flex: 0 0 420px !important;
+  width: 420px !important;
+  max-width: 420px !important;
+  margin-left: 12px;
+  align-items: flex-start;
 }
 
-.mega-right .mm-cards {
-  width: 180px;
-}ul.list-menus{margin:0 auto!important;}.mega-right .mm-cards{padding:0px!important;}/* RESET UL */.list-m {  margin: 0 !important;  padding: 0 !important;  list-style: none;}/* REMOVE LI GAP */.list-m li {  margin: 0 !important;  padding: 0 !important;  line-height: 1.2; /* tighter text */}/* CONTROL LINK SPACING */.list-m li a {  display: block;  padding: 0 !important;   /* remove vertical gap */  margin: 0 !important;  line-height: 1.2;  font-size: 13px;}.main-header .nav-col .main-mmenu .list-menus .drodwon-list .mega-menu .mm-cards{padding-top:0px!important;}.mega-left .mm-cards{max-width:100%!important;}.mega-menu ul li{padding:5px 5px!important;}
+.mega-right .mm-cards{
+  width: 200px !important;
+  max-width: 200px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  flex: 0 0 200px;
+}
+
+.mega-right img,
+.mega-right .mega-right-thumb{
+  width: 200px !important;
+  max-width: 200px !important;
+  height: 220px !important;
+  object-fit: cover !important;
+  border-radius: 8px !important;
+  display: block !important;
+}
+
+.mega-right p,
+.mega-right p.fw-semibold,
+.mega-right .fw-semibold,
+.mega-right .small{
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+  line-height: 1.35 !important;
+  margin: 8px 0 0 !important;
+  text-align: left !important;
+  color: #222 !important;
+  max-width: 200px;
+  text-transform: uppercase;
+}
 </style>
+

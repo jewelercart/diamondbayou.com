@@ -635,47 +635,49 @@
 
                     <div class="fj-cards fj-slider owl-carousel owl-theme">
 
-                        <?php for($j=1; $j<=5; $j++){?>
-
-                        <?php switch($j){
-
-                                    case 1 : $cat = "Necklaces"; break;
-
-                                    case 2 : $cat = "Earrings"; break;
-
-                                    case 3 : $cat = "Bracelets"; break;
-
-                                    case 4 : $cat = "Rings"; break;
-
-                                    case 5 : $cat = "Bands"; break;
-
-                                    
-
-                                }?>
+                        <?php
+                        // label = display text; cat = URL slug; img = fine-jewelry{N}.png
+                        // Engagement / Diamonds reuse Rings image (4); Pendants reuses Chains image (7)
+                        $fj_items = array(
+                            array('label' => 'Engagement',     'cat' => 'Rings',          'img' => 4),
+                            array('label' => 'Diamonds',       'cat' => 'Rings',          'img' => 4),
+                            array('label' => 'Necklaces',      'cat' => 'Necklaces',      'img' => 1),
+                            array('label' => 'Earrings',       'cat' => 'Earrings',       'img' => 2),
+                            array('label' => 'Bracelets',      'cat' => 'Bracelets',      'img' => 3),
+                            array('label' => 'Rings',          'cat' => 'Rings',          'img' => 4),
+                            array('label' => 'Wedding bands',  'cat' => 'Bands',          'img' => 5),
+                            array('label' => 'Pendants',       'cat' => 'Necklaces',      'img' => 7),
+                            array('label' => 'Urban Jewelry',  'cat' => 'Urban Jewelry',  'img' => 6),
+                            array('label' => 'Chains',         'cat' => 'Chains',         'img' => 7),
+                            array('label' => 'Clearance',      'cat' => 'Rings',          'img' => 4),
+                        );
+                        foreach ($fj_items as $fj) {
+                            $fj_label = $fj['label'];
+                            $fj_cat   = $fj['cat'];
+                            $fj_img   = (int) $fj['img'];
+                            // Diamonds → natural diamonds search; Engagement stays on Rings listing
+                            if ($fj_label === 'Diamonds') {
+                                $fj_href = base_url('diamonds/natural-diamonds-search/');
+                            } elseif ($fj_label === 'Engagement') {
+                                $fj_href = base_url('diamonds/all-jewelry/9999/Rings');
+                            } elseif ($fj_label === 'Pendants') {
+                                $fj_href = base_url('diamonds/all-jewelry/9999/Necklaces');
+                            } elseif ($fj_label === 'Clearance') {
+                                $fj_href = base_url('diamonds/all-jewelry/1500/');
+                            } else {
+                                $fj_href = base_url('diamonds/all-jewelry/9999/') . $fj_cat;
+                            }
+                        ?>
 
                         <div class="fj-times">
 
-                            <a href="<?=base_url('diamonds/all-jewelry/9999/').$cat?>">
+                            <a href="<?= htmlspecialchars($fj_href, ENT_QUOTES, 'UTF-8') ?>">
 
                                 <div class="image">
 
-                                    <img src="<?=base_url()?>assets_new_home/img/fine-jewelry<?= $j ?>.png" alt="">
+                                    <img src="<?=base_url()?>assets_new_home/img/fine-jewelry<?= $fj_img ?>.png?v-1" alt="<?= htmlspecialchars($fj_label, ENT_QUOTES, 'UTF-8') ?>">
 
-                                    <h3 class="hover"><?php switch($j){
-
-                                    case 1 : echo "Necklaces"; break;
-
-                                    case 2 : echo "Earrings"; break;
-
-                                    case 3 : echo "Bracelets"; break;
-
-                                    case 4 : echo "Rings"; break;
-
-                                    case 5 : echo "Wedding bands"; break;
-
-                                    
-
-                                }?>
+                                    <h3 class="hover"><?= htmlspecialchars($fj_label, ENT_QUOTES, 'UTF-8') ?>
 
                                 </div>
 
@@ -683,21 +685,7 @@
 
                                     </h3>
 
-                                    <h4><?php switch($j){
-
-                                    case 1 : echo "Necklaces"; break;
-
-                                    case 2 : echo "Earrings"; break;
-
-                                    case 3 : echo "Bracelets"; break;
-
-                                    case 4 : echo "Rings"; break;
-
-                                    case 5 : echo "Wedding bands"; break;
-
-                                    
-
-                                }?></h4>
+                                    <h4><?= htmlspecialchars($fj_label, ENT_QUOTES, 'UTF-8') ?></h4>
 
                                     <span class="icone">
 
@@ -712,34 +700,6 @@
                         </div>
 
                         <?php } ?>
-
-                        <div class="fj-times more-view">
-
-                            <a href="<?=base_url('diamonds/all-jewelry/9999/')?>">
-
-                                <div class="image">
-
-                                    <img src="<?=base_url()?>assets_new_home/img/fine-jewelry6.png" alt="">
-
-                                </div>
-
-                                <div class="content">
-
-                                    <h4>New arrivals <span>under $5000</span></h4>
-
-
-
-                                    <span class="icone">
-
-                                        <?php include('./assets/img/icone/right-up.svg')?>
-
-                                    </span>
-
-                                </div>
-
-                            </a>
-
-                        </div>
 
                     </div>
 
@@ -1203,6 +1163,7 @@
 
         </section>
 
+        <?php /* ?>
         <section class="main-section new-now-section" >
 
             <div class="container">
@@ -1258,7 +1219,7 @@
             </div>
 
         </section>
-
+<?php */ ?>
           <section class="main-section client-words-section">
 
             <div class="container">
