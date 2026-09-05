@@ -38,7 +38,7 @@
                 </div>
                 <div class="cols-s">
                     <div class="a-logo-col">
-                        <a href="https://diamondbayou.com/">
+                        <a href="<?= base_url() ?>">
                             <img src="<?= base_url() ?>assets_new_home/img/logo.svg" alt="">
                         </a>
                     </div>

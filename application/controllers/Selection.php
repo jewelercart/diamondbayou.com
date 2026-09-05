@@ -2820,7 +2820,7 @@ $data['rowsring'] = $rowsring[0];
 					$ringsThumb = get_image_path($rng_thumb['ImagePathThumb']);
 					$ringsView = get_image_path($rng_thumb['ImagePath']);
 
-					if(!isset($check_thumb[$rng_thumb['ImagePathThumb']])){
+					if(!in_array($rng_thumb['ImagePathThumb'], $check_thumb)){
 						if(empty($popup)){
 							$getRingsThumb .= '<div class="smalimgview">
 								<a href="#javascript;" onclick="ringThumbView(\''.$ringsView.'\')"><img src="'.$ringsThumb.'" alt=""></a>
@@ -2847,7 +2847,7 @@ $data['rowsring'] = $rowsring[0];
 							}
 						}
 					}
-					$check_thumb[$rng_thumb['ImagePathThumb']] = true;
+					$check_thumb[] = $rng_thumb['ImagePathThumb'];
 				}
 				$i++;
 			}

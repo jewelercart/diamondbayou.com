@@ -997,23 +997,31 @@ class Diamonds extends CI_Controller {
     function natural_diamonds_search($page_name = '') {
 		$page_name= $this->uri->segment(3);
         $this->load->model('Diamondmodel');
-    
+
         // Default page name
         if ($page_name == '') {
             $data['diamond_page_name'] = 'clarity-enhanced-diamonds';
         } else {
             $data['diamond_page_name'] = $page_name;
         }
-    
+
         // Judul halaman
         $data['title'] = "Diamond Engagement & Wedding Rings";
-    
+
         // Ambil data diamond
         $limit = 12;
         $offset = 0;
-        $data['diamonds'] = $this->Diamondmodel->get_diamonds($limit, $offset);
-        $data['total'] = $this->Diamondmodel->count_all_diamonds();
-    
+        // active_tab is computed below from $page_name (e.g. "shape-round"
+        // -> "ROUND") - it was only ever used to highlight the active UI
+        // tab, never actually passed to the query, so every shape link
+        // showed the exact same unfiltered list regardless of which shape
+        // was clicked. get_diamonds()/count_all_diamonds() already support
+        // a shape filter; this now actually uses it for shape-* pages.
+        $shape_filter = (strpos($page_name, 'shape-') === 0) ? strtoupper(substr($page_name, 6)) : '';
+        $diamond_filters = $shape_filter !== '' ? array('shape' => $shape_filter) : array();
+        $data['diamonds'] = $this->Diamondmodel->get_diamonds($limit, $offset, $diamond_filters);
+        $data['total'] = $this->Diamondmodel->count_all_diamonds($diamond_filters);
+
         // Tambahkan active_tab berdasarkan $page_name
         switch ($page_name) {
             case 'colored-diamonds':
@@ -5136,45 +5144,88 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 			$sort = 'price';
 			$sortby = 'ASC';
 		}else{
-			$sort = 'rand()';
-			$sortby = '';
+			// Was 'rand()': ORDER BY RAND() forces a full unindexed table scan
+			// + filesort on every request, and reshuffles results on every
+			// page click (so "next page" wasn't really the next page). Sort
+			// by the primary key instead - indexed, stable across pages.
+			$sort = 'id';
+			$sortby = 'DESC';
 		}
         // print_r($_POST);
-        
+
         // EXIT();
-        
+
         $get_toal_data =  $this->Diamondmodel->countengagedring1($where_diamonds, $wherein1, $wherein2, $wherein3, $wherein4,$_POST['cat_name'], 'all_type_jwellery', 'id');
 // 		echo $this->db->last_query();
-		
+
 // 		print_r($get_toal_data);
 // 		exit();
 		$get_diamond_list =  $this->Diamondmodel->getengagedringData1('all_type_jwellery', $where_diamonds, $wherein1, $wherein2, $wherein3, $wherein4,$_POST['cat_name'], $limit, $offset, $sort, $sortby);
 // 		echo $this->db->last_query();
 //  		exit();
 
-		
+		// Batch-resolve detail-page IDs for RC Inventory / Overnight Mounting
+		// rows in a single query per type instead of one query per row -
+		// the per-row version was issuing up to ~20 extra round-trips to the
+		// remote DB per page load (each one a full table scan on
+		// rc_inventory, which previously had no index on productSKU).
+		$rc_sku_map = array();
+		$overnight_sku_map = array();
+		$rc_skus = array();
+		$overnight_skus = array();
+		foreach ($get_diamond_list as $diamonds) {
+			if ($diamonds['type'] == 'RC Inventory' && !empty($diamonds['sku'])) {
+				$rc_skus[] = $diamonds['sku'];
+			} elseif ($diamonds['type'] == 'Overnight Mounting' && !empty($diamonds['sku'])) {
+				$overnight_skus[] = $diamonds['sku'];
+			}
+		}
+		if (!empty($rc_skus)) {
+			$in = "'" . implode("','", array_map(array($this->db, 'escape_str'), array_unique($rc_skus))) . "'";
+			$sql = "SELECT productSKU, StockNo FROM rc_inventory WHERE productSKU IN ($in)";
+			foreach ($this->Diamondmodel->query($sql) as $row) {
+				$rc_sku_map[$row['productSKU']] = $row['StockNo'];
+			}
+		}
+		if (!empty($overnight_skus)) {
+			$in = "'" . implode("','", array_map(array($this->db, 'escape_str'), array_unique($overnight_skus))) . "'";
+			$sql = "SELECT sku, id FROM overnight_mounting_api WHERE sku IN ($in)";
+			foreach ($this->Diamondmodel->query($sql) as $row) {
+				$overnight_sku_map[$row['sku']] = $row['id'];
+			}
+		}
+
 		$main_amount = 0; $offer_price = 0; $view1_shapeimage = ''; $view_shapeimage = ''; $view_shapeimagepop = '';
 		$i = 0;
         $all_rows_html = '';
         $row_html = '';
         $items_per_row = 3;
         foreach($get_diamond_list as $diamonds){
-            
+
+            // Some vendor image URLs (e.g. jewelryimg.com) are stored as
+            // http:// in the DB; force https:// on every image field here so
+            // both this loop's own image vars and the jewelry_card partial
+            // (which reads $diamonds['image1'..6] directly) render secure
+            // URLs and don't trigger mixed-content warnings on the HTTPS site.
+            foreach (array('image1', 'image2', 'image3', 'image4', 'image5', 'image6') as $img_field) {
+                if (!empty($diamonds[$img_field])) {
+                    $diamonds[$img_field] = preg_replace('#http://#i', 'https://', $diamonds[$img_field]);
+                }
+            }
+
             $url = '';
             $wishlist	=	'dev_engagement_rings';
             if($diamonds['type'] == 'RC Inventory'){
-                $sql = "SELECT StockNo FROM rc_inventory WHERE productSKU='".$diamonds['sku']."'";
-                $get_data = $this->Diamondmodel->query($sql);
-                $url= base_url().'collection/collection_detail_inventory/'.$get_data[0]['StockNo']; 
-				$product_id	=	$get_data[0]['StockNo'];  
+                $stock_no = isset($rc_sku_map[$diamonds['sku']]) ? $rc_sku_map[$diamonds['sku']] : '';
+                $url= base_url().'collection/collection_detail_inventory/'.$stock_no;
+				$product_id	=	$stock_no;
             }
-            
+
             if($diamonds['type'] == 'Overnight Mounting'){
-                $sql = "SELECT id FROM overnight_mounting_api WHERE sku='".$diamonds['sku']."'";
-                $get_data = $this->Diamondmodel->query($sql);
-                $url= base_url().'collection/overnight_mounting_details/'.$get_data[0]['id']; 
+                $overnight_id = isset($overnight_sku_map[$diamonds['sku']]) ? $overnight_sku_map[$diamonds['sku']] : '';
+                $url= base_url().'collection/overnight_mounting_details/'.$overnight_id;
                 $wishlist	=	'overnight_mounting_api';
-				$product_id	=	$get_data[0]['id'];
+				$product_id	=	$overnight_id;
             }
             
             if($diamonds['type'] == 'Natural Diamond'){
@@ -5235,6 +5286,12 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 			$view1_shapeimage = str_replace("xlarge","standard",$view1_shapeimage);
 			$view_shapeimage = str_replace("xlarge","standard",$view_shapeimage);
 			$view_shapeimagepop = str_replace("xlarge","standard",$view_shapeimagepop);
+			// Vendor-supplied image URLs (e.g. jewelryimg.com) are stored as
+			// http:// in the DB; force https:// on output only so the HTTPS
+			// page does not trigger mixed-content warnings.
+			$view1_shapeimage = preg_replace("#^http://#i", "https://", $view1_shapeimage);
+			$view_shapeimage = preg_replace("#^http://#i", "https://", $view_shapeimage);
+			$view_shapeimagepop = preg_replace("#^http://#i", "https://", $view_shapeimagepop);
 // 			if($diamonds['dev_us_id'] > 0){
 // 				$sqlClr = "SELECT metal_weight,supplied_stones FROM dev_us WHERE name LIKE '".$diamonds['name']."' AND id = '".$diamonds['dev_us_id']."' ";
 // 				$queryClr = $this->db->query($sqlClr);

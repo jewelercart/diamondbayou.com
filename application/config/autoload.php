@@ -89,7 +89,7 @@ $autoload['drivers'] = array('cache');
 |
 |	$autoload['helper'] = array('url', 'file');
 */
-$autoload['helper'] = array('url', 'custome', 'file', 'tabsother', 'whmain', 'certed_admin', 'site_common_func', 'admin_common_func');
+$autoload['helper'] = array('url', 'custome', 'file', 'tabsother', 'whmain', 'certed_admin', 'site_common_func', 'admin_common_func', 'menu');
 
 /*
 | -------------------------------------------------------------------

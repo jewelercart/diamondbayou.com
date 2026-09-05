@@ -1,0 +1,3826 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+/**
+ * Shop listing from mega-menu links.
+ *
+ * Rings vendors:
+ *   Stuller         → filtered_stuller_products_fixed   (Bridal Reserve)
+ *   Overnight       → overnight_mounting_api            (Atelier)
+ *   Richard Cannon  → filtered_richard_cannon_products_fixed (Signature)
+ *
+ * /shop/rings
+ * /shop/rings/style/solitaire
+ * /shop/rings/shape/round
+ * /shop/rings/collection/engagement-rings
+ * /shop/rings/metal/14k-white-gold
+ * /shop/chains/style/cable
+ * /shop/chains/metal/925-sterling-silver
+ * /shop/chains/urban/gold-chains
+ * /shop/bracelets/style/link
+ * /shop/bracelets/urban/diamond-bracelets
+ */
+class Shop extends CI_Controller
+{
+    private $table_stuller   = 'filtered_stuller_products_fixed';
+    private $table_overnight = 'overnight_mounting_api';
+    private $table_rc        = 'filtered_richard_cannon_products_fixed';
+    private $table_urban     = 'urban_jewelry';
+    private $table_diamonds  = 'filtered_diamond_products_fixed';
+
+    /** Collected SQL when ?show_sql=yes */
+    private $sql_log = array();
+    private $show_sql = false;
+
+    /** Menu style label → LIKE keyword(s) inside stuller_group_description */
+    private $style_keywords = array(
+        'Halo'               => array('Halo'),
+        'Solitaire'          => array('Solitaire'),
+        'Three-Stone'        => array('Three Stone', 'Three-Stone', '3 Stone'),
+        'Hidden Halo'        => array('Hidden Halo'),
+        'Double Halo'        => array('Double Halo'),
+        'Accented'           => array('Accented'),
+        'Bezel-Set'          => array('Bezel'),
+        'Shared-Prong'       => array('Shared-Prong', 'Shared Prong', 'Prong'),
+        'Sculptural'         => array('Sculptural'),
+        'Bypass'             => array('Bypass'),
+        'Infinity-Inspired'  => array('Infinity'),
+        'Cathedral'          => array('Cathedral'),
+        'Vintage-Inspired'   => array('Vintage'),
+        'Channel-Set'        => array('Channel'),
+    );
+
+    /**
+     * Urban Jewelry (urban_jewelry table) facet filters + search, for
+     * /shop/bracelets/urban/... — same columns/buckets/genders as the
+     * Urban Jewelry admin panel, so results stay consistent between admin
+     * and storefront.
+     */
+    private $urban_facet_cols = array(
+        'metal_color'   => 'metal_color',
+        'karat'         => 'karat',
+        'stone_type'    => 'stone_type',
+        'stone_shape'   => 'stone_shape',
+        'stone_color'   => 'stone_color',
+        'stone_clarity' => 'stone_clarity',
+    );
+    /** Metal Color is single-select (radio swatch); these are checkbox-grid multi-select. */
+    private $urban_multi_facet_keys = array('karat', 'stone_type', 'stone_shape', 'stone_color', 'stone_clarity');
+    private $urban_genders = array('Men', 'Women', 'Unisex');
+    private $urban_price_buckets = array(
+        'Under $50'      => array(null, 50),
+        '$50 - $99'      => array(50, 100),
+        '$100 - $199'    => array(100, 200),
+        '$200 - $349'    => array(200, 350),
+        '$350 - $499'    => array(350, 500),
+        '$500 - $749'    => array(500, 750),
+        '$750 & Up'      => array(750, null),
+    );
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->load->helper(array('url', 'menu'));
+        $this->load->config('mega_menu', true);
+        $this->load->database();
+    }
+
+    public function index($category = '', $filter_type = '', $filter_slug = '')
+    {
+        $category    = strtolower(trim((string) $category));
+        $filter_type = strtolower(trim((string) $filter_type));
+        $filter_slug = strtolower(trim((string) $filter_slug));
+
+        $filter_name = '';
+        if ($filter_type !== '' && $filter_slug !== '') {
+            $filter_name = mega_menu_find_label($category, $filter_type, $filter_slug);
+        }
+
+        $menu_label = $this->category_label($category);
+
+        $show_sql_raw = strtolower(trim((string) $this->input->get('show_sql')));
+        $this->show_sql = in_array($show_sql_raw, array('yes', '1', 'true', 'y'), true);
+        $this->sql_log = array();
+
+        $default_limit = in_array($category, array('rings', 'chains', 'bracelets', 'earrings', 'pendants', 'urban-jewelry', 'clearance', 'wedding-bands', 'necklaces', 'diamonds'), true) ? 24 : 48;
+        $page  = max(1, (int) $this->input->get('page'));
+        $limit = max(12, min(100, (int) $this->input->get('limit') ?: $default_limit));
+        $offset = ($page - 1) * $limit;
+
+        $data = array(
+            'category'       => $category,
+            'category_label' => $menu_label,
+            'filter_type'    => $filter_type,
+            'filter_slug'    => $filter_slug,
+            'filter_name'    => $filter_name,
+            'page_title'     => $this->build_title($menu_label, $filter_type, $filter_name),
+            'title'          => $this->build_title($menu_label, $filter_type, $filter_name),
+            'active_filters' => array(),
+            'products'       => array(),
+            'total'          => 0,
+            'source_counts'  => array(),
+            'query_notes'    => array(),
+            'debug_sql'      => array(),
+            'show_sql'       => $this->show_sql,
+            'page'           => $page,
+            'limit'          => $limit,
+            'total_pages'    => 1,
+            'is_clearance'   => ($category === 'clearance'),
+        );
+
+        if ($filter_type !== '' && $filter_name !== '') {
+            $data['active_filters'][$filter_type] = $filter_name;
+        }
+        if ($category === 'clearance') {
+            $data['active_filters']['max_price'] = 1500;
+        }
+
+        // Search + More Filters — currently wired for Urban Jewelry
+        // Bracelets only (/shop/bracelets/urban/...). $q/$urban_facets stay
+        // empty (no effect) on every other shop page.
+        //
+        // Metal Color is single-select (matches the visual swatch picker —
+        // one selected swatch, like the reference page's Metal section).
+        // Karat/Stone Type/Shape/Color/Clarity are multi-select checkbox
+        // groups (matches the reference's checkbox-grid sections, and
+        // Gender's existing OR-matched pattern). Price stays a single
+        // bucket, like the reference's mutually-exclusive price checkboxes.
+        $is_urban_bracelets = ($category === 'bracelets' && $filter_type === 'urban');
+        $q = trim((string) $this->input->get('q'));
+        $urban_facets = array('metal_color' => '', 'price' => '');
+        $urban_multi_facets = array();
+        $urban_genders_sel = array();
+        if ($is_urban_bracelets) {
+            $urban_facets['metal_color'] = trim((string) $this->input->get('metal_color'));
+            $urban_facets['price']       = trim((string) $this->input->get('price'));
+            foreach ($this->urban_multi_facet_keys as $fkey) {
+                $raw = $this->input->get($fkey);
+                if (!is_array($raw)) {
+                    $raw = ($raw !== null && $raw !== '') ? array($raw) : array();
+                }
+                $urban_multi_facets[$fkey] = array_values(array_filter(array_map('trim', $raw), function ($v) {
+                    return $v !== '';
+                }));
+            }
+            $raw_g = $this->input->get('gender');
+            if (!is_array($raw_g)) {
+                $raw_g = ($raw_g !== null && $raw_g !== '') ? array($raw_g) : array();
+            }
+            $urban_genders_sel = array_values(array_intersect($this->urban_genders, array_map('trim', $raw_g)));
+        }
+        $data['q']                    = $q;
+        $data['is_urban_bracelets']   = $is_urban_bracelets;
+        $data['urban_filters']        = $urban_facets;
+        $data['urban_multi_filters']  = $urban_multi_facets;
+        $data['urban_genders_sel']    = $urban_genders_sel;
+        $data['urban_filter_options'] = array();
+        // [min, max] per bucket for the noUiSlider — null bounds become the
+        // slider's own 0/1000 endpoints.
+        $data['urban_price_buckets_js'] = array();
+        foreach ($this->urban_price_buckets as $label => $range) {
+            $data['urban_price_buckets_js'][$label] = array(
+                $range[0] !== null ? $range[0] : 0,
+                $range[1] !== null ? $range[1] : 1000,
+            );
+        }
+
+        // Rings / Chains / Bracelets / Earrings / Pendants / Urban Jewelry / Clearance / Wedding Bands / Necklaces / Diamonds → product listing UI + pagination
+        if ($category === 'rings' || $category === 'chains' || $category === 'bracelets' || $category === 'earrings' || $category === 'pendants' || $category === 'urban-jewelry' || $category === 'clearance' || $category === 'wedding-bands' || $category === 'necklaces' || $category === 'diamonds') {
+            if ($category === 'rings') {
+                $result = $this->fetch_rings($filter_type, $filter_name, $limit, $offset);
+            } elseif ($category === 'chains') {
+                $result = $this->fetch_chains($filter_type, $filter_name, $limit, $offset);
+            } elseif ($category === 'earrings') {
+                $result = $this->fetch_earrings($filter_type, $filter_name, $limit, $offset);
+            } elseif ($category === 'pendants') {
+                $result = $this->fetch_pendants($filter_type, $filter_name, $limit, $offset);
+            } elseif ($category === 'urban-jewelry') {
+                $result = $this->fetch_urban_jewelry($filter_type, $filter_name, $limit, $offset);
+            } elseif ($category === 'clearance') {
+                $result = $this->fetch_clearance($filter_slug, $limit, $offset);
+            } elseif ($category === 'wedding-bands') {
+                $result = $this->fetch_wedding_bands($filter_type, $filter_name, $limit, $offset);
+            } elseif ($category === 'necklaces') {
+                $result = $this->fetch_necklaces($filter_type, $filter_name, $limit, $offset);
+            } elseif ($category === 'diamonds') {
+                $result = $this->fetch_diamonds($filter_type, $filter_name, $limit, $offset);
+            } else {
+                $result = $this->fetch_bracelets($filter_type, $filter_name, $limit, $offset, $q, $urban_facets, $urban_genders_sel, $urban_multi_facets);
+            }
+            $data['products']      = $this->attach_detail_urls($result['products']);
+            $data['total']         = $result['total'];
+            $data['source_counts'] = $result['source_counts'];
+            $data['query_notes']   = $result['notes'];
+            $data['total_pages']   = $limit > 0 ? max(1, (int) ceil($result['total'] / $limit)) : 1;
+            $data['debug_sql']     = $this->sql_log;
+
+            if ($is_urban_bracelets) {
+                $data['urban_filter_options'] = $this->urban_bracelets_filter_options($filter_name, $urban_facets, $urban_multi_facets, $urban_genders_sel, $q);
+            }
+
+            // show_sql: SQL already built without executing heavy queries → print & die
+            if ($this->show_sql) {
+                $this->dump_sql_and_die($data);
+            }
+
+            $output = $this->load->view('shop/product_listing', $data, true);
+            $this->updated_output($output, $data);
+            return;
+        }
+
+        // Other categories → filter debug page only (for now)
+        $data['debug_sql'] = $this->sql_log;
+        if ($this->show_sql) {
+            $this->dump_sql_and_die($data);
+        }
+        $this->load->view('shop/listing', $data);
+    }
+
+    /**
+     * Internal product detail page for Urban Jewelry items — keeps
+     * customers on-site instead of "View More Details" sending them to the
+     * external wholesale sourcing URL (product_url), which is what the
+     * page did before this existed. New/self-contained rather than
+     * following the legacy collection_detail_inventory /
+     * overnight_mounting_details pattern, which is tightly coupled to
+     * serialized "global_fields" data and other structures that don't
+     * exist on urban_jewelry's simpler, single-table schema.
+     */
+    public function urban_jewelry_details($id = 0)
+    {
+        $id = (int) $id;
+        if ($id <= 0) {
+            show_404();
+            return;
+        }
+
+        $row = $this->db->query('SELECT * FROM `urban_jewelry` WHERE id = ? AND is_enabled = 1', array($id))->row_array();
+        if (!$row) {
+            show_404();
+            return;
+        }
+
+        $cols = $this->table_columns($this->table_urban);
+        $product = $this->normalize_product($row, 'urban', 'Diamond Bayou Originals', $cols);
+
+        $data = array(
+            'title'      => $product['name'] !== '' ? $product['name'] : 'Diamond Bayou Originals',
+            'page_title' => $product['name'],
+            'product'    => $product,
+            'back_url'   => SITE_URL . 'shop/bracelets/urban/' . rawurlencode($this->slugify($row['style_sub_type'])),
+        );
+
+        $output = $this->load->view('shop/urban_product_detail', $data, true);
+        $this->updated_output($output, $data);
+    }
+
+    private function slugify($text)
+    {
+        $text = strtolower(trim((string) $text));
+        $text = preg_replace('/[^a-z0-9]+/', '-', $text);
+        return trim($text, '-');
+    }
+
+    /**
+     * Every category page's product list goes through this one spot, so
+     * "View More Details" / Add to Cart wiring only needs to live here
+     * instead of in every individual fetch_*() function that builds a
+     * products array (union-based ones build raw arrays; normalize_product()
+     * doesn't set detail_url outside 'urban'). Urban Jewelry already sets
+     * its own detail_url in normalize_product() and is left alone; the
+     * synthetic 'diamond_*' keys used only by Clearance's small dev_*
+     * diamond tables aren't in product_details()'s table map and are
+     * skipped rather than pointing at a nonexistent page.
+     */
+    private function attach_detail_urls($products)
+    {
+        $routable = array('richard_cannon', 'overnight', 'stuller', 'diamonds');
+        foreach ($products as &$p) {
+            if (!empty($p['detail_url']) || empty($p['id']) || empty($p['source'])) {
+                continue;
+            }
+            if (in_array($p['source'], $routable, true)) {
+                $p['detail_url'] = SITE_URL . 'shop/product_details/' . $p['source'] . '/' . $p['id'];
+            }
+        }
+        unset($p);
+        return $products;
+    }
+
+    /**
+     * Internal product detail page for Richard Cannon / Overnight / Stuller
+     * / Diamonds-sourced products - every category built via Shop.php
+     * (Rings, Chains, Wedding Bands, Necklaces, Diamonds, Earrings,
+     * Pendants) links "View More Details" and "Add To Cart" here. Urban
+     * Jewelry has its own dedicated urban_jewelry_details() instead (a
+     * simpler single-table schema with its own spec fields).
+     */
+    public function product_details($source = '', $id = 0)
+    {
+        $id = (int) $id;
+        $table_map = array(
+            'richard_cannon' => $this->table_rc,
+            'overnight'      => $this->table_overnight,
+            'stuller'        => $this->table_stuller,
+            'diamonds'       => $this->table_diamonds,
+        );
+        $label_map = array(
+            'richard_cannon' => 'Signature',
+            'overnight'      => 'Atelier',
+            'stuller'        => 'Bridal Reserve',
+            'diamonds'       => 'The Vault',
+        );
+        if ($id <= 0 || !isset($table_map[$source])) {
+            show_404();
+            return;
+        }
+
+        $table = $table_map[$source];
+        $safe = str_replace('`', '``', $table);
+        $row = $this->db->query("SELECT * FROM `{$safe}` WHERE id = ?", array($id))->row_array();
+        if (!$row) {
+            show_404();
+            return;
+        }
+
+        $cols = $this->table_columns($table);
+        $product = $this->normalize_product($row, $source, $label_map[$source], $cols);
+        $product['detail_specs'] = $this->product_detail_specs($source, $row);
+
+        $data = array(
+            'title'      => $product['name'] !== '' ? $product['name'] : $label_map[$source],
+            'page_title' => $product['name'],
+            'product'    => $product,
+            'source'     => $source,
+            'table_name' => $table,
+            'back_url'   => SITE_URL,
+        );
+
+        $output = $this->load->view('shop/generic_product_detail', $data, true);
+        $this->updated_output($output, $data);
+    }
+
+    /**
+     * Best-effort spec rows per source - each table has a different
+     * column set, so this just picks whichever of the common fields
+     * actually exist rather than assuming one schema.
+     */
+    private function product_detail_specs($source, $row)
+    {
+        $specs = array();
+        if ($source === 'richard_cannon' || $source === 'diamonds') {
+            if (!empty($row['x_shape'])) { $specs['Shape'] = $row['x_shape']; }
+            if (!empty($row['x_carat'])) { $specs['Carat'] = $row['x_carat']; }
+            if (!empty($row['x_clarity'])) { $specs['Clarity'] = $row['x_clarity']; }
+            if (!empty($row['x_cut'])) { $specs['Cut'] = $row['x_cut']; }
+            if (!empty($row['x_color_metal'])) { $specs['Color / Metal'] = $row['x_color_metal']; }
+            if (!empty($row['x_metal_content'])) { $specs['Metal'] = $row['x_metal_content']; }
+            if (!empty($row['x_lab'])) { $specs['Lab'] = $row['x_lab']; }
+            if (!empty($row['x_certificate_no'])) { $specs['Certificate No.'] = $row['x_certificate_no']; }
+        } elseif ($source === 'overnight') {
+            if (!empty($row['ProductClass'])) { $specs['Category'] = $row['ProductClass']; }
+            if (!empty($row['CenterShape'])) { $specs['Center Shape'] = $row['CenterShape']; }
+            if (!empty($row['metalType'])) { $specs['Metal Type'] = $row['metalType']; }
+            if (!empty($row['metalColor'])) { $specs['Metal Color'] = $row['metalColor']; }
+            if (!empty($row['GemstoneType'])) { $specs['Gemstone Type'] = $row['GemstoneType']; }
+        } elseif ($source === 'stuller') {
+            if (!empty($row['stuller_category'])) { $specs['Category'] = $row['stuller_category']; }
+            if (!empty($row['stuller_product_type'])) { $specs['Type'] = $row['stuller_product_type']; }
+            if (!empty($row['stuller_center_stone_shape'])) { $specs['Center Stone Shape'] = $row['stuller_center_stone_shape']; }
+            if (!empty($row['stuller_group_description'])) { $specs['Style'] = $row['stuller_group_description']; }
+        }
+        return $specs;
+    }
+
+    /** ?show_sql=yes → print SQL only (not executed), then stop */
+    private function dump_sql_and_die($data)
+    {
+        header('Content-Type: text/plain; charset=utf-8');
+        echo "SQL debug (show_sql=yes) — NOT EXECUTED (dry run)\n";
+        echo str_repeat('=', 60) . "\n";
+        echo 'Category: ' . (isset($data['category']) ? $data['category'] : '') . "\n";
+        echo 'Filter:   ' . (isset($data['filter_type']) ? $data['filter_type'] : '') . ' / ' . (isset($data['filter_name']) ? $data['filter_name'] : '') . "\n";
+        echo 'Page:     ' . (isset($data['page']) ? (int) $data['page'] : 1) . '  Limit: ' . (isset($data['limit']) ? (int) $data['limit'] : 0) . "\n";
+        if (!empty($data['query_notes'])) {
+            foreach ($data['query_notes'] as $n) {
+                echo 'Note:     ' . $n . "\n";
+            }
+        }
+        echo str_repeat('-', 60) . "\n\n";
+
+        $log = isset($data['debug_sql']) ? $data['debug_sql'] : $this->sql_log;
+        if (empty($log)) {
+            echo "(no SQL logged)\n";
+        } else {
+            foreach ($log as $i => $row) {
+                echo '#' . ($i + 1) . ' · ' . $row['type'] . ' · ' . $row['table'] . "\n";
+                echo $row['sql'] . "\n\n";
+            }
+        }
+        die;
+    }
+
+    /**
+     * Site chrome: head + header + content + footer (same as Diamonds listing pages).
+     */
+    private function updated_output($layout = null, $data = array())
+    {
+        if (!isset($this->User)) {
+            $this->load->model('User');
+        }
+        $data['loginlink'] = method_exists($this->User, 'loginhtml')
+            ? $this->User->loginhtml()
+            : '';
+
+        $output  = $this->load->view('cover_pages/include/head', $data, true);
+        $output .= $this->load->view('cover_pages/include/header', $data, true);
+        $output .= $layout;
+        $output .= $this->load->view('cover_pages/include/footer', $data, true);
+        $this->output->set_output($output);
+    }
+
+    /**
+     * Rings: style → Stuller only
+     *         shape / metal / all → Stuller + Overnight + RC
+     *         collection → Overnight only
+     */
+    private function fetch_rings($filter_type, $filter_name, $limit, $offset)
+    {
+        $notes = array();
+        $counts = array(
+            'stuller'   => 0,
+            'overnight' => 0,
+            'richard_cannon' => 0,
+        );
+
+        $sources = array();
+
+        if ($filter_type === 'style') {
+            $sources = array('stuller');
+            $notes[] = 'Shop by Style → Stuller Style Tag (stuller_group_description LIKE)';
+        } elseif ($filter_type === 'collection') {
+            $sources = array('overnight');
+            $notes[] = 'Shop by Collection → Overnight Ring Type (categoryvalue)';
+        } elseif ($filter_type === 'shape') {
+            $sources = array('stuller', 'overnight', 'richard_cannon');
+            $notes[] = 'Shop by Shape → Stuller center shape + Overnight CenterShape + RC x_shape';
+        } elseif ($filter_type === 'metal') {
+            $sources = array('stuller', 'overnight', 'richard_cannon');
+            $notes[] = 'Shop by Metal → Stuller name + Overnight metalType/metalColor + RC x_color_metal';
+        } else {
+            // All Rings / no filter
+            $sources = array('stuller', 'overnight', 'richard_cannon');
+            $notes[] = 'All Rings → Stuller Engagement/Rings + Overnight Rings + RC Rings/Toe Rings';
+        }
+
+        // Dry run: log COUNT + SELECT SQL for every source, do not execute
+        if ($this->show_sql) {
+            foreach ($sources as $src) {
+                if ($src === 'stuller') {
+                    $this->count_stuller_rings($filter_type, $filter_name);
+                    $this->query_stuller_rings($filter_type, $filter_name, $limit, $offset);
+                } elseif ($src === 'overnight') {
+                    $this->count_overnight_rings($filter_type, $filter_name);
+                    $this->query_overnight_rings($filter_type, $filter_name, $limit, $offset);
+                } else {
+                    $this->count_rc_rings($filter_type, $filter_name);
+                    $this->query_rc_rings($filter_type, $filter_name, $limit, $offset);
+                }
+            }
+            return array(
+                'products'      => array(),
+                'total'         => 0,
+                'source_counts' => $counts,
+                'notes'         => $notes,
+            );
+        }
+
+        foreach ($sources as $src) {
+            if ($src === 'stuller') {
+                $counts['stuller'] = $this->count_stuller_rings($filter_type, $filter_name);
+            } elseif ($src === 'overnight') {
+                $counts['overnight'] = $this->count_overnight_rings($filter_type, $filter_name);
+            } elseif ($src === 'richard_cannon') {
+                $counts['richard_cannon'] = $this->count_rc_rings($filter_type, $filter_name);
+            }
+        }
+
+        $total = array_sum($counts);
+
+        // Walk sources with global offset/limit (Stuller → Overnight → RC)
+        $products = array();
+        $skip = $offset;
+        $need = $limit;
+
+        foreach ($sources as $src) {
+            if ($need <= 0) {
+                break;
+            }
+            $src_total = isset($counts[$src]) ? (int) $counts[$src] : 0;
+            if ($src_total <= 0) {
+                continue;
+            }
+            if ($skip >= $src_total) {
+                $skip -= $src_total;
+                continue;
+            }
+
+            $take = min($need, $src_total - $skip);
+            if ($src === 'stuller') {
+                $rows = $this->query_stuller_rings($filter_type, $filter_name, $take, $skip);
+            } elseif ($src === 'overnight') {
+                $rows = $this->query_overnight_rings($filter_type, $filter_name, $take, $skip);
+            } else {
+                $rows = $this->query_rc_rings($filter_type, $filter_name, $take, $skip);
+            }
+            $products = array_merge($products, $rows);
+            $need -= count($rows);
+            $skip = 0;
+        }
+
+        return array(
+            'products'      => $products,
+            'total'         => $total,
+            'source_counts' => $counts,
+            'notes'         => $notes,
+        );
+    }
+
+    /* ===================== STULLER ===================== */
+
+    private function stuller_where($filter_type, $filter_name)
+    {
+        $cols = $this->table_columns($this->table_stuller);
+        $cat  = $this->resolve_col($cols, array('stuller_category'));
+        $type = $this->resolve_col($cols, array('stuller_product_type'));
+        $desc = $this->resolve_col($cols, array('stuller_group_description'));
+        $name = $this->resolve_col($cols, array('name', 'Name'));
+        $shape = $this->resolve_col($cols, array('stuller_center_stone_shape'));
+
+        $where = '1=1';
+        $binds = array();
+
+        // Base: Engagements-Rings category, Rings product type only - the
+        // category alone also includes Shanks (2,392 rows) and Mounting
+        // Components (90 rows), which are ring-building parts, not
+        // complete purchasable rings.
+        if ($cat !== '') {
+            $where .= " AND `{$cat}` = 'Engagements-Rings'";
+        }
+        if ($type !== '') {
+            $where .= " AND `{$type}` = 'Rings'";
+        }
+
+        if ($filter_type === 'style' && $filter_name !== '' && $desc !== '') {
+            $keywords = $this->style_search_terms($filter_name);
+            $parts = array();
+            foreach ($keywords as $kw) {
+                $esc = $this->db->escape_like_str($kw);
+                $parts[] = "`{$desc}` LIKE '%{$esc}%'";
+            }
+            if ($parts) {
+                $where .= ' AND (' . implode(' OR ', $parts) . ')';
+            }
+        }
+
+        if ($filter_type === 'shape' && $filter_name !== '' && $shape !== '') {
+            $esc = $this->db->escape_like_str($filter_name);
+            $where .= " AND `{$shape}` LIKE '%{$esc}%'";
+        }
+
+        if ($filter_type === 'metal' && $filter_name !== '' && $name !== '') {
+            // Prefer single phrase LIKE (matches admin metal_type filter)
+            $esc = $this->db->escape_like_str($this->metal_stuller_phrase($filter_name));
+            $where .= " AND `{$name}` LIKE '%{$esc}%'";
+        }
+
+        // No filter → Engagement Rings bucket preference still covered by ring base
+        return array($where, $binds, $cols);
+    }
+
+    private function count_stuller_rings($filter_type, $filter_name)
+    {
+        list($where, $binds) = $this->stuller_where($filter_type, $filter_name);
+        return $this->count_where($this->table_stuller, $where, $binds);
+    }
+
+    private function query_stuller_rings($filter_type, $filter_name, $limit, $offset)
+    {
+        list($where, $binds, $cols) = $this->stuller_where($filter_type, $filter_name);
+        $rows = $this->select_where($this->table_stuller, $where, $binds, $limit, $offset, 'stuller');
+        $out = array();
+        foreach ($rows as $r) {
+            $out[] = $this->normalize_product($r, 'stuller', 'Bridal Reserve', $cols);
+        }
+        return $out;
+    }
+
+    /* ===================== OVERNIGHT ===================== */
+
+    private function overnight_where($filter_type, $filter_name)
+    {
+        $cols = $this->table_columns($this->table_overnight);
+        // `Category` holds sub-style labels, not the top-level product
+        // type (same mislabeled-column issue found and fixed for
+        // Bracelets/Earrings/Pendants elsewhere in this file) -
+        // `Category LIKE '%Ring%'` only caught 882 rows; the real
+        // ProductClass='RING' gate catches 20,222.
+        $class = $this->resolve_col($cols, array('ProductClass'));
+        $ring = $this->resolve_col($cols, array('categoryvalue'));
+        $metal = $this->resolve_col($cols, array('metalType'));
+        $mcolor = $this->resolve_col($cols, array('metalColor'));
+        $shape = $this->resolve_col($cols, array('CenterShape'));
+
+        $where = '1=1';
+        $binds = array();
+
+        if ($class !== '') {
+            $where .= " AND `{$class}` = 'RING'";
+        }
+
+        if ($filter_type === 'collection' && $filter_name !== '' && $ring !== '') {
+            $esc = $this->db->escape_like_str($filter_name);
+            $where .= " AND `{$ring}` LIKE '%{$esc}%'";
+        }
+
+        if ($filter_type === 'shape' && $filter_name !== '' && $shape !== '') {
+            $esc = $this->db->escape_like_str($filter_name);
+            $where .= " AND `{$shape}` LIKE '%{$esc}%'";
+        }
+
+        if ($filter_type === 'metal' && $filter_name !== '') {
+            $terms = $this->metal_search_terms($filter_name);
+            $karat_parts = array();
+            $color_parts = array();
+            foreach ($terms as $term) {
+                $esc = $this->db->escape_like_str($term);
+                if (preg_match('/^(white|yellow|rose|pink)$/i', $term)) {
+                    if ($mcolor !== '') {
+                        $color_parts[] = "`{$mcolor}` LIKE '%{$esc}%'";
+                    }
+                } else {
+                    if ($metal !== '') {
+                        $karat_parts[] = "`{$metal}` LIKE '%{$esc}%'";
+                    }
+                }
+            }
+            if ($karat_parts) {
+                $where .= ' AND (' . implode(' OR ', $karat_parts) . ')';
+            }
+            if ($color_parts) {
+                $where .= ' AND (' . implode(' OR ', $color_parts) . ')';
+            } elseif ($metal !== '' && !$karat_parts) {
+                $esc = $this->db->escape_like_str($filter_name);
+                $where .= " AND `{$metal}` LIKE '%{$esc}%'";
+            }
+        }
+
+        return array($where, $binds, $cols);
+    }
+
+    private function count_overnight_rings($filter_type, $filter_name)
+    {
+        list($where, $binds) = $this->overnight_where($filter_type, $filter_name);
+        return $this->count_where($this->table_overnight, $where, $binds);
+    }
+
+    private function query_overnight_rings($filter_type, $filter_name, $limit, $offset)
+    {
+        list($where, $binds, $cols) = $this->overnight_where($filter_type, $filter_name);
+        $rows = $this->select_where($this->table_overnight, $where, $binds, $limit, $offset, 'overnight');
+        $out = array();
+        foreach ($rows as $r) {
+            $out[] = $this->normalize_product($r, 'overnight', 'Atelier', $cols);
+        }
+        return $out;
+    }
+
+    /* ===================== RICHARD CANNON ===================== */
+
+    private function rc_where($filter_type, $filter_name)
+    {
+        $cols = $this->table_columns($this->table_rc);
+        $cat  = $this->resolve_col($cols, array('category_name', 'Category', 'x_category'));
+        $shape = $this->resolve_col($cols, array('x_shape', 'Shape'));
+        // x_color_metal/Color_Metal actually hold diamond color grades
+        // (I, H, J, ...) for this category, not metal color - confirmed
+        // against live data. x_metal_content is the real karat/metal field
+        // (14K, 925, "925 Sterling and 18K", ...); it has no White/Yellow/
+        // Rose distinction at all, so metal color can only come from
+        // Overnight in the combined Shop by Metal search.
+        $metal = $this->resolve_col($cols, array('x_metal_content', 'Metal_Content'));
+
+        $where = '1=1';
+        $binds = array();
+
+        if ($cat !== '') {
+            // Exact match, not LIKE '%Ring%' - that substring also matches
+            // "Earrings" (confirmed: 519 Earrings rows were leaking into
+            // Rings results). "Toe Rings" is a second real category that
+            // belongs here too.
+            $where .= " AND `{$cat}` IN ('Rings','Toe Rings')";
+        }
+
+        if ($filter_type === 'shape' && $filter_name !== '' && $shape !== '') {
+            $esc = $this->db->escape_like_str($filter_name);
+            $where .= " AND `{$shape}` LIKE '%{$esc}%'";
+        }
+
+        if ($filter_type === 'metal' && $filter_name !== '' && $metal !== '') {
+            // OR, not AND: x_metal_content has no color words to combine
+            // with the karat term, and it's a combo string (e.g. "925
+            // Sterling and 18K") so a single field can match more than one
+            // term.
+            $parts = array();
+            foreach ($this->metal_search_terms($filter_name) as $term) {
+                if (preg_match('/^(white|yellow|rose|pink)$/i', $term)) {
+                    continue; // no color data on this table
+                }
+                $esc = $this->db->escape_like_str($term);
+                $parts[] = "`{$metal}` LIKE '%{$esc}%'";
+            }
+            if ($parts) {
+                $where .= ' AND (' . implode(' OR ', $parts) . ')';
+            }
+        }
+
+        return array($where, $binds, $cols);
+    }
+
+    private function count_rc_rings($filter_type, $filter_name)
+    {
+        list($where, $binds) = $this->rc_where($filter_type, $filter_name);
+        return $this->count_where($this->table_rc, $where, $binds);
+    }
+
+    private function query_rc_rings($filter_type, $filter_name, $limit, $offset)
+    {
+        list($where, $binds, $cols) = $this->rc_where($filter_type, $filter_name);
+        $rows = $this->select_where($this->table_rc, $where, $binds, $limit, $offset, 'richard_cannon');
+        $out = array();
+        foreach ($rows as $r) {
+            $out[] = $this->normalize_product($r, 'richard_cannon', 'Signature', $cols);
+        }
+        return $out;
+    }
+
+    /* ===================== CHAINS =====================
+     * Style      → RC only: category_name='Chains' AND x_shade
+     * Length     → RC only: category_name='Chains' AND x_size
+     * Metal      → RC + Stuller in ONE COUNT + ONE UNION SELECT (fast)
+     * Urban      → urban_jewelry
+     * Clasps     → Stuller only: stuller_product_type='Clasps'
+     * All        → RC + Stuller + Urban UNION ALL
+     */
+
+    private function fetch_chains($filter_type, $filter_name, $limit, $offset)
+    {
+        $notes = array();
+        $counts = array(
+            'richard_cannon' => 0,
+            'stuller'        => 0,
+            'urban'          => 0,
+        );
+
+        if ($filter_type === '' || $filter_type === 'shop-all') {
+            $notes[] = 'Shop All → RC (category_name=Chains) + Stuller (stuller_category=Chains) + Urban (menu_category LIKE Chain) UNION ALL';
+            return $this->fetch_chains_all($limit, $offset, $notes);
+        }
+
+        if ($filter_type === 'clasps') {
+            $notes[] = "Clasps & Findings → Stuller stuller_product_type='Clasps'";
+            list($where, $binds) = $this->stuller_clasps_where();
+            $counts['stuller'] = $this->count_where($this->table_stuller, $where, $binds);
+            $rows = $this->select_where($this->table_stuller, $where, $binds, $limit, $offset, 'stuller');
+            $products = array();
+            foreach ($rows as $r) {
+                $products[] = $this->normalize_product($r, 'stuller', 'Bridal Reserve', array());
+            }
+            return array(
+                'products'      => $products,
+                'total'         => $counts['stuller'],
+                'source_counts' => $counts,
+                'notes'         => $notes,
+            );
+        }
+
+        if ($filter_type === 'length') {
+            $notes[] = "Shop by Length → RC category_name='Chains' AND x_size";
+            list($where, $binds) = $this->rc_chains_where($filter_type, $filter_name);
+            $counts['richard_cannon'] = $this->count_where($this->table_rc, $where, $binds);
+            $rows = $this->select_where($this->table_rc, $where, $binds, $limit, $offset, 'richard_cannon');
+            $products = array();
+            foreach ($rows as $r) {
+                $products[] = $this->normalize_product($r, 'richard_cannon', 'Signature', array());
+            }
+            return array(
+                'products'      => $products,
+                'total'         => $counts['richard_cannon'],
+                'source_counts' => $counts,
+                'notes'         => $notes,
+            );
+        }
+
+        if ($filter_type === 'style') {
+            $notes[] = "Shop by Style → RC category_name='Chains' AND x_shade";
+            list($where, $binds) = $this->rc_chains_where($filter_type, $filter_name);
+            $counts['richard_cannon'] = $this->count_where($this->table_rc, $where, $binds);
+            $rows = $this->select_where($this->table_rc, $where, $binds, $limit, $offset, 'richard_cannon');
+            $products = array();
+            foreach ($rows as $r) {
+                $products[] = $this->normalize_product($r, 'richard_cannon', 'Signature', array());
+            }
+            return array(
+                'products'      => $products,
+                'total'         => $counts['richard_cannon'],
+                'source_counts' => $counts,
+                'notes'         => $notes,
+            );
+        }
+
+        if ($filter_type === 'urban') {
+            $notes[] = 'Shop by Collection Urban → urban_jewelry menu_category + style_sub_type';
+            list($where, $binds) = $this->urban_chains_where($filter_type, $filter_name);
+            $counts['urban'] = $this->count_where($this->table_urban, $where, $binds);
+            $rows = $this->select_where($this->table_urban, $where, $binds, $limit, $offset, 'urban');
+            $products = array();
+            foreach ($rows as $r) {
+                $products[] = $this->normalize_product($r, 'urban', 'Diamond Bayou Originals', array());
+            }
+            return array(
+                'products'      => $products,
+                'total'         => $counts['urban'],
+                'source_counts' => $counts,
+                'notes'         => $notes,
+            );
+        }
+
+        if ($filter_type === 'metal') {
+            $notes[] = 'Shop by Metal → one COUNT(sum) + one UNION ALL SELECT (RC + Stuller)';
+            return $this->fetch_chains_metal_fast($filter_name, $limit, $offset, $notes);
+        }
+
+        $notes[] = 'Chains filter not wired yet: ' . $filter_type;
+        return array(
+            'products'      => array(),
+            'total'         => 0,
+            'source_counts' => $counts,
+            'notes'         => $notes,
+        );
+    }
+
+    /**
+     * Fast metal: 1 combined COUNT + 1 UNION ALL page query.
+     */
+    private function fetch_chains_metal_fast($filter_name, $limit, $offset, $notes)
+    {
+        list($rc_where) = $this->rc_chains_where('metal', $filter_name);
+        list($st_where) = $this->stuller_chains_where('metal', $filter_name);
+
+        $rc = str_replace('`', '``', $this->table_rc);
+        $st = str_replace('`', '``', $this->table_stuller);
+
+        $count_sql = "SELECT (
+            (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where})
+          + (SELECT COUNT(*) FROM `{$st}` WHERE {$st_where})
+        ) AS cnt,
+        (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where}) AS cnt_rc,
+        (SELECT COUNT(*) FROM `{$st}` WHERE {$st_where}) AS cnt_st";
+
+        // Unified columns for UNION (only listing fields)
+        $rc_cols = $this->table_columns($this->table_rc);
+        $st_cols = $this->table_columns($this->table_stuller);
+        $rc_sku = $this->resolve_col($rc_cols, array('sku', 'default_code'));
+        $rc_name = $this->resolve_col($rc_cols, array('name', 'Name'));
+        $rc_price = $this->resolve_col($rc_cols, array('list_price', 'price'));
+        $rc_img = $this->resolve_col($rc_cols, array('x_image_url'));
+
+        $st_sku = $this->resolve_col($st_cols, array('stuller_sku', 'sku'));
+        $st_name = $this->resolve_col($st_cols, array('name', 'Name'));
+        $st_price = $this->resolve_col($st_cols, array('list_price', 'stuller_showcase_price'));
+        $st_img = $this->resolve_col($st_cols, array('stuller_group_images_url', 'stuller_image_url', 'stuller_fully_set_images_url'));
+
+        $rc_select = "SELECT `id`, "
+            . ($rc_sku !== '' ? "`{$rc_sku}`" : "''") . " AS sku, "
+            . ($rc_name !== '' ? "`{$rc_name}`" : "''") . " AS name, "
+            . ($rc_price !== '' ? "`{$rc_price}`" : "NULL") . " AS price, "
+            . ($rc_img !== '' ? "`{$rc_img}`" : "''") . " AS image, "
+            . "'richard_cannon' AS _source "
+            . "FROM `{$rc}` WHERE {$rc_where}";
+
+        $st_img_expr = ($st_img !== '')
+            ? "SUBSTRING_INDEX(`{$st_img}`, ',', 1)"
+            : "''";
+        $st_select = "SELECT `id`, "
+            . ($st_sku !== '' ? "`{$st_sku}`" : "''") . " AS sku, "
+            . ($st_name !== '' ? "`{$st_name}`" : "''") . " AS name, "
+            . ($st_price !== '' ? "`{$st_price}`" : "NULL") . " AS price, "
+            . "{$st_img_expr} AS image, "
+            . "'stuller' AS _source "
+            . "FROM `{$st}` WHERE {$st_where}";
+
+        $sql = "(" . $rc_select . ") UNION ALL (" . $st_select . ") "
+            . "ORDER BY `_source` ASC, `id` ASC "
+            . "LIMIT " . (int) $offset . ', ' . (int) $limit;
+
+        // Log SQL first (before any execute)
+        $this->log_sql('COUNT', 'rc+stuller', $count_sql, array());
+        $this->log_sql('SELECT', 'rc+stuller UNION', $sql, array());
+
+        // show_sql=yes → do not execute (avoid 504); dump happens in index()
+        if ($this->show_sql) {
+            return array(
+                'products'      => array(),
+                'total'         => 0,
+                'source_counts' => array('richard_cannon' => 0, 'stuller' => 0, 'urban' => 0),
+                'notes'         => $notes,
+            );
+        }
+
+        $cq = $this->db->query($count_sql);
+        $cnt_rc = 0;
+        $cnt_st = 0;
+        $total = 0;
+        if ($cq && $cq->num_rows()) {
+            $row = $cq->row();
+            $total = (int) $row->cnt;
+            $cnt_rc = (int) $row->cnt_rc;
+            $cnt_st = (int) $row->cnt_st;
+        }
+
+        $q = $this->db->query($sql);
+        $products = array();
+        if ($q) {
+            foreach ($q->result_array() as $r) {
+                $src = isset($r['_source']) ? $r['_source'] : 'richard_cannon';
+                $label = ($src === 'stuller') ? 'Bridal Reserve' : 'Signature';
+                $products[] = array(
+                    'id'           => isset($r['id']) ? $r['id'] : '',
+                    'sku'          => isset($r['sku']) ? $r['sku'] : '',
+                    'name'         => $this->clean_display_name(isset($r['name']) ? $r['name'] : ''),
+                    'price'        => isset($r['price']) ? $r['price'] : '',
+                    'image'        => isset($r['image']) ? trim((string) $r['image']) : '',
+                    'source'       => $src,
+                    'source_label' => $label,
+                );
+            }
+        }
+
+        return array(
+            'products'      => $products,
+            'total'         => $total,
+            'source_counts' => array(
+                'richard_cannon' => $cnt_rc,
+                'stuller'        => $cnt_st,
+                'urban'          => 0,
+            ),
+            'notes'         => $notes,
+        );
+    }
+
+    /**
+     * Chains "Shop All": RC + Stuller + Urban — 1 COUNT + 1 UNION SELECT.
+     */
+    private function fetch_chains_all($limit, $offset, $notes)
+    {
+        $rc_where = "`category_name` = 'Chains'";
+        $st_where = "`stuller_category` = 'Chains'";
+        list($ur_where) = $this->urban_chains_where('', '');
+
+        $rc = str_replace('`', '``', $this->table_rc);
+        $st = str_replace('`', '``', $this->table_stuller);
+        $ur = str_replace('`', '``', $this->table_urban);
+
+        $count_sql = "SELECT (
+            (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where})
+          + (SELECT COUNT(*) FROM `{$st}` WHERE {$st_where})
+          + (SELECT COUNT(*) FROM `{$ur}` WHERE {$ur_where})
+        ) AS cnt,
+        (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where}) AS cnt_rc,
+        (SELECT COUNT(*) FROM `{$st}` WHERE {$st_where}) AS cnt_st,
+        (SELECT COUNT(*) FROM `{$ur}` WHERE {$ur_where}) AS cnt_ur";
+
+        $rc_cols = $this->table_columns($this->table_rc);
+        $st_cols = $this->table_columns($this->table_stuller);
+        $ur_cols = $this->table_columns($this->table_urban);
+
+        $rc_sku = $this->resolve_col($rc_cols, array('sku', 'default_code'));
+        $rc_name = $this->resolve_col($rc_cols, array('name', 'Name'));
+        $rc_price = $this->resolve_col($rc_cols, array('list_price', 'price'));
+        $rc_img = $this->resolve_col($rc_cols, array('x_image_url'));
+
+        $st_sku = $this->resolve_col($st_cols, array('stuller_sku', 'sku'));
+        $st_name = $this->resolve_col($st_cols, array('name', 'Name'));
+        $st_price = $this->resolve_col($st_cols, array('list_price', 'stuller_showcase_price'));
+        $st_img = $this->resolve_col($st_cols, array('stuller_group_images_url', 'stuller_image_url', 'stuller_fully_set_images_url'));
+
+        $ur_sku = $this->resolve_col($ur_cols, array('sku'));
+        $ur_name = $this->resolve_col($ur_cols, array('product_name'));
+        $ur_price = $this->resolve_col($ur_cols, array('price'));
+        $ur_img = $this->resolve_col($ur_cols, array('image_main_url'));
+
+        $rc_select = "SELECT `id`, "
+            . ($rc_sku !== '' ? "`{$rc_sku}`" : "''") . " AS sku, "
+            . ($rc_name !== '' ? "`{$rc_name}`" : "''") . " AS name, "
+            . ($rc_price !== '' ? "`{$rc_price}`" : "NULL") . " AS price, "
+            . ($rc_img !== '' ? "`{$rc_img}`" : "''") . " AS image, "
+            . "'richard_cannon' AS _source "
+            . "FROM `{$rc}` WHERE {$rc_where}";
+
+        $st_img_expr = ($st_img !== '') ? "SUBSTRING_INDEX(`{$st_img}`, ',', 1)" : "''";
+        $st_select = "SELECT `id`, "
+            . ($st_sku !== '' ? "`{$st_sku}`" : "''") . " AS sku, "
+            . ($st_name !== '' ? "`{$st_name}`" : "''") . " AS name, "
+            . ($st_price !== '' ? "`{$st_price}`" : "NULL") . " AS price, "
+            . "{$st_img_expr} AS image, "
+            . "'stuller' AS _source "
+            . "FROM `{$st}` WHERE {$st_where}";
+
+        $ur_select = "SELECT `id`, "
+            . ($ur_sku !== '' ? "`{$ur_sku}`" : "''") . " AS sku, "
+            . ($ur_name !== '' ? "`{$ur_name}`" : "''") . " AS name, "
+            . ($ur_price !== '' ? "`{$ur_price}`" : "NULL") . " AS price, "
+            . ($ur_img !== '' ? "`{$ur_img}`" : "''") . " AS image, "
+            . "'urban' AS _source "
+            . "FROM `{$ur}` WHERE {$ur_where}";
+
+        $sql = "(" . $rc_select . ") UNION ALL (" . $st_select . ") UNION ALL (" . $ur_select . ") "
+            . "ORDER BY `_source` ASC, `id` ASC "
+            . "LIMIT " . (int) $offset . ', ' . (int) $limit;
+
+        $this->log_sql('COUNT', 'rc+stuller+urban chains', $count_sql, array());
+        $this->log_sql('SELECT', 'rc+stuller+urban chains UNION', $sql, array());
+
+        if ($this->show_sql) {
+            return array(
+                'products'      => array(),
+                'total'         => 0,
+                'source_counts' => array('richard_cannon' => 0, 'stuller' => 0, 'urban' => 0),
+                'notes'         => $notes,
+            );
+        }
+
+        $cq = $this->db->query($count_sql);
+        $cnt_rc = 0;
+        $cnt_st = 0;
+        $cnt_ur = 0;
+        $total = 0;
+        if ($cq && $cq->num_rows()) {
+            $row = $cq->row();
+            $total = (int) $row->cnt;
+            $cnt_rc = (int) $row->cnt_rc;
+            $cnt_st = (int) $row->cnt_st;
+            $cnt_ur = (int) $row->cnt_ur;
+        }
+
+        $q = $this->db->query($sql);
+        $products = array();
+        if ($q) {
+            foreach ($q->result_array() as $r) {
+                $src = isset($r['_source']) ? $r['_source'] : 'richard_cannon';
+                $label = 'Signature';
+                if ($src === 'stuller') {
+                    $label = 'Bridal Reserve';
+                } elseif ($src === 'urban') {
+                    $label = 'Diamond Bayou Originals';
+                }
+                $products[] = array(
+                    'id'           => isset($r['id']) ? $r['id'] : '',
+                    'sku'          => isset($r['sku']) ? $r['sku'] : '',
+                    'name'         => $this->clean_display_name(isset($r['name']) ? $r['name'] : ''),
+                    'price'        => isset($r['price']) ? $r['price'] : '',
+                    'image'        => isset($r['image']) ? trim((string) $r['image']) : '',
+                    'source'       => $src,
+                    'source_label' => $label,
+                );
+            }
+        }
+
+        return array(
+            'products'      => $products,
+            'total'         => $total,
+            'source_counts' => array(
+                'richard_cannon' => $cnt_rc,
+                'stuller'        => $cnt_st,
+                'urban'          => $cnt_ur,
+            ),
+            'notes'         => $notes,
+        );
+    }
+
+    private function stuller_clasps_where()
+    {
+        $cols = $this->table_columns($this->table_stuller);
+        $type = $this->resolve_col($cols, array('stuller_product_type'));
+        $where = '1=1';
+        if ($type !== '') {
+            $where .= " AND `{$type}` = 'Clasps'";
+        }
+        return array($where, array(), $cols);
+    }
+
+    private function chain_metal_terms($filter_name)
+    {
+        $label = trim((string) $filter_name);
+        // Gold: karat only (avoid broad %Gold% — slow + too wide)
+        if ($label === '10K / 14K / 18K Gold'
+            || (stripos($label, 'Gold') !== false && (
+                stripos($label, '10K') !== false
+                || stripos($label, '14K') !== false
+                || stripos($label, '18K') !== false
+                || strpos($label, '/') !== false
+            ))
+        ) {
+            return array('10K', '14K', '18K');
+        }
+        // Silver: tight phrase only
+        if (stripos($label, 'Sterling') !== false || stripos($label, 'Silver') !== false || stripos($label, '925') !== false) {
+            return array('Sterling Silver');
+        }
+        return array($label);
+    }
+
+    /* ---- RC chains ---- */
+
+    private function rc_chains_where($filter_type, $filter_name)
+    {
+        $cols = $this->table_columns($this->table_rc);
+        $cat  = $this->resolve_col($cols, array('category_name', 'Category', 'x_category'));
+        $shade = $this->resolve_col($cols, array('x_shade', 'Shade', 'x_shape', 'Shape'));
+        $metal = $this->resolve_col($cols, array('x_metal_content', 'Metal_Content', 'x_color_metal', 'Color_Metal'));
+        $size = $this->resolve_col($cols, array('x_size'));
+
+        $where = '1=1';
+        $binds = array();
+
+        if ($cat !== '') {
+            $where .= " AND `{$cat}` = 'Chains'";
+        }
+
+        if ($filter_type === 'style' && $filter_name !== '' && $shade !== '') {
+            // x_shade stores multiple styles per product as an HTML-entity
+            // comma-separated combo string (e.g. "Adjustable&#44;Box"), so an
+            // exact match silently misses most combo rows - LIKE matches any
+            // product that includes this style.
+            $esc = $this->db->escape_like_str($filter_name);
+            $where .= " AND `{$shade}` LIKE '%{$esc}%'";
+        }
+
+        if ($filter_type === 'metal' && $filter_name !== '' && $metal !== '') {
+            $parts = array();
+            foreach ($this->chain_metal_terms($filter_name) as $term) {
+                $esc = $this->db->escape_like_str($term);
+                $parts[] = "`{$metal}` LIKE '%{$esc}%'";
+            }
+            if ($parts) {
+                $where .= ' AND (' . implode(' OR ', $parts) . ')';
+            }
+        }
+
+        if ($filter_type === 'length' && $filter_name !== '' && $size !== '') {
+            // Menu labels are e.g. 16" / 18" - x_size stores the same value
+            // as 16'' / 18'' (two apostrophes, not a real double-quote).
+            $digits = preg_replace('/[^0-9.]/', '', $filter_name);
+            if ($digits !== '') {
+                $where .= " AND `{$size}` = " . $this->db->escape($digits . "''");
+            }
+        }
+
+        return array($where, $binds, $cols);
+    }
+
+    private function count_rc_chains($filter_type, $filter_name)
+    {
+        list($where, $binds) = $this->rc_chains_where($filter_type, $filter_name);
+        return $this->count_where($this->table_rc, $where, $binds);
+    }
+
+    private function query_rc_chains($filter_type, $filter_name, $limit, $offset)
+    {
+        list($where, $binds, $cols) = $this->rc_chains_where($filter_type, $filter_name);
+        $rows = $this->select_where($this->table_rc, $where, $binds, $limit, $offset, 'richard_cannon');
+        $out = array();
+        foreach ($rows as $r) {
+            $out[] = $this->normalize_product($r, 'richard_cannon', 'Signature', $cols);
+        }
+        return $out;
+    }
+
+    /* ---- Stuller chains (metal only) ---- */
+
+    private function stuller_chains_where($filter_type, $filter_name)
+    {
+        $cols = $this->table_columns($this->table_stuller);
+        $cat  = $this->resolve_col($cols, array('stuller_category'));
+        $name = $this->resolve_col($cols, array('name', 'Name'));
+
+        $where = '1=1';
+        $binds = array();
+
+        if ($cat !== '') {
+            // stuller_category only ever holds clean exact values (Chains,
+            // Diamonds, Jewelry, ...). A leading-wildcard LIKE here can't use
+            // the stuller_category index (idx_stcat_name covers
+            // stuller_category+name together) and forces a full ~3.4M row
+            // scan - exact match uses the index and is ~15x faster.
+            $where .= " AND `{$cat}` = 'Chains'";
+        }
+
+        if ($filter_type === 'metal' && $filter_name !== '' && $name !== '') {
+            if (stripos($filter_name, 'Silver') !== false || stripos($filter_name, 'Sterling') !== false) {
+                $where .= " AND `{$name}` LIKE '%Sterling Silver%'";
+            } else {
+                $parts = array();
+                foreach ($this->chain_metal_terms($filter_name) as $term) {
+                    $esc = $this->db->escape_like_str($term);
+                    $parts[] = "`{$name}` LIKE '%{$esc}%'";
+                }
+                if ($parts) {
+                    $where .= ' AND (' . implode(' OR ', $parts) . ')';
+                }
+            }
+        }
+
+        return array($where, $binds, $cols);
+    }
+
+    private function count_stuller_chains($filter_type, $filter_name)
+    {
+        list($where, $binds) = $this->stuller_chains_where($filter_type, $filter_name);
+        return $this->count_where($this->table_stuller, $where, $binds);
+    }
+
+    private function query_stuller_chains($filter_type, $filter_name, $limit, $offset)
+    {
+        list($where, $binds, $cols) = $this->stuller_chains_where($filter_type, $filter_name);
+        $rows = $this->select_where($this->table_stuller, $where, $binds, $limit, $offset, 'stuller');
+        $out = array();
+        foreach ($rows as $r) {
+            $out[] = $this->normalize_product($r, 'stuller', 'Bridal Reserve', $cols);
+        }
+        return $out;
+    }
+
+    /* ---- Urban Jewelry chains ---- */
+
+    private function urban_chains_where($filter_type, $filter_name)
+    {
+        $cols = $this->table_columns($this->table_urban);
+        $cat  = $this->resolve_col($cols, array('menu_category', 'category', 'Category'));
+        $style = $this->resolve_col($cols, array('style_sub_type'));
+        $enabled = $this->resolve_col($cols, array('is_enabled'));
+
+        $where = '1=1';
+        $binds = array();
+
+        if ($cat !== '') {
+            $where .= " AND `{$cat}` LIKE '%Chains%'";
+        }
+        if ($enabled !== '') {
+            $where .= " AND `{$enabled}` = 1";
+        }
+
+        if ($filter_type === 'urban' && $filter_name !== '' && $style !== '') {
+            // Prefer exact match (faster than OR LIKE)
+            $where .= " AND `{$style}` = " . $this->db->escape($filter_name);
+        }
+
+        return array($where, $binds, $cols);
+    }
+
+    private function count_urban_chains($filter_type, $filter_name)
+    {
+        list($where, $binds) = $this->urban_chains_where($filter_type, $filter_name);
+        return $this->count_where($this->table_urban, $where, $binds);
+    }
+
+    private function query_urban_chains($filter_type, $filter_name, $limit, $offset)
+    {
+        list($where, $binds, $cols) = $this->urban_chains_where($filter_type, $filter_name);
+        $rows = $this->select_where($this->table_urban, $where, $binds, $limit, $offset, 'urban');
+        $out = array();
+        foreach ($rows as $r) {
+            $out[] = $this->normalize_product($r, 'urban', 'Diamond Bayou Originals', $cols);
+        }
+        return $out;
+    }
+
+    /* ===================== BRACELETS =====================
+     * Style      → RC: category_name IN (Bracelets, Baguette) AND x_shade
+     * Collection → Overnight: Category='Bracelets' AND categoryvalue LIKE …
+     * Metal      → RC x_metal_content + Overnight metalType UNION
+     * Urban      → urban_jewelry menu_category LIKE Bracelets + style_sub_type
+     * Shop All   → skipped for now
+     */
+
+    private function fetch_bracelets($filter_type, $filter_name, $limit, $offset, $q = '', $urban_facets = array(), $urban_genders_sel = array(), $urban_multi_facets = array())
+    {
+        $notes = array();
+        $counts = array(
+            'richard_cannon' => 0,
+            'overnight'      => 0,
+            'urban'          => 0,
+        );
+
+        if ($filter_type === '' || $filter_type === 'shop-all') {
+            $notes[] = 'Shop All → RC (Bracelets+Baguette+Bangles+Anklets) + Overnight (ProductClass=BRACELET) + Stuller (Bracelets) + Urban (UNION ALL)';
+            return $this->fetch_bracelets_all($limit, $offset, $notes);
+        }
+
+        if ($filter_type === 'style') {
+            $notes[] = "Shop by Style → RC (category_name='Bracelets' OR 'Baguette') AND x_shade";
+            list($where, $binds) = $this->rc_bracelets_where($filter_type, $filter_name);
+            $counts['richard_cannon'] = $this->count_where($this->table_rc, $where, $binds);
+            $rows = $this->select_where($this->table_rc, $where, $binds, $limit, $offset, 'richard_cannon');
+            $products = array();
+            foreach ($rows as $r) {
+                $products[] = $this->normalize_product($r, 'richard_cannon', 'Signature', array());
+            }
+            return array(
+                'products'      => $products,
+                'total'         => $counts['richard_cannon'],
+                'source_counts' => $counts,
+                'notes'         => $notes,
+            );
+        }
+
+        if ($filter_type === 'collection') {
+            $notes[] = "Shop by Collection → Overnight Category='Bracelets' AND categoryvalue LIKE";
+            list($where, $binds) = $this->overnight_bracelets_where($filter_type, $filter_name);
+            $counts['overnight'] = $this->count_where($this->table_overnight, $where, $binds);
+            $rows = $this->select_where($this->table_overnight, $where, $binds, $limit, $offset, 'overnight');
+            $products = array();
+            foreach ($rows as $r) {
+                $products[] = $this->normalize_product($r, 'overnight', 'Atelier', array());
+            }
+            return array(
+                'products'      => $products,
+                'total'         => $counts['overnight'],
+                'source_counts' => $counts,
+                'notes'         => $notes,
+            );
+        }
+
+        if ($filter_type === 'metal') {
+            $notes[] = 'Shop by Metal → RC x_metal_content + Overnight metalType (UNION)';
+            return $this->fetch_bracelets_metal_fast($filter_name, $limit, $offset, $notes);
+        }
+
+        if ($filter_type === 'urban') {
+            $notes[] = "Shop by Collection Urban → urban_jewelry menu_category LIKE '%Bracelets%' AND style_sub_type";
+            list($where, $binds) = $this->urban_bracelets_where($filter_type, $filter_name, $q, $urban_facets, $urban_genders_sel, '', $urban_multi_facets);
+            $counts['urban'] = $this->count_where($this->table_urban, $where, $binds);
+            $rows = $this->select_where($this->table_urban, $where, $binds, $limit, $offset, 'urban');
+            $products = array();
+            foreach ($rows as $r) {
+                $products[] = $this->normalize_product($r, 'urban', 'Diamond Bayou Originals', array());
+            }
+            return array(
+                'products'      => $products,
+                'total'         => $counts['urban'],
+                'source_counts' => $counts,
+                'notes'         => $notes,
+            );
+        }
+
+        $notes[] = 'Bracelets filter not wired yet: ' . $filter_type;
+        return array(
+            'products'      => array(),
+            'total'         => 0,
+            'source_counts' => $counts,
+            'notes'         => $notes,
+        );
+    }
+
+    /**
+     * Bracelets metal: RC + Overnight — 1 COUNT + 1 UNION SELECT
+     */
+    private function fetch_bracelets_metal_fast($filter_name, $limit, $offset, $notes)
+    {
+        list($rc_where) = $this->rc_bracelets_where('metal', $filter_name);
+        list($on_where) = $this->overnight_bracelets_where('metal', $filter_name);
+
+        $rc = str_replace('`', '``', $this->table_rc);
+        $on = str_replace('`', '``', $this->table_overnight);
+
+        $count_sql = "SELECT (
+            (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where})
+          + (SELECT COUNT(*) FROM `{$on}` WHERE {$on_where})
+        ) AS cnt,
+        (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where}) AS cnt_rc,
+        (SELECT COUNT(*) FROM `{$on}` WHERE {$on_where}) AS cnt_on";
+
+        $rc_cols = $this->table_columns($this->table_rc);
+        $on_cols = $this->table_columns($this->table_overnight);
+        $rc_sku = $this->resolve_col($rc_cols, array('sku', 'default_code'));
+        $rc_name = $this->resolve_col($rc_cols, array('name', 'Name'));
+        $rc_price = $this->resolve_col($rc_cols, array('list_price', 'price'));
+        $rc_img = $this->resolve_col($rc_cols, array('x_image_url'));
+
+        $on_sku = $this->resolve_col($on_cols, array('sku', 'entity_id'));
+        $on_name = $this->resolve_col($on_cols, array('name', 'Name'));
+        $on_price = $this->resolve_col($on_cols, array('price', 'priceRetail'));
+        $on_img = $this->resolve_col($on_cols, array('default_image_url', 'image1'));
+
+        $rc_select = "SELECT `id`, "
+            . ($rc_sku !== '' ? "`{$rc_sku}`" : "''") . " AS sku, "
+            . ($rc_name !== '' ? "`{$rc_name}`" : "''") . " AS name, "
+            . ($rc_price !== '' ? "`{$rc_price}`" : "NULL") . " AS price, "
+            . ($rc_img !== '' ? "`{$rc_img}`" : "''") . " AS image, "
+            . "'richard_cannon' AS _source "
+            . "FROM `{$rc}` WHERE {$rc_where}";
+
+        $on_select = "SELECT `id`, "
+            . ($on_sku !== '' ? "`{$on_sku}`" : "''") . " AS sku, "
+            . ($on_name !== '' ? "`{$on_name}`" : "''") . " AS name, "
+            . ($on_price !== '' ? "`{$on_price}`" : "NULL") . " AS price, "
+            . ($on_img !== '' ? "`{$on_img}`" : "''") . " AS image, "
+            . "'overnight' AS _source "
+            . "FROM `{$on}` WHERE {$on_where}";
+
+        $sql = "(" . $rc_select . ") UNION ALL (" . $on_select . ") "
+            . "ORDER BY `_source` ASC, `id` ASC "
+            . "LIMIT " . (int) $offset . ', ' . (int) $limit;
+
+        $this->log_sql('COUNT', 'rc+overnight', $count_sql, array());
+        $this->log_sql('SELECT', 'rc+overnight UNION', $sql, array());
+
+        if ($this->show_sql) {
+            return array(
+                'products'      => array(),
+                'total'         => 0,
+                'source_counts' => array('richard_cannon' => 0, 'overnight' => 0, 'urban' => 0),
+                'notes'         => $notes,
+            );
+        }
+
+        $cq = $this->db->query($count_sql);
+        $cnt_rc = 0;
+        $cnt_on = 0;
+        $total = 0;
+        if ($cq && $cq->num_rows()) {
+            $row = $cq->row();
+            $total = (int) $row->cnt;
+            $cnt_rc = (int) $row->cnt_rc;
+            $cnt_on = (int) $row->cnt_on;
+        }
+
+        $q = $this->db->query($sql);
+        $products = array();
+        if ($q) {
+            foreach ($q->result_array() as $r) {
+                $src = isset($r['_source']) ? $r['_source'] : 'richard_cannon';
+                $label = ($src === 'overnight') ? 'Atelier' : 'Signature';
+                $products[] = array(
+                    'id'           => isset($r['id']) ? $r['id'] : '',
+                    'sku'          => isset($r['sku']) ? $r['sku'] : '',
+                    'name'         => $this->clean_display_name(isset($r['name']) ? $r['name'] : ''),
+                    'price'        => isset($r['price']) ? $r['price'] : '',
+                    'image'        => isset($r['image']) ? trim((string) $r['image']) : '',
+                    'source'       => $src,
+                    'source_label' => $label,
+                );
+            }
+        }
+
+        return array(
+            'products'      => $products,
+            'total'         => $total,
+            'source_counts' => array(
+                'richard_cannon' => $cnt_rc,
+                'overnight'      => $cnt_on,
+                'urban'          => 0,
+            ),
+            'notes'         => $notes,
+        );
+    }
+
+    /**
+     * Bracelets "Shop All": RC + Overnight + Stuller + Urban — 1 COUNT + 1 UNION SELECT.
+     */
+    private function fetch_bracelets_all($limit, $offset, $notes)
+    {
+        $rc_where = "(`category_name` = 'Bracelets' OR `category_name` = 'Baguette' OR `category_name` = 'Bangles' OR `category_name` = 'Anklets')";
+        $on_where = "`ProductClass` = 'BRACELET'";
+        $st_where = "`stuller_product_type` = 'Bracelets'";
+        list($ur_where) = $this->urban_bracelets_where('', '');
+
+        $rc = str_replace('`', '``', $this->table_rc);
+        $on = str_replace('`', '``', $this->table_overnight);
+        $st = str_replace('`', '``', $this->table_stuller);
+        $ur = str_replace('`', '``', $this->table_urban);
+
+        $count_sql = "SELECT (
+            (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where})
+          + (SELECT COUNT(*) FROM `{$on}` WHERE {$on_where})
+          + (SELECT COUNT(*) FROM `{$st}` WHERE {$st_where})
+          + (SELECT COUNT(*) FROM `{$ur}` WHERE {$ur_where})
+        ) AS cnt,
+        (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where}) AS cnt_rc,
+        (SELECT COUNT(*) FROM `{$on}` WHERE {$on_where}) AS cnt_on,
+        (SELECT COUNT(*) FROM `{$st}` WHERE {$st_where}) AS cnt_st,
+        (SELECT COUNT(*) FROM `{$ur}` WHERE {$ur_where}) AS cnt_ur";
+
+        $rc_cols = $this->table_columns($this->table_rc);
+        $on_cols = $this->table_columns($this->table_overnight);
+        $st_cols = $this->table_columns($this->table_stuller);
+        $ur_cols = $this->table_columns($this->table_urban);
+
+        $rc_sku = $this->resolve_col($rc_cols, array('sku', 'default_code'));
+        $rc_name = $this->resolve_col($rc_cols, array('name', 'Name'));
+        $rc_price = $this->resolve_col($rc_cols, array('list_price', 'price'));
+        $rc_img = $this->resolve_col($rc_cols, array('x_image_url'));
+
+        $on_sku = $this->resolve_col($on_cols, array('sku', 'entity_id'));
+        $on_name = $this->resolve_col($on_cols, array('name', 'Name'));
+        $on_price = $this->resolve_col($on_cols, array('price', 'priceRetail'));
+        $on_img = $this->resolve_col($on_cols, array('default_image_url', 'image1'));
+
+        $st_sku = $this->resolve_col($st_cols, array('stuller_sku', 'sku'));
+        $st_name = $this->resolve_col($st_cols, array('name'));
+        $st_price = $this->resolve_col($st_cols, array('list_price', 'stuller_showcase_price'));
+        $st_img = $this->resolve_col($st_cols, array('stuller_image_url', 'stuller_group_images_url', 'stuller_fully_set_images_url'));
+
+        $ur_sku = $this->resolve_col($ur_cols, array('sku'));
+        $ur_name = $this->resolve_col($ur_cols, array('product_name'));
+        $ur_price = $this->resolve_col($ur_cols, array('price'));
+        $ur_img = $this->resolve_col($ur_cols, array('image_main_url'));
+
+        $rc_select = "SELECT `id`, "
+            . ($rc_sku !== '' ? "`{$rc_sku}`" : "''") . " AS sku, "
+            . ($rc_name !== '' ? "`{$rc_name}`" : "''") . " AS name, "
+            . ($rc_price !== '' ? "`{$rc_price}`" : "NULL") . " AS price, "
+            . ($rc_img !== '' ? "`{$rc_img}`" : "''") . " AS image, "
+            . "'richard_cannon' AS _source "
+            . "FROM `{$rc}` WHERE {$rc_where}";
+
+        $on_select = "SELECT `id`, "
+            . ($on_sku !== '' ? "`{$on_sku}`" : "''") . " AS sku, "
+            . ($on_name !== '' ? "`{$on_name}`" : "''") . " AS name, "
+            . ($on_price !== '' ? "`{$on_price}`" : "NULL") . " AS price, "
+            . ($on_img !== '' ? "`{$on_img}`" : "''") . " AS image, "
+            . "'overnight' AS _source "
+            . "FROM `{$on}` WHERE {$on_where}";
+
+        $st_select = "SELECT `id`, "
+            . ($st_sku !== '' ? "`{$st_sku}`" : "''") . " AS sku, "
+            . ($st_name !== '' ? "`{$st_name}`" : "''") . " AS name, "
+            . ($st_price !== '' ? "`{$st_price}`" : "NULL") . " AS price, "
+            . ($st_img !== '' ? "`{$st_img}`" : "''") . " AS image, "
+            . "'stuller' AS _source "
+            . "FROM `{$st}` WHERE {$st_where}";
+
+        $ur_select = "SELECT `id`, "
+            . ($ur_sku !== '' ? "`{$ur_sku}`" : "''") . " AS sku, "
+            . ($ur_name !== '' ? "`{$ur_name}`" : "''") . " AS name, "
+            . ($ur_price !== '' ? "`{$ur_price}`" : "NULL") . " AS price, "
+            . ($ur_img !== '' ? "`{$ur_img}`" : "''") . " AS image, "
+            . "'urban' AS _source "
+            . "FROM `{$ur}` WHERE {$ur_where}";
+
+        $sql = "(" . $rc_select . ") UNION ALL (" . $on_select . ") UNION ALL (" . $st_select . ") UNION ALL (" . $ur_select . ") "
+            . "ORDER BY `_source` ASC, `id` ASC "
+            . "LIMIT " . (int) $offset . ', ' . (int) $limit;
+
+        $this->log_sql('COUNT', 'rc+overnight+stuller+urban', $count_sql, array());
+        $this->log_sql('SELECT', 'rc+overnight+stuller+urban UNION', $sql, array());
+
+        if ($this->show_sql) {
+            return array(
+                'products'      => array(),
+                'total'         => 0,
+                'source_counts' => array('richard_cannon' => 0, 'overnight' => 0, 'stuller' => 0, 'urban' => 0),
+                'notes'         => $notes,
+            );
+        }
+
+        $cq = $this->db->query($count_sql);
+        $cnt_rc = 0;
+        $cnt_on = 0;
+        $cnt_st = 0;
+        $cnt_ur = 0;
+        $total = 0;
+        if ($cq && $cq->num_rows()) {
+            $row = $cq->row();
+            $total = (int) $row->cnt;
+            $cnt_rc = (int) $row->cnt_rc;
+            $cnt_on = (int) $row->cnt_on;
+            $cnt_st = (int) $row->cnt_st;
+            $cnt_ur = (int) $row->cnt_ur;
+        }
+
+        $q = $this->db->query($sql);
+        $products = array();
+        if ($q) {
+            foreach ($q->result_array() as $r) {
+                $src = isset($r['_source']) ? $r['_source'] : 'richard_cannon';
+                $label = 'Signature';
+                if ($src === 'overnight') {
+                    $label = 'Atelier';
+                } elseif ($src === 'stuller') {
+                    $label = 'Bridal Reserve';
+                } elseif ($src === 'urban') {
+                    $label = 'Diamond Bayou Originals';
+                }
+                $products[] = array(
+                    'id'           => isset($r['id']) ? $r['id'] : '',
+                    'sku'          => isset($r['sku']) ? $r['sku'] : '',
+                    'name'         => $this->clean_display_name(isset($r['name']) ? $r['name'] : ''),
+                    'price'        => isset($r['price']) ? $r['price'] : '',
+                    'image'        => isset($r['image']) ? trim((string) $r['image']) : '',
+                    'source'       => $src,
+                    'source_label' => $label,
+                );
+            }
+        }
+
+        return array(
+            'products'      => $products,
+            'total'         => $total,
+            'source_counts' => array(
+                'richard_cannon' => $cnt_rc,
+                'overnight'      => $cnt_on,
+                'stuller'        => $cnt_st,
+                'urban'          => $cnt_ur,
+            ),
+            'notes'         => $notes,
+        );
+    }
+
+    private function bracelet_metal_terms($filter_name)
+    {
+        $label = trim((string) $filter_name);
+        // Menu: "10K / 14K Gold"
+        if (stripos($label, 'Gold') !== false || strpos($label, '/') !== false) {
+            $terms = array();
+            if (stripos($label, '10K') !== false || strpos($label, '/') !== false) {
+                $terms[] = '10K';
+            }
+            if (stripos($label, '14K') !== false || strpos($label, '/') !== false) {
+                $terms[] = '14K';
+            }
+            return $terms ? $terms : array('10K', '14K');
+        }
+        if (stripos($label, 'Sterling') !== false || stripos($label, 'Silver') !== false || stripos($label, '925') !== false) {
+            return array('Sterling Silver', 'Silver', '925');
+        }
+        return array($label);
+    }
+
+    private function rc_bracelets_where($filter_type, $filter_name)
+    {
+        $cols = $this->table_columns($this->table_rc);
+        $cat  = $this->resolve_col($cols, array('category_name', 'Category', 'x_category'));
+        $shade = $this->resolve_col($cols, array('x_shade', 'Shade', 'x_shape', 'Shape'));
+        $metal = $this->resolve_col($cols, array('x_metal_content', 'Metal_Content', 'x_color_metal'));
+
+        $where = '1=1';
+        $binds = array();
+
+        // "Bangle" is its own top-level category_name ('Bangles', 110 rows),
+        // not an x_shade style value within Bracelets/Baguette - matching it
+        // against x_shade returns zero results.
+        $is_bangle_style = ($filter_type === 'style' && strcasecmp(trim($filter_name), 'Bangle') === 0);
+
+        if ($cat !== '') {
+            if ($is_bangle_style) {
+                $where .= " AND `{$cat}` = 'Bangles'";
+            } elseif ($filter_type === 'metal') {
+                $where .= " AND `{$cat}` LIKE '%Bracelets%'";
+            } else {
+                $where .= " AND (`{$cat}` = 'Bracelets' OR `{$cat}` = 'Baguette')";
+            }
+        }
+
+        if ($filter_type === 'style' && !$is_bangle_style && $filter_name !== '' && $shade !== '') {
+            // x_shade stores multiple styles per product as an HTML-entity
+            // comma-separated combo string (e.g. "Curb&#44;Fancy&#44;Link"),
+            // so an exact match silently misses most combo rows - LIKE
+            // matches any product that includes this style.
+            $esc = $this->db->escape_like_str($filter_name);
+            $where .= " AND `{$shade}` LIKE '%{$esc}%'";
+        }
+
+        if ($filter_type === 'metal' && $filter_name !== '' && $metal !== '') {
+            $parts = array();
+            foreach ($this->bracelet_metal_terms($filter_name) as $term) {
+                $esc = $this->db->escape_like_str($term);
+                $parts[] = "`{$metal}` LIKE '%{$esc}%'";
+            }
+            if ($parts) {
+                $where .= ' AND (' . implode(' OR ', $parts) . ')';
+            }
+        }
+
+        return array($where, $binds, $cols);
+    }
+
+    private function overnight_bracelets_where($filter_type, $filter_name)
+    {
+        $cols = $this->table_columns($this->table_overnight);
+        // `Category` holds sub-style/collection labels (Bezel Set, XO, ...),
+        // NOT the top-level product type - matching it against 'Bracelets'
+        // only catches ~5-50 rows out of 1038 real bracelets. `ProductClass`
+        // is the real top-level type column (RING/BRACELET/PENDANT/...).
+        $class = $this->resolve_col($cols, array('ProductClass'));
+        $val  = $this->resolve_col($cols, array('categoryvalue'));
+        $metal = $this->resolve_col($cols, array('metalType'));
+
+        $where = '1=1';
+        $binds = array();
+
+        if ($class !== '') {
+            $where .= " AND `{$class}` = 'BRACELET'";
+        }
+
+        if ($filter_type === 'collection' && $filter_name !== '' && $val !== '') {
+            $esc = $this->db->escape_like_str($filter_name);
+            $where .= " AND `{$val}` LIKE '%{$esc}%'";
+        }
+
+        if ($filter_type === 'metal' && $filter_name !== '' && $metal !== '') {
+            $parts = array();
+            foreach ($this->bracelet_metal_terms($filter_name) as $term) {
+                $esc = $this->db->escape_like_str($term);
+                $parts[] = "`{$metal}` LIKE '%{$esc}%'";
+            }
+            if ($parts) {
+                $where .= ' AND (' . implode(' OR ', $parts) . ')';
+            }
+        }
+
+        return array($where, $binds, $cols);
+    }
+
+    private function urban_bracelets_where($filter_type, $filter_name, $q = '', $facets = array(), $genders_sel = array(), $exclude_facet = '', $multi_facets = array())
+    {
+        $cols = $this->table_columns($this->table_urban);
+        $cat  = $this->resolve_col($cols, array('menu_category', 'category', 'Category'));
+        $style = $this->resolve_col($cols, array('style_sub_type'));
+        $enabled = $this->resolve_col($cols, array('is_enabled'));
+        $gender_col = $this->resolve_col($cols, array('gender'));
+
+        $where = '1=1';
+        $binds = array();
+
+        if ($cat !== '') {
+            $where .= " AND `{$cat}` LIKE '%Bracelets%'";
+        }
+        if ($enabled !== '') {
+            $where .= " AND `{$enabled}` = 1";
+        }
+
+        if ($filter_type === 'urban' && $filter_name !== '' && $style !== '') {
+            $where .= " AND `{$style}` = " . $this->db->escape($filter_name);
+        }
+
+        // Search — SKU / product name / style
+        if ($q !== '') {
+            $esc = $this->db->escape_like_str($q);
+            $search_cols = array_filter(array(
+                $this->resolve_col($cols, array('sku')),
+                $this->resolve_col($cols, array('product_name')),
+                $style,
+            ));
+            if (!empty($search_cols)) {
+                $parts = array();
+                foreach (array_unique($search_cols) as $sc) {
+                    $parts[] = "`{$sc}` LIKE '%{$esc}%'";
+                }
+                $where .= ' AND (' . implode(' OR ', $parts) . ')';
+            }
+        }
+
+        // Metal Color — single-select (matches the radio-style swatch picker)
+        if ($exclude_facet !== 'metal_color') {
+            $val = isset($facets['metal_color']) ? trim((string) $facets['metal_color']) : '';
+            if ($val !== '') {
+                $col = $this->resolve_col($cols, array('metal_color'));
+                if ($col !== '') {
+                    $where .= " AND `{$col}` = ?";
+                    $binds[] = $val;
+                }
+            }
+        }
+
+        // Karat / Stone Type / Shape / Color / Clarity — multi-select
+        // checkbox groups, OR-matched within each facet (AND across facets)
+        foreach ($this->urban_multi_facet_keys as $fkey) {
+            if ($fkey === $exclude_facet) {
+                continue;
+            }
+            $vals = isset($multi_facets[$fkey]) ? $multi_facets[$fkey] : array();
+            if (empty($vals)) {
+                continue;
+            }
+            $col = $this->resolve_col($cols, array($this->urban_facet_cols[$fkey]));
+            if ($col === '') {
+                continue;
+            }
+            $placeholders = implode(',', array_fill(0, count($vals), '?'));
+            $where .= " AND `{$col}` IN ({$placeholders})";
+            foreach ($vals as $v) {
+                $binds[] = $v;
+            }
+        }
+
+        // Price bucket
+        if ($exclude_facet !== 'price') {
+            $price_val = isset($facets['price']) ? trim((string) $facets['price']) : '';
+            if ($price_val !== '' && isset($this->urban_price_buckets[$price_val])) {
+                $price_col = $this->resolve_col($cols, array('price'));
+                if ($price_col !== '') {
+                    list($min, $max) = $this->urban_price_buckets[$price_val];
+                    $expr = "CAST(`{$price_col}` AS DECIMAL(10,2))";
+                    if ($min !== null) {
+                        $where .= " AND {$expr} >= ?";
+                        $binds[] = $min;
+                    }
+                    if ($max !== null) {
+                        $where .= " AND {$expr} < ?";
+                        $binds[] = $max;
+                    }
+                }
+            }
+        }
+
+        // Gender multi-select — combo strings ("Men, Women, Unisex"), OR-matched
+        if ($exclude_facet !== 'gender' && !empty($genders_sel) && $gender_col !== '') {
+            $parts = array();
+            foreach ($genders_sel as $g) {
+                $esc = $this->db->escape_like_str($g);
+                $parts[] = "`{$gender_col}` LIKE '%{$esc}%'";
+            }
+            $where .= ' AND (' . implode(' OR ', $parts) . ')';
+        }
+
+        return array($where, $binds, $cols);
+    }
+
+    /**
+     * Cascading filter option lists for the Urban Bracelets "More Filters"
+     * panel — each facet's own option list respects every OTHER currently
+     * active facet (but not itself), same pattern as the Urban Jewelry
+     * admin panel.
+     */
+    private function urban_bracelets_filter_options($filter_name, $facets, $multi_facets, $genders_sel, $q)
+    {
+        $cols = $this->table_columns($this->table_urban);
+        $safe = str_replace('`', '``', $this->table_urban);
+        $out = array();
+
+        foreach (array_keys($this->urban_facet_cols) as $fkey) {
+            list($where, $binds) = $this->urban_bracelets_where('urban', $filter_name, $q, $facets, $genders_sel, $fkey, $multi_facets);
+            $col = $this->resolve_col($cols, array($this->urban_facet_cols[$fkey]));
+            if ($col === '') {
+                $out[$fkey] = array();
+                continue;
+            }
+            $sql = "SELECT DISTINCT `{$col}` AS v FROM `{$safe}` WHERE `{$col}` IS NOT NULL AND TRIM(`{$col}`) <> '' AND ({$where}) ORDER BY `{$col}` ASC LIMIT 200";
+            $qres = empty($binds) ? $this->db->query($sql) : $this->db->query($sql, $binds);
+            $vals = array();
+            if ($qres && $qres->num_rows() > 0) {
+                foreach ($qres->result_array() as $r) {
+                    $v = trim((string) $r['v']);
+                    if ($v !== '') {
+                        $vals[] = $v;
+                    }
+                }
+            }
+            $out[$fkey] = $vals;
+        }
+
+        $out['price'] = array_keys($this->urban_price_buckets);
+        $out['gender'] = $this->urban_genders;
+
+        return $out;
+    }
+
+    /* ===================== EARRINGS =====================
+     * Type       → RC only: category_name='Earrings' AND x_backing
+     * Shape      → RC (x_shape) + Overnight (CenterShape) UNION ALL
+     * Collection → Overnight only: categoryvalue LIKE
+     * Metal      → RC (x_metal_content) + Overnight (metalType) UNION ALL
+     * All        → RC + Overnight UNION ALL
+     */
+
+    private function fetch_earrings($filter_type, $filter_name, $limit, $offset)
+    {
+        $notes = array();
+        $counts = array(
+            'richard_cannon' => 0,
+            'overnight'      => 0,
+        );
+
+        if ($filter_type === '' || $filter_type === 'shop-all') {
+            $notes[] = 'Shop All → RC (category_name=Earrings) + Overnight (ProductClass=EARRING) UNION ALL';
+            return $this->fetch_earrings_all($limit, $offset, $notes);
+        }
+
+        if ($filter_type === 'type') {
+            $notes[] = "Shop by Type → RC category_name='Earrings' AND x_backing";
+            list($where, $binds) = $this->rc_earrings_where($filter_type, $filter_name);
+            $counts['richard_cannon'] = $this->count_where($this->table_rc, $where, $binds);
+            $rows = $this->select_where($this->table_rc, $where, $binds, $limit, $offset, 'richard_cannon');
+            $products = array();
+            foreach ($rows as $r) {
+                $products[] = $this->normalize_product($r, 'richard_cannon', 'Signature', array());
+            }
+            return array(
+                'products'      => $products,
+                'total'         => $counts['richard_cannon'],
+                'source_counts' => $counts,
+                'notes'         => $notes,
+            );
+        }
+
+        if ($filter_type === 'collection') {
+            $notes[] = "Shop by Collection → Overnight ProductClass='EARRING' AND categoryvalue LIKE";
+            list($where, $binds) = $this->overnight_earrings_where($filter_type, $filter_name);
+            $counts['overnight'] = $this->count_where($this->table_overnight, $where, $binds);
+            $rows = $this->select_where($this->table_overnight, $where, $binds, $limit, $offset, 'overnight');
+            $products = array();
+            foreach ($rows as $r) {
+                $products[] = $this->normalize_product($r, 'overnight', 'Atelier', array());
+            }
+            return array(
+                'products'      => $products,
+                'total'         => $counts['overnight'],
+                'source_counts' => $counts,
+                'notes'         => $notes,
+            );
+        }
+
+        if ($filter_type === 'shape') {
+            $notes[] = 'Shop by Shape → one COUNT(sum) + one UNION ALL SELECT (RC x_shape + Overnight CenterShape)';
+            return $this->fetch_earrings_shape_fast($filter_name, $limit, $offset, $notes);
+        }
+
+        if ($filter_type === 'metal') {
+            $notes[] = 'Shop by Metal → one COUNT(sum) + one UNION ALL SELECT (RC x_metal_content + Overnight metalType)';
+            return $this->fetch_earrings_metal_fast($filter_name, $limit, $offset, $notes);
+        }
+
+        $notes[] = 'Earrings filter not wired yet: ' . $filter_type;
+        return array(
+            'products'      => array(),
+            'total'         => 0,
+            'source_counts' => $counts,
+            'notes'         => $notes,
+        );
+    }
+
+    /* ---- RC earrings ---- */
+
+    private function rc_earrings_where($filter_type, $filter_name)
+    {
+        $cols = $this->table_columns($this->table_rc);
+        $cat    = $this->resolve_col($cols, array('category_name', 'Category', 'x_category'));
+        $back   = $this->resolve_col($cols, array('x_backing'));
+        $shape  = $this->resolve_col($cols, array('x_shape', 'Shape'));
+        $metal  = $this->resolve_col($cols, array('x_metal_content', 'Metal_Content', 'x_color_metal'));
+
+        $where = '1=1';
+        $binds = array();
+
+        if ($cat !== '') {
+            $where .= " AND `{$cat}` = 'Earrings'";
+        }
+
+        if ($filter_type === 'type' && $filter_name !== '' && $back !== '') {
+            $parts = array();
+            foreach ($this->earrings_type_terms($filter_name) as $term) {
+                $parts[] = "`{$back}` = " . $this->db->escape($term);
+            }
+            if ($parts) {
+                $where .= ' AND (' . implode(' OR ', $parts) . ')';
+            }
+        }
+
+        if ($filter_type === 'shape' && $filter_name !== '' && $shape !== '') {
+            // x_shape combines shape+material, e.g. "Round (Diamond)" or
+            // "Round (Center Diamond)|Round (Side Diamond)" - LIKE matches
+            // any variant that includes this shape word.
+            $esc = $this->db->escape_like_str($filter_name);
+            $where .= " AND `{$shape}` LIKE '%{$esc}%'";
+        }
+
+        if ($filter_type === 'metal' && $filter_name !== '' && $metal !== '') {
+            // LIKE, not exact - some rows are mixed-metal combo values like
+            // "925 Sterling and 18K" which still belong to a "925" search.
+            $parts = array();
+            foreach ($this->earrings_metal_terms($filter_name) as $term) {
+                $esc = $this->db->escape_like_str($term);
+                $parts[] = "`{$metal}` LIKE '%{$esc}%'";
+            }
+            if ($parts) {
+                $where .= ' AND (' . implode(' OR ', $parts) . ')';
+            }
+        }
+
+        return array($where, $binds, $cols);
+    }
+
+    /* ---- Overnight earrings ---- */
+
+    private function overnight_earrings_where($filter_type, $filter_name)
+    {
+        $cols = $this->table_columns($this->table_overnight);
+        $class = $this->resolve_col($cols, array('ProductClass'));
+        $val   = $this->resolve_col($cols, array('categoryvalue'));
+        $shape = $this->resolve_col($cols, array('CenterShape'));
+        $metal = $this->resolve_col($cols, array('metalType'));
+
+        $where = '1=1';
+        $binds = array();
+
+        if ($class !== '') {
+            $where .= " AND `{$class}` = 'EARRING'";
+        }
+
+        if ($filter_type === 'collection' && $filter_name !== '' && $val !== '') {
+            $esc = $this->db->escape_like_str($filter_name);
+            $where .= " AND `{$val}` LIKE '%{$esc}%'";
+        }
+
+        if ($filter_type === 'shape' && $filter_name !== '' && $shape !== '') {
+            $where .= " AND `{$shape}` = " . $this->db->escape(strtoupper(trim($filter_name)));
+        }
+
+        if ($filter_type === 'metal' && $filter_name !== '' && $metal !== '') {
+            if (in_array('925', $this->earrings_metal_terms($filter_name), true)) {
+                // Overnight has no silver earrings metal data at all.
+                $where .= " AND 1=0";
+            } else {
+                $where .= " AND `{$metal}` LIKE '%Gold%'";
+            }
+        }
+
+        return array($where, $binds, $cols);
+    }
+
+    /**
+     * Shape: 1 combined COUNT + 1 UNION ALL page query (RC + Overnight).
+     */
+    private function fetch_earrings_shape_fast($filter_name, $limit, $offset, $notes)
+    {
+        list($rc_where) = $this->rc_earrings_where('shape', $filter_name);
+        list($on_where) = $this->overnight_earrings_where('shape', $filter_name);
+
+        $rc = str_replace('`', '``', $this->table_rc);
+        $on = str_replace('`', '``', $this->table_overnight);
+
+        $count_sql = "SELECT (
+            (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where})
+          + (SELECT COUNT(*) FROM `{$on}` WHERE {$on_where})
+        ) AS cnt,
+        (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where}) AS cnt_rc,
+        (SELECT COUNT(*) FROM `{$on}` WHERE {$on_where}) AS cnt_on";
+
+        list($rc_select, $on_select) = $this->earrings_union_selects($rc_where, $on_where);
+
+        $sql = "(" . $rc_select . ") UNION ALL (" . $on_select . ") "
+            . "ORDER BY `_source` ASC, `id` ASC "
+            . "LIMIT " . (int) $offset . ', ' . (int) $limit;
+
+        return $this->run_earrings_union($count_sql, $sql, $notes);
+    }
+
+    /**
+     * Metal: 1 combined COUNT + 1 UNION ALL page query (RC + Overnight).
+     */
+    private function fetch_earrings_metal_fast($filter_name, $limit, $offset, $notes)
+    {
+        list($rc_where) = $this->rc_earrings_where('metal', $filter_name);
+        list($on_where) = $this->overnight_earrings_where('metal', $filter_name);
+
+        $rc = str_replace('`', '``', $this->table_rc);
+        $on = str_replace('`', '``', $this->table_overnight);
+
+        $count_sql = "SELECT (
+            (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where})
+          + (SELECT COUNT(*) FROM `{$on}` WHERE {$on_where})
+        ) AS cnt,
+        (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where}) AS cnt_rc,
+        (SELECT COUNT(*) FROM `{$on}` WHERE {$on_where}) AS cnt_on";
+
+        list($rc_select, $on_select) = $this->earrings_union_selects($rc_where, $on_where);
+
+        $sql = "(" . $rc_select . ") UNION ALL (" . $on_select . ") "
+            . "ORDER BY `_source` ASC, `id` ASC "
+            . "LIMIT " . (int) $offset . ', ' . (int) $limit;
+
+        return $this->run_earrings_union($count_sql, $sql, $notes);
+    }
+
+    /**
+     * Earrings "Shop All": RC + Overnight — 1 COUNT + 1 UNION SELECT.
+     */
+    private function fetch_earrings_all($limit, $offset, $notes)
+    {
+        $rc_where = "`category_name` = 'Earrings'";
+        $on_where = "`ProductClass` = 'EARRING'";
+
+        $rc = str_replace('`', '``', $this->table_rc);
+        $on = str_replace('`', '``', $this->table_overnight);
+
+        $count_sql = "SELECT (
+            (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where})
+          + (SELECT COUNT(*) FROM `{$on}` WHERE {$on_where})
+        ) AS cnt,
+        (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where}) AS cnt_rc,
+        (SELECT COUNT(*) FROM `{$on}` WHERE {$on_where}) AS cnt_on";
+
+        list($rc_select, $on_select) = $this->earrings_union_selects($rc_where, $on_where);
+
+        $sql = "(" . $rc_select . ") UNION ALL (" . $on_select . ") "
+            . "ORDER BY `_source` ASC, `id` ASC "
+            . "LIMIT " . (int) $offset . ', ' . (int) $limit;
+
+        return $this->run_earrings_union($count_sql, $sql, $notes);
+    }
+
+    private function earrings_union_selects($rc_where, $on_where)
+    {
+        $rc_cols = $this->table_columns($this->table_rc);
+        $on_cols = $this->table_columns($this->table_overnight);
+
+        $rc_sku = $this->resolve_col($rc_cols, array('sku', 'default_code'));
+        $rc_name = $this->resolve_col($rc_cols, array('name', 'Name'));
+        $rc_price = $this->resolve_col($rc_cols, array('list_price', 'price'));
+        $rc_img = $this->resolve_col($rc_cols, array('x_image_url'));
+
+        $on_sku = $this->resolve_col($on_cols, array('sku', 'entity_id'));
+        $on_name = $this->resolve_col($on_cols, array('name', 'Name'));
+        $on_price = $this->resolve_col($on_cols, array('price', 'priceRetail'));
+        $on_img = $this->resolve_col($on_cols, array('default_image_url', 'image1'));
+
+        $rc = str_replace('`', '``', $this->table_rc);
+        $on = str_replace('`', '``', $this->table_overnight);
+
+        $rc_select = "SELECT `id`, "
+            . ($rc_sku !== '' ? "`{$rc_sku}`" : "''") . " AS sku, "
+            . ($rc_name !== '' ? "`{$rc_name}`" : "''") . " AS name, "
+            . ($rc_price !== '' ? "`{$rc_price}`" : "NULL") . " AS price, "
+            . ($rc_img !== '' ? "`{$rc_img}`" : "''") . " AS image, "
+            . "'richard_cannon' AS _source "
+            . "FROM `{$rc}` WHERE {$rc_where}";
+
+        $on_select = "SELECT `id`, "
+            . ($on_sku !== '' ? "`{$on_sku}`" : "''") . " AS sku, "
+            . ($on_name !== '' ? "`{$on_name}`" : "''") . " AS name, "
+            . ($on_price !== '' ? "`{$on_price}`" : "NULL") . " AS price, "
+            . ($on_img !== '' ? "`{$on_img}`" : "''") . " AS image, "
+            . "'overnight' AS _source "
+            . "FROM `{$on}` WHERE {$on_where}";
+
+        return array($rc_select, $on_select);
+    }
+
+    private function run_earrings_union($count_sql, $sql, $notes)
+    {
+        $this->log_sql('COUNT', 'rc+overnight earrings', $count_sql, array());
+        $this->log_sql('SELECT', 'rc+overnight earrings UNION', $sql, array());
+
+        if ($this->show_sql) {
+            return array(
+                'products'      => array(),
+                'total'         => 0,
+                'source_counts' => array('richard_cannon' => 0, 'overnight' => 0),
+                'notes'         => $notes,
+            );
+        }
+
+        $cq = $this->db->query($count_sql);
+        $cnt_rc = 0;
+        $cnt_on = 0;
+        $total = 0;
+        if ($cq && $cq->num_rows()) {
+            $row = $cq->row();
+            $total = (int) $row->cnt;
+            $cnt_rc = (int) $row->cnt_rc;
+            $cnt_on = (int) $row->cnt_on;
+        }
+
+        $q = $this->db->query($sql);
+        $products = array();
+        if ($q) {
+            foreach ($q->result_array() as $r) {
+                $src = isset($r['_source']) ? $r['_source'] : 'richard_cannon';
+                $label = ($src === 'overnight') ? 'Atelier' : 'Signature';
+                $products[] = array(
+                    'id'           => isset($r['id']) ? $r['id'] : '',
+                    'sku'          => isset($r['sku']) ? $r['sku'] : '',
+                    'name'         => $this->clean_display_name(isset($r['name']) ? $r['name'] : ''),
+                    'price'        => isset($r['price']) ? $r['price'] : '',
+                    'image'        => isset($r['image']) ? trim((string) $r['image']) : '',
+                    'source'       => $src,
+                    'source_label' => $label,
+                );
+            }
+        }
+
+        return array(
+            'products'      => $products,
+            'total'         => $total,
+            'source_counts' => array(
+                'richard_cannon' => $cnt_rc,
+                'overnight'      => $cnt_on,
+            ),
+            'notes'         => $notes,
+        );
+    }
+
+    private function earrings_type_terms($filter_name)
+    {
+        $label = strtolower(trim((string) $filter_name));
+        if (strpos($label, 'stud') !== false) {
+            return array('Screw Back', 'Push Back', 'Snap Lock');
+        }
+        if (strpos($label, 'hoop') !== false) {
+            return array('Endless Hoop');
+        }
+        if (strpos($label, 'drop') !== false || strpos($label, 'dangle') !== false) {
+            return array('French Wire', 'Lever Back');
+        }
+        if (strpos($label, 'clip') !== false) {
+            return array('Omega Back');
+        }
+        return array($filter_name);
+    }
+
+    private function earrings_metal_terms($filter_name)
+    {
+        $label = trim((string) $filter_name);
+        if (stripos($label, 'Silver') !== false || stripos($label, 'Sterling') !== false || stripos($label, '925') !== false) {
+            // RC stores plain "925" for earrings, not "Sterling Silver".
+            return array('925');
+        }
+        return array('10K', '14K', '18K');
+    }
+
+    /* ===================== PENDANTS =====================
+     * Shape      → RC (x_shape) + Overnight (CenterShape) UNION ALL
+     * Collection → Overnight only: categoryvalue LIKE
+     * Metal      → RC (x_metal_content) + Overnight (metalType) UNION ALL
+     * Urban      → urban_jewelry (style_sub_type LIKE - values have a
+     *              "Pendants" suffix the menu labels don't, e.g. DB has
+     *              "Religious Pendants" but the menu label is "Religious")
+     * All        → RC + Overnight + Urban UNION ALL
+     */
+
+    private function fetch_pendants($filter_type, $filter_name, $limit, $offset)
+    {
+        $notes = array();
+        $counts = array(
+            'richard_cannon' => 0,
+            'overnight'      => 0,
+            'urban'          => 0,
+        );
+
+        if ($filter_type === '' || $filter_type === 'shop-all') {
+            $notes[] = 'Shop All → RC (category_name=Pendants) + Overnight (ProductClass=PENDANT) + Urban (menu_category LIKE Pendant) UNION ALL';
+            return $this->fetch_pendants_all($limit, $offset, $notes);
+        }
+
+        if ($filter_type === 'collection') {
+            $notes[] = "Shop by Collection → Overnight ProductClass='PENDANT' AND categoryvalue LIKE";
+            list($where, $binds) = $this->overnight_pendants_where($filter_type, $filter_name);
+            $counts['overnight'] = $this->count_where($this->table_overnight, $where, $binds);
+            $rows = $this->select_where($this->table_overnight, $where, $binds, $limit, $offset, 'overnight');
+            $products = array();
+            foreach ($rows as $r) {
+                $products[] = $this->normalize_product($r, 'overnight', 'Atelier', array());
+            }
+            return array(
+                'products'      => $products,
+                'total'         => $counts['overnight'],
+                'source_counts' => $counts,
+                'notes'         => $notes,
+            );
+        }
+
+        if ($filter_type === 'urban') {
+            $notes[] = 'Shop by Collection Urban → urban_jewelry menu_category LIKE Pendant AND style_sub_type LIKE';
+            list($where, $binds) = $this->urban_pendants_where($filter_type, $filter_name);
+            $counts['urban'] = $this->count_where($this->table_urban, $where, $binds);
+            $rows = $this->select_where($this->table_urban, $where, $binds, $limit, $offset, 'urban');
+            $products = array();
+            foreach ($rows as $r) {
+                $products[] = $this->normalize_product($r, 'urban', 'Diamond Bayou Originals', array());
+            }
+            return array(
+                'products'      => $products,
+                'total'         => $counts['urban'],
+                'source_counts' => $counts,
+                'notes'         => $notes,
+            );
+        }
+
+        if ($filter_type === 'shape') {
+            $notes[] = 'Shop by Shape → one COUNT(sum) + one UNION ALL SELECT (RC x_shape + Overnight CenterShape)';
+            return $this->fetch_pendants_shape_fast($filter_name, $limit, $offset, $notes);
+        }
+
+        if ($filter_type === 'metal') {
+            $notes[] = 'Shop by Metal → one COUNT(sum) + one UNION ALL SELECT (RC x_metal_content + Overnight metalType)';
+            return $this->fetch_pendants_metal_fast($filter_name, $limit, $offset, $notes);
+        }
+
+        $notes[] = 'Pendants filter not wired yet: ' . $filter_type;
+        return array(
+            'products'      => array(),
+            'total'         => 0,
+            'source_counts' => $counts,
+            'notes'         => $notes,
+        );
+    }
+
+    /* ---- RC pendants ---- */
+
+    private function rc_pendants_where($filter_type, $filter_name)
+    {
+        $cols = $this->table_columns($this->table_rc);
+        $cat   = $this->resolve_col($cols, array('category_name', 'Category', 'x_category'));
+        $shape = $this->resolve_col($cols, array('x_shape', 'Shape'));
+        $metal = $this->resolve_col($cols, array('x_metal_content', 'Metal_Content', 'x_color_metal'));
+
+        $where = '1=1';
+        $binds = array();
+
+        if ($cat !== '') {
+            $where .= " AND `{$cat}` = 'Pendants'";
+        }
+
+        if ($filter_type === 'shape' && $filter_name !== '' && $shape !== '') {
+            $esc = $this->db->escape_like_str($filter_name);
+            $where .= " AND `{$shape}` LIKE '%{$esc}%'";
+        }
+
+        if ($filter_type === 'metal' && $filter_name !== '' && $metal !== '') {
+            // LIKE, not exact - mixed-metal combo values like "925 Sterling
+            // and 18K" still belong to a "925" (or "18K") search.
+            $parts = array();
+            foreach ($this->pendants_metal_terms($filter_name) as $term) {
+                $esc = $this->db->escape_like_str($term);
+                $parts[] = "`{$metal}` LIKE '%{$esc}%'";
+            }
+            if ($parts) {
+                $where .= ' AND (' . implode(' OR ', $parts) . ')';
+            }
+        }
+
+        return array($where, $binds, $cols);
+    }
+
+    /* ---- Overnight pendants ---- */
+
+    private function overnight_pendants_where($filter_type, $filter_name)
+    {
+        $cols = $this->table_columns($this->table_overnight);
+        $class = $this->resolve_col($cols, array('ProductClass'));
+        $val   = $this->resolve_col($cols, array('categoryvalue'));
+        $shape = $this->resolve_col($cols, array('CenterShape'));
+        $metal = $this->resolve_col($cols, array('metalType'));
+
+        $where = '1=1';
+        $binds = array();
+
+        if ($class !== '') {
+            $where .= " AND `{$class}` = 'PENDANT'";
+        }
+
+        if ($filter_type === 'collection' && $filter_name !== '' && $val !== '') {
+            $esc = $this->db->escape_like_str($filter_name);
+            $where .= " AND `{$val}` LIKE '%{$esc}%'";
+        }
+
+        if ($filter_type === 'shape' && $filter_name !== '' && $shape !== '') {
+            $where .= " AND `{$shape}` = " . $this->db->escape(strtoupper(trim($filter_name)));
+        }
+
+        if ($filter_type === 'metal' && $filter_name !== '' && $metal !== '') {
+            if (in_array('Stainless', $this->pendants_metal_terms($filter_name), true)
+                || in_array('925', $this->pendants_metal_terms($filter_name), true)
+            ) {
+                // Overnight pendants have no Silver or Stainless Steel metal data at all.
+                $where .= " AND 1=0";
+            } else {
+                $where .= " AND `{$metal}` LIKE '%Gold%'";
+            }
+        }
+
+        return array($where, $binds, $cols);
+    }
+
+    /* ---- Urban pendants ---- */
+
+    private function urban_pendants_where($filter_type, $filter_name)
+    {
+        $cols = $this->table_columns($this->table_urban);
+        $cat     = $this->resolve_col($cols, array('menu_category', 'category', 'Category'));
+        $style   = $this->resolve_col($cols, array('style_sub_type'));
+        $enabled = $this->resolve_col($cols, array('is_enabled'));
+
+        $where = '1=1';
+        $binds = array();
+
+        if ($cat !== '') {
+            $where .= " AND `{$cat}` LIKE '%Pendant%'";
+        }
+        if ($enabled !== '') {
+            $where .= " AND `{$enabled}` = 1";
+        }
+
+        if ($filter_type === 'urban' && $filter_name !== '' && $style !== '') {
+            // style_sub_type values carry a "Pendants"/"Pendant" suffix the
+            // menu's short labels (e.g. "Religious") don't have.
+            $esc = $this->db->escape_like_str($filter_name);
+            $where .= " AND `{$style}` LIKE '%{$esc}%'";
+        }
+
+        return array($where, $binds, $cols);
+    }
+
+    /**
+     * Shape: 1 combined COUNT + 1 UNION ALL page query (RC + Overnight).
+     */
+    private function fetch_pendants_shape_fast($filter_name, $limit, $offset, $notes)
+    {
+        list($rc_where) = $this->rc_pendants_where('shape', $filter_name);
+        list($on_where) = $this->overnight_pendants_where('shape', $filter_name);
+        return $this->run_pendants_rc_on_union($rc_where, $on_where, $notes, $limit, $offset);
+    }
+
+    /**
+     * Metal: 1 combined COUNT + 1 UNION ALL page query (RC + Overnight).
+     */
+    private function fetch_pendants_metal_fast($filter_name, $limit, $offset, $notes)
+    {
+        list($rc_where) = $this->rc_pendants_where('metal', $filter_name);
+        list($on_where) = $this->overnight_pendants_where('metal', $filter_name);
+        return $this->run_pendants_rc_on_union($rc_where, $on_where, $notes, $limit, $offset);
+    }
+
+    private function run_pendants_rc_on_union($rc_where, $on_where, $notes, $limit, $offset)
+    {
+        $rc = str_replace('`', '``', $this->table_rc);
+        $on = str_replace('`', '``', $this->table_overnight);
+
+        $count_sql = "SELECT (
+            (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where})
+          + (SELECT COUNT(*) FROM `{$on}` WHERE {$on_where})
+        ) AS cnt,
+        (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where}) AS cnt_rc,
+        (SELECT COUNT(*) FROM `{$on}` WHERE {$on_where}) AS cnt_on";
+
+        list($rc_select, $on_select) = $this->pendants_union_selects($rc_where, $on_where);
+
+        $sql = "(" . $rc_select . ") UNION ALL (" . $on_select . ") "
+            . "ORDER BY `_source` ASC, `id` ASC "
+            . "LIMIT " . (int) $offset . ', ' . (int) $limit;
+
+        return $this->run_pendants_union($count_sql, $sql, $notes, false);
+    }
+
+    /**
+     * Pendants "Shop All": RC + Overnight + Urban — 1 COUNT + 1 UNION SELECT.
+     */
+    private function fetch_pendants_all($limit, $offset, $notes)
+    {
+        $rc_where = "`category_name` = 'Pendants'";
+        $on_where = "`ProductClass` = 'PENDANT'";
+        list($ur_where) = $this->urban_pendants_where('', '');
+
+        $rc = str_replace('`', '``', $this->table_rc);
+        $on = str_replace('`', '``', $this->table_overnight);
+        $ur = str_replace('`', '``', $this->table_urban);
+
+        $count_sql = "SELECT (
+            (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where})
+          + (SELECT COUNT(*) FROM `{$on}` WHERE {$on_where})
+          + (SELECT COUNT(*) FROM `{$ur}` WHERE {$ur_where})
+        ) AS cnt,
+        (SELECT COUNT(*) FROM `{$rc}` WHERE {$rc_where}) AS cnt_rc,
+        (SELECT COUNT(*) FROM `{$on}` WHERE {$on_where}) AS cnt_on,
+        (SELECT COUNT(*) FROM `{$ur}` WHERE {$ur_where}) AS cnt_ur";
+
+        $ur_cols = $this->table_columns($this->table_urban);
+        $ur_sku = $this->resolve_col($ur_cols, array('sku'));
+        $ur_name = $this->resolve_col($ur_cols, array('product_name'));
+        $ur_price = $this->resolve_col($ur_cols, array('price'));
+        $ur_img = $this->resolve_col($ur_cols, array('image_main_url'));
+
+        list($rc_select, $on_select) = $this->pendants_union_selects($rc_where, $on_where);
+
+        $ur_select = "SELECT `id`, "
+            . ($ur_sku !== '' ? "`{$ur_sku}`" : "''") . " AS sku, "
+            . ($ur_name !== '' ? "`{$ur_name}`" : "''") . " AS name, "
+            . ($ur_price !== '' ? "`{$ur_price}`" : "NULL") . " AS price, "
+            . ($ur_img !== '' ? "`{$ur_img}`" : "''") . " AS image, "
+            . "'urban' AS _source "
+            . "FROM `{$ur}` WHERE {$ur_where}";
+
+        $sql = "(" . $rc_select . ") UNION ALL (" . $on_select . ") UNION ALL (" . $ur_select . ") "
+            . "ORDER BY `_source` ASC, `id` ASC "
+            . "LIMIT " . (int) $offset . ', ' . (int) $limit;
+
+        return $this->run_pendants_union($count_sql, $sql, $notes, true);
+    }
+
+    private function pendants_union_selects($rc_where, $on_where)
+    {
+        $rc_cols = $this->table_columns($this->table_rc);
+        $on_cols = $this->table_columns($this->table_overnight);
+
+        $rc_sku = $this->resolve_col($rc_cols, array('sku', 'default_code'));
+        $rc_name = $this->resolve_col($rc_cols, array('name', 'Name'));
+        $rc_price = $this->resolve_col($rc_cols, array('list_price', 'price'));
+        $rc_img = $this->resolve_col($rc_cols, array('x_image_url'));
+
+        $on_sku = $this->resolve_col($on_cols, array('sku', 'entity_id'));
+        $on_name = $this->resolve_col($on_cols, array('name', 'Name'));
+        $on_price = $this->resolve_col($on_cols, array('price', 'priceRetail'));
+        $on_img = $this->resolve_col($on_cols, array('default_image_url', 'image1'));
+
+        $rc = str_replace('`', '``', $this->table_rc);
+        $on = str_replace('`', '``', $this->table_overnight);
+
+        $rc_select = "SELECT `id`, "
+            . ($rc_sku !== '' ? "`{$rc_sku}`" : "''") . " AS sku, "
+            . ($rc_name !== '' ? "`{$rc_name}`" : "''") . " AS name, "
+            . ($rc_price !== '' ? "`{$rc_price}`" : "NULL") . " AS price, "
+            . ($rc_img !== '' ? "`{$rc_img}`" : "''") . " AS image, "
+            . "'richard_cannon' AS _source "
+            . "FROM `{$rc}` WHERE {$rc_where}";
+
+        $on_select = "SELECT `id`, "
+            . ($on_sku !== '' ? "`{$on_sku}`" : "''") . " AS sku, "
+            . ($on_name !== '' ? "`{$on_name}`" : "''") . " AS name, "
+            . ($on_price !== '' ? "`{$on_price}`" : "NULL") . " AS price, "
+            . ($on_img !== '' ? "`{$on_img}`" : "''") . " AS image, "
+            . "'overnight' AS _source "
+            . "FROM `{$on}` WHERE {$on_where}";
+
+        return array($rc_select, $on_select);
+    }
+
+    private function run_pendants_union($count_sql, $sql, $notes, $has_urban)
+    {
+        $this->log_sql('COUNT', 'pendants union', $count_sql, array());
+        $this->log_sql('SELECT', 'pendants union', $sql, array());
+
+        $empty_counts = $has_urban
+            ? array('richard_cannon' => 0, 'overnight' => 0, 'urban' => 0)
+            : array('richard_cannon' => 0, 'overnight' => 0);
+
+        if ($this->show_sql) {
+            return array('products' => array(), 'total' => 0, 'source_counts' => $empty_counts, 'notes' => $notes);
+        }
+
+        $cq = $this->db->query($count_sql);
+        $cnt_rc = 0;
+        $cnt_on = 0;
+        $cnt_ur = 0;
+        $total = 0;
+        if ($cq && $cq->num_rows()) {
+            $row = $cq->row();
+            $total = (int) $row->cnt;
+            $cnt_rc = (int) $row->cnt_rc;
+            $cnt_on = (int) $row->cnt_on;
+            if ($has_urban) {
+                $cnt_ur = (int) $row->cnt_ur;
+            }
+        }
+
+        $q = $this->db->query($sql);
+        $products = array();
+        if ($q) {
+            foreach ($q->result_array() as $r) {
+                $src = isset($r['_source']) ? $r['_source'] : 'richard_cannon';
+                $label = 'Signature';
+                if ($src === 'overnight') {
+                    $label = 'Atelier';
+                } elseif ($src === 'urban') {
+                    $label = 'Diamond Bayou Originals';
+                }
+                $products[] = array(
+                    'id'           => isset($r['id']) ? $r['id'] : '',
+                    'sku'          => isset($r['sku']) ? $r['sku'] : '',
+                    'name'         => $this->clean_display_name(isset($r['name']) ? $r['name'] : ''),
+                    'price'        => isset($r['price']) ? $r['price'] : '',
+                    'image'        => isset($r['image']) ? trim((string) $r['image']) : '',
+                    'source'       => $src,
+                    'source_label' => $label,
+                );
+            }
+        }
+
+        $source_counts = $has_urban
+            ? array('richard_cannon' => $cnt_rc, 'overnight' => $cnt_on, 'urban' => $cnt_ur)
+            : array('richard_cannon' => $cnt_rc, 'overnight' => $cnt_on);
+
+        return array(
+            'products'      => $products,
+            'total'         => $total,
+            'source_counts' => $source_counts,
+            'notes'         => $notes,
+        );
+    }
+
+    private function pendants_metal_terms($filter_name)
+    {
+        $label = trim((string) $filter_name);
+        if (stripos($label, 'Stainless') !== false) {
+            return array('Stainless');
+        }
+        if (stripos($label, 'Silver') !== false || stripos($label, 'Sterling') !== false || stripos($label, '925') !== false) {
+            return array('925');
+        }
+        return array('10K', '14K');
+    }
+
+    /* ===================== URBAN JEWELRY (standalone category) =====================
+     * Style      → urban_jewelry, menu_category='Pendants' + style_sub_type LIKE
+     * Chains     → urban_jewelry, menu_category='Chains' + style_sub_type =
+     * Bracelets  → urban_jewelry, menu_category='Bracelets' + style_sub_type =
+     * Metal      → urban_jewelry, metal_color = (across all 3 sub-categories)
+     * Gender     → urban_jewelry, gender LIKE (combo string, across all 3)
+     * All        → urban_jewelry, is_enabled=1 (no menu_category restriction)
+     * Brand      → urban_jewelry, brand IN ('Diamond Bayou','') - "Diamond Bayou Originals"
+     */
+
+    private function fetch_urban_jewelry($filter_type, $filter_name, $limit, $offset)
+    {
+        $notes = array();
+
+        if ($filter_type === 'style') {
+            $notes[] = "Shop by Style → urban_jewelry menu_category='Pendants' AND style_sub_type LIKE";
+            list($where, $binds) = $this->urban_pendants_where('urban', $filter_name);
+            return $this->run_urban_jewelry_single($where, $binds, $limit, $offset, $notes);
+        }
+
+        if ($filter_type === 'chains') {
+            $notes[] = "Shop Chains → urban_jewelry menu_category LIKE Chains AND style_sub_type =";
+            list($where, $binds) = $this->urban_chains_where('urban', $filter_name);
+            return $this->run_urban_jewelry_single($where, $binds, $limit, $offset, $notes);
+        }
+
+        if ($filter_type === 'bracelets') {
+            $notes[] = "Shop Bracelets → urban_jewelry menu_category LIKE Bracelets AND style_sub_type =";
+            list($where, $binds) = $this->urban_bracelets_where('urban', $filter_name);
+            return $this->run_urban_jewelry_single($where, $binds, $limit, $offset, $notes);
+        }
+
+        if ($filter_type === 'metal') {
+            $notes[] = 'Shop by Metal → urban_jewelry metal_color = (all categories combined)';
+            list($where, $binds) = $this->urban_jewelry_metal_where($filter_name);
+            return $this->run_urban_jewelry_single($where, $binds, $limit, $offset, $notes);
+        }
+
+        if ($filter_type === 'gender') {
+            $notes[] = 'Shop by Gender → urban_jewelry gender LIKE (all categories combined)';
+            list($where, $binds) = $this->urban_jewelry_gender_where($filter_name);
+            return $this->run_urban_jewelry_single($where, $binds, $limit, $offset, $notes);
+        }
+
+        if ($filter_type === 'brand') {
+            $notes[] = "Diamond Bayou Originals → urban_jewelry brand IN ('Diamond Bayou','')";
+            list($where, $binds) = $this->urban_jewelry_brand_where();
+            return $this->run_urban_jewelry_single($where, $binds, $limit, $offset, $notes);
+        }
+
+        // Shop All / '' → every enabled row, no category restriction
+        $notes[] = 'Shop All → urban_jewelry is_enabled=1, all categories';
+        $where = '1=1';
+        $cols = $this->table_columns($this->table_urban);
+        $enabled = $this->resolve_col($cols, array('is_enabled'));
+        if ($enabled !== '') {
+            $where .= " AND `{$enabled}` = 1";
+        }
+        return $this->run_urban_jewelry_single($where, array(), $limit, $offset, $notes);
+    }
+
+    private function urban_jewelry_metal_where($filter_name)
+    {
+        $cols = $this->table_columns($this->table_urban);
+        $enabled = $this->resolve_col($cols, array('is_enabled'));
+        $metal = $this->resolve_col($cols, array('metal_color'));
+
+        $where = '1=1';
+        if ($enabled !== '') {
+            $where .= " AND `{$enabled}` = 1";
+        }
+        if ($filter_name !== '' && $metal !== '') {
+            // metal_color values are clean exact terms (Yellow Gold, White
+            // Gold, Sterling Silver, Stainless Steel, ...) - confirmed
+            // against live data, no combo-string issue here.
+            $where .= " AND `{$metal}` = " . $this->db->escape($filter_name);
+        }
+        return array($where, array());
+    }
+
+    private function urban_jewelry_gender_where($filter_name)
+    {
+        $cols = $this->table_columns($this->table_urban);
+        $enabled = $this->resolve_col($cols, array('is_enabled'));
+        $gender = $this->resolve_col($cols, array('gender'));
+
+        $where = '1=1';
+        if ($enabled !== '') {
+            $where .= " AND `{$enabled}` = 1";
+        }
+        if ($filter_name !== '' && $gender !== '') {
+            // gender is a combo string (e.g. "Men, Women, Unisex") - LIKE
+            // matches any product that includes this gender.
+            $esc = $this->db->escape_like_str($filter_name);
+            $where .= " AND `{$gender}` LIKE '%{$esc}%'";
+        }
+        return array($where, array());
+    }
+
+    private function urban_jewelry_brand_where()
+    {
+        $cols = $this->table_columns($this->table_urban);
+        $enabled = $this->resolve_col($cols, array('is_enabled'));
+        $brand = $this->resolve_col($cols, array('brand'));
+
+        $where = '1=1';
+        if ($enabled !== '') {
+            $where .= " AND `{$enabled}` = 1";
+        }
+        if ($brand !== '') {
+            // Brand is blank on ~1,599 rows (assumed house brand by
+            // default) and explicitly 'Diamond Bayou' on ~3,136; a small
+            // number are tagged with other brands (Jewelry Hip Hop, Diamond
+            // Bazaar, Hublot) and are excluded here.
+            $where .= " AND (`{$brand}` = 'Diamond Bayou' OR `{$brand}` = '' OR `{$brand}` IS NULL)";
+        }
+        return array($where, array());
+    }
+
+    private function run_urban_jewelry_single($where, $binds, $limit, $offset, $notes)
+    {
+        $total = $this->count_where($this->table_urban, $where, $binds);
+        $rows = $this->select_where($this->table_urban, $where, $binds, $limit, $offset, 'urban');
+        $products = array();
+        foreach ($rows as $r) {
+            $products[] = $this->normalize_product($r, 'urban', 'Diamond Bayou Originals', array());
+        }
+        return array(
+            'products'      => $products,
+            'total'         => $total,
+            'source_counts' => array('urban' => $total),
+            'notes'         => $notes,
+        );
+    }
+
+    /* ===================== DIAMONDS (loose) =====================
+     * Single source: filtered_diamond_products_fixed (821,526 rows).
+     * category_name buckets: 'Natural Diamonds' (33,500), 'Color Diamonds'
+     * (778,771 - x_color_metal holds both real GIA D-N letter grades and
+     * true fancy-color names mixed together; fancy names only for the
+     * Colored Diamonds filter), 'Lab Diamonds' (8,017), 'Color Lab
+     * Diamonds' (1,234).
+     */
+
+    private $diamond_fancy_colors = array('Black', 'Yellow', 'Pink', 'Brown', 'Green', 'Purple', 'Blue', 'Orange', 'Red');
+
+    private function fetch_diamonds($filter_type, $filter_name, $limit, $offset)
+    {
+        $notes = array();
+        list($where, $binds) = $this->diamonds_where($filter_type, $filter_name);
+        $counts = array('diamonds' => $this->count_where($this->table_diamonds, $where, $binds));
+        $rows = $this->select_where($this->table_diamonds, $where, $binds, $limit, $offset, 'diamonds');
+        $products = array();
+        foreach ($rows as $r) {
+            $products[] = $this->normalize_product($r, 'diamonds', 'The Vault', array());
+        }
+
+        $labels = array(
+            'shape' => "Shop by Shape → Natural Diamonds, x_shape LIKE",
+            'color' => "Colored Diamonds → Color Diamonds, x_color_metal (fancy names only)",
+            'lab-shape' => "Lab-Grown Diamonds → Lab Diamonds, x_shape LIKE",
+            'lab-color' => "Lab-Grown Colored Diamonds → Color Lab Diamonds, x_color_metal",
+        );
+        $notes[] = isset($labels[$filter_type]) ? $labels[$filter_type] : 'Shop All Diamonds';
+
+        return array(
+            'products'      => $products,
+            'total'         => $counts['diamonds'],
+            'source_counts' => $counts,
+            'notes'         => $notes,
+        );
+    }
+
+    private function diamonds_where($filter_type, $filter_name)
+    {
+        $cols = $this->table_columns($this->table_diamonds);
+        $cat = $this->resolve_col($cols, array('category_name'));
+        $shape = $this->resolve_col($cols, array('x_shape'));
+        $color = $this->resolve_col($cols, array('x_color_metal'));
+
+        $where = '1=1';
+        $binds = array();
+
+        if ($filter_type === 'shape') {
+            if ($cat !== '') {
+                $where .= " AND `{$cat}` = 'Natural Diamonds'";
+            }
+            if ($filter_name !== '' && $shape !== '') {
+                $esc = $this->db->escape_like_str($filter_name);
+                $where .= " AND `{$shape}` LIKE '%{$esc}%'";
+            }
+        } elseif ($filter_type === 'lab-shape') {
+            if ($cat !== '') {
+                $where .= " AND `{$cat}` = 'Lab Diamonds'";
+            }
+            if ($filter_name !== '' && $shape !== '') {
+                $esc = $this->db->escape_like_str($filter_name);
+                $where .= " AND `{$shape}` LIKE '%{$esc}%'";
+            }
+        } elseif ($filter_type === 'color') {
+            if ($cat !== '') {
+                $where .= " AND `{$cat}` = 'Color Diamonds'";
+            }
+            if ($filter_name !== '' && $color !== '') {
+                $where .= " AND `{$color}` = " . $this->db->escape(strtoupper(trim($filter_name)));
+            } elseif ($color !== '') {
+                // Base "Colored Diamonds" listing (no specific color
+                // picked yet) - still exclude the ~772K plain GIA-graded
+                // rows (D-N letter grades) so this never silently shows
+                // colorless diamonds under a "Colored Diamonds" heading.
+                $terms = array();
+                foreach ($this->diamond_fancy_colors as $c) {
+                    $terms[] = "'" . strtoupper($c) . "'";
+                }
+                $where .= " AND `{$color}` IN (" . implode(',', $terms) . ")";
+            }
+        } elseif ($filter_type === 'lab-color') {
+            if ($cat !== '') {
+                $where .= " AND `{$cat}` = 'Color Lab Diamonds'";
+            }
+            if ($filter_name !== '' && $color !== '') {
+                $where .= " AND `{$color}` = " . $this->db->escape(strtoupper(trim($filter_name)));
+            }
+        } else {
+            // Shop All Diamonds - every category in this table, junk rows
+            // (Earrings/Remounts/etc. - 4 stray non-diamond category_name
+            // values, 1 row each) excluded.
+            if ($cat !== '') {
+                $where .= " AND `{$cat}` IN ('Natural Diamonds','Color Diamonds','Lab Diamonds','Color Lab Diamonds')";
+            }
+        }
+
+        return array($where, $binds);
+    }
+
+    /* ===================== NECKLACES =====================
+     * Chain Style / Length / Gemstone → RC only: category_name='Necklaces'
+     * Components → Stuller only: stuller_category='Chains' AND
+     *              stuller_product_type='Necklaces' (Stuller's own
+     *              taxonomy has no standalone "chain" product_type at all;
+     *              its "Chains" category is entirely made up of Necklaces/
+     *              Clasps/Bracelets/Bulk-Chain/Components/Bails subtypes)
+     * All        → RC + Overnight + Stuller (same Chains/Necklaces gate as Components)
+     */
+
+    private function fetch_necklaces($filter_type, $filter_name, $limit, $offset)
+    {
+        $notes = array();
+
+        if ($filter_type === 'components') {
+            $notes[] = "Necklace Chain Components → Stuller stuller_category='Chains' AND stuller_product_type='Necklaces'";
+            list($where, $binds) = $this->necklace_components_where();
+            $counts = array('stuller' => $this->count_where($this->table_stuller, $where, $binds));
+            $rows = $this->select_where($this->table_stuller, $where, $binds, $limit, $offset, 'stuller');
+            $products = array();
+            foreach ($rows as $r) {
+                $products[] = $this->normalize_product($r, 'stuller', 'Bridal Reserve', array());
+            }
+            return array(
+                'products'      => $products,
+                'total'         => $counts['stuller'],
+                'source_counts' => $counts,
+                'notes'         => $notes,
+            );
+        }
+
+        if ($filter_type === '' || $filter_type === 'shop-all') {
+            $notes[] = 'Shop All → RC (category_name=Necklaces) + Overnight (ProductClass=NECKLACE) + Stuller (stuller_category=Chains, stuller_product_type=Necklaces)';
+            list($stuller_where, ) = $this->necklace_components_where();
+            $sources = array(
+                $this->cl_rc_source("`category_name` = 'Necklaces'", 'necklaces_rc', 'Signature'),
+                $this->cl_overnight_source("`ProductClass` = 'NECKLACE'", 'necklaces_on', 'Atelier'),
+                $this->cl_stuller_source($stuller_where, 'necklaces_st', 'Bridal Reserve'),
+            );
+            return $this->run_clearance_union($sources, $limit, $offset, $notes);
+        }
+
+        $notes[] = "Shop by " . ucfirst($filter_type) . " → RC category_name='Necklaces'";
+        list($where, $binds) = $this->rc_necklaces_where($filter_type, $filter_name);
+        $counts = array('richard_cannon' => $this->count_where($this->table_rc, $where, $binds));
+        $rows = $this->select_where($this->table_rc, $where, $binds, $limit, $offset, 'richard_cannon');
+        $products = array();
+        foreach ($rows as $r) {
+            $products[] = $this->normalize_product($r, 'richard_cannon', 'Signature', array());
+        }
+        return array(
+            'products'      => $products,
+            'total'         => $counts['richard_cannon'],
+            'source_counts' => $counts,
+            'notes'         => $notes,
+        );
+    }
+
+    private function rc_necklaces_where($filter_type, $filter_name)
+    {
+        $cols = $this->table_columns($this->table_rc);
+        $cat = $this->resolve_col($cols, array('category_name', 'Category', 'x_category'));
+        // x_shade holds shape/silhouette words (Fancy, Heart, Panther...), not chain
+        // styles at all — x_chain_type is the column that actually has Link/Cable/
+        // Omega/Rope/etc, confirmed against live data (x_shade never matched any
+        // Chain Style menu value, so every style link 404'd to zero results).
+        $chain_type = $this->resolve_col($cols, array('x_chain_type', 'x_shade', 'Shade'));
+        $size = $this->resolve_col($cols, array('x_size'));
+        $stone = $this->resolve_col($cols, array('x_stone_type'));
+        $dia_count = $this->resolve_col($cols, array('x_number_of_diamonds'));
+
+        $where = '1=1';
+        $binds = array();
+
+        if ($cat !== '') {
+            $where .= " AND `{$cat}` = 'Necklaces'";
+        }
+
+        if ($filter_type === 'style' && $filter_name !== '' && $chain_type !== '') {
+            $esc = $this->db->escape_like_str($filter_name);
+            $where .= " AND `{$chain_type}` LIKE '%{$esc}%'";
+        }
+
+        if ($filter_type === 'length' && $filter_name !== '' && $size !== '') {
+            $digits = preg_replace('/[^0-9.]/', '', $filter_name);
+            if ($digits !== '') {
+                $where .= " AND `{$size}` = " . $this->db->escape($digits . "''");
+            }
+        }
+
+        // x_stone_type only ever tags accent/secondary gemstones (Citrine,
+        // Blue Topaz, Onyx...) - it never contains the word "Diamond" even
+        // though ~48 of these necklaces do carry diamonds, tracked instead
+        // in x_number_of_diamonds (e.g. "16 (Diamond)", "1 (Center Diamond)").
+        // "Diamond" menu link needs that column instead, or it always 404s.
+        if ($filter_type === 'gemstone' && strtolower($filter_name) === 'diamond' && $dia_count !== '') {
+            $where .= " AND `{$dia_count}` LIKE '%Diamond%'";
+        } elseif ($filter_type === 'gemstone' && $filter_name !== '' && $stone !== '') {
+            $esc = $this->db->escape_like_str($filter_name);
+            $where .= " AND `{$stone}` LIKE '%{$esc}%'";
+        }
+
+        return array($where, $binds);
+    }
+
+    private function necklace_components_where()
+    {
+        $cols = $this->table_columns($this->table_stuller);
+        $cat = $this->resolve_col($cols, array('stuller_category'));
+        $type = $this->resolve_col($cols, array('stuller_product_type'));
+
+        $where = '1=1';
+        if ($cat !== '') {
+            $where .= " AND `{$cat}` = 'Chains'";
+        }
+        if ($type !== '') {
+            $where .= " AND `{$type}` = 'Necklaces'";
+        }
+        return array($where, array());
+    }
+
+    /* ===================== WEDDING BANDS =====================
+     * Stuller only - Richard Cannon and Overnight have no dedicated
+     * wedding band category. All filter types share the same base gate:
+     * stuller_category='Wedding-Bands' AND stuller_product_type='Rings'
+     * (the product_type also has 27 "Shanks" rows - component parts, not
+     * finished bands - excluded the same way as the Rings clearance fix).
+     */
+
+    private function fetch_wedding_bands($filter_type, $filter_name, $limit, $offset)
+    {
+        $notes = array();
+        list($where, $binds) = $this->wedding_bands_where($filter_type, $filter_name);
+        $counts = array('stuller' => $this->count_where($this->table_stuller, $where, $binds));
+        $rows = $this->select_where($this->table_stuller, $where, $binds, $limit, $offset, 'stuller');
+        $products = array();
+        foreach ($rows as $r) {
+            $products[] = $this->normalize_product($r, 'stuller', 'Bridal Reserve', array());
+        }
+
+        if ($filter_type === 'style') {
+            $notes[] = "Shop by Style → Stuller Wedding-Bands, stuller_group_description LIKE";
+        } elseif ($filter_type === 'metal') {
+            $notes[] = "Shop by Metal → Stuller Wedding-Bands, name LIKE";
+        } elseif ($filter_type === 'fit') {
+            $notes[] = "Shop by Fit → Stuller Wedding-Bands, stuller_group_description LIKE (fit-related subset)";
+        } else {
+            $notes[] = 'Shop All → Stuller Wedding-Bands only';
+        }
+
+        return array(
+            'products'      => $products,
+            'total'         => $counts['stuller'],
+            'source_counts' => $counts,
+            'notes'         => $notes,
+        );
+    }
+
+    private function wedding_bands_where($filter_type, $filter_name)
+    {
+        // Production's Stuller table uses ProductType/GroupDescription/Category
+        // (its own raw export headers) instead of demo's stuller_ prefixed
+        // names - same schema divergence confirmed across every Stuller
+        // reference in this file.
+        $cols = $this->table_columns($this->table_stuller);
+        $cat = $this->resolve_col($cols, array('stuller_category', 'Category'));
+        $type = $this->resolve_col($cols, array('stuller_product_type', 'ProductType'));
+        $desc = $this->resolve_col($cols, array('stuller_group_description', 'GroupDescription'));
+        $name = $this->resolve_col($cols, array('name', 'Name'));
+
+        $where = '1=1';
+        $binds = array();
+
+        if ($cat !== '') {
+            $where .= " AND `{$cat}` = 'Wedding-Bands'";
+        }
+        if ($type !== '') {
+            $where .= " AND `{$type}` = 'Rings'";
+        }
+
+        if ($filter_type === 'style' && $filter_name !== '' && $desc !== '') {
+            $parts = array();
+            foreach ($this->wedding_band_style_terms($filter_name) as $term) {
+                $esc = $this->db->escape_like_str($term);
+                $parts[] = "`{$desc}` LIKE '%{$esc}%'";
+            }
+            if ($parts) {
+                $where .= ' AND (' . implode(' OR ', $parts) . ')';
+            }
+        }
+
+        if ($filter_type === 'fit' && $filter_name !== '' && $desc !== '') {
+            $esc = $this->db->escape_like_str($filter_name);
+            $where .= " AND `{$desc}` LIKE '%{$esc}%'";
+        }
+
+        if ($filter_type === 'metal' && $filter_name !== '' && $name !== '') {
+            $esc = $this->db->escape_like_str($this->metal_stuller_phrase($filter_name));
+            $where .= " AND `{$name}` LIKE '%{$esc}%'";
+        }
+
+        return array($where, $binds);
+    }
+
+    private function wedding_band_style_terms($label)
+    {
+        $label = trim((string) $label);
+        // Menu labels end in " Bands" (e.g. "Eternity Bands"); the tag
+        // field just has the style word itself.
+        $bare = preg_replace('/\s+Bands?$/i', '', $label);
+        if (stripos($bare, 'Three') !== false || stripos($bare, '3 Stone') !== false) {
+            // "Three Stone" (with a space) has zero matches - the real
+            // data uses "Three-Stone" and "3-Stone".
+            return array('Three-Stone', '3-Stone');
+        }
+        if (stripos($bare, 'Eternity') !== false) {
+            // Production's Stuller catalog has zero "Eternity"-labeled
+            // products, but 299 "Anniversary Band" ones - the same product
+            // category under this vendor's own naming (continuous-stone
+            // rings). Confirmed with the client this substitution is wanted
+            // rather than showing an empty page.
+            return array('Eternity', 'Anniversary');
+        }
+        return array($bare);
+    }
+
+    /* ===================== CLEARANCE =====================
+     * Business rule: list price < $1,500 AND > $0, across every source.
+     * Not a single-source filter - each sub-category unions whichever
+     * sources actually carry that category (see cl_* source builders).
+     */
+
+    private $clearance_categories = array(
+        'rings', 'wedding-bands', 'earrings', 'pendants', 'necklaces',
+        'chains', 'bracelets', 'bangles-anklets', 'diamonds', 'urban-jewelry',
+    );
+
+    private function fetch_clearance($sub, $limit, $offset)
+    {
+        $notes = array();
+
+        if (in_array($sub, $this->clearance_categories, true)) {
+            $notes[] = "Clearance {$sub} → price<1500";
+            $sources = $this->clearance_sources_for($sub);
+            return $this->run_clearance_union($sources, $limit, $offset, $notes);
+        }
+
+        // Shop All Clearance / '' → union of every sub-category's own
+        // (already category-scoped, already indexed) sources - NOT a
+        // separate unrestricted price<1500 scan, which would force a full
+        // scan of multi-million-row tables (confirmed ~22s / 3M+ rows
+        // before this was scoped this way).
+        $notes[] = 'Shop All Clearance → every category unioned, price<1500';
+        $sources = array();
+        foreach ($this->clearance_categories as $cat) {
+            $sources = array_merge($sources, $this->clearance_sources_for($cat));
+        }
+        return $this->run_clearance_union($sources, $limit, $offset, $notes);
+    }
+
+    /**
+     * Source list for one clearance sub-category, with keys namespaced by
+     * $sub so Shop All Clearance can safely union every category's sources
+     * together without column-alias collisions in the COUNT query.
+     */
+    private function clearance_sources_for($sub)
+    {
+        // Underscore, not hyphen - the key becomes an unquoted SQL column
+        // alias (cnt_xxx), and MySQL parses a bare hyphen as subtraction.
+        $p = str_replace('-', '_', $sub) . '_';
+        switch ($sub) {
+            case 'rings':
+                return array(
+                    $this->cl_rc_source("`category_name` IN ('Rings','Toe Rings') AND `list_price` < 1500 AND `list_price` > 0", $p . 'rc'),
+                    $this->cl_overnight_source("`ProductClass` = 'RING' AND `price` < 1500 AND `price` > 0", $p . 'on'),
+                    $this->cl_stuller_source("`stuller_category` = 'Engagements-Rings' AND `stuller_product_type` = 'Rings' AND `list_price` < 1500 AND `list_price` > 0", $p . 'st', 'Bridal Reserve', 'idx_cat_type_price'),
+                );
+
+            case 'wedding-bands':
+                return array(
+                    $this->cl_stuller_source("`stuller_category` = 'Wedding-Bands' AND `list_price` < 1500 AND `list_price` > 0", $p . 'st'),
+                );
+
+            case 'earrings':
+                return array(
+                    $this->cl_rc_source("`category_name` = 'Earrings' AND `list_price` < 1500 AND `list_price` > 0", $p . 'rc'),
+                    $this->cl_overnight_source("`ProductClass` = 'EARRING' AND `price` < 1500 AND `price` > 0", $p . 'on'),
+                );
+
+            case 'pendants':
+                return array(
+                    $this->cl_rc_source("`category_name` = 'Pendants' AND `list_price` < 1500 AND `list_price` > 0", $p . 'rc'),
+                    $this->cl_overnight_source("`ProductClass` = 'PENDANT' AND `price` < 1500 AND `price` > 0", $p . 'on'),
+                    $this->cl_urban_source("`menu_category` LIKE '%Pendant%' AND `is_enabled` = 1 AND `price` < 1500 AND `price` > 0", $p . 'ur'),
+                );
+
+            case 'necklaces':
+                return array(
+                    $this->cl_rc_source("`category_name` = 'Necklaces' AND `list_price` < 1500 AND `list_price` > 0", $p . 'rc'),
+                    $this->cl_overnight_source("`ProductClass` = 'NECKLACE' AND `price` < 1500 AND `price` > 0", $p . 'on'),
+                );
+
+            case 'chains':
+                return array(
+                    $this->cl_rc_source("`category_name` = 'Chains' AND `list_price` < 1500 AND `list_price` > 0", $p . 'rc'),
+                    $this->cl_stuller_source("`stuller_category` = 'Chains' AND `list_price` < 1500 AND `list_price` > 0", $p . 'st'),
+                    $this->cl_urban_source("`menu_category` LIKE '%Chain%' AND `is_enabled` = 1 AND `price` < 1500 AND `price` > 0", $p . 'ur'),
+                );
+
+            case 'bracelets':
+                return array(
+                    $this->cl_rc_source("(`category_name` = 'Bracelets' OR `category_name` = 'Baguette') AND `list_price` < 1500 AND `list_price` > 0", $p . 'rc'),
+                    $this->cl_overnight_source("`ProductClass` = 'BRACELET' AND `price` < 1500 AND `price` > 0", $p . 'on'),
+                    $this->cl_urban_source("`menu_category` LIKE '%Bracelet%' AND `is_enabled` = 1 AND `price` < 1500 AND `price` > 0", $p . 'ur'),
+                );
+
+            case 'bangles-anklets':
+                return array(
+                    $this->cl_rc_source("`category_name` IN ('Bangles','Anklets') AND `list_price` < 1500 AND `list_price` > 0", $p . 'rc'),
+                );
+
+            case 'diamonds':
+                // filtered_diamond_products_fixed (821,526 rows) is the
+                // real, complete loose-diamond catalog - confirmed exact
+                // match to spec figures (33,500 Natural / 778,771 Color /
+                // 8,017 Lab / 1,234 Color Lab). The small dev_*_diamonds
+                // tables used here previously (~39K rows combined) were
+                // the wrong, much smaller source.
+                return array(
+                    $this->cl_bigdiamond_source('Natural Diamonds', $p . 'natural', 'The Vault — Natural'),
+                    $this->cl_bigdiamond_source('Lab Diamonds', $p . 'lab', 'The Vault — Lab'),
+                    $this->cl_bigdiamond_source('Color Diamonds', $p . 'color', 'The Vault — Color'),
+                    $this->cl_bigdiamond_source('Color Lab Diamonds', $p . 'color_lab', 'The Vault — Color Lab'),
+                    $this->cl_stuller_source("`stuller_category` = 'Diamonds' AND `list_price` < 1500 AND `list_price` > 0", $p . 'st', 'Bridal Reserve Diamonds'),
+                );
+
+            case 'urban-jewelry':
+                return array(
+                    $this->cl_urban_source("`is_enabled` = 1 AND `price` < 1500 AND `price` > 0", $p . 'ur'),
+                );
+        }
+
+        return array();
+    }
+
+    private function cl_rc_source($where, $key = 'richard_cannon', $label = 'Signature')
+    {
+        $cols = $this->table_columns($this->table_rc);
+        $sku = $this->resolve_col($cols, array('sku', 'default_code'));
+        $name = $this->resolve_col($cols, array('name', 'Name'));
+        $price = $this->resolve_col($cols, array('list_price', 'price'));
+        $img = $this->resolve_col($cols, array('x_image_url'));
+        return array(
+            'key' => $key, 'table' => $this->table_rc, 'where' => $where,
+            'sku' => $sku !== '' ? "`{$sku}`" : "''",
+            'name' => $name !== '' ? "`{$name}`" : "''",
+            'price' => $price !== '' ? "`{$price}`" : 'NULL',
+            'image' => $img !== '' ? "`{$img}`" : "''",
+            'source' => 'richard_cannon', 'label' => $label,
+        );
+    }
+
+    private function cl_overnight_source($where, $key = 'overnight', $label = 'Atelier')
+    {
+        $cols = $this->table_columns($this->table_overnight);
+        $sku = $this->resolve_col($cols, array('sku', 'entity_id'));
+        $name = $this->resolve_col($cols, array('name', 'Name'));
+        $price = $this->resolve_col($cols, array('price', 'priceRetail'));
+        $img = $this->resolve_col($cols, array('default_image_url', 'image1'));
+        return array(
+            'key' => $key, 'table' => $this->table_overnight, 'where' => $where,
+            'sku' => $sku !== '' ? "`{$sku}`" : "''",
+            'name' => $name !== '' ? "`{$name}`" : "''",
+            'price' => $price !== '' ? "`{$price}`" : 'NULL',
+            'image' => $img !== '' ? "`{$img}`" : "''",
+            'source' => 'overnight', 'label' => $label,
+        );
+    }
+
+    private function cl_stuller_source($where, $key = 'stuller', $label = 'Bridal Reserve', $force_index = '')
+    {
+        $cols = $this->table_columns($this->table_stuller);
+        $sku = $this->resolve_col($cols, array('stuller_sku', 'sku'));
+        $name = $this->resolve_col($cols, array('name', 'Name'));
+        $price = $this->resolve_col($cols, array('list_price', 'stuller_showcase_price'));
+        $img = $this->resolve_col($cols, array('stuller_group_images_url', 'stuller_image_url', 'stuller_fully_set_images_url'));
+        $img_expr = $img !== '' ? "SUBSTRING_INDEX(`{$img}`, ',', 1)" : "''";
+        return array(
+            'key' => $key, 'table' => $this->table_stuller, 'where' => $where,
+            'sku' => $sku !== '' ? "`{$sku}`" : "''",
+            'name' => $name !== '' ? "`{$name}`" : "''",
+            'price' => $price !== '' ? "`{$price}`" : 'NULL',
+            'image' => $img_expr,
+            'source' => 'stuller', 'label' => $label,
+            'force_index' => $force_index,
+        );
+    }
+
+    private function cl_urban_source($where, $key = 'urban', $label = 'Diamond Bayou Originals')
+    {
+        $cols = $this->table_columns($this->table_urban);
+        $sku = $this->resolve_col($cols, array('sku'));
+        $name = $this->resolve_col($cols, array('product_name'));
+        $price = $this->resolve_col($cols, array('price'));
+        $img = $this->resolve_col($cols, array('image_main_url'));
+        return array(
+            'key' => $key, 'table' => $this->table_urban, 'where' => $where,
+            'sku' => $sku !== '' ? "`{$sku}`" : "''",
+            'name' => $name !== '' ? "`{$name}`" : "''",
+            'price' => $price !== '' ? "`{$price}`" : 'NULL',
+            'image' => $img !== '' ? "`{$img}`" : "''",
+            'source' => 'urban', 'label' => $label,
+        );
+    }
+
+    /**
+     * Loose diamond tables (dev_natural_diamonds etc.) have no sku/name
+     * columns - build a synthetic display name from shape+carat and use
+     * SerialNumber as the sku.
+     */
+    private function cl_diamond_source($table, $key, $label)
+    {
+        $where = "`total_price` < 1500 AND `total_price` > 0";
+        return array(
+            'key' => $key, 'table' => $table, 'where' => $where,
+            'sku' => "`SerialNumber`",
+            'name' => "CONCAT(COALESCE(`carat`,''), 'ct ', COALESCE(`shape`,''), ' Diamond')",
+            'price' => "`total_price`",
+            'image' => "COALESCE(`actual_image`, `image`, '')",
+            'source' => 'diamond_' . $key, 'label' => $label,
+        );
+    }
+
+    /**
+     * filtered_diamond_products_fixed (same schema family as the RC/Stuller
+     * tables - real sku/name/price/image columns, no synthetic name
+     * needed like cl_diamond_source()'s smaller dev_* tables).
+     */
+    private function cl_bigdiamond_source($category_name, $key, $label)
+    {
+        $cols = $this->table_columns($this->table_diamonds);
+        $sku = $this->resolve_col($cols, array('sku', 'default_code'));
+        $name = $this->resolve_col($cols, array('name', 'Name'));
+        $price = $this->resolve_col($cols, array('list_price'));
+        $img = $this->resolve_col($cols, array('x_image_url'));
+        $cat = $this->resolve_col($cols, array('category_name'));
+        $where = "`{$cat}` = " . $this->db->escape($category_name) . " AND `{$price}` < 1500 AND `{$price}` > 0";
+        return array(
+            'key' => $key, 'table' => $this->table_diamonds, 'where' => $where,
+            'sku' => $sku !== '' ? "`{$sku}`" : "''",
+            'name' => $name !== '' ? "`{$name}`" : "''",
+            'price' => $price !== '' ? "`{$price}`" : 'NULL',
+            'image' => $img !== '' ? "`{$img}`" : "''",
+            'source' => 'diamond_' . $key, 'label' => $label,
+        );
+    }
+
+    /**
+     * Generic N-way UNION ALL count+select for clearance. Each entry in
+     * $sources is ['key','table','where','sku','name','price','image',
+     * 'source','label'] - sku/name/price/image are raw SQL expressions
+     * (column refs or CONCAT/COALESCE), not bind params, since they come
+     * from resolve_col()/fixed strings, never user input.
+     */
+    private function run_clearance_union($sources, $limit, $offset, $notes)
+    {
+        $count_parts = array();
+        $count_cols = array();
+        $selects = array();
+        $labels = array();
+        $counts = array();
+
+        // Cap how many rows each branch can contribute before the outer
+        // ORDER BY/LIMIT runs. Without this, MySQL has to materialize and
+        // sort every matching row from every branch before it can take the
+        // first page - fine for a single narrow branch, catastrophic once
+        // a branch matches hundreds of thousands of rows (confirmed: full
+        // materialization took ~11s+ on Stuller's Rings/Wedding-Bands
+        // clearance buckets alone; capping each branch's own ORDER BY
+        // id ASC LIMIT N drops that to a fraction of a second).
+        $per_branch_cap = (int) $offset + (int) $limit;
+
+        foreach ($sources as $s) {
+            $t = str_replace('`', '``', $s['table']);
+            // MySQL's optimizer doesn't reliably pick a newly-added
+            // composite index over an older, worse-matching one on this
+            // table for COUNT(*) (same issue seen elsewhere in this file),
+            // so force it there. But forcing the same index on the row
+            // SELECT backfires: it defeats MySQL's ORDER BY id ASC LIMIT N
+            // early-exit optimization and forces a filesort of every
+            // matching row instead of stopping at N - confirmed 30x slower
+            // (9.3s vs 0.3s) with the hint applied to SELECT. COUNT and
+            // SELECT need opposite treatment here, so the hint is scoped to
+            // COUNT only.
+            $idx = !empty($s['force_index']) ? " FORCE INDEX (`{$s['force_index']}`)" : '';
+            $count_parts[] = "(SELECT COUNT(*) FROM `{$t}`{$idx} WHERE {$s['where']})";
+            $count_cols[] = "(SELECT COUNT(*) FROM `{$t}`{$idx} WHERE {$s['where']}) AS cnt_{$s['key']}";
+            $selects[] = "SELECT `id`, {$s['sku']} AS sku, {$s['name']} AS name, {$s['price']} AS price, {$s['image']} AS image, '{$s['source']}' AS _source FROM `{$t}` WHERE {$s['where']} ORDER BY `id` ASC LIMIT {$per_branch_cap}";
+            $labels[$s['source']] = $s['label'];
+            $counts[$s['key']] = 0;
+        }
+
+        $count_sql = "SELECT (" . implode(' + ', $count_parts) . ") AS cnt, " . implode(', ', $count_cols);
+        $sql = '(' . implode(') UNION ALL (', $selects) . ") ORDER BY `_source` ASC, `id` ASC LIMIT " . (int) $offset . ',' . (int) $limit;
+
+        $this->log_sql('COUNT', 'clearance union', $count_sql, array());
+        $this->log_sql('SELECT', 'clearance union', $sql, array());
+
+        if ($this->show_sql) {
+            return array('products' => array(), 'total' => 0, 'source_counts' => $counts, 'notes' => $notes);
+        }
+
+        $total = 0;
+        $cq = $this->db->query($count_sql);
+        if ($cq && $cq->num_rows()) {
+            $row = $cq->row_array();
+            $total = (int) $row['cnt'];
+            foreach ($sources as $s) {
+                $counts[$s['key']] = isset($row['cnt_' . $s['key']]) ? (int) $row['cnt_' . $s['key']] : 0;
+            }
+        }
+
+        $q = $this->db->query($sql);
+        $products = array();
+        if ($q) {
+            foreach ($q->result_array() as $r) {
+                $src = isset($r['_source']) ? $r['_source'] : '';
+                $products[] = array(
+                    'id'           => isset($r['id']) ? $r['id'] : '',
+                    'sku'          => isset($r['sku']) ? $r['sku'] : '',
+                    'name'         => $this->clean_display_name(isset($r['name']) ? $r['name'] : ''),
+                    'price'        => isset($r['price']) ? $r['price'] : '',
+                    'image'        => isset($r['image']) ? trim((string) $r['image']) : '',
+                    'source'       => $src,
+                    'source_label' => isset($labels[$src]) ? $labels[$src] : 'Signature',
+                );
+            }
+        }
+
+        return array(
+            'products'      => $products,
+            'total'         => $total,
+            'source_counts' => $counts,
+            'notes'         => $notes,
+        );
+    }
+
+    /* ===================== NORMALIZE ===================== */
+
+    private function normalize_product($row, $source, $source_label, $cols)
+    {
+        // 'Internal Reference' (space) is production Stuller's raw column
+        // name; 'Internal_Reference' (underscore) is Richard Cannon/Diamonds'
+        // - both conventions exist depending on which table is being read.
+        $sku = $this->pick($row, array('stuller_sku', 'sku', 'SKU', 'default_code', 'Internal_Reference', 'Internal Reference', 'entity_id'));
+
+        if ($source === 'urban') {
+            $name = $this->pick($row, array('product_name', 'name', 'Name'));
+        } else {
+            $name = $this->pick($row, array('name', 'Name', 'stuller_group_description'));
+        }
+        $name = $this->clean_display_name($name);
+
+        $price = $this->pick($row, array('list_price', 'stuller_showcase_price', 'Sale Price', 'price', 'Price', 'priceRetail'));
+        $image = $this->pick_image($row, $source);
+        $id = isset($row['id']) ? $row['id'] : '';
+
+        $product = array(
+            'id'           => $id,
+            'sku'          => $sku,
+            'name'         => $name,
+            'price'        => $price,
+            'image'        => $image,
+            'source'       => $source,
+            'source_label' => $source_label,
+        );
+
+        // Extra fields for the Urban Jewelry hover-detail overlay.
+        if ($source === 'urban') {
+            // Separator is inconsistent across import batches - some rows
+            // use '||', others a single '|'. Normalize to '|' before
+            // splitting. The column is only VARCHAR(225), so the last URL
+            // is sometimes cut off mid-string (e.g. ends in bare "https") -
+            // drop anything that isn't a plausible complete image URL.
+            $gallery_raw = isset($row['image_gallery_urls']) ? (string) $row['image_gallery_urls'] : '';
+            $gallery_raw = str_replace('||', '|', $gallery_raw);
+            $gallery = array_values(array_filter(array_map('trim', explode('|', $gallery_raw)), function ($u) {
+                return $u !== '' && preg_match('/\.(jpe?g|png|gif|webp)$/i', $u);
+            }));
+            if (empty($gallery) && $image !== '') {
+                $gallery = array($image);
+            }
+            $product['gallery']      = $gallery;
+            // Internal detail page — NOT the external wholesale sourcing
+            // URL (product_url), which would send customers off-site.
+            $product['detail_url']   = ($id !== '') ? SITE_URL . 'shop/urban_jewelry_details/' . $id : '';
+            $product['source_url']   = isset($row['product_url']) ? trim((string) $row['product_url']) : '';
+            $product['karat']        = isset($row['karat']) ? trim((string) $row['karat']) : '';
+            $product['metal_color']  = isset($row['metal_color']) ? trim((string) $row['metal_color']) : '';
+            $product['stone_type']   = isset($row['stone_type']) ? trim((string) $row['stone_type']) : '';
+            $product['stone_shape']  = isset($row['stone_shape']) ? trim((string) $row['stone_shape']) : '';
+            $product['category']    = isset($row['menu_category']) ? trim((string) $row['menu_category']) : '';
+            $product['style']            = isset($row['style_sub_type']) ? trim((string) $row['style_sub_type']) : '';
+            $product['brand']            = isset($row['brand']) ? trim((string) $row['brand']) : '';
+            $product['gender']           = isset($row['gender']) ? trim((string) $row['gender']) : '';
+            $product['metal_tier']       = isset($row['metal_tier']) ? trim((string) $row['metal_tier']) : '';
+            $product['stone_color']      = isset($row['stone_color']) ? trim((string) $row['stone_color']) : '';
+            $product['stone_clarity']    = isset($row['stone_clarity']) ? trim((string) $row['stone_clarity']) : '';
+            $product['stone_cut']        = isset($row['stone_cut']) ? trim((string) $row['stone_cut']) : '';
+            $product['stone_setting']    = isset($row['stone_setting']) ? trim((string) $row['stone_setting']) : '';
+            $product['stone_weight_ct']  = isset($row['stone_weight_ct']) ? trim((string) $row['stone_weight_ct']) : '';
+            $product['metal_weight_g']   = isset($row['metal_weight_grams']) ? trim((string) $row['metal_weight_grams']) : '';
+            $product['width_mm']         = isset($row['width_mm']) ? trim((string) $row['width_mm']) : '';
+            $product['length_range']     = isset($row['length_range']) ? trim((string) $row['length_range']) : '';
+            $product['dimensions']       = isset($row['dimensions']) ? trim((string) $row['dimensions']) : '';
+        }
+
+        return $product;
+    }
+
+    /**
+     * Odoo-style JSON name → plain value
+     * {"en_US": "D57024356-22"} → D57024356-22
+     */
+    private function clean_display_name($name)
+    {
+        $name = trim((string) $name);
+        if ($name === '') {
+            return '';
+        }
+        if ($name[0] === '{' || $name[0] === '[') {
+            $decoded = json_decode($name, true);
+            if (is_array($decoded)) {
+                if (isset($decoded['en_US']) && $decoded['en_US'] !== '') {
+                    return trim((string) $decoded['en_US']);
+                }
+                foreach ($decoded as $v) {
+                    if (is_string($v) && trim($v) !== '') {
+                        return trim($v);
+                    }
+                }
+            }
+        }
+        return $name;
+    }
+
+    private function pick($row, $keys)
+    {
+        foreach ($keys as $k) {
+            if (isset($row[$k]) && $row[$k] !== null && trim((string) $row[$k]) !== '') {
+                return trim((string) $row[$k]);
+            }
+        }
+        return '';
+    }
+
+    private function pick_image($row, $source = '')
+    {
+        $keys = array(
+            'x_image_url',
+            'image_main_url',
+            'stuller_group_images_url', 'stuller_fully_set_images_url', 'stuller_image_url',
+            'default_image_url', 'image1', 'image_gallery_urls', 'image_url', 'Image URL', 'Image_URL', 'image',
+        );
+        if ($source === 'urban') {
+            $keys = array_merge(array('image_main_url', 'image_gallery_urls'), $keys);
+        } elseif ($source === 'richard_cannon') {
+            $keys = array_merge(array('x_image_url'), $keys);
+        }
+        $keys = array_values(array_unique($keys));
+
+        foreach ($keys as $k) {
+            if (empty($row[$k])) {
+                continue;
+            }
+            $val = trim((string) $row[$k]);
+            if ($val === '') {
+                continue;
+            }
+            // JSON image? {"en_US":"http://..."}
+            if ($val[0] === '{') {
+                $decoded = json_decode($val, true);
+                if (is_array($decoded)) {
+                    if (!empty($decoded['en_US'])) {
+                        $val = trim((string) $decoded['en_US']);
+                    } else {
+                        foreach ($decoded as $v) {
+                            if (is_string($v) && trim($v) !== '') {
+                                $val = trim($v);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            // Stuller can be comma-separated URLs
+            if (strpos($val, ',') !== false) {
+                $parts = explode(',', $val);
+                $val = trim($parts[0]);
+            }
+            if ($val !== '') {
+                return $val;
+            }
+        }
+        return '';
+    }
+
+    /* ===================== KEYWORD HELPERS ===================== */
+
+    private function style_search_terms($label)
+    {
+        if (isset($this->style_keywords[$label])) {
+            return $this->style_keywords[$label];
+        }
+        return array($label);
+    }
+
+    private function metal_stuller_phrase($label)
+    {
+        // Menu: "925 Sterling Silver" → admin uses "Sterling Silver"
+        $map = array(
+            '925 Sterling Silver' => 'Sterling Silver',
+            '10K White Gold' => '10K White Gold',
+            '14K White Gold' => '14K White Gold',
+            '18K White Gold' => '18K White Gold',
+            '14K Yellow Gold' => '14K Yellow Gold',
+            '14K Rose Gold' => '14K Rose Gold',
+            'Platinum' => 'Platinum',
+        );
+        return isset($map[$label]) ? $map[$label] : $label;
+    }
+
+    private function metal_search_terms($label)
+    {
+        $label = trim((string) $label);
+        $terms = array();
+        if (preg_match('/(\d{2}\s*K)/i', $label, $m)) {
+            $terms[] = preg_replace('/\s+/', '', strtoupper($m[1])); // 14K
+            $terms[] = trim($m[1]);
+        }
+        if (preg_match('/\b(White|Yellow|Rose|Pink)\b/i', $label, $m)) {
+            $terms[] = ucfirst(strtolower($m[1]));
+        }
+        if (stripos($label, 'platinum') !== false) {
+            $terms[] = 'Platinum';
+        }
+        if (stripos($label, 'silver') !== false) {
+            $terms[] = 'Silver';
+            $terms[] = 'Sterling';
+        }
+        if (stripos($label, 'gold') !== false) {
+            $terms[] = 'Gold';
+        }
+        $terms = array_values(array_unique(array_filter($terms)));
+        return $terms ? $terms : array($label);
+    }
+
+    /* ===================== DB UTILS ===================== */
+
+    private function count_where($table, $where, $binds)
+    {
+        $safe = str_replace('`', '``', $table);
+        $sql = "SELECT COUNT(*) AS cnt FROM `{$safe}` WHERE {$where}";
+        $this->log_sql('COUNT', $table, $sql, $binds);
+        if ($this->show_sql) {
+            return 0; // dry run — do not execute
+        }
+        try {
+            // A table missing on this environment's database (e.g. Urban
+            // Jewelry not yet migrated to production) throws on modern PHP
+            // instead of returning false - treat it as "0 results" rather
+            // than a fatal error visible to visitors.
+            $q = empty($binds) ? $this->db->query($sql) : $this->db->query($sql, $binds);
+        } catch (Exception $e) {
+            return 0;
+        }
+        if ($q && $q->num_rows()) {
+            return (int) $q->row()->cnt;
+        }
+        return 0;
+    }
+
+    private function select_where($table, $where, $binds, $limit, $offset, $source = '')
+    {
+        $safe = str_replace('`', '``', $table);
+        $select = $this->select_clause_for($table, $source);
+        $sql = "SELECT {$select} FROM `{$safe}` WHERE {$where} ORDER BY `id` ASC LIMIT " . (int) $offset . ', ' . (int) $limit;
+        $this->log_sql('SELECT', $table, $sql, $binds);
+        if ($this->show_sql) {
+            return array(); // dry run — do not execute
+        }
+        try {
+            $q = empty($binds) ? $this->db->query($sql) : $this->db->query($sql, $binds);
+        } catch (Exception $e) {
+            return array();
+        }
+        return ($q) ? $q->result_array() : array();
+    }
+
+    /**
+     * Only columns needed for listing cards (no SELECT *).
+     */
+    private function select_clause_for($table, $source = '')
+    {
+        $wanted = array('id');
+
+        if ($source === 'urban' || $table === $this->table_urban) {
+            $wanted = array_merge($wanted, array(
+                'sku', 'product_name', 'price', 'image_main_url',
+                'image_gallery_urls', 'product_url', 'karat', 'metal_color',
+                'stone_type', 'stone_shape', 'menu_category',
+            ));
+        } elseif ($source === 'stuller' || $table === $this->table_stuller) {
+            // Production's Stuller table uses raw Excel-export-style headers
+            // (Internal Reference, Sale Price, Image URL - with spaces, not
+            // underscores) instead of demo's normalized stuller_ prefixed
+            // names. Confirmed via live DESCRIBE - completely different
+            // naming convention, same as Richard Cannon/Diamonds tables.
+            $wanted = array_merge($wanted, array(
+                'stuller_sku', 'sku', 'name', 'Name', 'Internal Reference',
+                'list_price', 'stuller_showcase_price', 'Sale Price',
+                'stuller_group_images_url', 'stuller_fully_set_images_url', 'stuller_image_url', 'Image URL',
+            ));
+        } elseif ($source === 'overnight' || $table === $this->table_overnight) {
+            $wanted = array_merge($wanted, array(
+                'sku', 'entity_id', 'name',
+                'price', 'priceRetail',
+                'default_image_url', 'image1',
+            ));
+        } else {
+            // richard_cannon / Signature - demo's schema uses sku/name/x_image_url,
+            // production's uses Internal_Reference/Name/Image_URL (confirmed via
+            // production's live DESCRIBE - completely different naming convention,
+            // no x_ prefixes at all). Image_URL was missing here, so production's
+            // necklace/chain images silently never got selected in the first place.
+            $wanted = array_merge($wanted, array(
+                'sku', 'default_code', 'Internal_Reference',
+                'name', 'Name',
+                'list_price', 'price',
+                'x_image_url', 'Image_URL',
+            ));
+        }
+
+        $cols = $this->table_columns($table);
+        $lower = array();
+        foreach ($cols as $c) {
+            $lower[strtolower($c)] = $c;
+        }
+
+        $picked = array();
+        foreach ($wanted as $w) {
+            $k = strtolower($w);
+            if (isset($lower[$k])) {
+                $real = $lower[$k];
+                $picked[$real] = '`' . str_replace('`', '``', $real) . '`';
+            }
+        }
+
+        if (empty($picked)) {
+            return '`id`';
+        }
+        return implode(', ', array_values($picked));
+    }
+
+    private function log_sql($type, $table, $sql, $binds = array())
+    {
+        if (!$this->show_sql) {
+            return;
+        }
+        $this->sql_log[] = array(
+            'type'  => $type,
+            'table' => $table,
+            'sql'   => $this->interpolate_sql($sql, $binds),
+        );
+    }
+
+    private function interpolate_sql($sql, $binds)
+    {
+        if (empty($binds)) {
+            return $sql;
+        }
+        foreach ($binds as $val) {
+            $rep = is_null($val)
+                ? 'NULL'
+                : (is_numeric($val) ? $val : $this->db->escape($val));
+            $sql = preg_replace('/\?/', $rep, $sql, 1);
+        }
+        return $sql;
+    }
+
+    private function table_columns($table)
+    {
+        static $cache = array();
+        if (isset($cache[$table])) {
+            return $cache[$table];
+        }
+        $cols = array();
+        try {
+            // A missing table (e.g. urban_jewelry not yet migrated to this
+            // environment's database) throws a mysqli_sql_exception on
+            // modern PHP rather than just returning false - without this
+            // catch, that exception was fatal and leaked the raw SQL error
+            // straight to visitors. Missing table now just means "no
+            // columns found", so callers naturally get empty results
+            // instead of a crash.
+            $q = $this->db->query('SHOW COLUMNS FROM `' . str_replace('`', '``', $table) . '`');
+            if ($q && $q->num_rows() > 0) {
+                foreach ($q->result_array() as $r) {
+                    $cols[] = $r['Field'];
+                }
+            }
+        } catch (Exception $e) {
+            $cols = array();
+        }
+        $cache[$table] = $cols;
+        return $cols;
+    }
+
+    private function resolve_col($columns, $candidates)
+    {
+        $lower = array();
+        foreach ($columns as $c) {
+            $lower[strtolower($c)] = $c;
+        }
+        foreach ($candidates as $name) {
+            if (isset($lower[strtolower($name)])) {
+                return str_replace('`', '``', $lower[strtolower($name)]);
+            }
+        }
+        return '';
+    }
+
+    private function category_label($category)
+    {
+        $mm = $this->config->item('mega_menu', 'mega_menu');
+        if (!empty($mm[$category]['label'])) {
+            return $mm[$category]['label'];
+        }
+        return ucwords(str_replace('-', ' ', $category));
+    }
+
+    private function build_title($category_label, $filter_type, $filter_name)
+    {
+        if ($filter_name !== '') {
+            return $filter_name . ' — ' . $category_label;
+        }
+        return $category_label !== '' ? $category_label : 'Shop';
+    }
+}
