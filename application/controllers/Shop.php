@@ -893,12 +893,12 @@ class Shop extends CI_Controller
         $rc_sku = $this->resolve_col($rc_cols, array('sku', 'default_code'));
         $rc_name = $this->resolve_col($rc_cols, array('name', 'Name'));
         $rc_price = $this->resolve_col($rc_cols, array('list_price', 'price'));
-        $rc_img = $this->resolve_col($rc_cols, array('x_image_url'));
+        $rc_img = $this->resolve_col($rc_cols, array('x_image_url', 'Image_URL'));
 
         $st_sku = $this->resolve_col($st_cols, array('stuller_sku', 'sku'));
         $st_name = $this->resolve_col($st_cols, array('name', 'Name'));
         $st_price = $this->resolve_col($st_cols, array('list_price', 'stuller_showcase_price'));
-        $st_img = $this->resolve_col($st_cols, array('stuller_group_images_url', 'stuller_image_url', 'stuller_fully_set_images_url'));
+        $st_img = $this->resolve_col($st_cols, array('stuller_group_images_url', 'stuller_image_url', 'stuller_fully_set_images_url', 'Image URL', 'GroupImages', 'FullySetImages'));
 
         $rc_select = "SELECT `id`, "
             . ($rc_sku !== '' ? "`{$rc_sku}`" : "''") . " AS sku, "
@@ -983,8 +983,12 @@ class Shop extends CI_Controller
      */
     private function fetch_chains_all($limit, $offset, $notes)
     {
-        $rc_where = "`category_name` = 'Chains'";
-        $st_where = "`stuller_category` = 'Chains'";
+        $rc_cols = $this->table_columns($this->table_rc);
+        $rc_cat  = $this->resolve_col($rc_cols, array('category_name', 'Category', 'x_category'));
+        $rc_where = "`{$rc_cat}` = 'Chains'";
+        $st_cols = $this->table_columns($this->table_stuller);
+        $st_cat  = $this->resolve_col($st_cols, array('stuller_category', 'Category', 'MerchandisingCategory1'));
+        $st_where = "`{$st_cat}` = 'Chains'";
         list($ur_where) = $this->urban_chains_where('', '');
 
         $rc = str_replace('`', '``', $this->table_rc);
@@ -1007,12 +1011,12 @@ class Shop extends CI_Controller
         $rc_sku = $this->resolve_col($rc_cols, array('sku', 'default_code'));
         $rc_name = $this->resolve_col($rc_cols, array('name', 'Name'));
         $rc_price = $this->resolve_col($rc_cols, array('list_price', 'price'));
-        $rc_img = $this->resolve_col($rc_cols, array('x_image_url'));
+        $rc_img = $this->resolve_col($rc_cols, array('x_image_url', 'Image_URL'));
 
         $st_sku = $this->resolve_col($st_cols, array('stuller_sku', 'sku'));
         $st_name = $this->resolve_col($st_cols, array('name', 'Name'));
         $st_price = $this->resolve_col($st_cols, array('list_price', 'stuller_showcase_price'));
-        $st_img = $this->resolve_col($st_cols, array('stuller_group_images_url', 'stuller_image_url', 'stuller_fully_set_images_url'));
+        $st_img = $this->resolve_col($st_cols, array('stuller_group_images_url', 'stuller_image_url', 'stuller_fully_set_images_url', 'Image URL', 'GroupImages', 'FullySetImages'));
 
         $ur_sku = $this->resolve_col($ur_cols, array('sku'));
         $ur_name = $this->resolve_col($ur_cols, array('product_name'));
@@ -1415,7 +1419,7 @@ class Shop extends CI_Controller
         $rc_sku = $this->resolve_col($rc_cols, array('sku', 'default_code'));
         $rc_name = $this->resolve_col($rc_cols, array('name', 'Name'));
         $rc_price = $this->resolve_col($rc_cols, array('list_price', 'price'));
-        $rc_img = $this->resolve_col($rc_cols, array('x_image_url'));
+        $rc_img = $this->resolve_col($rc_cols, array('x_image_url', 'Image_URL'));
 
         $on_sku = $this->resolve_col($on_cols, array('sku', 'entity_id'));
         $on_name = $this->resolve_col($on_cols, array('name', 'Name'));
@@ -1500,9 +1504,13 @@ class Shop extends CI_Controller
      */
     private function fetch_bracelets_all($limit, $offset, $notes)
     {
-        $rc_where = "(`category_name` = 'Bracelets' OR `category_name` = 'Baguette' OR `category_name` = 'Bangles' OR `category_name` = 'Anklets')";
+        $rc_cols = $this->table_columns($this->table_rc);
+        $rc_cat  = $this->resolve_col($rc_cols, array('category_name', 'Category', 'x_category'));
+        $rc_where = "(`{$rc_cat}` = 'Bracelets' OR `{$rc_cat}` = 'Baguette' OR `{$rc_cat}` = 'Bangles' OR `{$rc_cat}` = 'Anklets')";
         $on_where = "`ProductClass` = 'BRACELET'";
-        $st_where = "`stuller_product_type` = 'Bracelets'";
+        $st_cols = $this->table_columns($this->table_stuller);
+        $st_type  = $this->resolve_col($st_cols, array('stuller_product_type', 'ProductType'));
+        $st_where = "`{$st_type}` = 'Bracelets'";
         list($ur_where) = $this->urban_bracelets_where('', '');
 
         $rc = str_replace('`', '``', $this->table_rc);
@@ -1529,7 +1537,7 @@ class Shop extends CI_Controller
         $rc_sku = $this->resolve_col($rc_cols, array('sku', 'default_code'));
         $rc_name = $this->resolve_col($rc_cols, array('name', 'Name'));
         $rc_price = $this->resolve_col($rc_cols, array('list_price', 'price'));
-        $rc_img = $this->resolve_col($rc_cols, array('x_image_url'));
+        $rc_img = $this->resolve_col($rc_cols, array('x_image_url', 'Image_URL'));
 
         $on_sku = $this->resolve_col($on_cols, array('sku', 'entity_id'));
         $on_name = $this->resolve_col($on_cols, array('name', 'Name'));
@@ -1539,7 +1547,7 @@ class Shop extends CI_Controller
         $st_sku = $this->resolve_col($st_cols, array('stuller_sku', 'sku'));
         $st_name = $this->resolve_col($st_cols, array('name'));
         $st_price = $this->resolve_col($st_cols, array('list_price', 'stuller_showcase_price'));
-        $st_img = $this->resolve_col($st_cols, array('stuller_image_url', 'stuller_group_images_url', 'stuller_fully_set_images_url'));
+        $st_img = $this->resolve_col($st_cols, array('stuller_image_url', 'stuller_group_images_url', 'stuller_fully_set_images_url', 'Image URL', 'GroupImages', 'FullySetImages'));
 
         $ur_sku = $this->resolve_col($ur_cols, array('sku'));
         $ur_name = $this->resolve_col($ur_cols, array('product_name'));
@@ -2118,7 +2126,9 @@ class Shop extends CI_Controller
      */
     private function fetch_earrings_all($limit, $offset, $notes)
     {
-        $rc_where = "`category_name` = 'Earrings'";
+        $rc_cols = $this->table_columns($this->table_rc);
+        $rc_cat  = $this->resolve_col($rc_cols, array('category_name', 'Category', 'x_category'));
+        $rc_where = "`{$rc_cat}` = 'Earrings'";
         $on_where = "`ProductClass` = 'EARRING'";
 
         $rc = str_replace('`', '``', $this->table_rc);
@@ -2148,7 +2158,7 @@ class Shop extends CI_Controller
         $rc_sku = $this->resolve_col($rc_cols, array('sku', 'default_code'));
         $rc_name = $this->resolve_col($rc_cols, array('name', 'Name'));
         $rc_price = $this->resolve_col($rc_cols, array('list_price', 'price'));
-        $rc_img = $this->resolve_col($rc_cols, array('x_image_url'));
+        $rc_img = $this->resolve_col($rc_cols, array('x_image_url', 'Image_URL'));
 
         $on_sku = $this->resolve_col($on_cols, array('sku', 'entity_id'));
         $on_name = $this->resolve_col($on_cols, array('name', 'Name'));
@@ -2488,7 +2498,9 @@ class Shop extends CI_Controller
      */
     private function fetch_pendants_all($limit, $offset, $notes)
     {
-        $rc_where = "`category_name` = 'Pendants'";
+        $rc_cols = $this->table_columns($this->table_rc);
+        $rc_cat  = $this->resolve_col($rc_cols, array('category_name', 'Category', 'x_category'));
+        $rc_where = "`{$rc_cat}` = 'Pendants'";
         $on_where = "`ProductClass` = 'PENDANT'";
         list($ur_where) = $this->urban_pendants_where('', '');
 
@@ -2536,7 +2548,7 @@ class Shop extends CI_Controller
         $rc_sku = $this->resolve_col($rc_cols, array('sku', 'default_code'));
         $rc_name = $this->resolve_col($rc_cols, array('name', 'Name'));
         $rc_price = $this->resolve_col($rc_cols, array('list_price', 'price'));
-        $rc_img = $this->resolve_col($rc_cols, array('x_image_url'));
+        $rc_img = $this->resolve_col($rc_cols, array('x_image_url', 'Image_URL'));
 
         $on_sku = $this->resolve_col($on_cols, array('sku', 'entity_id'));
         $on_name = $this->resolve_col($on_cols, array('name', 'Name'));
@@ -3223,10 +3235,14 @@ class Shop extends CI_Controller
     private function cl_rc_source($where, $key = 'richard_cannon', $label = 'Signature')
     {
         $cols = $this->table_columns($this->table_rc);
+        $cat = $this->resolve_col($cols, array('category_name', 'Category', 'x_category'));
+        if ($cat !== '') {
+            $where = str_replace('`category_name`', '`' . $cat . '`', $where);
+        }
         $sku = $this->resolve_col($cols, array('sku', 'default_code'));
         $name = $this->resolve_col($cols, array('name', 'Name'));
         $price = $this->resolve_col($cols, array('list_price', 'price'));
-        $img = $this->resolve_col($cols, array('x_image_url'));
+        $img = $this->resolve_col($cols, array('x_image_url', 'Image_URL'));
         return array(
             'key' => $key, 'table' => $this->table_rc, 'where' => $where,
             'sku' => $sku !== '' ? "`{$sku}`" : "''",
@@ -3260,7 +3276,7 @@ class Shop extends CI_Controller
         $sku = $this->resolve_col($cols, array('stuller_sku', 'sku'));
         $name = $this->resolve_col($cols, array('name', 'Name'));
         $price = $this->resolve_col($cols, array('list_price', 'stuller_showcase_price'));
-        $img = $this->resolve_col($cols, array('stuller_group_images_url', 'stuller_image_url', 'stuller_fully_set_images_url'));
+        $img = $this->resolve_col($cols, array('stuller_group_images_url', 'stuller_image_url', 'stuller_fully_set_images_url', 'Image URL', 'GroupImages', 'FullySetImages'));
         $img_expr = $img !== '' ? "SUBSTRING_INDEX(`{$img}`, ',', 1)" : "''";
         return array(
             'key' => $key, 'table' => $this->table_stuller, 'where' => $where,
@@ -3319,7 +3335,7 @@ class Shop extends CI_Controller
         $sku = $this->resolve_col($cols, array('sku', 'default_code'));
         $name = $this->resolve_col($cols, array('name', 'Name'));
         $price = $this->resolve_col($cols, array('list_price'));
-        $img = $this->resolve_col($cols, array('x_image_url'));
+        $img = $this->resolve_col($cols, array('x_image_url', 'Image_URL'));
         $cat = $this->resolve_col($cols, array('category_name'));
         $where = "`{$cat}` = " . $this->db->escape($category_name) . " AND `{$price}` < 1500 AND `{$price}` > 0";
         return array(
@@ -3542,7 +3558,7 @@ class Shop extends CI_Controller
         if ($source === 'urban') {
             $keys = array_merge(array('image_main_url', 'image_gallery_urls'), $keys);
         } elseif ($source === 'richard_cannon') {
-            $keys = array_merge(array('x_image_url'), $keys);
+            $keys = array_merge(array('x_image_url', 'Image_URL'), $keys);
         }
         $keys = array_values(array_unique($keys));
 
