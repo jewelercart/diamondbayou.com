@@ -18,6 +18,8 @@ ci_sessions/
 
 # Reference Systems
 cdev.jbetadev.com/
+.remember
+.vscode
 
 # Zip, SQL, and Archive files
 *.sql
@@ -58,3 +60,6 @@ import.log
 # System files
 .DS_Store
 Thumbs.db
+*.md
+!README.md
+

@@ -4,7 +4,27 @@ class Catemodel extends CI_Model {
 	function __construct(){
 		parent::__construct();
 	}
-	
+
+	// Builds "AND (col1 LIKE '%w1%' OR col2 LIKE '%w1%') AND (col1 LIKE '%w2%' OR ...)"
+	// so a multi-word query like "halo engagement rings" matches products containing
+	// each word somewhere, instead of requiring the whole phrase verbatim in one column.
+	private function buildKeywordSearchClause($search_field, $columns){
+		$words = array_filter(preg_split('/\s+/', trim($search_field)), 'strlen');
+		if(empty($words) || empty($columns)){
+			return '';
+		}
+		$wordClauses = array();
+		foreach($words as $word){
+			$safe = $this->db->escape_like_str($word);
+			$colClauses = array();
+			foreach($columns as $col){
+				$colClauses[] = "{$col} LIKE '%{$safe}%'";
+			}
+			$wordClauses[] = '(' . implode(' OR ', $colClauses) . ')';
+		}
+		return ' AND (' . implode(' AND ', $wordClauses) . ')';
+	}
+
 	function getSearchResultForMensRing($search_field='',$diamond_weight='',$greaterThan_price='',$lessThan_price='',$stone_shape='',$style='',$limit,$offset,$sortby) {
 		$sql = "SELECT * FROM jwellery_men WHERE 1 = 1";
         if (!empty($diamond_weight)) {
@@ -101,7 +121,7 @@ class Catemodel extends CI_Model {
 	function getSearchResultForEngagementRings($search_field='',$diamond_weight='',$greaterThan_price='',$lessThan_price='',$stone_shape='',$style='',$limit,$offset,$sortby) {
 		$sql = "SELECT id,image,costar_id,image_path,overnight_id,dev_us_id,name,price,description,item_number FROM dev_engagement_rings WHERE 1 = 1";
 		if(empty($style)){
-		$sql .= " AND (item_number LIKE '%{$search_field}%' OR category LIKE '%{$search_field}%' OR sub_category LIKE '%{$search_field}%' OR name LIKE '%{$search_field}%' OR metal LIKE '%{$search_field}%' OR stone_shape LIKE '%{$search_field}%' OR stone LIKE '%{$search_field}%' OR description LIKE '%{$search_field}%') ";
+		$sql .= $this->buildKeywordSearchClause($search_field, array('item_number','category','sub_category','name','metal','stone_shape','stone','description'));
 		}
 		if(!empty($diamond_weight)){
 			foreach($diamond_weight as $carat){
@@ -140,7 +160,7 @@ class Catemodel extends CI_Model {
 	function countSearchResultForEngagementRings($search_field='',$diamond_weight='',$greaterThan_price='',$lessThan_price='',$stone_shape='',$style='') {
 		$sql = "SELECT id FROM dev_engagement_rings WHERE 1 = 1";
 		if(empty($style)){
-		$sql .= " AND (item_number LIKE '%{$search_field}%' OR category LIKE '%{$search_field}%' OR sub_category LIKE '%{$search_field}%' OR name LIKE '%{$search_field}%' OR metal LIKE '%{$search_field}%' OR stone_shape LIKE '%{$search_field}%' OR stone LIKE '%{$search_field}%' OR description LIKE '%{$search_field}%') ";
+		$sql .= $this->buildKeywordSearchClause($search_field, array('item_number','category','sub_category','name','metal','stone_shape','stone','description'));
 		}
 		if(!empty($diamond_weight)){
 			foreach($diamond_weight as $carat){
@@ -399,12 +419,7 @@ class Catemodel extends CI_Model {
     
             // Filter pencarian umum jika style kosong
             if (empty($style) && !empty($search_field)) {
-                $search_field_safe = $this->db->escape_like_str($search_field);
-                $where .= " AND (id LIKE '%{$search_field_safe}%' 
-                            OR product_category LIKE '%{$search_field_safe}%'
-                            OR product_sub_category LIKE '%{$search_field_safe}%'
-                            OR product_name LIKE '%{$search_field_safe}%'
-                            OR product_url LIKE '%{$search_field_safe}%')";
+                $where .= $this->buildKeywordSearchClause($search_field, array('id','product_category','product_sub_category','product_name','product_url'));
             }
     
             // Filter harga
@@ -441,11 +456,7 @@ class Catemodel extends CI_Model {
     	$where = "1 = 1";
     
     	if (empty($style)) {
-    		$where .= " AND (id LIKE '%{$search_field}%' 
-    					OR product_category LIKE '%{$search_field}%' 
-    					OR product_sub_category LIKE '%{$search_field}%' 
-    					OR product_name LIKE '%{$search_field}%' 
-    					OR product_url LIKE '%{$search_field}%')";
+    		$where .= $this->buildKeywordSearchClause($search_field, array('id','product_category','product_sub_category','product_name','product_url'));
     	}
     
     	if ($greaterThan_price != '' && $lessThan_price != '') {
@@ -512,8 +523,7 @@ class Catemodel extends CI_Model {
     
             // Filter search_field
             if (empty($style) && !empty($search_field)) {
-                $search_field_safe = $this->db->escape_like_str($search_field);
-                $sql .= " AND (SerialNumber LIKE '%{$search_field_safe}%' OR stock_id LIKE '%{$search_field_safe}%' OR carat LIKE '%{$search_field_safe}%' OR shape LIKE '%{$search_field_safe}%')";
+                $sql .= $this->buildKeywordSearchClause($search_field, array('SerialNumber','stock_id','carat','shape'));
             }
     
             // Filter carat
@@ -576,7 +586,7 @@ class Catemodel extends CI_Model {
 	function countSearchResultForDev_Index($search_field='',$carat='',$greaterThan_price='',$lessThan_price='',$stone_shape='',$style=''){
 		$sql = "SELECT id FROM dev_natural_diamonds WHERE 1 = 1";
 		if(empty($style)){
-		$sql .= " AND (SerialNumber LIKE '%{$search_field}%' OR stock_id LIKE '%{$search_field}%' OR carat LIKE '%{$search_field}%' OR shape LIKE '%{$search_field}%')";
+		$sql .= $this->buildKeywordSearchClause($search_field, array('SerialNumber','stock_id','carat','shape'));
 		}
 		if(!empty($carat)){
 			foreach($carat as $crt){
@@ -739,7 +749,7 @@ class Catemodel extends CI_Model {
 	function getSearchResultForDevIndex($search_field='',$carat='',$greaterThan_price='',$lessThan_price='',$stone_shape='',$style='',$limit,$offset,$sortby){
 		$sql = "SELECT uid,is_lab_diamond,image_url,shape,carat,lot,price FROM dev_index WHERE 1 = 1";
 		if(empty($stone_shape)){
-			$sql .= " AND (lot LIKE '%{$search_field}%' OR Stock_n LIKE '%{$search_field}%' OR carat LIKE '%{$search_field}%' OR carat LIKE '%". number_format($search_field,2) ."%' OR shape LIKE '%{$search_field}%')";
+			$sql .= $this->buildKeywordSearchClause($search_field, array('lot','Stock_n','carat','shape'));
 			if (strpos($search_field, 'round') !== false){
 				$sql .= " OR (shape LIKE 'Round')";
 			}elseif (strpos($search_field, 'Round') !== false){
@@ -818,7 +828,7 @@ class Catemodel extends CI_Model {
 	function countSearchResultForDevIndex($search_field='',$carat='',$greaterThan_price='',$lessThan_price='',$stone_shape='',$style=''){
 		$sql = "SELECT uid FROM dev_index WHERE 1 = 1";
 		if(empty($stone_shape)){
-			$sql .= " AND (lot LIKE '%{$search_field}%' OR Stock_n LIKE '%{$search_field}%' OR carat LIKE '%{$search_field}%' OR carat LIKE '%". number_format($search_field,2) ."%' OR shape LIKE '%{$search_field}%')";
+			$sql .= $this->buildKeywordSearchClause($search_field, array('lot','Stock_n','carat','shape'));
 			if (strpos($search_field, 'round') !== false){
 				$sql .= " OR (shape LIKE 'Round')";
 			}elseif (strpos($search_field, 'Round') !== false){
