@@ -67,13 +67,15 @@ class Overnight_mounting_admin extends CI_Controller
     // Perf: FORCE the new (ProductClass, X) composite indexes — table is
     // only ~28k rows so this matters less than on the Diamonds/Stuller
     // tables, but keeps every cascading query index-backed regardless.
+    // No 'gemstone_type' entry: that filter unions 10 slot columns
+    // (GemstoneType1..10, see distinct_gemstone_types()), so a single
+    // named index doesn't apply the way it does for the others.
     private $force_index_map = array(
         'style'         => 'idx_pc_category',
         'metal_type'    => 'idx_pc_metaltype',
         'metal_color'   => 'idx_pc_metalcolor',
         'finish_level'  => 'idx_pc_finish',
         'center_shape'  => 'idx_pc_centershape',
-        'gemstone_type' => 'idx_pc_gemtype',
         'ring_size'     => 'idx_pc_fingersize',
     );
 
@@ -190,7 +192,9 @@ class Overnight_mounting_admin extends CI_Controller
         $col_metal_color   = $this->resolve_col($columns, array('metalColor'));
         $col_finish_level  = $this->resolve_col($columns, array('finishLevel'));
         $col_center_shape  = $this->resolve_col($columns, array('CenterShape'));
-        $col_gemstone_type = $this->resolve_col($columns, array('GemstoneType'));
+        // No single GemstoneType column — confirmed against the live schema,
+        // it's flattened into up to 10 slots per row (GemstoneType1..10).
+        $gemstone_type_cols = $this->resolve_multi_col($columns, 'GemstoneType', 10);
         $col_ring_size     = $this->resolve_col($columns, array('FingerSize'));
         $col_diamond_wt    = $this->resolve_col($columns, array('TotalDiamondWeight'));
         $col_price         = $this->resolve_col($columns, array('Price'));
@@ -215,7 +219,7 @@ class Overnight_mounting_admin extends CI_Controller
             'metal_color'   => $col_metal_color,
             'finish_level'  => $col_finish_level,
             'center_shape'  => $col_center_shape,
-            'gemstone_type' => $col_gemstone_type,
+            'gemstone_type' => $gemstone_type_cols,
             'ring_size'     => $col_ring_size,
         );
 
@@ -306,6 +310,11 @@ class Overnight_mounting_admin extends CI_Controller
                 $data['filter_options'][$key] = $this->distinct_ring_types($safe, $w, $b);
                 continue;
             }
+            if ($key === 'gemstone_type') {
+                list($w, $b) = $this->build_where_excluding($key, $ctx);
+                $data['filter_options'][$key] = $this->distinct_gemstone_types($safe, $gemstone_type_cols, $w, $b);
+                continue;
+            }
 
             list($w, $b) = $this->build_where_excluding($key, $ctx);
             $force_idx = isset($this->force_index_map[$key]) ? $this->force_index_map[$key] : '';
@@ -349,13 +358,42 @@ class Overnight_mounting_admin extends CI_Controller
         return $parts ? (' AND (' . implode(' AND ', $parts) . ')') : '';
     }
 
+    // $col may be a single column name or an array of columns (matched if
+    // ANY of them equals $value) — the latter is how gemstone_type's 10
+    // slot columns get filtered.
     private function append_eq_filter($col, $value, &$binds)
     {
-        if ($col === '' || $value === '') {
+        if ($value === '') {
             return '';
         }
-        $binds[] = $value;
-        return ' AND `' . str_replace('`', '``', $col) . '` = ?';
+        $cols = array_filter(is_array($col) ? $col : array($col), 'strlen');
+        if (empty($cols)) {
+            return '';
+        }
+        $parts = array();
+        foreach ($cols as $c) {
+            $parts[] = '`' . str_replace('`', '``', $c) . '` = ?';
+            $binds[] = $value;
+        }
+        return ' AND (' . implode(' OR ', $parts) . ')';
+    }
+
+    // Resolves "{$prefix}1".."{$prefix}{$max_n}" against the live columns,
+    // returning only the slots that actually exist, in order.
+    private function resolve_multi_col($columns, $prefix, $max_n)
+    {
+        $lower = array();
+        foreach ($columns as $c) {
+            $lower[strtolower($c)] = $c;
+        }
+        $out = array();
+        for ($i = 1; $i <= $max_n; $i++) {
+            $name = strtolower($prefix . $i);
+            if (isset($lower[$name])) {
+                $out[] = $lower[$name];
+            }
+        }
+        return $out;
     }
 
     private function resolve_col($columns, $candidates)
@@ -389,12 +427,7 @@ class Overnight_mounting_admin extends CI_Controller
                 continue;
             }
             $val = isset($filters[$key]) ? $filters[$key] : '';
-            $col = $ctx['col_by_key'][$key];
-            if ($val === '' || $col === '') {
-                continue;
-            }
-            $where .= ' AND `' . str_replace('`', '``', $col) . '` = ?';
-            $binds[] = $val;
+            $where .= $this->append_eq_filter($ctx['col_by_key'][$key], $val, $binds);
         }
 
         if ($exclude_key !== 'ring_type' && isset($ctx['active_keys']['ring_type'])
@@ -413,13 +446,35 @@ class Overnight_mounting_admin extends CI_Controller
         return array($where, $binds);
     }
 
+    // Request-scoped cache of which indexes actually exist on $this->table —
+    // several force_index_map entries were never created on the live table
+    // (confirmed: idx_pc_category exists, idx_pc_metaltype doesn't, error
+    // 1176), so FORCE INDEX can't be trusted blindly. One SHOW INDEX query
+    // covers every distinct_values() call in a request.
+    private $_existing_indexes = null;
+
+    private function index_exists($index_name)
+    {
+        if ($this->_existing_indexes === null) {
+            $this->_existing_indexes = array();
+            $q = $this->db->query('SHOW INDEX FROM `' . str_replace('`', '``', $this->table) . '`');
+            if ($q) {
+                foreach ($q->result_array() as $r) {
+                    $this->_existing_indexes[$r['Key_name']] = true;
+                }
+            }
+        }
+        return isset($this->_existing_indexes[$index_name]);
+    }
+
     private function distinct_values($safe_table, $col, $extra_where = '', $extra_binds = array(), $limit = 500, $force_index = '')
     {
         if ($col === '') {
             return array();
         }
         $c = str_replace('`', '``', $col);
-        $force_sql = $force_index !== '' ? ' FORCE INDEX (`' . str_replace('`', '``', $force_index) . '`)' : '';
+        $force_sql = ($force_index !== '' && $this->index_exists($force_index))
+            ? ' FORCE INDEX (`' . str_replace('`', '``', $force_index) . '`)' : '';
         $sql = "SELECT DISTINCT `{$c}` AS v FROM `{$safe_table}`{$force_sql} WHERE `{$c}` IS NOT NULL AND TRIM(`{$c}`) <> ''{$extra_where} ORDER BY `{$c}` ASC LIMIT " . (int) $limit;
         $q = empty($extra_binds) ? $this->db->query($sql) : $this->db->query($sql, $extra_binds);
         $out = array();
@@ -443,6 +498,39 @@ class Overnight_mounting_admin extends CI_Controller
         $expr = self::RING_TYPE_EXPR;
         $sql = "SELECT DISTINCT {$expr} AS v FROM `{$safe_table}` WHERE `categoryvalue` IS NOT NULL AND TRIM(`categoryvalue`) <> ''{$extra_where} ORDER BY v ASC LIMIT 500";
         $q = empty($extra_binds) ? $this->db->query($sql) : $this->db->query($sql, $extra_binds);
+        $out = array();
+        if ($q && $q->num_rows() > 0) {
+            foreach ($q->result_array() as $r) {
+                $v = trim((string) $r['v']);
+                if ($v !== '') {
+                    $out[] = $v;
+                }
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Distinct Gemstone Type values — the live table has no single
+     * GemstoneType column, it's flattened into up to 10 slots per row
+     * (GemstoneType1..GemstoneType10, confirmed against the live schema),
+     * so this unions whichever slot columns actually exist.
+     */
+    private function distinct_gemstone_types($safe_table, $cols, $extra_where = '', $extra_binds = array())
+    {
+        if (empty($cols)) {
+            return array();
+        }
+        $branches = array();
+        $binds = array();
+        foreach ($cols as $col) {
+            $c = str_replace('`', '``', $col);
+            $branches[] = "SELECT `{$c}` AS v FROM `{$safe_table}` WHERE 1=1{$extra_where}";
+            $binds = array_merge($binds, $extra_binds);
+        }
+        $sql = 'SELECT DISTINCT v FROM (' . implode(' UNION ALL ', $branches) . ') t'
+             . " WHERE v IS NOT NULL AND TRIM(v) <> '' ORDER BY v ASC LIMIT 500";
+        $q = empty($binds) ? $this->db->query($sql) : $this->db->query($sql, $binds);
         $out = array();
         if ($q && $q->num_rows() > 0) {
             foreach ($q->result_array() as $r) {
