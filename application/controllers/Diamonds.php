@@ -7603,9 +7603,9 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 
 		$search_field = $_POST['searchField'];
 
-		$greaterThan_price = $_POST['amount_min'];
+		$greaterThan_price = isset($_POST['amount_min']) ? $_POST['amount_min'] : '';
 
-		$lessThan_price = $_POST['amount_max'];
+		$lessThan_price = isset($_POST['amount_max']) ? $_POST['amount_max'] : '';
 
 		if(isset($_POST['shapeArr']) && !empty($_POST['shapeArr'])){
 
