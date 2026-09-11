@@ -28,7 +28,7 @@
                                         <div class="icone"><?php include('assets_new_home/img/icone/right-up.svg'); ?></div>
                                         <div class="msg">
                                             <small>Call or Text 24/7</small>
-                                            <span>1 470 763 0598</span>
+                                            <span>+1 404 442 4876</span>
                                         </div>
                                     </a>
                                 </div>

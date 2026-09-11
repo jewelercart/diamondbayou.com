@@ -27,7 +27,7 @@
                                         <div class="icone">
                                             <?php include('assets_new_home/img/icone/call.svg');?>
                                         </div>
-                                        <div class="msg"> <small>Call or Text 24/7</small> <span>470 722 5892</span>
+                                        <div class="msg"> <small>Call or Text 24/7</small> <span>+1 404 442 4876</span>
                                         </div>
                                     </a> </div>
                             </li>
