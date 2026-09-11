@@ -43,7 +43,7 @@
                         <ul class="customer-care">
                             <li><a href="mailto:support@godstonediamonds.com"><span class="icone"><?php include('assets_new_home/img/icone/email.svg');?></span> Email Us </a></li>
                             <li><a href="tel:14707630598"><span class="icone"><?php include('assets_new_home/img/icone/chat.svg');?></span>Live Chat </a></li>
-                            <li><a href="tel:14707630598"><span class="icone"><?php include('assets_new_home/img/icone/call.svg');?></span>470 722 5892 </a></li>
+                            <li><a href="tel:14707630598"><span class="icone"><?php include('assets_new_home/img/icone/call.svg');?></span>+1 404 442 4876 </a></li>
                             <li><a href="tel:14707630598"><span class="icone"><?php include('assets_new_home/img/icone/tracking.svg');?></span>Track Your Order </a></li>
                             <li><a href="<?= base_url() ?>return-and-exchanges"><span class="icone"><?php include('assets_new_home/img/icone/sale-return-icon.svg');?></span>Refunds & Returns </a></li>
                             <li><a href="<?= base_url() ?>/contact"><span class="icone"><?php include('assets_new_home/img/icone/express-delivery.svg');?></span>Quick Delivery </a></li>
