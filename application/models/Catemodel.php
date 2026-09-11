@@ -5,10 +5,10 @@ class Catemodel extends CI_Model {
 		parent::__construct();
 	}
 
-	// Builds "AND (col1 LIKE '%w1%' OR col2 LIKE '%w1%') AND (col1 LIKE '%w2%' OR ...)"
-	// so a multi-word query like "halo engagement rings" matches products containing
-	// each word somewhere, instead of requiring the whole phrase verbatim in one column.
-	private function buildKeywordSearchClause($search_field, $columns){
+	// Returns "(col1 LIKE '%w1%' OR col2 LIKE '%w1%') AND (col1 LIKE '%w2%' OR ...)" with no
+	// leading " AND" and no outer wrapping parens, so callers can OR it together with other
+	// alternatives before scoping the whole thing into the WHERE clause.
+	private function buildKeywordSearchConditions($search_field, $columns){
 		$words = array_filter(preg_split('/\s+/', trim($search_field)), 'strlen');
 		if(empty($words) || empty($columns)){
 			return '';
@@ -22,7 +22,40 @@ class Catemodel extends CI_Model {
 			}
 			$wordClauses[] = '(' . implode(' OR ', $colClauses) . ')';
 		}
-		return ' AND (' . implode(' AND ', $wordClauses) . ')';
+		return implode(' AND ', $wordClauses);
+	}
+
+	// Builds "AND (...)" so a multi-word query like "halo engagement rings" matches products
+	// containing each word somewhere, instead of requiring the whole phrase verbatim in one column.
+	private function buildKeywordSearchClause($search_field, $columns){
+		$conditions = $this->buildKeywordSearchConditions($search_field, $columns);
+		return $conditions === '' ? '' : ' AND (' . $conditions . ')';
+	}
+
+	// Recognized diamond shape keywords -> the SQL condition that matches that shape exactly.
+	private static $shapeKeywordConditions = array(
+		'round'    => "shape LIKE 'Round'",
+		'asscher'  => "shape LIKE 'Asscher'",
+		'cushion'  => "(shape LIKE 'Cushion' OR shape LIKE 'Cushion Modified Brilliant')",
+		'emerald'  => "shape LIKE 'Emerald'",
+		'heart'    => "shape LIKE 'Heart'",
+		'marquise' => "shape LIKE 'Marquise'",
+		'oval'     => "(shape LIKE 'Oval' OR shape LIKE 'OV')",
+		'pear'     => "shape LIKE 'Pear'",
+		'princess' => "shape LIKE 'Princess'",
+		'radiant'  => "shape LIKE 'Radiant'",
+	);
+
+	// If the search phrase names a recognized diamond shape, returns the condition that
+	// matches rows of that shape, so it can be OR'd in as a bonus alongside the keyword search.
+	private function matchShapeKeyword($search_field){
+		$haystack = strtolower($search_field);
+		foreach(self::$shapeKeywordConditions as $keyword => $condition){
+			if(strpos($haystack, $keyword) !== false){
+				return $condition;
+			}
+		}
+		return '';
 	}
 
 	function getSearchResultForMensRing($search_field='',$diamond_weight='',$greaterThan_price='',$lessThan_price='',$stone_shape='',$style='',$limit,$offset,$sortby) {
@@ -749,47 +782,11 @@ class Catemodel extends CI_Model {
 	function getSearchResultForDevIndex($search_field='',$carat='',$greaterThan_price='',$lessThan_price='',$stone_shape='',$style='',$limit,$offset,$sortby){
 		$sql = "SELECT uid,is_lab_diamond,image_url,shape,carat,lot,price FROM dev_index WHERE 1 = 1";
 		if(empty($stone_shape)){
-			$sql .= $this->buildKeywordSearchClause($search_field, array('lot','Stock_n','carat','shape'));
-			if (strpos($search_field, 'round') !== false){
-				$sql .= " OR (shape LIKE 'Round')";
-			}elseif (strpos($search_field, 'Round') !== false){
-				$sql .= " OR (shape LIKE 'Round')";
-			}elseif (strpos($search_field, 'asscher') !== false){
-				$sql .= " OR (shape LIKE 'Asscher')";
-			}elseif (strpos($search_field, 'Asscher') !== false){
-				$sql .= " OR (shape LIKE 'Asscher')";
-			}elseif (strpos($search_field, 'cushion') !== false){
-				$sql .= " OR (shape LIKE 'Cushion' || shape LIKE 'Cushion Modified Brilliant')";
-			}elseif (strpos($search_field, 'Cushion') !== false){
-				$sql .= " OR (shape LIKE 'Cushion' || shape LIKE 'Cushion Modified Brilliant')";
-			}elseif (strpos($search_field, 'emerald') !== false){
-				$sql .= " OR (shape LIKE 'Emerald')";
-			}elseif (strpos($search_field, 'Emerald') !== false){
-				$sql .= " OR (shape LIKE 'Emerald')";
-			}elseif (strpos($search_field, 'heart') !== false){
-				$sql .= " OR (shape LIKE 'Heart')";
-			}elseif (strpos($search_field, 'Heart') !== false){
-				$sql .= " OR (shape LIKE 'Heart')";
-			}elseif (strpos($search_field, 'marquise') !== false){
-				$sql .= " OR (shape LIKE 'Marquise')";
-			}elseif (strpos($search_field, 'Marquise') !== false){
-				$sql .= " OR (shape LIKE 'Marquise')";
-			}elseif (strpos($search_field, 'oval') !== false){
-				$sql .= " OR (shape LIKE 'Oval' || shape LIKE 'OV')";
-			}elseif (strpos($search_field, 'Oval') !== false){
-				$sql .= " OR (shape LIKE 'Oval' || shape LIKE 'OV')";
-			}elseif (strpos($search_field, 'pear') !== false){
-				$sql .= " OR (shape LIKE 'Pear')";
-			}elseif (strpos($search_field, 'Pear') !== false){
-				$sql .= " OR (shape LIKE 'Pear')";
-			}elseif (strpos($search_field, 'princess') !== false){
-				$sql .= " OR (shape LIKE 'Princess')";
-			}elseif (strpos($search_field, 'Princess') !== false){
-				$sql .= " OR (shape LIKE 'Princess')";
-			}elseif (strpos($search_field, 'radiant') !== false){
-				$sql .= " OR (shape LIKE 'Radiant')";
-			}elseif (strpos($search_field, 'Radiant') !== false){
-				$sql .= " OR (shape LIKE 'Radiant')";
+			$searchCond = $this->buildKeywordSearchConditions($search_field, array('lot','Stock_n','carat','shape'));
+			$shapeCond = $this->matchShapeKeyword($search_field);
+			$parts = array_filter(array($searchCond, $shapeCond), 'strlen');
+			if(!empty($parts)){
+				$sql .= ' AND (' . implode(' OR ', $parts) . ')';
 			}
 		}
 		if(!empty($carat)){
@@ -828,47 +825,11 @@ class Catemodel extends CI_Model {
 	function countSearchResultForDevIndex($search_field='',$carat='',$greaterThan_price='',$lessThan_price='',$stone_shape='',$style=''){
 		$sql = "SELECT uid FROM dev_index WHERE 1 = 1";
 		if(empty($stone_shape)){
-			$sql .= $this->buildKeywordSearchClause($search_field, array('lot','Stock_n','carat','shape'));
-			if (strpos($search_field, 'round') !== false){
-				$sql .= " OR (shape LIKE 'Round')";
-			}elseif (strpos($search_field, 'Round') !== false){
-				$sql .= " OR (shape LIKE 'Round')";
-			}elseif (strpos($search_field, 'asscher') !== false){
-				$sql .= " OR (shape LIKE 'Asscher')";
-			}elseif (strpos($search_field, 'Asscher') !== false){
-				$sql .= " OR (shape LIKE 'Asscher')";
-			}elseif (strpos($search_field, 'cushion') !== false){
-				$sql .= " OR (shape LIKE 'Cushion' || shape LIKE 'Cushion Modified Brilliant')";
-			}elseif (strpos($search_field, 'Cushion') !== false){
-				$sql .= " OR (shape LIKE 'Cushion' || shape LIKE 'Cushion Modified Brilliant')";
-			}elseif (strpos($search_field, 'emerald') !== false){
-				$sql .= " OR (shape LIKE 'Emerald')";
-			}elseif (strpos($search_field, 'Emerald') !== false){
-				$sql .= " OR (shape LIKE 'Emerald')";
-			}elseif (strpos($search_field, 'heart') !== false){
-				$sql .= " OR (shape LIKE 'Heart')";
-			}elseif (strpos($search_field, 'Heart') !== false){
-				$sql .= " OR (shape LIKE 'Heart')";
-			}elseif (strpos($search_field, 'marquise') !== false){
-				$sql .= " OR (shape LIKE 'Marquise')";
-			}elseif (strpos($search_field, 'Marquise') !== false){
-				$sql .= " OR (shape LIKE 'Marquise')";
-			}elseif (strpos($search_field, 'oval') !== false){
-				$sql .= " OR (shape LIKE 'Oval' || shape LIKE 'OV')";
-			}elseif (strpos($search_field, 'Oval') !== false){
-				$sql .= " OR (shape LIKE 'Oval' || shape LIKE 'OV')";
-			}elseif (strpos($search_field, 'pear') !== false){
-				$sql .= " OR (shape LIKE 'Pear')";
-			}elseif (strpos($search_field, 'Pear') !== false){
-				$sql .= " OR (shape LIKE 'Pear')";
-			}elseif (strpos($search_field, 'princess') !== false){
-				$sql .= " OR (shape LIKE 'Princess')";
-			}elseif (strpos($search_field, 'Princess') !== false){
-				$sql .= " OR (shape LIKE 'Princess')";
-			}elseif (strpos($search_field, 'radiant') !== false){
-				$sql .= " OR (shape LIKE 'Radiant')";
-			}elseif (strpos($search_field, 'Radiant') !== false){
-				$sql .= " OR (shape LIKE 'Radiant')";
+			$searchCond = $this->buildKeywordSearchConditions($search_field, array('lot','Stock_n','carat','shape'));
+			$shapeCond = $this->matchShapeKeyword($search_field);
+			$parts = array_filter(array($searchCond, $shapeCond), 'strlen');
+			if(!empty($parts)){
+				$sql .= ' AND (' . implode(' OR ', $parts) . ')';
 			}
 		}
 		if(!empty($carat)){
