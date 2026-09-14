@@ -278,6 +278,8 @@ class Overnight_mounting_admin extends CI_Controller
         $data['q']           = $q;
         $data['image_cols']  = array('Default_image_url', 'image1', 'image2', 'image3', 'image4');
 
+        $data['import_message'] = $this->session->flashdata('oma_import_message');
+
         $data['filter_category'] = $f_category;
         $data['filter_defs']     = $active_defs;
         $data['filters']         = $filters;
@@ -323,6 +325,261 @@ class Overnight_mounting_admin extends CI_Controller
 
         $output = $this->load->view('admin/overnight_mounting_api_listing', $data, true);
         output_page($output, $data);
+    }
+
+    /**
+     * Imports/updates overnight_mounting_api from the source Excel file
+     * (first tab). Standalone from listing() by design — matches Excel
+     * headings to real table columns, upserts by `entity_id` so re-running
+     * it is safe, and does not touch any existing import code.
+     */
+    public function import_excel()
+    {
+        if (!function_exists('isadminlogin') || !isadminlogin()) {
+            redirect('admin/login');
+            return;
+        }
+
+        set_time_limit(0);
+        ini_set('memory_limit', '2048M');
+
+        $file = FCPATH . 'overnight_products_full_official_15_2026.xlsx';
+        if (!is_file($file)) {
+            $this->session->set_flashdata('oma_import_message', 'Import failed: file not found — ' . $file);
+            redirect('overnight_mounting_admin/listing?pc=tpj&cp=tpj13');
+            return;
+        }
+
+        require_once APPPATH . 'third_party/PHPExcel.php';
+
+        $reader_type = PHPExcel_IOFactory::identify($file);
+        $reader      = PHPExcel_IOFactory::createReader($reader_type);
+        $reader->setReadDataOnly(true);
+        $excel = $reader->load($file);
+
+        // "Excel data exists in the first tab" — always sheet index 0.
+        $rows = $excel->getSheet(0)->toArray(null, true, true, true);
+        $header_row = array_shift($rows);
+
+        $columns = $this->get_table_columns($this->table);
+        if (empty($columns)) {
+            $this->session->set_flashdata('oma_import_message', 'Import failed: table not found — ' . $this->table);
+            redirect('overnight_mounting_admin/listing?pc=tpj&cp=tpj13');
+            return;
+        }
+
+        list($col_letter_for_field, $col_letter_for_multi) = $this->build_import_column_map($header_row, $columns);
+
+        if (empty($col_letter_for_field) && empty($col_letter_for_multi)) {
+            $this->session->set_flashdata('oma_import_message', 'Import failed: no Excel heading matched a column on ' . $this->table . '.');
+            redirect('overnight_mounting_admin/listing?pc=tpj&cp=tpj13');
+            return;
+        }
+
+        // Every record must carry the same set of keys, in the same order,
+        // for insert_batch()/update_batch() to line up values with columns.
+        $field_names = array_values($col_letter_for_field);
+        foreach ($col_letter_for_multi as $target_cols) {
+            foreach ($target_cols as $col) {
+                if (in_array($col, $columns, true) && !in_array($col, $field_names, true)) {
+                    $field_names[] = $col;
+                }
+            }
+        }
+
+        // Preload entity_id => id so existing rows are updated, not
+        // duplicated, on a re-run.
+        $existing_ids = array();
+        if (in_array('entity_id', $field_names, true)) {
+            $q = $this->db->select('id, entity_id')->get($this->table);
+            foreach ($q->result_array() as $r) {
+                $existing_ids[(string) $r['entity_id']] = $r['id'];
+            }
+        }
+
+        $chunk = 500;
+        $insert_batch = array();
+        $update_batch = array();
+        $inserted = 0;
+        $updated  = 0;
+        $skipped  = 0;
+
+        $this->db->trans_start();
+
+        foreach ($rows as $row) {
+            $record = $this->build_import_record($row, $col_letter_for_field, $col_letter_for_multi, $columns, $field_names);
+
+            $entity_id = isset($record['entity_id']) ? (string) $record['entity_id'] : '';
+            if ($entity_id === '') {
+                $skipped++;
+                continue;
+            }
+
+            if (isset($existing_ids[$entity_id])) {
+                $record['id'] = $existing_ids[$entity_id];
+                $update_batch[] = $record;
+                $updated++;
+            } else {
+                $insert_batch[] = $record;
+                $inserted++;
+            }
+
+            if (count($insert_batch) >= $chunk) {
+                $this->db->insert_batch($this->table, $insert_batch);
+                $insert_batch = array();
+            }
+            if (count($update_batch) >= $chunk) {
+                $this->db->update_batch($this->table, $update_batch, 'id');
+                $update_batch = array();
+            }
+        }
+
+        if (!empty($insert_batch)) {
+            $this->db->insert_batch($this->table, $insert_batch);
+        }
+        if (!empty($update_batch)) {
+            $this->db->update_batch($this->table, $update_batch, 'id');
+        }
+
+        $this->db->trans_complete();
+
+        $message = $this->db->trans_status()
+            ? "Import complete: {$inserted} inserted, {$updated} updated, {$skipped} skipped (missing entity_id)."
+            : 'Import failed: database transaction was rolled back.';
+        $this->session->set_flashdata('oma_import_message', $message);
+
+        redirect('overnight_mounting_admin/listing?pc=tpj&cp=tpj13');
+    }
+
+    /**
+     * Excel heading -> overnight_mounting_api column. Only headings with an
+     * unambiguous match to a real column are listed; every other heading in
+     * the sheet (Weight, Default Price, Variation, Last Sync, Center Stone
+     * *, Yellow/Rose Gold Images/Videos Link, ...) is intentionally left
+     * out rather than guessed at.
+     *
+     * GemstoneType/NoOfGemstones/GemstoneShape/GemstoneCaratWeight/
+     * GemstoneLotCode/GemstoneSettingLaborCode/GemstoneQuality/
+     * DiamondClarity/AdditionalInfo have no slot number in the sheet (it
+     * only ever carries one gemstone group), so they map to the table's
+     * slot-1 columns.
+     */
+    private function import_heading_map()
+    {
+        return array(
+            'entity_id'                 => 'entity_id',
+            'SKU'                       => 'sku',
+            'name'                      => 'name',
+            'description'               => 'description',
+            'finalprice'                => 'finalprice',
+            'List Web Price'            => 'list_web_price',
+            'Online $/Profit'           => 'online_profit',
+            'Category'                  => 'Category',
+            'goldprice'                 => 'goldprice',
+            'silverprice'               => 'silverprice',
+            'platinumprice'             => 'platinumprice',
+            'palladiumprice'            => 'palladiumprice',
+            'fractioncenter'            => 'fractioncenter',
+            'fractionsemimount'         => 'fractionsemimount',
+            'fractioncomplete'          => 'fractioncomplete',
+            'metalType'                 => 'metalType',
+            'metalColor'                => 'metalColor',
+            'finishLevel'               => 'finishLevel',
+            'diamondQuality'            => 'diamondQuality',
+            'FingerSize'                => 'FingerSize',
+            'CenterShape'               => 'CenterShape',
+            'SideDiamondNumber'         => 'SideDiamondNumber',
+            'metalWeight'               => 'metalWeight',
+            'shippingDay'               => 'shippingDay',
+            'WeightUnit'                => 'WeightUnit',
+            'TotalDiamondWeight'        => 'TotalDiamondWeight',
+            'TotalGemstoneWeight'       => 'TotalGemstoneWeight',
+            'BaseMetalType'             => 'BaseMetalType',
+            'ProductClass'              => 'ProductClass',
+            'GemstoneType'              => 'GemstoneType1',
+            'NoOfGemstones'             => 'NoOfGemstones1',
+            'GemstoneShape'             => 'GemstoneShape1',
+            'GemstoneCaratWeight'       => 'GemstoneCaratWeight1',
+            'GemstoneLotCode'           => 'GemstoneLotCode1',
+            'GemstoneSettingLaborCode'  => 'GemstoneSettingLaborCode1',
+            'GemstoneQuality'           => 'GemstoneQuality1',
+            'DiamondClarity'            => 'DiamondClarity1',
+            'AdditionalInfo'            => 'AdditionalInfo1',
+            'categoryvalue'             => 'categoryvalue',
+            'Default_image_url'         => 'default_image_url',
+            '10K Price (Natural)'       => 'price_10k_natural',
+            '10K Profit (Natural)'      => 'profit_10k_natural',
+            '14K Price (Natural)'       => 'price_14k_natural',
+            '14K Profit (Natural)'      => 'profit_14k_natural',
+            '18K Price (Natural)'       => 'price_18k_natural',
+            '18K Profit (Natural)'      => 'profit_18k_natural',
+            'Platinum Price (Natural)'  => 'price_platinum_natural',
+            'Platinum Profit (Natural)' => 'profit_platinum_natural',
+        );
+    }
+
+    // "Images Link" / "Videos Link" hold "url1||url2||url3" and fan out to
+    // the 4 image/video slot columns in order, instead of a single column.
+    private function import_multi_heading_map()
+    {
+        return array(
+            'Images Link' => array('image1', 'image2', 'image3', 'image4'),
+            'Videos Link' => array('video1', 'video2', 'video3', 'video4'),
+        );
+    }
+
+    // Resolves the Excel header row (column-letter => heading text) against
+    // import_heading_map()/import_multi_heading_map(), keeping only entries
+    // whose target column(s) actually exist on the live table.
+    private function build_import_column_map($header_row, $columns)
+    {
+        $heading_map       = $this->import_heading_map();
+        $multi_heading_map = $this->import_multi_heading_map();
+
+        $col_letter_for_field = array();
+        $col_letter_for_multi = array();
+
+        foreach ($header_row as $letter => $heading) {
+            $heading = trim((string) $heading);
+            if ($heading === '') {
+                continue;
+            }
+            if (isset($heading_map[$heading]) && in_array($heading_map[$heading], $columns, true)) {
+                $col_letter_for_field[$letter] = $heading_map[$heading];
+            } elseif (isset($multi_heading_map[$heading])) {
+                $col_letter_for_multi[$letter] = $multi_heading_map[$heading];
+            }
+        }
+
+        return array($col_letter_for_field, $col_letter_for_multi);
+    }
+
+    // Builds one insert_batch()/update_batch()-ready row, always carrying
+    // exactly $field_names as keys (missing/blank source values become
+    // null) so every row in a batch lines up with the same columns.
+    private function build_import_record($row, $col_letter_for_field, $col_letter_for_multi, $columns, $field_names)
+    {
+        $record = array_fill_keys($field_names, null);
+
+        foreach ($col_letter_for_field as $letter => $field) {
+            $val = isset($row[$letter]) ? trim((string) $row[$letter]) : '';
+            $record[$field] = ($val !== '') ? $val : null;
+        }
+
+        foreach ($col_letter_for_multi as $letter => $target_cols) {
+            $val = isset($row[$letter]) ? trim((string) $row[$letter]) : '';
+            if ($val === '') {
+                continue;
+            }
+            $parts = explode('||', $val);
+            foreach ($target_cols as $i => $col) {
+                if (in_array($col, $columns, true) && isset($parts[$i]) && trim($parts[$i]) !== '') {
+                    $record[$col] = trim($parts[$i]);
+                }
+            }
+        }
+
+        return $record;
     }
 
     /**

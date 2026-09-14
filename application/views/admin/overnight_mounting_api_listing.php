@@ -61,8 +61,10 @@ if (!isset($filter_defs)) { $filter_defs = array(); }
 if (!isset($filter_options)) { $filter_options = array(); }
 if (!isset($options_category)) { $options_category = array(); }
 if (!isset($filter_category)) { $filter_category = ''; }
+if (!isset($import_message)) { $import_message = ''; }
 
 $listing_action = SITE_URL . 'overnight_mounting_admin/listing';
+$import_action  = SITE_URL . 'overnight_mounting_admin/import_excel';
 ?>
 
 <div class="inner">
@@ -76,6 +78,16 @@ $listing_action = SITE_URL . 'overnight_mounting_admin/listing';
         &nbsp;|&nbsp; Total rows: <b><?php echo (int) $total; ?></b>
         &nbsp;|&nbsp; Showing page <?php echo (int) $page; ?> of <?php echo max(1, (int) $total_pages); ?>
       </div>
+
+      <?php if ($import_message !== '') { ?>
+        <div class="oma-meta" style="padding:8px 10px; background:#f5f7fa; border:1px solid #e5e5e5; border-radius:4px;">
+          <?php echo htmlspecialchars($import_message, ENT_QUOTES, 'UTF-8'); ?>
+        </div>
+      <?php } ?>
+
+      <form class="oma-toolbar" method="post" action="<?php echo htmlspecialchars($import_action, ENT_QUOTES, 'UTF-8'); ?>" onsubmit="return confirm('Import ~33,000 rows from the Excel file now? This may take a few minutes.');">
+        <button type="submit">Import from Excel</button>
+      </form>
 
       <form class="oma-toolbar" method="get" action="<?php echo htmlspecialchars($listing_action, ENT_QUOTES, 'UTF-8'); ?>">
         <input type="hidden" name="pc" value="tpj" />
