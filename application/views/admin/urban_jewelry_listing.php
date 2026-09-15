@@ -261,6 +261,9 @@ if (!function_exists('uj_extract_image_urls')) {
                       $is_link_col  = in_array($col, $link_cols, true) || strtolower($col) === 'product_url';
                       $image_urls = $is_image_col ? uj_extract_image_urls($val) : array();
                       $link_href  = trim((string) $val);
+                      if ($link_href !== '' && stripos($link_href, 'http://') !== 0 && stripos($link_href, 'https://') !== 0) {
+                          $link_href = '';
+                      }
                   ?>
                     <td class="<?php echo !empty($image_urls) ? 'oma-img-cell' : ''; ?>" title="<?php echo htmlspecialchars((string) $val, ENT_QUOTES, 'UTF-8'); ?>">
                       <?php if ($is_gallery_col && !empty($image_urls)) { ?>

@@ -85,7 +85,7 @@ $import_action  = SITE_URL . 'overnight_mounting_admin/import_excel';
         </div>
       <?php } ?>
 
-      <form class="oma-toolbar" method="post" action="<?php echo htmlspecialchars($import_action, ENT_QUOTES, 'UTF-8'); ?>" onsubmit="return confirm('Import ~33,000 rows from the Excel file now? This may take a few minutes.');">
+      <form class="oma-toolbar" method="post" action="<?php echo htmlspecialchars($import_action, ENT_QUOTES, 'UTF-8'); ?>" onsubmit="return confirm('Import ~33,000 rows from the Excel file now? This may take a few minutes.');" style="display:none;">
         <button type="submit">Import from Excel</button>
       </form>
 

@@ -252,8 +252,9 @@ class Stuller_admin extends CI_Controller
         $data['image_cols']  = array(
             'stuller_group_images_url', 'stuller_fully_set_images_url',
             'stuller_stone_map_image', 'stuller_image_url', 'image_url',
-            'Image URL', 'StoneMapImage', 'Image_URL',
+            'main_image_url', 'Image URL', 'StoneMapImage', 'Image_URL',
         );
+        $data['link_cols']   = array('video_url');
 
         $data['filter_category'] = $f_category;
         $data['filter_defs']     = $active_defs;

@@ -60,10 +60,17 @@
 }
 .oma-paging a.active { background: #337ab7; color: #fff; border-color: #337ab7; }
 .oma-empty { padding: 30px; text-align: center; color: #888; }
+.oma-btn-view {
+    display: inline-block; padding: 4px 12px; background: #337ab7; color: #fff !important;
+    border-radius: 3px; text-decoration: none; font-size: 12px; font-weight: 600;
+    white-space: nowrap;
+}
+.oma-btn-view:hover { background: #286090; color: #fff !important; text-decoration: none; }
 </style>
 
 <?php
 if (!isset($image_cols)) { $image_cols = array(); }
+if (!isset($link_cols)) { $link_cols = array(); }
 if (!isset($table_name)) { $table_name = 'filtered_stuller_products_fixed'; }
 if (!isset($filters)) { $filters = array(); }
 if (!isset($filter_defs)) { $filter_defs = array(); }
@@ -225,7 +232,12 @@ if (!function_exists('stl_extract_image_urls')) {
                   <?php foreach ($columns as $col) {
                       $val = isset($row[$col]) ? $row[$col] : '';
                       $is_image_col = in_array($col, $image_cols, true);
+                      $is_link_col  = in_array($col, $link_cols, true);
                       $image_urls = $is_image_col ? stl_extract_image_urls($val) : array();
+                      $link_href  = trim((string) $val);
+                      if ($link_href !== '' && stripos($link_href, 'http://') !== 0 && stripos($link_href, 'https://') !== 0) {
+                          $link_href = '';
+                      }
                   ?>
                     <td class="<?php echo !empty($image_urls) ? 'oma-img-cell' : ''; ?>" title="<?php echo htmlspecialchars((string) $val, ENT_QUOTES, 'UTF-8'); ?>">
                       <?php if (!empty($image_urls)) { ?>
@@ -236,6 +248,8 @@ if (!function_exists('stl_extract_image_urls')) {
                             </a>
                           <?php } ?>
                         </div>
+                      <?php } elseif ($is_link_col && $link_href !== '') { ?>
+                        <a class="oma-btn-view" href="<?php echo htmlspecialchars($link_href, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener">View</a>
                       <?php } else {
                         $text = (string) $val;
                         if (strlen($text) > 80) {
