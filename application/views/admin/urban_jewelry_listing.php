@@ -49,6 +49,7 @@
     max-width: 360px; white-space: normal; overflow: visible;
 }
 .oma-thumbs { display: inline-flex; flex-wrap: wrap; gap: 2px; max-width: 340px; white-space: normal; }
+.oma-col-actions { display: none; }
 .oma-paging { margin-top: 14px; }
 .oma-paging a, .oma-paging span {
     display: inline-block; padding: 5px 10px; margin-right: 4px;
@@ -224,7 +225,7 @@ if (!function_exists('uj_extract_image_urls')) {
           <table class="oma-table">
             <thead>
               <tr>
-                <th>Actions</th>
+                <th class="oma-col-actions">Actions</th>
                 <?php foreach ($columns as $col) {
                     if (strtolower($col) === 'is_enabled') { continue; }
                 ?>
@@ -243,7 +244,7 @@ if (!function_exists('uj_extract_image_urls')) {
                   $enabled = !isset($row['is_enabled']) || (int) $row['is_enabled'] === 1;
               ?>
                 <tr>
-                  <td style="white-space:normal;">
+                  <td class="oma-col-actions" style="white-space:normal;">
                     <a class="oma-btn-view" href="<?php echo SITE_URL; ?>urban_jewelry_admin/edit?id=<?php echo $rid; ?>">Edit</a>
                     <br />
                     <a href="<?php echo SITE_URL; ?>urban_jewelry_admin/toggle?id=<?php echo $rid; ?>&return=<?php echo urlencode('urban_jewelry_admin/listing?' . $return_qs); ?>"
