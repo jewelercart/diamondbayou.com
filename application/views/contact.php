@@ -71,17 +71,6 @@
                             <div class="clearboth"></div>
                         </div>
                         <div class="clearboth"></div>
-                        <div class="mk-shortcode mk-padding-shortcode" style="height:10px"></div>
-                        <div class="clearboth"></div>
-                        <div class=" ">
-                            <div id="social-networks-5b6c830f14409" class="mk-social-network-shortcode mk-shortcode social-align-left medium  social-style-simple">
-                                <ul>
-                                    <li><a style="margin: 6px;background-color: #000;" target="_blank" class="facebook-hover" href="https://www.facebook.com"><img width="35" height="35" src="https://www.wnydiamonds.com/img/ico-social-fb-7cccf0fa84df083582227c0e031f2850fcff7db216b056326345fd2c89e43f71.png" alt="Ico social fb"></a></li>
-                                    <li><a style="margin: 6px;background-color: #000;" target="_blank" class="twitter-hover" href="https://twitter.com/"><img width="35" height="35" src="https://www.wnydiamonds.com/img/ico-social-tw-3fcb11c829543492fd67d6aa772aaa21995cae493632e21935f76af5860e4fd8.png" alt="Ico social tw"></a></li>
-                                </ul>
-                            </div>
-                        </div>
-                        <div class="clearboth"></div>
                         <div class="mk-shortcode mk-padding-shortcode" style="height:60px"></div>
                         <div class="clearboth"></div>
                     </div>
