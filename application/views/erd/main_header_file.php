@@ -1,3 +1,7 @@
+<?php
+// This shared header needs the menu helper on every controller's pages.
+$this->load->helper('lab_jewelry_menu');
+?>
 <style>
 header{min-height:auto}
 nav{background:none repeat scroll 0 0 #FFF}
