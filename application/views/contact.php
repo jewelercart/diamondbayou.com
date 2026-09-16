@@ -21,7 +21,7 @@
 
 <div id="theme-page" role="main" itemprop="mainContentOfPage">
     <div class="mk-main-wrapper-holder">
-        <iframe src="https://maps.google.com/maps?width=100%25&amp;height=600&amp;hl=en&amp;q=3308%20S%20Meadowlark%20Ave%20Springfield,%20Missouri%2065807+(Godstone%20Diamonds)&amp;t=&amp;z=14&amp;ie=UTF8&amp;iwloc=B&amp;output=embed" width="100%" height="400" frameborder="0" style="border:0" allowfullscreen></iframe>
+        <iframe src="https://maps.google.com/maps?width=100%25&amp;height=600&amp;hl=en&amp;q=260%20Peachtree%20Street%20Northeast%20Atlanta%20Georgia%2030303+(Diamond%20Bayou)&amp;t=&amp;z=14&amp;ie=UTF8&amp;iwloc=B&amp;output=embed" width="100%" height="400" frameborder="0" style="border:0" allowfullscreen></iframe>
         <div id="mk-page-id-4758" class="theme-page-wrapper mk-main-wrapper full-layout no-padding mk-grid vc_row-fluid">
             <div class="theme-content no-padding" itemprop="mainContentOfPage">
             </div>
@@ -61,14 +61,12 @@
                         </div>
                         <div class="clearboth"></div>
                         <div style="text-align: left;" class="mk-text-block true">
-                            <p>Godstone Diamonds
-                                <br> 3308 S Meadowlark Ave
-                                <br> Springfield, Missouri
-								<br> 65807.
-                                <br> Email: <a href="mailto:support@godstonediamonds.com">support@godstonediamonds.com</a>
-                                <br> Phone: <span id="skype_c2c_container" class="skype_c2c_container notranslate" dir="ltr" tabindex="-1" data-numbertocall="+14178894803" data-numbertype="paid" data-isfreecall="false" data-isrtl="false" data-ismobile="false"><span class="skype_c2c_highlighting_inactive_common" dir="ltr"><span id="non_free_num_ui" class="skype_c2c_textarea_span"><span class="skype_c2c_text_span">1.417.889.4803</span></span>
-                                </span>
-                                </span>
+                            <p>Diamond Bayou
+                                <br> 260 Peachtree Street Northeast
+                                <br> Atlanta, Georgia 30303
+                                <br> United States
+                                <br> Email: <a href="mailto:help@diamondbayou.com">help@diamondbayou.com</a>
+                                <br> Phone: <a href="tel:+14044424876">+1 404 442 4876</a>
                             </p>
                             <div class="clearboth"></div>
                         </div>
@@ -130,7 +128,6 @@
                                         <span class="state-error"><i class="mk-moon-close"></i></span>
                                     </button>
                                 </div>
-                                <input value="leefredricksonmo@gmail.com" name="contact_to" type="hidden">
                             </form>
                             <div class="clearboth"></div>
                         </div>
