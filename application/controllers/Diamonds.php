@@ -6119,8 +6119,8 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 	    echo json_encode($json_data);
     }
 	function fine_jewelry($page_name='') {
-	    
-	    
+
+
         if($page_name == ''){
             $data['diamond_page_name']	= 'fine-jewelry';
         }else{
@@ -6131,7 +6131,100 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 		$this->output($output, $data, true);
 		$this->output->cache(5);
     }
-    
+
+    /**
+     * "Lab Jwelery" nav — table lab_jwelery. Its column names aren't
+     * confirmed on this checkout (table only exists on production), so
+     * filters resolve against candidate column names via SHOW COLUMNS
+     * rather than assuming exact names, same approach as Lab_jewelry_admin.
+     */
+    function lab_jewelry($slug = '') {
+        $menu_item = lab_jewelry_menu_item_by_slug($slug);
+        $filters = $menu_item ? $menu_item['filters'] : array();
+
+        $table = 'lab_jwelery';
+        $columns = array();
+        $colq = $this->db->query('SHOW COLUMNS FROM `' . $table . '`');
+        if ($colq && $colq->num_rows() > 0) {
+            foreach ($colq->result_array() as $r) {
+                $columns[] = $r['Field'];
+            }
+        }
+
+        $resolve_col = function ($candidates) use ($columns) {
+            $lower = array();
+            foreach ($columns as $c) {
+                $lower[strtolower($c)] = $c;
+            }
+            foreach ($candidates as $name) {
+                if (isset($lower[strtolower($name)])) {
+                    return $lower[strtolower($name)];
+                }
+            }
+            return '';
+        };
+
+        $col_category     = $resolve_col(array('category', 'Category', 'jewelry_category', 'menu_category'));
+        $col_style        = $resolve_col(array('style', 'Style', 'style_sub_type', 'sub_style'));
+        $col_diamond_type = $resolve_col(array('diamond_type', 'Diamond_Type', 'stone_type'));
+        $col_metal        = $resolve_col(array('metal', 'Metal', 'metal_color', 'metal_type'));
+
+        $where = '1=1';
+        $binds = array();
+        if (!empty($filters['category']) && $col_category !== '') {
+            $where .= ' AND `' . $col_category . '` = ?';
+            $binds[] = $filters['category'];
+        }
+        if (!empty($filters['style']) && $col_style !== '') {
+            $where .= ' AND `' . $col_style . '` = ?';
+            $binds[] = $filters['style'];
+        }
+        if (!empty($filters['diamond_type']) && $col_diamond_type !== '') {
+            $where .= ' AND `' . $col_diamond_type . '` = ?';
+            $binds[] = $filters['diamond_type'];
+        }
+        if (!empty($filters['metal']) && $col_metal !== '') {
+            $where .= ' AND `' . $col_metal . '` = ?';
+            $binds[] = $filters['metal'];
+        } elseif (!empty($filters['metal_like']) && $col_metal !== '') {
+            $esc = $this->db->escape_like_str($filters['metal_like']);
+            $where .= " AND `{$col_metal}` LIKE '%{$esc}%'";
+        }
+
+        $page   = max(1, (int) $this->input->get('page'));
+        $limit  = 24;
+        $offset = ($page - 1) * $limit;
+
+        $rows  = array();
+        $total = 0;
+        if (!empty($columns)) {
+            $count_q = $this->db->query("SELECT COUNT(*) AS cnt FROM `{$table}` WHERE {$where}", $binds);
+            $total = ($count_q && $count_q->num_rows()) ? (int) $count_q->row()->cnt : 0;
+
+            $order_col = in_array('id', $columns, true) ? 'id' : $columns[0];
+            $sql = "SELECT * FROM `{$table}` WHERE {$where} ORDER BY `{$order_col}` DESC LIMIT " . (int) $offset . ', ' . (int) $limit;
+            $q = $this->db->query($sql, $binds);
+            $rows = $q ? $q->result_array() : array();
+        }
+
+        $data['title']             = $menu_item ? $menu_item['label'] . ' - Lab Jewelry' : 'Lab Jewelry';
+        $data['lab_jewelry_label'] = $menu_item ? $menu_item['label'] : 'All Lab Jewelry';
+        $data['rows']              = $rows;
+        $data['total']             = $total;
+        $data['page']              = $page;
+        $data['limit']             = $limit;
+        $data['total_pages']       = $limit > 0 ? (int) ceil($total / $limit) : 1;
+        $data['slug']              = $slug;
+        $data['table_missing']     = empty($columns);
+        $data['name_col']  = $resolve_col(array('name', 'Name', 'title', 'product_name'));
+        $data['price_col'] = $resolve_col(array('price', 'sale_price', 'Sale_Price', 'list_price'));
+        $data['image_col'] = $resolve_col(array('image_url', 'Image_URL', 'image', 'main_image', 'image_1'));
+        $data['video_col'] = $resolve_col(array('video_url', 'Video_Link', 'video', 'video_1'));
+
+        $output = $this->load->view('diamond/lab_jewelry_listing', $data, true);
+        $this->output($output, $data, true);
+    }
+
     function rc_inventory($page_name='') {
         if($page_name == ''){
             $data['diamond_page_name']	= 'fine-jewelry';

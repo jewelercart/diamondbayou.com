@@ -404,6 +404,21 @@ input#amount{width:50px}
 				</ul>
 			</li>
 			<li class="sub-menus">
+				<a href="javascript:;" class="dropdown-toggle hvr-underline-from-center upercase" data-toggle="dropdown">Lab Jwelery </a>
+				<ul class="children">
+					<?php foreach (lab_jewelry_menu() as $lj_heading => $lj_items) { ?>
+					<li class="innersub-menus">
+						<a href="javascript:;" class="dropdown-toggle hvr-underline-from-center upercase" data-toggle="dropdown"><?php echo htmlspecialchars($lj_heading, ENT_QUOTES, 'UTF-8'); ?> &nbsp;</a>
+						<ul class="innerchildren">
+							<?php foreach ($lj_items as $lj_item) { ?>
+							<li><a href="<?php echo SITE_URL; ?>diamonds/lab-jewelry/<?php echo htmlspecialchars($lj_item['slug'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($lj_item['label'], ENT_QUOTES, 'UTF-8'); ?></a></li>
+							<?php } ?>
+						</ul>
+					</li>
+					<?php } ?>
+				</ul>
+			</li>
+			<li class="sub-menus">
 				<a href="<?php echo SITE_URL; ?>diamonds/gemstones-search" class="dropdown-toggle hvr-underline-from-center upercase">Gemstones</a>
 			</li>
 			<li class="sub-menus">
