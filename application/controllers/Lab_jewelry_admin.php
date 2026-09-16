@@ -87,6 +87,13 @@ class Lab_jewelry_admin extends CI_Controller
             }
         }
 
+        $video_cols = array();
+        foreach ($columns as $col) {
+            if (strpos(strtolower($col), 'video') !== false) {
+                $video_cols[] = $col;
+            }
+        }
+
         $data['page_name']    = 'Lab Jewelry';
         $data['table_name']   = $this->table;
         $data['has_enabled']  = in_array('is_enabled', $columns, true);
@@ -98,6 +105,7 @@ class Lab_jewelry_admin extends CI_Controller
         $data['total_pages']  = $limit > 0 ? (int) ceil($total / $limit) : 1;
         $data['q']            = $q;
         $data['image_cols']   = $image_cols;
+        $data['video_cols']   = $video_cols;
         $data['link_cols']    = array('product_url');
 
         $output = $this->load->view('admin/lab_jewelry_listing', $data, true);

@@ -37,6 +37,13 @@
     width: 48px; height: 48px; object-fit: cover; border: 1px solid #ddd; border-radius: 3px;
     margin: 0 3px 3px 0; vertical-align: middle;
 }
+.oma-table video.thumb {
+    width: 120px; height: 90px; object-fit: cover; border: 1px solid #ddd; border-radius: 3px;
+    margin: 0 3px 3px 0; vertical-align: middle; background: #000;
+}
+.oma-table td.oma-video-cell {
+    max-width: 130px; white-space: normal; overflow: visible;
+}
 .oma-table td.oma-img-cell {
     max-width: 360px; white-space: normal; overflow: visible;
 }
@@ -59,6 +66,7 @@
 
 <?php
 if (!isset($image_cols)) { $image_cols = array(); }
+if (!isset($video_cols)) { $video_cols = array(); }
 if (!isset($link_cols)) { $link_cols = array('product_url'); }
 if (!isset($table_name)) { $table_name = 'lab_jwelery'; }
 if (!isset($has_enabled)) { $has_enabled = false; }
@@ -175,14 +183,22 @@ if (!function_exists('lj_extract_image_urls')) {
                       if (strtolower($col) === 'is_enabled') { continue; }
                       $val = isset($row[$col]) ? $row[$col] : '';
                       $is_image_col = in_array($col, $image_cols, true);
+                      $is_video_col = in_array($col, $video_cols, true);
                       $is_link_col  = in_array($col, $link_cols, true) || strtolower($col) === 'product_url';
                       $image_urls = $is_image_col ? lj_extract_image_urls($val) : array();
+                      $video_url  = '';
+                      if ($is_video_col) {
+                          $vraw = trim((string) $val);
+                          if (stripos($vraw, 'http://') === 0 || stripos($vraw, 'https://') === 0) {
+                              $video_url = $vraw;
+                          }
+                      }
                       $link_href  = trim((string) $val);
                       if ($link_href !== '' && stripos($link_href, 'http://') !== 0 && stripos($link_href, 'https://') !== 0) {
                           $link_href = '';
                       }
                   ?>
-                    <td class="<?php echo !empty($image_urls) ? 'oma-img-cell' : ''; ?>" title="<?php echo htmlspecialchars((string) $val, ENT_QUOTES, 'UTF-8'); ?>">
+                    <td class="<?php echo !empty($image_urls) ? 'oma-img-cell' : ($video_url !== '' ? 'oma-video-cell' : ''); ?>" title="<?php echo htmlspecialchars((string) $val, ENT_QUOTES, 'UTF-8'); ?>">
                       <?php if (!empty($image_urls)) { ?>
                         <div class="oma-thumbs">
                           <?php foreach ($image_urls as $img_url) { ?>
@@ -191,6 +207,8 @@ if (!function_exists('lj_extract_image_urls')) {
                             </a>
                           <?php } ?>
                         </div>
+                      <?php } elseif ($video_url !== '') { ?>
+                        <video class="thumb" controls preload="none" src="<?php echo htmlspecialchars($video_url, ENT_QUOTES, 'UTF-8'); ?>"></video>
                       <?php } elseif ($is_link_col && $link_href !== '') { ?>
                         <a class="oma-btn-view" href="<?php echo htmlspecialchars($link_href, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener">View</a>
                       <?php } else {
