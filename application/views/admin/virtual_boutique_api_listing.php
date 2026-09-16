@@ -48,6 +48,13 @@
 .oma-table td.oma-img-cell {
     max-width: 360px; white-space: normal; overflow: visible;
 }
+.oma-table video.thumb {
+    width: 120px; height: 90px; object-fit: cover; border: 1px solid #ddd; border-radius: 3px;
+    margin: 0 3px 3px 0; vertical-align: middle; background: #000;
+}
+.oma-table td.oma-video-cell {
+    max-width: 130px; white-space: normal; overflow: visible;
+}
 .oma-thumbs { display: inline-flex; flex-wrap: wrap; gap: 2px; max-width: 340px; white-space: normal; }
 .oma-paging { margin-top: 14px; }
 .oma-paging a, .oma-paging span {
@@ -60,6 +67,7 @@
 
 <?php
 if (!isset($image_cols)) { $image_cols = array(); }
+if (!isset($video_cols)) { $video_cols = array(); }
 if (!isset($table_name)) { $table_name = 'filtered_diamond_products_fixed'; }
 if (!isset($filters)) { $filters = array(); }
 if (!isset($filter_defs)) { $filter_defs = array(); }
@@ -101,7 +109,10 @@ if (!function_exists('vba_extract_image_urls')) {
         }
         $out = array();
         foreach ($urls as $u) {
-            if ($u !== '' && !isset($out[$u])) {
+            if ($u === '' || !(stripos($u, 'http://') === 0 || stripos($u, 'https://') === 0 || strpos($u, '/') === 0)) {
+                continue; // reject javascript:, data:, and other non-http(s)/relative schemes
+            }
+            if (!isset($out[$u])) {
                 $out[$u] = $u;
             }
             if (count($out) >= 12) {
@@ -185,9 +196,17 @@ if (!function_exists('vba_extract_image_urls')) {
                   <?php foreach ($columns as $col) {
                       $val = isset($row[$col]) ? $row[$col] : '';
                       $is_image_col = in_array($col, $image_cols, true);
+                      $is_video_col = in_array($col, $video_cols, true);
                       $image_urls = $is_image_col ? vba_extract_image_urls($val) : array();
+                      $video_url = '';
+                      if ($is_video_col) {
+                          $vraw = trim((string) $val);
+                          if (stripos($vraw, 'http://') === 0 || stripos($vraw, 'https://') === 0) {
+                              $video_url = $vraw;
+                          }
+                      }
                   ?>
-                    <td class="<?php echo !empty($image_urls) ? 'oma-img-cell' : ''; ?>" title="<?php echo htmlspecialchars((string) $val, ENT_QUOTES, 'UTF-8'); ?>">
+                    <td class="<?php echo !empty($image_urls) ? 'oma-img-cell' : ($video_url !== '' ? 'oma-video-cell' : ''); ?>" title="<?php echo htmlspecialchars((string) $val, ENT_QUOTES, 'UTF-8'); ?>">
                       <?php if (!empty($image_urls)) { ?>
                         <div class="oma-thumbs">
                           <?php foreach ($image_urls as $img_url) { ?>
@@ -196,12 +215,19 @@ if (!function_exists('vba_extract_image_urls')) {
                             </a>
                           <?php } ?>
                         </div>
+                      <?php } elseif ($video_url !== '') { ?>
+                        <video class="thumb" controls preload="none" src="<?php echo htmlspecialchars($video_url, ENT_QUOTES, 'UTF-8'); ?>"></video>
                       <?php } else {
                         $text = (string) $val;
                         if (strlen($text) > 80) {
                             $text = substr($text, 0, 77) . '...';
                         }
-                        echo htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+                        $trimmed = trim((string) $val);
+                        if (stripos($trimmed, 'http://') === 0 || stripos($trimmed, 'https://') === 0) { ?>
+                          <a href="<?php echo htmlspecialchars($trimmed, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener"><?php echo htmlspecialchars($text, ENT_QUOTES, 'UTF-8'); ?></a>
+                        <?php } else {
+                            echo htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+                        }
                       } ?>
                     </td>
                   <?php } ?>

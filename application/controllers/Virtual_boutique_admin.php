@@ -198,6 +198,7 @@ class Virtual_boutique_admin extends CI_Controller
         $data['total_pages'] = $limit > 0 ? (int) ceil($total / $limit) : 1;
         $data['q']           = $q;
         $data['image_cols']  = array('Image_URL', 'Image URL', 'image_url', 'x_image_url');
+        $data['video_cols']  = array('Video_Link', 'Video Link', 'video_link', 'x_video_url', 'video_url');
         $data['filters']     = $filters;
 
         // Dropdown options from DISTINCT values
