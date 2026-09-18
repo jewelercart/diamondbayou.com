@@ -325,17 +325,19 @@ $config['mega_menu'] = array(
     ),
 
     /* ---------- LAB JEWELRY ----------
-     * Source: filtered_lab_jewelry_products_fixed. Layout is a 2 x 4 grid
-     * (two card columns, four sections each). Sections with no items are
-     * skipped by the renderer; only Rings by Style is live so far.
+     * Source: filtered_lab_jewelry_products_fixed. Keep the navigation in
+     * one row of four link columns so every section remains visible.
      */
     'lab-jewelry' => array(
         'label' => 'Lab Jewelry',
         'url'   => 'shop/lab-jewelry',
+        'mega_left_4' => true,
         'two_col' => array('Shop Rings by Style', 'Shop Bracelets by Style', 'Shop Pendants by Style', 'Shop Earrings by Style', 'Shop Chains by Style', 'Shop Other'),
         'cards' => array(
-            array('Shop Rings by Style', 'Shop Pendants by Style', 'Shop Chains by Style', 'Shop by Diamond Type'),
-            array('Shop Bracelets by Style', 'Shop Earrings by Style', 'Shop Other', 'Shop by Metal', 'Shop All'),
+            array('Shop Rings by Style', 'Shop by Diamond Type'),
+            array('Shop Bracelets by Style', 'Shop by Metal'),
+            array('Shop Pendants by Style', 'Shop Chains by Style'),
+            array('Shop Earrings by Style', 'Shop Other', 'Shop All'),
         ),
         'promo' => array(
             array('img' => 'https://webassests.s3.us-east-1.amazonaws.com/images/zoom/SJR62874OV/SJR62874OV-W-1.jpg', 'cap' => 'Lab Grown Rings'),

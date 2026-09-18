@@ -670,6 +670,32 @@ if (!empty($items['lot']) && !empty($items['table_name'])) {
   grid-template-columns: repeat(3, minmax(180px, 1fr)) !important;
   column-gap: 32px !important;
 }
+.mega-left.mega-left-4{
+  grid-template-columns: repeat(4, minmax(150px, 1fr)) !important;
+  column-gap: 24px !important;
+}
+
+/* Lab Jewelry: four link columns plus both promo images in one row. */
+.mega-menu-lab-jewelry .mega-menu{
+  gap: 24px !important;
+}
+.mega-menu-lab-jewelry .mega-right{
+  flex: 0 0 336px !important;
+  width: 336px !important;
+  max-width: 336px !important;
+  margin-left: 0;
+}
+.mega-menu-lab-jewelry .mega-right .mm-cards{
+  width: 160px !important;
+  max-width: 160px !important;
+  flex-basis: 160px !important;
+}
+.mega-menu-lab-jewelry .mega-right img,
+.mega-menu-lab-jewelry .mega-right .mega-right-thumb{
+  width: 160px !important;
+  max-width: 160px !important;
+  height: 176px !important;
+}
 
 .mega-left .mm-cards{
   max-width: 100% !important;

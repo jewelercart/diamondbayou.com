@@ -24,6 +24,7 @@ $cards   = !empty($menu['cards']) ? $menu['cards'] : array(array_keys($columns))
 $two_col = !empty($menu['two_col']) ? $menu['two_col'] : array();
 $promo   = !empty($menu['promo']) ? $menu['promo'] : array();
 $left3   = !empty($menu['mega_left_3']);
+$left4   = !empty($menu['mega_left_4']);
 $layout  = !empty($menu['layout']) ? $menu['layout'] : '';
 $h3 = 'style="font-size:14px; font-weight:bold; line-height:20px; margin-bottom:10px; margin-top:10px; text-transform:uppercase;"';
 
@@ -85,7 +86,7 @@ if (!function_exists('mm_render_section')) {
     }
 }
 ?>
-<li class="drodwon-list"> <a href="<?php echo htmlspecialchars($top_url, ENT_QUOTES, 'UTF-8'); ?>"><span class="text"><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?> <i class="bi bi-chevron-down"></i></span></a>
+<li class="drodwon-list mega-menu-<?php echo htmlspecialchars($mm_key, ENT_QUOTES, 'UTF-8'); ?>"> <a href="<?php echo htmlspecialchars($top_url, ENT_QUOTES, 'UTF-8'); ?>"><span class="text"><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?> <i class="bi bi-chevron-down"></i></span></a>
 					<div class="mega-menu">
 
 <?php if ($layout === 'clearance') {
@@ -118,7 +119,7 @@ if (!function_exists('mm_render_section')) {
         </div>
   </div>
 <?php } else { ?>
-  <div class="mega-left<?php echo $left3 ? ' mega-left-3' : ''; ?>">
+  <div class="mega-left<?php echo $left3 ? ' mega-left-3' : ''; ?><?php echo $left4 ? ' mega-left-4' : ''; ?>">
 <?php foreach ($cards as $card_titles) { ?>
         <div class="mm-cards">
 <?php
