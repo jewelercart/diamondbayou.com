@@ -27,6 +27,7 @@ class Shop extends CI_Controller
     private $table_rc        = 'filtered_richard_cannon_products_fixed';
     private $table_urban     = 'urban_jewelry';
     private $table_diamonds  = 'filtered_diamond_products_fixed';
+    private $table_lab       = 'filtered_lab_jewelry_products_fixed';
 
     /** Collected SQL when ?show_sql=yes */
     private $sql_log = array();
@@ -102,7 +103,7 @@ class Shop extends CI_Controller
         $this->show_sql = in_array($show_sql_raw, array('yes', '1', 'true', 'y'), true);
         $this->sql_log = array();
 
-        $default_limit = in_array($category, array('rings', 'chains', 'bracelets', 'earrings', 'pendants', 'urban-jewelry', 'clearance', 'wedding-bands', 'necklaces', 'diamonds'), true) ? 24 : 48;
+        $default_limit = in_array($category, array('rings', 'chains', 'bracelets', 'earrings', 'pendants', 'urban-jewelry', 'clearance', 'wedding-bands', 'necklaces', 'diamonds', 'lab-jewelry'), true) ? 24 : 48;
         $page  = max(1, (int) $this->input->get('page'));
         $limit = max(12, min(100, (int) $this->input->get('limit') ?: $default_limit));
         $offset = ($page - 1) * $limit;
@@ -185,7 +186,7 @@ class Shop extends CI_Controller
         }
 
         // Rings / Chains / Bracelets / Earrings / Pendants / Urban Jewelry / Clearance / Wedding Bands / Necklaces / Diamonds → product listing UI + pagination
-        if ($category === 'rings' || $category === 'chains' || $category === 'bracelets' || $category === 'earrings' || $category === 'pendants' || $category === 'urban-jewelry' || $category === 'clearance' || $category === 'wedding-bands' || $category === 'necklaces' || $category === 'diamonds') {
+        if ($category === 'rings' || $category === 'chains' || $category === 'bracelets' || $category === 'earrings' || $category === 'pendants' || $category === 'urban-jewelry' || $category === 'clearance' || $category === 'wedding-bands' || $category === 'necklaces' || $category === 'diamonds' || $category === 'lab-jewelry') {
             if ($category === 'rings') {
                 $result = $this->fetch_rings($filter_type, $filter_name, $limit, $offset);
             } elseif ($category === 'chains') {
@@ -204,6 +205,8 @@ class Shop extends CI_Controller
                 $result = $this->fetch_necklaces($filter_type, $filter_name, $limit, $offset);
             } elseif ($category === 'diamonds') {
                 $result = $this->fetch_diamonds($filter_type, $filter_name, $limit, $offset);
+            } elseif ($category === 'lab-jewelry') {
+                $result = $this->fetch_lab_jewelry($filter_type, $filter_name, $limit, $offset);
             } else {
                 $result = $this->fetch_bracelets($filter_type, $filter_name, $limit, $offset, $q, $urban_facets, $urban_genders_sel, $urban_multi_facets);
             }
@@ -2787,6 +2790,44 @@ class Shop extends CI_Controller
         );
     }
 
+    /* ===================== LAB JEWELRY =====================
+     * Single source: filtered_lab_jewelry_products_fixed (Category, Style,
+     * Metal_Karat, Metal_Color, Price). Price is the list web price.
+     * filter_type 'rings-style' => Category='Rings' AND Style=<label>.
+     * Style values are stored upper-case; the column collation is
+     * case-insensitive so the menu label matches directly.
+     */
+    private $lab_style_categories = array(
+        'rings-style' => 'Rings',
+    );
+
+    private function fetch_lab_jewelry($filter_type, $filter_name, $limit, $offset)
+    {
+        $notes = array();
+        $where = '1=1';
+        if (isset($this->lab_style_categories[$filter_type]) && $filter_name !== '') {
+            $category = $this->lab_style_categories[$filter_type];
+            $notes[] = "Shop {$category} by Style → {$this->table_lab} Category='{$category}' AND Style=";
+            $where = '`Category` = ' . $this->db->escape($category)
+                . ' AND `Style` = ' . $this->db->escape($filter_name);
+        } else {
+            $notes[] = "Shop All → {$this->table_lab}, all categories";
+        }
+
+        $total = $this->count_where($this->table_lab, $where, array());
+        $rows = $this->select_where($this->table_lab, $where, array(), $limit, $offset, 'lab');
+        $products = array();
+        foreach ($rows as $r) {
+            $products[] = $this->normalize_product($r, 'lab', 'Lab Jewelry', array());
+        }
+        return array(
+            'products'      => $products,
+            'total'         => $total,
+            'source_counts' => array('lab' => $total),
+            'notes'         => $notes,
+        );
+    }
+
     /* ===================== DIAMONDS (loose) =====================
      * Single source: filtered_diamond_products_fixed (821,526 rows).
      * category_name buckets: 'Natural Diamonds' (33,500), 'Color Diamonds'
@@ -3442,6 +3483,9 @@ class Shop extends CI_Controller
 
     private function normalize_product($row, $source, $source_label, $cols)
     {
+        if ($source === 'lab') {
+            $row = array_change_key_case($row, CASE_LOWER);
+        }
         // 'Internal Reference' (space) is production Stuller's raw column
         // name; 'Internal_Reference' (underscore) is Richard Cannon/Diamonds'
         // - both conventions exist depending on which table is being read.
@@ -3714,6 +3758,8 @@ class Shop extends CI_Controller
                 'list_price', 'stuller_showcase_price', 'Sale Price',
                 'stuller_group_images_url', 'stuller_fully_set_images_url', 'stuller_image_url', 'Image URL',
             ));
+        } elseif ($source === 'lab' || $table === $this->table_lab) {
+            $wanted = array_merge($wanted, array('sku', 'name', 'price'));
         } elseif ($source === 'overnight' || $table === $this->table_overnight) {
             $wanted = array_merge($wanted, array(
                 'sku', 'entity_id', 'name',

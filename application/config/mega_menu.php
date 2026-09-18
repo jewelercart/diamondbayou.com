@@ -324,6 +324,28 @@ $config['mega_menu'] = array(
         ),
     ),
 
+    /* ---------- LAB JEWELRY ----------
+     * Source: filtered_lab_jewelry_products_fixed. Layout is a 2 x 4 grid
+     * (two card columns, four sections each). Sections with no items are
+     * skipped by the renderer; only Rings by Style is live so far.
+     */
+    'lab-jewelry' => array(
+        'label' => 'Lab Jewelry',
+        'url'   => 'shop/lab-jewelry',
+        'two_col' => array('Shop Rings by Style'),
+        'cards' => array(
+            array('Shop Rings by Style', 'Shop Pendants by Style', 'Shop Chains by Style', 'Shop by Diamond Type'),
+            array('Shop Bracelets by Style', 'Shop Earrings by Style', 'Shop Other', 'Shop by Metal'),
+        ),
+        'columns' => array(
+            'Shop Rings by Style' => _mm_items('lab-jewelry', 'rings-style', array(
+                'Solitaire', 'Three Stone', 'Hidden Halo', 'Side Stone', 'Fashion', 'High Jewelry',
+                'Channel', 'Halo', 'Prong', 'Fancy Shape', 'Vintage', 'Bezel', 'Fancy', 'Curve',
+                'Eternity', 'Anniversary', 'Stackable', 'Half Bezel', 'Five Stone', 'Seven Stone',
+            )),
+        ),
+    ),
+
     /* ---------- CLEARANCE ---------- */
     'clearance' => array(
         'label' => 'Clearance',

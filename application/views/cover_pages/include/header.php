@@ -139,6 +139,7 @@
               </li>  <?php
 $_mm_ci = isset($this) ? $this : get_instance();
 $_mm_ci->load->view('partials/mega_menu_dropdown', array('mm_key' => 'diamonds'));
+$_mm_ci->load->view('partials/mega_menu_dropdown', array('mm_key' => 'lab-jewelry'));
 ?>
 <?php
 $_mm_ci = isset($this) ? $this : get_instance();
