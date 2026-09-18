@@ -1,22 +1,29 @@
-<link rel='stylesheet' id='theme-styles-css'  href='<?php echo SITE_URL; ?>wnydiamonds/theme-styles.min5010.css?ver=4.9.8' type='text/css' media='all' />
-<link rel='stylesheet' id='theme-icons-css'  href='<?php echo SITE_URL; ?>wnydiamonds/theme-icons.min5010.css?ver=4.9.8' type='text/css' media='all' />
-<link rel='stylesheet' id='mk-style-css'  href='<?php echo SITE_URL; ?>wnydiamonds/style.css?ver=4.9.8' type='text/css' media='all' />
-<link rel='stylesheet' id='theme-dynamic-styles-css'  href='<?php echo SITE_URL; ?>wnydiamonds/custom.css?ver=4.9.8' type='text/css' media='all' />
-<link rel='stylesheet' id='theme-dynamic-styles-css'  href='http://wnydiamonds.com/wp-content/themes/jupiter/stylesheet/css/theme-styles.min.css' type='text/css' media='all' />
-<link rel='stylesheet' id='js_composer_front-css'  href='<?php echo SITE_URL; ?>wnydiamonds/wp-content/plugins/js_composer_theme/assets/css/js_composer125b.css?ver=4.7.4' type='text/css' media='all' />
-
-<script type='text/javascript' src='<?php echo SITE_URL; ?>wnydiamonds/wp-includes/js/jquery/jqueryb8ff.js?ver=1.12.4'></script>
-
 <style>
     p, .mk-box-icon-2-content {
         font-size: 16px;
         color: #777777;
         line-height: 1.66em;
     }
-    .mk-contact-form-wrapper.outline-style .mk-form-row .text-input.half {
-        width: 49.7%;padding: 10px;
+    .mk-contact-form-wrapper .text-input,
+    .mk-contact-form-wrapper .mk-textarea {
+        box-sizing: border-box;
+        width: 100%;
+        margin-bottom: 10px;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        font-family: inherit;
+        font-size: 14px;
+        color: #333;
+        background-color: #fff;
     }
-	textarea{height: 80px;}
+    .mk-contact-form-wrapper .mk-form-row .text-input.half {
+        width: 49.7%;
+    }
+    .mk-contact-form-wrapper .mk-textarea {
+        height: 80px;
+        resize: vertical;
+    }
 </style>
 
 <div id="theme-page" role="main" itemprop="mainContentOfPage">
