@@ -337,6 +337,10 @@ $config['mega_menu'] = array(
             array('Shop Rings by Style', 'Shop Pendants by Style', 'Shop Chains by Style', 'Shop by Diamond Type'),
             array('Shop Bracelets by Style', 'Shop Earrings by Style', 'Shop Other', 'Shop by Metal'),
         ),
+        'promo' => array(
+            array('img' => 'https://webassests.s3.us-east-1.amazonaws.com/images/zoom/SJR62874OV/SJR62874OV-W-1.jpg', 'cap' => 'Lab Grown Rings'),
+            array('img' => 'https://webassests.s3.us-east-1.amazonaws.com/images/zoom/SJE32206/SJE32206-W-1.jpg', 'cap' => 'Lab Grown Earrings'),
+        ),
         'columns' => array(
             'Shop Rings by Style' => _mm_items('lab-jewelry', 'rings-style', array(
                 'Solitaire', 'Three Stone', 'Hidden Halo', 'Side Stone', 'Fashion', 'High Jewelry',
