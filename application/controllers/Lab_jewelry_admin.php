@@ -2,7 +2,7 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
- * Lab Jewelry Admin — lab_jwelery
+ * Lab Jewelry Admin — lab_jewelry_products
  *
  * Generic listing (search + pagination + auto-detected columns), same
  * pattern as Urban Jewelry but without its schema-specific category/gender/
@@ -12,7 +12,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 class Lab_jewelry_admin extends CI_Controller
 {
-    private $table = 'lab_jwelery';
+    private $table = 'lab_jewelry_products';
 
     public function __construct()
     {
@@ -58,7 +58,7 @@ class Lab_jewelry_admin extends CI_Controller
 
         if ($q !== '') {
             $esc = $this->db->escape_like_str($q);
-            $prefer = array('id', 'sku', 'SKU', 'name', 'Name', 'title', 'product_name', 'category', 'description');
+            $prefer = array('id', 'sku', 'SKU', 'name', 'Name', 'title', 'product_name', 'style_no', 'sub_type', 'category', 'description');
             $parts = array();
             foreach ($prefer as $col) {
                 if (in_array($col, $columns, true)) {

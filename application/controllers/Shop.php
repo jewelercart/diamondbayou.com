@@ -27,7 +27,7 @@ class Shop extends CI_Controller
     private $table_rc        = 'filtered_richard_cannon_products_fixed';
     private $table_urban     = 'urban_jewelry';
     private $table_diamonds  = 'filtered_diamond_products_fixed';
-    private $table_lab       = 'filtered_lab_jewelry_products_fixed';
+    private $table_lab       = 'lab_jewelry_products';
 
     /** Collected SQL when ?show_sql=yes */
     private $sql_log = array();
@@ -2807,9 +2807,9 @@ class Shop extends CI_Controller
         $where = '1=1';
         if (isset($this->lab_style_categories[$filter_type]) && $filter_name !== '') {
             $category = $this->lab_style_categories[$filter_type];
-            $notes[] = "Shop {$category} by Style → {$this->table_lab} Category='{$category}' AND Style=";
-            $where = '`Category` = ' . $this->db->escape($category)
-                . ' AND `Style` = ' . $this->db->escape($filter_name);
+            $notes[] = "Shop {$category} by Style → {$this->table_lab} category='{$category}' AND sub_type=";
+            $where = '`category` = ' . $this->db->escape($category)
+                . ' AND `sub_type` = ' . $this->db->escape($filter_name);
         } else {
             $notes[] = "Shop All → {$this->table_lab}, all categories";
         }
@@ -2821,82 +2821,12 @@ class Shop extends CI_Controller
             $products[] = $this->normalize_product($r, 'lab', 'Lab Jewelry', array());
         }
 
-        $media = $this->lab_design_media(array_map(array($this, 'lab_design_sku'), array_column($products, 'sku')));
-        foreach ($products as &$p) {
-            $key = strtoupper($this->lab_design_sku($p['sku']));
-            if (isset($media[$key])) {
-                $p['image'] = $media[$key]['image'];
-                $p['video'] = $media[$key]['video'];
-            }
-        }
-        unset($p);
-
         return array(
             'products'      => $products,
             'total'         => $total,
             'source_counts' => array('lab' => $total),
             'notes'         => $notes,
         );
-    }
-
-    /** R56766-S-18Y (SKU + metal suffix) → R56766-S (the design SKU in lab_jwelery). */
-    private function lab_design_sku($sku)
-    {
-        $sku = trim((string) $sku);
-        $pos = strrpos($sku, '-');
-        return $pos === false ? $sku : substr($sku, 0, $pos);
-    }
-
-    /**
-     * Images/videos live in lab_jwelery, one row per design. Its headers came
-     * from a sample data row on import, so the design SKU column is found by
-     * position (2nd column) rather than by name; image_1 / video_1 are stable.
-     * A missing table (local/staging) yields no media, not an error.
-     */
-    private function lab_design_media($design_skus)
-    {
-        $table = 'lab_jwelery';
-        $cols = $this->table_columns($table);
-        $design_skus = array_values(array_unique(array_filter($design_skus)));
-        if (count($cols) < 2 || empty($design_skus)) {
-            return array();
-        }
-        $sku_col = str_replace('`', '``', $cols[1]);
-        $img_col = $this->resolve_col($cols, array('image_1'));
-        $vid_col = $this->resolve_col($cols, array('video_1'));
-        if ($img_col === '') {
-            return array();
-        }
-        $in = implode(',', array_map(array($this->db, 'escape'), $design_skus));
-        $sql = "SELECT `{$sku_col}` AS s, `{$img_col}` AS i"
-            . ($vid_col !== '' ? ", `{$vid_col}` AS v" : '')
-            . " FROM `{$table}` WHERE `{$sku_col}` IN ({$in})";
-        $this->log_sql('SELECT', $table, $sql, array());
-        if ($this->show_sql) {
-            return array();
-        }
-        $first_url = function ($v) {
-            $parts = preg_split('/[\s,|]+/', trim((string) $v));
-            foreach ($parts as $u) {
-                if (preg_match('#^https?://#i', $u)) {
-                    return $u;
-                }
-            }
-            return '';
-        };
-        $out = array();
-        try {
-            $q = $this->db->query($sql);
-            foreach ($q ? $q->result_array() : array() as $r) {
-                $out[strtoupper($r['s'])] = array(
-                    'image' => $first_url($r['i']),
-                    'video' => isset($r['v']) ? $first_url($r['v']) : '',
-                );
-            }
-        } catch (Exception $e) {
-            return array();
-        }
-        return $out;
     }
 
     /* ===================== DIAMONDS (loose) =====================
@@ -3555,7 +3485,20 @@ class Shop extends CI_Controller
     private function normalize_product($row, $source, $source_label, $cols)
     {
         if ($source === 'lab') {
-            $row = array_change_key_case($row, CASE_LOWER);
+            return array(
+                'id'           => isset($row['id']) ? $row['id'] : '',
+                'sku'          => isset($row['style_no']) ? trim((string) $row['style_no']) : '',
+                'name'         => $this->clean_display_name(isset($row['product_name']) ? $row['product_name'] : ''),
+                'price'        => isset($row['list_web_price']) ? $row['list_web_price'] : '',
+                'image'        => isset($row['main_image_url']) ? trim((string) $row['main_image_url']) : '',
+                'video'        => isset($row['video_url']) ? trim((string) $row['video_url']) : '',
+                'source'       => $source,
+                'source_label' => $source_label,
+                'category'     => isset($row['category']) ? $row['category'] : '',
+                'style'        => isset($row['sub_type']) ? $row['sub_type'] : '',
+                'karat'        => isset($row['karat']) ? $row['karat'] : '',
+                'metal_color'  => isset($row['metal']) ? $row['metal'] : '',
+            );
         }
         // 'Internal Reference' (space) is production Stuller's raw column
         // name; 'Internal_Reference' (underscore) is Richard Cannon/Diamonds'
@@ -3830,7 +3773,10 @@ class Shop extends CI_Controller
                 'stuller_group_images_url', 'stuller_fully_set_images_url', 'stuller_image_url', 'Image URL',
             ));
         } elseif ($source === 'lab' || $table === $this->table_lab) {
-            $wanted = array_merge($wanted, array('sku', 'name', 'price'));
+            $wanted = array_merge($wanted, array(
+                'style_no', 'product_name', 'list_web_price', 'main_image_url',
+                'video_url', 'category', 'sub_type', 'metal', 'karat',
+            ));
         } elseif ($source === 'overnight' || $table === $this->table_overnight) {
             $wanted = array_merge($wanted, array(
                 'sku', 'entity_id', 'name',
