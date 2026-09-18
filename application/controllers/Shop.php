@@ -2798,7 +2798,12 @@ class Shop extends CI_Controller
      * case-insensitive so the menu label matches directly.
      */
     private $lab_style_categories = array(
-        'rings-style' => 'Rings',
+        'rings-style'     => 'Rings',
+        'bracelets-style' => 'Bracelets',
+        'pendants-style'  => 'Pendants',
+        'earrings-style'  => 'Earrings',
+        'chains-style'    => 'Chains',
+        'other-style'     => 'Other',
     );
 
     private function fetch_lab_jewelry($filter_type, $filter_name, $limit, $offset)
@@ -2810,6 +2815,17 @@ class Shop extends CI_Controller
             $notes[] = "Shop {$category} by Style → {$this->table_lab} category='{$category}' AND sub_type=";
             $where = '`category` = ' . $this->db->escape($category)
                 . ' AND `sub_type` = ' . $this->db->escape($filter_name);
+        } elseif ($filter_type === 'diamond-type' && $filter_name !== '') {
+            // Every row in lab_jewelry_products is a lab-grown design.
+            $notes[] = "Shop by Diamond Type → {$this->table_lab} stone_type=";
+            $where = '`stone_type` = ' . $this->db->escape(stripos($filter_name, 'lab') !== false ? 'Lab Diamond' : $filter_name);
+        } elseif ($filter_type === 'metal' && $filter_name !== '') {
+            $notes[] = "Shop by Metal → {$this->table_lab} karat/metal";
+            if (stripos($filter_name, 'platinum') !== false) {
+                $where = '`metal` LIKE ' . $this->db->escape('%Platinum%');
+            } else {
+                $where = "`karat` IN ('10K','14K','18K')";
+            }
         } else {
             $notes[] = "Shop All → {$this->table_lab}, all categories";
         }

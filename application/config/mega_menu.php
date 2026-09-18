@@ -332,10 +332,10 @@ $config['mega_menu'] = array(
     'lab-jewelry' => array(
         'label' => 'Lab Jewelry',
         'url'   => 'shop/lab-jewelry',
-        'two_col' => array('Shop Rings by Style'),
+        'two_col' => array('Shop Rings by Style', 'Shop Bracelets by Style', 'Shop Pendants by Style', 'Shop Earrings by Style', 'Shop Chains by Style', 'Shop Other'),
         'cards' => array(
             array('Shop Rings by Style', 'Shop Pendants by Style', 'Shop Chains by Style', 'Shop by Diamond Type'),
-            array('Shop Bracelets by Style', 'Shop Earrings by Style', 'Shop Other', 'Shop by Metal'),
+            array('Shop Bracelets by Style', 'Shop Earrings by Style', 'Shop Other', 'Shop by Metal', 'Shop All'),
         ),
         'promo' => array(
             array('img' => 'https://webassests.s3.us-east-1.amazonaws.com/images/zoom/SJR62874OV/SJR62874OV-W-1.jpg', 'cap' => 'Lab Grown Rings'),
@@ -346,6 +346,30 @@ $config['mega_menu'] = array(
                 'Solitaire', 'Three Stone', 'Hidden Halo', 'Side Stone', 'Fashion', 'High Jewelry',
                 'Channel', 'Halo', 'Prong', 'Fancy Shape', 'Vintage', 'Bezel', 'Fancy', 'Curve',
                 'Eternity', 'Anniversary', 'Stackable', 'Half Bezel', 'Five Stone', 'Seven Stone',
+            )),
+            'Shop Bracelets by Style' => _mm_items('lab-jewelry', 'bracelets-style', array(
+                'Tennis', 'Fashion', 'Bezel', 'Chain', 'High Jewelry', 'Fancy Shape', 'Cluster', 'Paper Clip', 'Color Stone', 'Bangle',
+            )),
+            'Shop Pendants by Style' => _mm_items('lab-jewelry', 'pendants-style', array(
+                'Bezel', 'Fashion', 'Solitaire', 'Cross', 'Fancy Shape', 'Three Stone', 'Circle', 'Cluster',
+                'High Jewelry', 'Halo', 'Heart', 'Toi et Moi', 'Fancy Color',
+            )),
+            'Shop Earrings by Style' => _mm_items('lab-jewelry', 'earrings-style', array(
+                'Fashion', 'Solitaire', 'Fancy Shape', 'Hoops', 'Long', 'High Jewelry', 'Drop', 'Half Bezel',
+                'Halo', 'Toi et Moi', 'Cluster', 'Bezel', 'Fancy Color',
+            )),
+            'Shop Chains by Style' => _mm_items('lab-jewelry', 'chains-style', array(
+                'Fashion', 'Tennis', 'High Jewelry', 'Choker', 'Layered', 'Diamond by Yard', 'Fancy Color',
+                'Fancy Shape', 'Paper Clip', 'Bezel', 'Drilled Diamond',
+            )),
+            'Shop Other' => _mm_items('lab-jewelry', 'other-style', array(
+                'Eternity', 'Anniversary', 'Toi et Moi', 'Solitaire', 'Mens Jewelry', 'Stackable',
+                'Fashion', 'Curve', 'Five Stone', 'Hidden Halo', 'Side Stone',
+            )),
+            'Shop by Diamond Type' => _mm_items('lab-jewelry', 'diamond-type', array('Lab Grown')),
+            'Shop by Metal' => _mm_items('lab-jewelry', 'metal', array('10K / 14K / 18K White, Yellow & Rose Gold')),
+            'Shop All' => _mm_links(array(
+                array('All Lab Jewelry', 'shop/lab-jewelry'),
             )),
         ),
     ),
