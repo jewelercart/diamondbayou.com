@@ -2820,12 +2820,83 @@ class Shop extends CI_Controller
         foreach ($rows as $r) {
             $products[] = $this->normalize_product($r, 'lab', 'Lab Jewelry', array());
         }
+
+        $media = $this->lab_design_media(array_map(array($this, 'lab_design_sku'), array_column($products, 'sku')));
+        foreach ($products as &$p) {
+            $key = strtoupper($this->lab_design_sku($p['sku']));
+            if (isset($media[$key])) {
+                $p['image'] = $media[$key]['image'];
+                $p['video'] = $media[$key]['video'];
+            }
+        }
+        unset($p);
+
         return array(
             'products'      => $products,
             'total'         => $total,
             'source_counts' => array('lab' => $total),
             'notes'         => $notes,
         );
+    }
+
+    /** R56766-S-18Y (SKU + metal suffix) → R56766-S (the design SKU in lab_jwelery). */
+    private function lab_design_sku($sku)
+    {
+        $sku = trim((string) $sku);
+        $pos = strrpos($sku, '-');
+        return $pos === false ? $sku : substr($sku, 0, $pos);
+    }
+
+    /**
+     * Images/videos live in lab_jwelery, one row per design. Its headers came
+     * from a sample data row on import, so the design SKU column is found by
+     * position (2nd column) rather than by name; image_1 / video_1 are stable.
+     * A missing table (local/staging) yields no media, not an error.
+     */
+    private function lab_design_media($design_skus)
+    {
+        $table = 'lab_jwelery';
+        $cols = $this->table_columns($table);
+        $design_skus = array_values(array_unique(array_filter($design_skus)));
+        if (count($cols) < 2 || empty($design_skus)) {
+            return array();
+        }
+        $sku_col = str_replace('`', '``', $cols[1]);
+        $img_col = $this->resolve_col($cols, array('image_1'));
+        $vid_col = $this->resolve_col($cols, array('video_1'));
+        if ($img_col === '') {
+            return array();
+        }
+        $in = implode(',', array_map(array($this->db, 'escape'), $design_skus));
+        $sql = "SELECT `{$sku_col}` AS s, `{$img_col}` AS i"
+            . ($vid_col !== '' ? ", `{$vid_col}` AS v" : '')
+            . " FROM `{$table}` WHERE `{$sku_col}` IN ({$in})";
+        $this->log_sql('SELECT', $table, $sql, array());
+        if ($this->show_sql) {
+            return array();
+        }
+        $first_url = function ($v) {
+            $parts = preg_split('/[\s,|]+/', trim((string) $v));
+            foreach ($parts as $u) {
+                if (preg_match('#^https?://#i', $u)) {
+                    return $u;
+                }
+            }
+            return '';
+        };
+        $out = array();
+        try {
+            $q = $this->db->query($sql);
+            foreach ($q ? $q->result_array() : array() as $r) {
+                $out[strtoupper($r['s'])] = array(
+                    'image' => $first_url($r['i']),
+                    'video' => isset($r['v']) ? $first_url($r['v']) : '',
+                );
+            }
+        } catch (Exception $e) {
+            return array();
+        }
+        return $out;
     }
 
     /* ===================== DIAMONDS (loose) =====================
