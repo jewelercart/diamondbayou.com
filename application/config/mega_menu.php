@@ -152,7 +152,7 @@ $config['mega_menu'] = array(
     /* ---------- EARRINGS ---------- */
     'earrings' => array(
         'label' => 'Earrings',
-        'url'   => 'fine-jewelry.html',
+        'url'   => 'shop/earrings',
         'two_col' => array('Shop by Shape'),
         'cards' => array(
             array('Shop by Type', 'Shop by Shape'),
@@ -188,7 +188,7 @@ $config['mega_menu'] = array(
     /* ---------- PENDANTS ---------- */
     'pendants' => array(
         'label' => 'Pendants',
-        'url'   => 'fine-jewelry.html',
+        'url'   => 'shop/pendants',
         'two_col' => array('Shop by Shape', 'Shop by Collection: Urban Jewelry'),
         'cards' => array(
             array('Shop by Shape', 'Shop by Collection', 'Shop by Metal', 'Shop All'),
@@ -222,7 +222,7 @@ $config['mega_menu'] = array(
     /* ---------- CHAINS ---------- */
     'chains' => array(
         'label' => 'Chains',
-        'url'   => 'fine-jewelry.html',
+        'url'   => 'shop/chains',
         'two_col' => array('Shop by Style', 'Shop by Length'),
         'cards' => array(
             array('Shop by Style', 'Shop by Length', 'Shop by Metal'),
@@ -256,7 +256,7 @@ $config['mega_menu'] = array(
     /* ---------- BRACELETS ---------- */
     'bracelets' => array(
         'label' => 'Bracelets',
-        'url'   => 'fine-jewelry.html',
+        'url'   => 'shop/bracelets',
         'two_col' => array('Shop by Style'),
         'cards' => array(
             array('Shop by Style', 'Shop by Collection', 'Shop by Metal'),
@@ -289,7 +289,7 @@ $config['mega_menu'] = array(
     /* ---------- URBAN JEWELRY ---------- */
     'urban-jewelry' => array(
         'label' => 'Urban Jewelry',
-        'url'   => 'fine-jewelry.html',
+        'url'   => 'shop/urban-jewelry',
         'two_col' => array('Shop by Style'),
         'cards' => array(
             array('Shop by Style', 'Shop Chains'),
