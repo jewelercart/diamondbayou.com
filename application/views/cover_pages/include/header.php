@@ -139,6 +139,7 @@
               </li>  <?php
 $_mm_ci = isset($this) ? $this : get_instance();
 $_mm_ci->load->view('partials/mega_menu_dropdown', array('mm_key' => 'diamonds'));
+$_mm_ci->load->view('partials/mega_menu_dropdown', array('mm_key' => 'lab-jewelry'));
 ?>
 <?php
 $_mm_ci = isset($this) ? $this : get_instance();
@@ -668,6 +669,53 @@ if (!empty($items['lot']) && !empty($items['table_name'])) {
 .mega-left.mega-left-3{
   grid-template-columns: repeat(3, minmax(180px, 1fr)) !important;
   column-gap: 32px !important;
+}
+.mega-left.mega-left-4{
+  grid-template-columns: repeat(4, minmax(150px, 1fr)) !important;
+  column-gap: 24px !important;
+}
+
+/* Lab Jewelry: four link columns plus both promo images in one row. */
+/* Keep hover active while pointer moves from nav label into panel. */
+.mega-menu-lab-jewelry::after{
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 8px);
+  height: 32px;
+  background: transparent;
+  z-index: 9998;
+}
+.mega-menu-lab-jewelry:hover .mega-menu,
+.mega-menu-lab-jewelry:focus-within .mega-menu{
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  visibility: visible !important;
+  z-index: 9999 !important;
+}
+.mega-menu-lab-jewelry .mega-menu{
+  gap: 24px !important;
+  max-height: calc(100vh - 130px) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+.mega-menu-lab-jewelry .mega-right{
+  flex: 0 0 336px !important;
+  width: 336px !important;
+  max-width: 336px !important;
+  margin-left: 0;
+}
+.mega-menu-lab-jewelry .mega-right .mm-cards{
+  width: 160px !important;
+  max-width: 160px !important;
+  flex-basis: 160px !important;
+}
+.mega-menu-lab-jewelry .mega-right img,
+.mega-menu-lab-jewelry .mega-right .mega-right-thumb{
+  width: 160px !important;
+  max-width: 160px !important;
+  height: 176px !important;
 }
 
 .mega-left .mm-cards{

@@ -91,27 +91,25 @@ $config['mega_menu'] = array(
         // Top-level nav destination per client direction - confirmed this
         // page exists and works on demo's own domain too, not just prod.
         'url'   => 'wedding-rings.html',
-        'two_col' => array('Shop by Style', 'Shop by Fit'),
+        'two_col' => array('Shop by Style'),
         'cards' => array(
             array('Shop by Style', 'Shop by Metal'),
-            array('Shop by Fit', 'Shop All'),
+            array('Shop All'),
         ),
         'promo' => array(
             array('img' => 'https://www.diamondbayou.com/images/Engagement_big.0e61d.jpg', 'cap' => 'Wedding Bands'),
             array('img' => 'https://www.diamondbayou.com/images/CreativeStudio_big.6130a.jpg', 'cap' => 'Best Selling Bands'),
         ),
         'columns' => array(
+            // Only expose filters backed by catalog products. Unsupported
+            // style/fit labels previously opened empty result pages.
             'Shop by Style' => _mm_items('wedding-bands', 'style', array(
-                'Eternity Bands', 'Anniversary Bands', 'Comfort-Fit Bands', 'Flat Bands', 'Half Round Bands',
-                'Milgrain Bands', 'Channel-Set Bands', 'Bezel-Set Bands', 'Infinity-Inspired Bands',
-                'Three-Stone Bands', 'Sculptural Bands',
+                'Eternity Bands', 'Anniversary Bands', 'Channel-Set Bands',
             )),
             'Shop by Metal' => _mm_items('wedding-bands', 'metal', array(
                 '10K / 14K / 18K White, Yellow & Rose Gold', 'Platinum', '925 Sterling Silver',
             )),
-            'Shop by Fit' => _mm_items('wedding-bands', 'fit', array(
-                'Comfort-Fit', 'Knife Edge', 'Stepped-Edge', 'Beveled-Edge', 'Lightweight', 'Ultra-Lightweight',
-            )),
+
             'Shop All' => _mm_links(array(
                 array('All Wedding Bands', 'shop/wedding-bands'),
                 array('Best Selling Bands', 'shop/wedding-bands'),
@@ -152,7 +150,7 @@ $config['mega_menu'] = array(
     /* ---------- EARRINGS ---------- */
     'earrings' => array(
         'label' => 'Earrings',
-        'url'   => 'fine-jewelry.html',
+        'url'   => 'shop/earrings',
         'two_col' => array('Shop by Shape'),
         'cards' => array(
             array('Shop by Type', 'Shop by Shape'),
@@ -188,7 +186,7 @@ $config['mega_menu'] = array(
     /* ---------- PENDANTS ---------- */
     'pendants' => array(
         'label' => 'Pendants',
-        'url'   => 'fine-jewelry.html',
+        'url'   => 'shop/pendants',
         'two_col' => array('Shop by Shape', 'Shop by Collection: Urban Jewelry'),
         'cards' => array(
             array('Shop by Shape', 'Shop by Collection', 'Shop by Metal', 'Shop All'),
@@ -222,7 +220,7 @@ $config['mega_menu'] = array(
     /* ---------- CHAINS ---------- */
     'chains' => array(
         'label' => 'Chains',
-        'url'   => 'fine-jewelry.html',
+        'url'   => 'shop/chains',
         'two_col' => array('Shop by Style', 'Shop by Length'),
         'cards' => array(
             array('Shop by Style', 'Shop by Length', 'Shop by Metal'),
@@ -256,7 +254,7 @@ $config['mega_menu'] = array(
     /* ---------- BRACELETS ---------- */
     'bracelets' => array(
         'label' => 'Bracelets',
-        'url'   => 'fine-jewelry.html',
+        'url'   => 'shop/bracelets',
         'two_col' => array('Shop by Style'),
         'cards' => array(
             array('Shop by Style', 'Shop by Collection', 'Shop by Metal'),
@@ -289,7 +287,7 @@ $config['mega_menu'] = array(
     /* ---------- URBAN JEWELRY ---------- */
     'urban-jewelry' => array(
         'label' => 'Urban Jewelry',
-        'url'   => 'fine-jewelry.html',
+        'url'   => 'shop/urban-jewelry',
         'two_col' => array('Shop by Style'),
         'cards' => array(
             array('Shop by Style', 'Shop Chains'),
@@ -320,6 +318,58 @@ $config['mega_menu'] = array(
             'Shop All' => _mm_links(array(
                 array('All Urban Jewelry', 'shop/urban-jewelry'),
                 array('Diamond Bayou Originals', 'shop/urban-jewelry/brand/diamond-bayou'),
+            )),
+        ),
+    ),
+
+    /* ---------- LAB JEWELRY ----------
+     * Source: filtered_lab_jewelry_products_fixed. Keep the navigation in
+     * one row of four link columns so every section remains visible.
+     */
+    'lab-jewelry' => array(
+        'label' => 'Lab Jewelry',
+        'url'   => 'shop/lab-jewelry',
+        'mega_left_4' => true,
+        'two_col' => array('Shop Rings by Style', 'Shop Bracelets by Style', 'Shop Pendants by Style', 'Shop Earrings by Style', 'Shop Chains by Style', 'Shop Other'),
+        'cards' => array(
+            array('Shop Rings by Style', 'Shop by Diamond Type'),
+            array('Shop Bracelets by Style', 'Shop by Metal'),
+            array('Shop Pendants by Style', 'Shop Chains by Style'),
+            array('Shop Earrings by Style', 'Shop Other', 'Shop All'),
+        ),
+        'promo' => array(
+            array('img' => 'https://webassests.s3.us-east-1.amazonaws.com/images/zoom/SJR62874OV/SJR62874OV-W-1.jpg', 'cap' => 'Lab Grown Rings'),
+            array('img' => 'https://webassests.s3.us-east-1.amazonaws.com/images/zoom/SJE32206/SJE32206-W-1.jpg', 'cap' => 'Lab Grown Earrings'),
+        ),
+        'columns' => array(
+            'Shop Rings by Style' => _mm_items('lab-jewelry', 'rings-style', array(
+                'Solitaire', 'Three Stone', 'Hidden Halo', 'Side Stone', 'Fashion', 'High Jewelry',
+                'Channel', 'Halo', 'Prong', 'Fancy Shape', 'Vintage', 'Bezel', 'Fancy', 'Curve',
+                'Eternity', 'Anniversary', 'Stackable', 'Half Bezel', 'Five Stone', 'Seven Stone',
+            )),
+            'Shop Bracelets by Style' => _mm_items('lab-jewelry', 'bracelets-style', array(
+                'Tennis', 'Fashion', 'Bezel', 'Chain', 'High Jewelry', 'Fancy Shape', 'Cluster', 'Paper Clip', 'Color Stone', 'Bangle',
+            )),
+            'Shop Pendants by Style' => _mm_items('lab-jewelry', 'pendants-style', array(
+                'Bezel', 'Fashion', 'Solitaire', 'Cross', 'Fancy Shape', 'Three Stone', 'Circle', 'Cluster',
+                'High Jewelry', 'Halo', 'Heart', 'Toi et Moi', 'Fancy Color',
+            )),
+            'Shop Earrings by Style' => _mm_items('lab-jewelry', 'earrings-style', array(
+                'Fashion', 'Solitaire', 'Fancy Shape', 'Hoops', 'Long', 'High Jewelry', 'Drop', 'Half Bezel',
+                'Halo', 'Toi et Moi', 'Cluster', 'Bezel', 'Fancy Color',
+            )),
+            'Shop Chains by Style' => _mm_items('lab-jewelry', 'chains-style', array(
+                'Fashion', 'Tennis', 'High Jewelry', 'Choker', 'Layered', 'Diamond by Yard', 'Fancy Color',
+                'Fancy Shape', 'Paper Clip', 'Bezel', 'Drilled Diamond',
+            )),
+            'Shop Other' => _mm_items('lab-jewelry', 'other-style', array(
+                'Eternity', 'Anniversary', 'Toi et Moi', 'Solitaire', 'Mens Jewelry', 'Stackable',
+                'Fashion', 'Curve', 'Five Stone', 'Hidden Halo', 'Side Stone',
+            )),
+            'Shop by Diamond Type' => _mm_items('lab-jewelry', 'diamond-type', array('Lab Grown')),
+            'Shop by Metal' => _mm_items('lab-jewelry', 'metal', array('10K / 14K / 18K White, Yellow & Rose Gold')),
+            'Shop All' => _mm_links(array(
+                array('All Lab Jewelry', 'shop/lab-jewelry'),
             )),
         ),
     ),
