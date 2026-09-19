@@ -8,11 +8,18 @@
 $p = isset($product) ? $product : array();
 $placeholder = defined('SITE_URL') ? SITE_URL . 'images/no-image.png' : base_url('images/no-image.png');
 $title = !empty($p['name']) ? $p['name'] : 'Diamond Bayou';
-$main_img = !empty($p['image']) ? $p['image'] : $placeholder;
+$gallery = !empty($p['gallery']) ? array_slice(array_values(array_unique($p['gallery'])), 0, 3) : array();
+$main_img = !empty($p['image']) ? $p['image'] : (!empty($gallery) ? $gallery[0] : $placeholder);
+if (empty($gallery)) { $gallery = array($main_img); }
+$video = !empty($p['video']) ? trim((string) $p['video']) : '';
+$video_is_embed = $video !== '' && preg_match('#(?:youtube\.com|youtu\.be|vimeo\.com)#i', $video);
+$video_embed = $video;
+if (preg_match('#youtu\.be/([^?&/]+)#i', $video, $m)) { $video_embed = 'https://www.youtube.com/embed/' . $m[1]; }
+if (preg_match('#youtube\.com/watch\?v=([^&]+)#i', $video, $m)) { $video_embed = 'https://www.youtube.com/embed/' . $m[1]; }
 $price_raw = isset($p['price']) ? preg_replace('/[^0-9.]/', '', (string) $p['price']) : '';
 $price_num = ($price_raw !== '' && is_numeric($price_raw)) ? (float) $price_raw : 0;
 $site_email = defined('SITE_EMAIL') ? SITE_EMAIL : 'orders@godstonediamonds.com';
-$site_phone = defined('CONTACT_NO') ? CONTACT_NO : '';
+$site_phone = '678-949-5349';
 $site_phone_tel = preg_replace('/[^0-9+]/', '', $site_phone);
 $specs = !empty($p['detail_specs']) ? $p['detail_specs'] : array();
 ?>
@@ -22,7 +29,11 @@ $specs = !empty($p['detail_specs']) ? $p['detail_specs'] : array();
 .upd-back:hover { color: var(--ink); }
 .upd-grid { display:grid; grid-template-columns: 1fr 1fr; gap: 40px; }
 @media (max-width: 820px) { .upd-grid { grid-template-columns: 1fr; } }
-.upd-main-img { width:100%; aspect-ratio:1/1; object-fit:cover; border:1px solid var(--line); background:#fff; cursor:zoom-in; }
+.upd-media-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(110px,1fr); grid-template-rows:repeat(3,minmax(110px,1fr)); gap:8px; min-height:520px; }
+.upd-main-img, .upd-main-video { grid-row:1 / span 3; width:100%; height:100%; min-height:520px; object-fit:contain; border:1px solid var(--line); background:#fff; }
+.upd-main-img { cursor:zoom-in; }
+.upd-media-thumb { width:100%; height:100%; min-height:110px; object-fit:contain; border:1px solid var(--line); background:#fff; cursor:zoom-in; }
+@media (max-width:820px) { .upd-media-grid { min-height:380px; } .upd-main-img, .upd-main-video { min-height:380px; } }
 .upd-title { font-size:24px; font-weight:600; color:var(--ink); margin:0 0 6px; }
 .upd-sku { color:var(--muted); font-size:13px; margin:0 0 18px; }
 .upd-source { display:inline-block; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); border:1px solid var(--line); padding:3px 8px; margin-bottom:12px; }
@@ -87,10 +98,24 @@ $specs = !empty($p['detail_specs']) ? $p['detail_specs'] : array();
   </form>
 
   <div class="upd-grid">
-    <div>
-      <img class="upd-main-img" id="gpdMainImg" src="<?php echo htmlspecialchars($main_img, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>"
-           onclick="gpdOpenImageModal(this.src)"
-           onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'); ?>';" />
+    <div class="upd-media-grid">
+      <?php if ($video !== '') { ?>
+        <?php if ($video_is_embed) { ?>
+          <iframe class="upd-main-video" src="<?php echo htmlspecialchars($video_embed, ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?> video" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        <?php } else { ?>
+          <video class="upd-main-video" controls autoplay muted loop playsinline preload="metadata" poster="<?php echo htmlspecialchars($main_img, ENT_QUOTES, 'UTF-8'); ?>">
+            <source src="<?php echo htmlspecialchars($video, ENT_QUOTES, 'UTF-8'); ?>">
+          </video>
+        <?php } ?>
+        <?php foreach ($gallery as $gurl) { ?>
+          <img class="upd-media-thumb" src="<?php echo htmlspecialchars($gurl, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>" onclick="gpdOpenImageModal(this.src)" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'); ?>';">
+        <?php } ?>
+      <?php } else { ?>
+        <img class="upd-main-img" id="gpdMainImg" src="<?php echo htmlspecialchars($main_img, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>" onclick="gpdOpenImageModal(this.src)" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'); ?>';">
+        <?php foreach (array_slice($gallery, 1, 2) as $gurl) { ?>
+          <img class="upd-media-thumb" src="<?php echo htmlspecialchars($gurl, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>" onclick="gpdOpenImageModal(this.src)" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'); ?>';">
+        <?php } ?>
+      <?php } ?>
     </div>
 
     <div>
@@ -110,6 +135,7 @@ $specs = !empty($p['detail_specs']) ? $p['detail_specs'] : array();
       </div>
 
       <?php if (!empty($specs)) { ?>
+      <h2 id="product-details" style="font-size:18px;color:var(--ink);margin:18px 0 8px;">Product Details</h2>
       <div class="upd-specs">
         <?php foreach ($specs as $label => $val) { ?>
           <div class="row"><span><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></span><span><?php echo htmlspecialchars($val, ENT_QUOTES, 'UTF-8'); ?></span></div>

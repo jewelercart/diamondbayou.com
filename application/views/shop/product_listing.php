@@ -178,10 +178,19 @@ $curr = isset($page) ? (int) $page : 1;
   border: none; background: none; cursor: pointer; padding: 0; margin-bottom: 8px;
 }
 .sr-overlay-gallery {
-  display: grid; grid-template-columns: 2fr 1fr; gap: 6px; margin-bottom: 12px;
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(90px, 1fr);
+  grid-template-rows: repeat(3, minmax(72px, 1fr));
+  gap: 6px; margin-bottom: 12px; min-height: 270px;
 }
-.sr-overlay-gallery__main { grid-row: span 2; width: 100%; height: 100%; object-fit: cover; border: 1px solid var(--line); }
-.sr-overlay-gallery__thumb { width: 100%; height: 100%; object-fit: cover; border: 1px solid var(--line); max-height: 90px; }
+.sr-overlay-gallery__main {
+  grid-row: 1 / span 3; width: 100%; height: 100%; min-height: 270px;
+  object-fit: contain; border: 1px solid var(--line); background: #fff;
+}
+iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
+.sr-overlay-gallery__thumb {
+  width: 100%; height: 100%; min-height: 72px; object-fit: contain;
+  border: 1px solid var(--line); background: #fff;
+}
 .sr-overlay-actions { margin-bottom: 10px; }
 .sr-overlay-btn {
   display: block; text-align: center; padding: 10px; font-size: 13px; font-weight: 600;
@@ -201,6 +210,8 @@ $curr = isset($page) ? (int) $page : 1;
   border-bottom: 1px solid var(--line); background: none; font-size: 13px; font-weight: 600;
   color: var(--ink); cursor: pointer;
 }
+.sr-overlay-details__toggle::after { content:'▾'; float:right; }
+.sr-overlay-details__toggle[aria-expanded="false"]::after { content:'▸'; }
 .sr-overlay-details__grid {
   display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 10px 0; font-size: 12px;
 }
@@ -692,31 +703,59 @@ $curr = isset($page) ? (int) $page : 1;
     <div class="shop-empty">No products matched this filter.</div>
   <?php } ?>
 
-  <?php if ($is_urban_bracelets) { ?>
-    <script>
-    (function () {
-      var grid = document.getElementById('shopPlGrid');
-      if (!grid) { return; }
+  <script>
+  (function () {
+    var grid = document.getElementById('shopPlGrid');
+    if (!grid) { return; }
 
-      // Close button on the hover-detail overlay: force-hides it even
-      // while still hovering, then resets once the mouse leaves the card
-      // (so hover works again next time).
-      grid.addEventListener('click', function (e) {
-        var closeBtn = e.target.closest('.sr-overlay-close');
-        if (!closeBtn) { return; }
-        var overlay = closeBtn.closest('.sr-card__overlay');
-        if (overlay) { overlay.classList.add('force-hidden'); }
-      });
-      grid.addEventListener('mouseleave', function (e) {
-        var card = e.target.closest ? e.target.closest('.sr-card--hoverable') : null;
-        if (card) {
-          var overlay = card.querySelector('.sr-card__overlay');
-          if (overlay) { overlay.classList.remove('force-hidden'); }
+    grid.addEventListener('click', function (e) {
+      var closeBtn = e.target.closest('.sr-overlay-close');
+      if (closeBtn) {
+        var closeOverlay = closeBtn.closest('.sr-card__overlay');
+        if (closeOverlay) { closeOverlay.classList.add('force-hidden'); }
+        return;
+      }
+
+      var detailsBtn = e.target.closest('.sr-overlay-details__toggle');
+      if (detailsBtn) {
+        var details = detailsBtn.closest('.sr-overlay-details');
+        var overlay = detailsBtn.closest('.sr-card__overlay');
+        var body = document.getElementById(detailsBtn.getAttribute('aria-controls'));
+        if (!body) { return; }
+        var opening = body.hidden;
+        body.hidden = !opening;
+        detailsBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        if (opening && details && overlay) {
+          window.requestAnimationFrame(function () {
+            overlay.scrollTo({ top: Math.max(0, details.offsetTop - 8), behavior: 'smooth' });
+          });
         }
-      }, true);
-    })();
-    </script>
-  <?php } ?>
+      }
+    });
+
+    grid.addEventListener('mouseleave', function (e) {
+      var card = e.target.matches && e.target.matches('.sr-card--hoverable') ? e.target : null;
+      if (card) {
+        var overlay = card.querySelector('.sr-card__overlay');
+        if (overlay) {
+          overlay.classList.remove('force-hidden');
+          overlay.scrollTop = 0;
+        }
+        card.querySelectorAll('video').forEach(function (video) { video.pause(); });
+      }
+    }, true);
+
+    grid.addEventListener('mouseover', function (e) {
+      var card = e.target.closest ? e.target.closest('.sr-card--hoverable') : null;
+      if (!card) { return; }
+      var video = card.querySelector('.sr-card__overlay video');
+      if (video) {
+        var play = video.play();
+        if (play && play.catch) { play.catch(function () {}); }
+      }
+    });
+  })();
+  </script>
 
   <?php if ($total_pages > 1) { ?>
   <nav class="shop-pagination" aria-label="Shop pagination">

@@ -270,7 +270,7 @@ class Shop extends CI_Controller
             'title'      => $product['name'] !== '' ? $product['name'] : 'Diamond Bayou Originals',
             'page_title' => $product['name'],
             'product'    => $product,
-            'back_url'   => SITE_URL . 'shop/bracelets/urban/' . rawurlencode($this->slugify($row['style_sub_type'])),
+            'back_url'   => SITE_URL . 'shop/urban-jewelry',
         );
 
         $output = $this->load->view('shop/urban_product_detail', $data, true);
@@ -297,13 +297,71 @@ class Shop extends CI_Controller
      */
     private function attach_detail_urls($products)
     {
-        $routable = array('richard_cannon', 'overnight', 'stuller', 'diamonds');
-        foreach ($products as &$p) {
-            if (!empty($p['detail_url']) || empty($p['id']) || empty($p['source'])) {
+        $table_map = array(
+            'richard_cannon' => $this->table_rc,
+            'overnight'      => $this->table_overnight,
+            'stuller'        => $this->table_stuller,
+            'diamonds'       => $this->table_diamonds,
+            'lab'            => $this->table_lab,
+            'urban'          => $this->table_urban,
+        );
+
+        // Hydrate media/spec fields in one query per source. UNION listing
+        // queries intentionally return narrow rows, so without this step the
+        // quick view can only show one image and cannot expose video.
+        $ids_by_source = array();
+        foreach ($products as $p) {
+            $source = isset($p['source']) ? $p['source'] : '';
+            $id = isset($p['id']) ? (int) $p['id'] : 0;
+            if ($id > 0 && isset($table_map[$source])) {
+                $ids_by_source[$source][$id] = $id;
+            }
+        }
+
+        $rows_by_source = array();
+        foreach ($ids_by_source as $source => $ids) {
+            $table = str_replace('`', '``', $table_map[$source]);
+            $id_list = implode(',', array_map('intval', array_values($ids)));
+            if ($id_list === '') {
                 continue;
             }
-            if (in_array($p['source'], $routable, true)) {
-                $p['detail_url'] = SITE_URL . 'shop/product_details/' . $p['source'] . '/' . $p['id'];
+            try {
+                $query = $this->db->query("SELECT * FROM `{$table}` WHERE `id` IN ({$id_list})");
+                if ($query) {
+                    foreach ($query->result_array() as $row) {
+                        $rows_by_source[$source][(int) $row['id']] = $row;
+                    }
+                }
+            } catch (Exception $e) {
+                // Keep basic listing cards available if one optional media
+                // hydration query fails on a vendor-specific schema.
+            }
+        }
+
+        $routable = array('richard_cannon', 'overnight', 'stuller', 'diamonds', 'lab');
+        foreach ($products as &$p) {
+            $source = isset($p['source']) ? $p['source'] : '';
+            $id = isset($p['id']) ? (int) $p['id'] : 0;
+
+            if (empty($p['detail_url']) && $id > 0 && in_array($source, $routable, true)) {
+                $p['detail_url'] = SITE_URL . 'shop/product_details/' . $source . '/' . $id;
+            }
+
+            if ($id > 0 && isset($rows_by_source[$source][$id])) {
+                $row = $rows_by_source[$source][$id];
+                $media = $this->extract_product_media($row, $source);
+                if (!empty($media['gallery'])) {
+                    $p['gallery'] = $media['gallery'];
+                    $p['image'] = $media['gallery'][0];
+                }
+                if (!empty($media['video'])) {
+                    $p['video'] = $media['video'];
+                }
+                $p['detail_specs'] = $this->product_detail_specs($source, $row);
+            }
+
+            if (empty($p['gallery']) && !empty($p['image'])) {
+                $p['gallery'] = array($p['image']);
             }
         }
         unset($p);
@@ -326,12 +384,14 @@ class Shop extends CI_Controller
             'overnight'      => $this->table_overnight,
             'stuller'        => $this->table_stuller,
             'diamonds'       => $this->table_diamonds,
+            'lab'            => $this->table_lab,
         );
         $label_map = array(
             'richard_cannon' => 'Signature',
             'overnight'      => 'Atelier',
             'stuller'        => 'Bridal Reserve',
             'diamonds'       => 'The Vault',
+            'lab'            => 'Lab Jewelry',
         );
         if ($id <= 0 || !isset($table_map[$source])) {
             show_404();
@@ -387,10 +447,25 @@ class Shop extends CI_Controller
             if (!empty($row['metalColor'])) { $specs['Metal Color'] = $row['metalColor']; }
             if (!empty($row['GemstoneType'])) { $specs['Gemstone Type'] = $row['GemstoneType']; }
         } elseif ($source === 'stuller') {
-            if (!empty($row['stuller_category'])) { $specs['Category'] = $row['stuller_category']; }
-            if (!empty($row['stuller_product_type'])) { $specs['Type'] = $row['stuller_product_type']; }
-            if (!empty($row['stuller_center_stone_shape'])) { $specs['Center Stone Shape'] = $row['stuller_center_stone_shape']; }
-            if (!empty($row['stuller_group_description'])) { $specs['Style'] = $row['stuller_group_description']; }
+            $category = $this->pick($row, array('stuller_category', 'Category', 'category'));
+            $type = $this->pick($row, array('stuller_product_type', 'ProductType', 'product_type'));
+            $shape = $this->pick($row, array('stuller_center_stone_shape', 'CenterShape', 'Stone Shape'));
+            $style = $this->pick($row, array('stuller_group_description', 'GroupDescription', 'Style'));
+            if ($category !== '') { $specs['Category'] = $category; }
+            if ($type !== '') { $specs['Type'] = $type; }
+            if ($shape !== '') { $specs['Center Stone Shape'] = $shape; }
+            if ($style !== '') { $specs['Style'] = $style; }
+        } elseif ($source === 'lab') {
+            $fields = array(
+                'Category' => array('category', 'Category'),
+                'Style' => array('sub_type', 'Sub-Type', 'style'),
+                'Karat' => array('karat', 'Karat'),
+                'Metal Color' => array('metal', 'metal_color', 'Metal Color'),
+            );
+            foreach ($fields as $label => $keys) {
+                $value = $this->pick($row, $keys);
+                if ($value !== '') { $specs[$label] = $value; }
+            }
         }
         return $specs;
     }
@@ -3607,13 +3682,16 @@ class Shop extends CI_Controller
     private function normalize_product($row, $source, $source_label, $cols)
     {
         if ($source === 'lab') {
+            $media = $this->extract_product_media($row, $source);
+            $image = !empty($media['gallery']) ? $media['gallery'][0] : '';
             return array(
                 'id'           => isset($row['id']) ? $row['id'] : '',
                 'sku'          => isset($row['style_no']) ? trim((string) $row['style_no']) : '',
                 'name'         => $this->clean_display_name(isset($row['product_name']) ? $row['product_name'] : ''),
                 'price'        => isset($row['list_web_price']) ? $row['list_web_price'] : '',
-                'image'        => isset($row['main_image_url']) ? trim((string) $row['main_image_url']) : '',
-                'video'        => isset($row['video_url']) ? trim((string) $row['video_url']) : '',
+                'image'        => $image,
+                'gallery'      => $media['gallery'],
+                'video'        => $media['video'],
                 'source'       => $source,
                 'source_label' => $source_label,
                 'category'     => isset($row['category']) ? $row['category'] : '',
@@ -3648,6 +3726,15 @@ class Shop extends CI_Controller
             'source_label' => $source_label,
         );
 
+        $media = $this->extract_product_media($row, $source);
+        if (!empty($media['gallery'])) {
+            $product['gallery'] = $media['gallery'];
+            $product['image'] = $media['gallery'][0];
+        } else {
+            $product['gallery'] = $image !== '' ? array($image) : array();
+        }
+        $product['video'] = $media['video'];
+
         // Extra fields for the Urban Jewelry hover-detail overlay.
         if ($source === 'urban') {
             // Separator is inconsistent across import batches - some rows
@@ -3660,35 +3747,116 @@ class Shop extends CI_Controller
             $gallery = array_values(array_filter(array_map('trim', explode('|', $gallery_raw)), function ($u) {
                 return $u !== '' && preg_match('/\.(jpe?g|png|gif|webp)$/i', $u);
             }));
+            $gallery = array_values(array_unique(array_merge(
+                isset($product['gallery']) ? $product['gallery'] : array(),
+                $gallery
+            )));
             if (empty($gallery) && $image !== '') {
                 $gallery = array($image);
             }
-            $product['gallery']      = $gallery;
+            $product['gallery']      = array_slice($gallery, 0, 3);
             // Internal detail page — NOT the external wholesale sourcing
             // URL (product_url), which would send customers off-site.
             $product['detail_url']   = ($id !== '') ? SITE_URL . 'shop/urban_jewelry_details/' . $id : '';
             $product['source_url']   = isset($row['product_url']) ? trim((string) $row['product_url']) : '';
-            $product['karat']        = isset($row['karat']) ? trim((string) $row['karat']) : '';
-            $product['metal_color']  = isset($row['metal_color']) ? trim((string) $row['metal_color']) : '';
-            $product['stone_type']   = isset($row['stone_type']) ? trim((string) $row['stone_type']) : '';
-            $product['stone_shape']  = isset($row['stone_shape']) ? trim((string) $row['stone_shape']) : '';
-            $product['category']    = isset($row['menu_category']) ? trim((string) $row['menu_category']) : '';
-            $product['style']            = isset($row['style_sub_type']) ? trim((string) $row['style_sub_type']) : '';
-            $product['brand']            = isset($row['brand']) ? trim((string) $row['brand']) : '';
-            $product['gender']           = isset($row['gender']) ? trim((string) $row['gender']) : '';
+            $product['karat']        = $this->pick($row, array('karat', 'Karat'));
+            $product['metal_color']  = $this->pick($row, array('metal_color', 'Metal Color'));
+            $product['stone_type']   = $this->pick($row, array('stone_type', 'Stone Type'));
+            $product['stone_shape']  = $this->pick($row, array('stone_shape', 'Stone Shape'));
+            $product['category']     = $this->pick($row, array('menu_category', 'Category'));
+            $product['style']        = $this->pick($row, array('style_sub_type', 'Sub-Type'));
+            $product['brand']        = $this->pick($row, array('brand', 'Brand'));
+            $product['gender']       = $this->pick($row, array('gender', 'Gender'));
             $product['metal_tier']       = isset($row['metal_tier']) ? trim((string) $row['metal_tier']) : '';
-            $product['stone_color']      = isset($row['stone_color']) ? trim((string) $row['stone_color']) : '';
-            $product['stone_clarity']    = isset($row['stone_clarity']) ? trim((string) $row['stone_clarity']) : '';
+            $product['stone_color']      = $this->pick($row, array('stone_color', 'Stone Color'));
+            $product['stone_clarity']    = $this->pick($row, array('stone_clarity', 'Stone Clarity'));
             $product['stone_cut']        = isset($row['stone_cut']) ? trim((string) $row['stone_cut']) : '';
             $product['stone_setting']    = isset($row['stone_setting']) ? trim((string) $row['stone_setting']) : '';
-            $product['stone_weight_ct']  = isset($row['stone_weight_ct']) ? trim((string) $row['stone_weight_ct']) : '';
-            $product['metal_weight_g']   = isset($row['metal_weight_grams']) ? trim((string) $row['metal_weight_grams']) : '';
+            $product['stone_weight_ct']  = $this->pick($row, array('stone_weight_ct', 'Stone Weight (ct)'));
+            $product['metal_weight_g']   = $this->pick($row, array('metal_weight_grams', 'Metal Weight (g)'));
             $product['width_mm']         = isset($row['width_mm']) ? trim((string) $row['width_mm']) : '';
             $product['length_range']     = isset($row['length_range']) ? trim((string) $row['length_range']) : '';
             $product['dimensions']       = isset($row['dimensions']) ? trim((string) $row['dimensions']) : '';
         }
 
         return $product;
+    }
+
+    /**
+     * Collect up to three product images and one video from vendor-specific
+     * schemas. Column names vary widely between imports, so detection is
+     * intentionally name-based and values are parsed defensively.
+     */
+    private function extract_product_media($row, $source = '')
+    {
+        $images = array();
+        $videos = array();
+
+        $primary = $this->pick_image($row, $source);
+        if ($primary !== '') {
+            foreach ($this->split_media_values($primary) as $url) {
+                $images[] = $url;
+            }
+        }
+
+        foreach ($row as $column => $value) {
+            if ($value === null || trim((string) $value) === '') {
+                continue;
+            }
+            $key = strtolower((string) $column);
+            $is_video = strpos($key, 'video') !== false;
+            $is_image = strpos($key, 'image') !== false
+                || strpos($key, 'photo') !== false
+                || preg_match('/(^|[_ -])img([_ -]|$|[0-9])/', $key);
+
+            if (!$is_video && !$is_image) {
+                continue;
+            }
+
+            foreach ($this->split_media_values($value) as $url) {
+                if ($is_video) {
+                    $videos[] = $url;
+                } else {
+                    $images[] = $url;
+                }
+            }
+        }
+
+        $images = array_values(array_unique(array_filter(array_map('trim', $images))));
+        $videos = array_values(array_unique(array_filter(array_map('trim', $videos))));
+
+        return array(
+            'gallery' => array_slice($images, 0, 3),
+            'video'   => !empty($videos) ? $videos[0] : '',
+        );
+    }
+
+    private function split_media_values($value)
+    {
+        $value = trim((string) $value);
+        if ($value === '') {
+            return array();
+        }
+
+        if ($value[0] === '{' || $value[0] === '[') {
+            $decoded = json_decode($value, true);
+            if (is_array($decoded)) {
+                $flat = array();
+                array_walk_recursive($decoded, function ($item) use (&$flat) {
+                    if (is_string($item) && trim($item) !== '') {
+                        $flat[] = trim($item);
+                    }
+                });
+                if (!empty($flat)) {
+                    return $flat;
+                }
+            }
+        }
+
+        $parts = preg_split('/\s*(?:\|\||\||;|,\s*(?=https?:\/\/))\s*/', $value);
+        return array_values(array_filter(array_map('trim', $parts), function ($item) {
+            return $item !== '';
+        }));
     }
 
     /**

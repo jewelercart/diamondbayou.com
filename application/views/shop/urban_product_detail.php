@@ -8,10 +8,17 @@ $placeholder = defined('SITE_URL') ? SITE_URL . 'images/no-image.png' : base_url
 $title = !empty($p['name']) ? $p['name'] : 'Diamond Bayou Originals';
 $gallery = !empty($p['gallery']) ? $p['gallery'] : array();
 $main_img = !empty($p['image']) ? $p['image'] : (!empty($gallery) ? $gallery[0] : $placeholder);
+if (empty($gallery)) { $gallery = array($main_img); }
+$gallery = array_slice(array_values(array_unique($gallery)), 0, 3);
+$video = !empty($p['video']) ? trim((string) $p['video']) : '';
+$video_is_embed = $video !== '' && preg_match('#(?:youtube\.com|youtu\.be|vimeo\.com)#i', $video);
+$video_embed = $video;
+if (preg_match('#youtu\.be/([^?&/]+)#i', $video, $m)) { $video_embed = 'https://www.youtube.com/embed/' . $m[1]; }
+if (preg_match('#youtube\.com/watch\?v=([^&]+)#i', $video, $m)) { $video_embed = 'https://www.youtube.com/embed/' . $m[1]; }
 $price_raw = isset($p['price']) ? preg_replace('/[^0-9.]/', '', (string) $p['price']) : '';
 $price_num = ($price_raw !== '' && is_numeric($price_raw)) ? (float) $price_raw : 0;
 $site_email = defined('SITE_EMAIL') ? SITE_EMAIL : 'orders@godstonediamonds.com';
-$site_phone = defined('CONTACT_NO') ? CONTACT_NO : '';
+$site_phone = '678-949-5349';
 $site_phone_tel = preg_replace('/[^0-9+]/', '', $site_phone);
 
 $specs = array();
@@ -42,6 +49,9 @@ if (!empty($p['dimensions']))     { $specs['Dimensions'] = $p['dimensions']; }
 .upd-grid { display:grid; grid-template-columns: 1fr 1fr; gap: 40px; }
 @media (max-width: 820px) { .upd-grid { grid-template-columns: 1fr; } }
 .upd-main-img { width:100%; aspect-ratio:1/1; object-fit:cover; border:1px solid var(--line); background:#fff; }
+.upd-media-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(100px,1fr); grid-template-rows:repeat(3,1fr); gap:8px; }
+.upd-media-grid .upd-main-img, .upd-main-video { grid-column:1; grid-row:1 / 4; width:100%; height:100%; min-height:360px; aspect-ratio:1/1; object-fit:contain; border:1px solid var(--line); background:#fff; }
+.upd-media-grid .upd-thumb { width:100%; height:100%; min-height:110px; max-height:180px; object-fit:contain; border:1px solid var(--line); background:#fff; cursor:zoom-in; }
 .upd-thumbs { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
 .upd-thumbs img { width:72px; height:72px; object-fit:cover; border:1px solid var(--line); cursor:pointer; }
 .upd-thumbs img.active { border-color:var(--ink); border-width:2px; }
@@ -108,18 +118,21 @@ if (!empty($p['dimensions']))     { $specs['Dimensions'] = $p['dimensions']; }
   </form>
 
   <div class="upd-grid">
-    <div>
-      <img class="upd-main-img" id="updMainImg" src="<?php echo htmlspecialchars($main_img, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>"
-           onclick="updOpenImageModal(this.src)"
-           onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'); ?>';" />
-      <?php if (count($gallery) > 1) { ?>
-      <div class="upd-thumbs">
-        <?php foreach ($gallery as $gi => $gurl) { ?>
-          <img src="<?php echo htmlspecialchars($gurl, ENT_QUOTES, 'UTF-8'); ?>" alt="" class="<?php echo $gi === 0 ? 'active' : ''; ?>"
-               onclick="document.getElementById('updMainImg').src=this.src;document.querySelectorAll('.upd-thumbs img').forEach(function(el){el.classList.remove('active');});this.classList.add('active');"
-               onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'); ?>';" />
+    <div class="upd-media-grid">
+      <?php if ($video !== '') { ?>
+        <?php if ($video_is_embed) { ?>
+          <iframe class="upd-main-video" src="<?php echo htmlspecialchars($video_embed, ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?> video" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        <?php } else { ?>
+          <video class="upd-main-video" controls autoplay muted loop playsinline preload="metadata" poster="<?php echo htmlspecialchars($main_img, ENT_QUOTES, 'UTF-8'); ?>"><source src="<?php echo htmlspecialchars($video, ENT_QUOTES, 'UTF-8'); ?>"></video>
         <?php } ?>
-      </div>
+        <?php foreach ($gallery as $gurl) { ?>
+          <img class="upd-thumb" src="<?php echo htmlspecialchars($gurl, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>" onclick="updOpenImageModal(this.src)" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'); ?>';" />
+        <?php } ?>
+      <?php } else { ?>
+        <img class="upd-main-img" id="updMainImg" src="<?php echo htmlspecialchars($main_img, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>" onclick="updOpenImageModal(this.src)" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'); ?>';" />
+        <?php foreach (array_slice($gallery, 1) as $gurl) { ?>
+          <img class="upd-thumb" src="<?php echo htmlspecialchars($gurl, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>" onclick="updOpenImageModal(this.src)" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'); ?>';" />
+        <?php } ?>
       <?php } ?>
     </div>
 
@@ -136,6 +149,7 @@ if (!empty($p['dimensions']))     { $specs['Dimensions'] = $p['dimensions']; }
         <?php } ?>
       </div>
 
+      <h2 id="product-details" style="font-size:18px;margin:24px 0 8px;">Product Details</h2>
       <div class="upd-specs">
         <?php foreach ($specs as $label => $val) { ?>
           <div class="row"><span><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></span><span><?php echo htmlspecialchars($val, ENT_QUOTES, 'UTF-8'); ?></span></div>

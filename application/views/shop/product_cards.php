@@ -14,7 +14,7 @@
  * don't render - each is already individually optional below.
  */
 $site_email = defined('SITE_EMAIL') ? SITE_EMAIL : 'orders@godstonediamonds.com';
-$site_phone = defined('CONTACT_NO') ? CONTACT_NO : '';
+$site_phone = '678-949-5349';
 $site_phone_tel = preg_replace('/[^0-9+]/', '', $site_phone);
 
 foreach ($products as $p) {
@@ -61,24 +61,44 @@ foreach ($products as $p) {
     </div>
 
     <?php
-        $gallery = !empty($p['gallery']) ? array_slice($p['gallery'], 0, 3) : array($img);
+        $gallery = !empty($p['gallery']) ? array_slice(array_values(array_unique($p['gallery'])), 0, 3) : array($img);
+        $video = !empty($p['video']) ? trim((string) $p['video']) : '';
+        $video_is_embed = $video !== '' && preg_match('#(?:youtube\.com|youtu\.be|vimeo\.com)#i', $video);
+        $video_embed = $video;
+        if (preg_match('#youtu\.be/([^?&/]+)#i', $video, $m)) { $video_embed = 'https://www.youtube.com/embed/' . $m[1]; }
+        if (preg_match('#youtube\.com/watch\?v=([^&]+)#i', $video, $m)) { $video_embed = 'https://www.youtube.com/embed/' . $m[1]; }
     ?>
     <div class="sr-card__overlay">
       <button type="button" class="sr-overlay-close" aria-label="Close">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="#080908" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
 
-      <div class="sr-overlay-gallery">
-        <?php foreach ($gallery as $gi => $gurl) { ?>
-          <img src="<?php echo htmlspecialchars($gurl, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>" loading="lazy"
-               class="<?php echo $gi === 0 ? 'sr-overlay-gallery__main' : 'sr-overlay-gallery__thumb'; ?>"
-               onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'); ?>';" />
+      <div class="sr-overlay-gallery<?php echo $video !== '' ? ' has-video' : ''; ?>">
+        <?php if ($video !== '') { ?>
+          <?php if ($video_is_embed) { ?>
+            <iframe class="sr-overlay-gallery__main" src="<?php echo htmlspecialchars($video_embed, ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?> video" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+          <?php } else { ?>
+            <video class="sr-overlay-gallery__main" controls muted loop playsinline preload="metadata" poster="<?php echo htmlspecialchars($gallery[0], ENT_QUOTES, 'UTF-8'); ?>">
+              <source src="<?php echo htmlspecialchars($video, ENT_QUOTES, 'UTF-8'); ?>">
+            </video>
+          <?php } ?>
+          <?php foreach ($gallery as $gurl) { ?>
+            <img src="<?php echo htmlspecialchars($gurl, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>" loading="lazy"
+                 class="sr-overlay-gallery__thumb"
+                 onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'); ?>';" />
+          <?php } ?>
+        <?php } else { ?>
+          <?php foreach ($gallery as $gi => $gurl) { ?>
+            <img src="<?php echo htmlspecialchars($gurl, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>" loading="lazy"
+                 class="<?php echo $gi === 0 ? 'sr-overlay-gallery__main' : 'sr-overlay-gallery__thumb'; ?>"
+                 onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'); ?>';" />
+          <?php } ?>
         <?php } ?>
       </div>
 
       <?php if (!empty($p['detail_url'])) { ?>
       <div class="sr-overlay-actions">
-        <a href="<?php echo htmlspecialchars($p['detail_url'], ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener" class="sr-overlay-btn sr-overlay-btn--primary">View More Details</a>
+        <a href="<?php echo htmlspecialchars($p['detail_url'], ENT_QUOTES, 'UTF-8'); ?>" class="sr-overlay-btn sr-overlay-btn--primary">View More Details</a>
       </div>
       <?php } ?>
 
@@ -96,10 +116,10 @@ foreach ($products as $p) {
       </div>
 
       <div class="sr-overlay-details">
-        <button class="sr-overlay-details__toggle" type="button" data-bs-toggle="collapse" data-bs-target="#<?php echo $acc_id; ?>" aria-expanded="true">
+        <button class="sr-overlay-details__toggle" type="button" aria-controls="<?php echo $acc_id; ?>" aria-expanded="true">
           Product Details
         </button>
-        <div class="collapse show" id="<?php echo $acc_id; ?>">
+        <div id="<?php echo $acc_id; ?>">
           <div class="sr-overlay-details__grid">
             <div><span>SKU</span><?php echo htmlspecialchars($p['sku'], ENT_QUOTES, 'UTF-8'); ?></div>
             <div><span>Price</span><?php echo $price_num > 0 ? ('$' . number_format($price_num, 2)) : 'On request'; ?></div>
@@ -121,6 +141,9 @@ foreach ($products as $p) {
             <?php if (!empty($p['width_mm'])) { ?><div><span>Width</span><?php echo htmlspecialchars($p['width_mm'], ENT_QUOTES, 'UTF-8'); ?></div><?php } ?>
             <?php if (!empty($p['length_range'])) { ?><div><span>Length</span><?php echo htmlspecialchars($p['length_range'], ENT_QUOTES, 'UTF-8'); ?></div><?php } ?>
             <?php if (!empty($p['dimensions'])) { ?><div><span>Dimensions</span><?php echo htmlspecialchars($p['dimensions'], ENT_QUOTES, 'UTF-8'); ?></div><?php } ?>
+            <?php if (!empty($p['detail_specs'])) { foreach ($p['detail_specs'] as $spec_label => $spec_value) { ?>
+              <div><span><?php echo htmlspecialchars($spec_label, ENT_QUOTES, 'UTF-8'); ?></span><?php echo htmlspecialchars($spec_value, ENT_QUOTES, 'UTF-8'); ?></div>
+            <?php } } ?>
           </div>
         </div>
       </div>
