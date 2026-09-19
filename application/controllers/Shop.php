@@ -3120,31 +3120,53 @@ class Shop extends CI_Controller
         $binds = array();
 
         if ($cat !== '') {
-            $where .= " AND `{$cat}` = 'Wedding-Bands'";
+            $where .= " AND LOWER(REPLACE(REPLACE(`{$cat}`, '-', ''), ' ', '')) LIKE '%weddingband%'";
         }
         if ($type !== '') {
             $where .= " AND `{$type}` = 'Rings'";
         }
 
-        if ($filter_type === 'style' && $filter_name !== '' && $desc !== '') {
+        if ($filter_type === 'style' && $filter_name !== '' && ($desc !== '' || $name !== '')) {
             $parts = array();
             foreach ($this->wedding_band_style_terms($filter_name) as $term) {
                 $esc = $this->db->escape_like_str($term);
-                $parts[] = "`{$desc}` LIKE '%{$esc}%'";
+                if ($desc !== '') {
+                    $parts[] = "`{$desc}` LIKE '%{$esc}%'";
+                }
+                if ($name !== '') {
+                    $parts[] = "`{$name}` LIKE '%{$esc}%'";
+                }
             }
             if ($parts) {
-                $where .= ' AND (' . implode(' OR ', $parts) . ')';
+                $where .= ' AND (' . implode(' OR ', array_unique($parts)) . ')';
             }
         }
 
-        if ($filter_type === 'fit' && $filter_name !== '' && $desc !== '') {
-            $esc = $this->db->escape_like_str($filter_name);
-            $where .= " AND `{$desc}` LIKE '%{$esc}%'";
+        if ($filter_type === 'fit' && $filter_name !== '' && ($desc !== '' || $name !== '')) {
+            $parts = array();
+            foreach ($this->wedding_band_style_terms($filter_name) as $term) {
+                $esc = $this->db->escape_like_str($term);
+                if ($desc !== '') {
+                    $parts[] = "`{$desc}` LIKE '%{$esc}%'";
+                }
+                if ($name !== '') {
+                    $parts[] = "`{$name}` LIKE '%{$esc}%'";
+                }
+            }
+            if ($parts) {
+                $where .= ' AND (' . implode(' OR ', array_unique($parts)) . ')';
+            }
         }
 
         if ($filter_type === 'metal' && $filter_name !== '' && $name !== '') {
-            $esc = $this->db->escape_like_str($this->metal_stuller_phrase($filter_name));
-            $where .= " AND `{$name}` LIKE '%{$esc}%'";
+            $parts = array();
+            foreach ($this->metal_search_terms($filter_name) as $term) {
+                $esc = $this->db->escape_like_str($term);
+                $parts[] = "`{$name}` LIKE '%{$esc}%'";
+            }
+            if ($parts) {
+                $where .= ' AND (' . implode(' OR ', array_unique($parts)) . ')';
+            }
         }
 
         return array($where, $binds);
@@ -3157,9 +3179,34 @@ class Shop extends CI_Controller
         // field just has the style word itself.
         $bare = preg_replace('/\s+Bands?$/i', '', $label);
         if (stripos($bare, 'Three') !== false || stripos($bare, '3 Stone') !== false) {
-            // "Three Stone" (with a space) has zero matches - the real
-            // data uses "Three-Stone" and "3-Stone".
-            return array('Three-Stone', '3-Stone');
+            return array('Three-Stone', 'Three Stone', '3-Stone', '3 Stone');
+        }
+        if (stripos($bare, 'Half Round') !== false) {
+            return array('Half Round', 'Half-Round');
+        }
+        if (stripos($bare, 'Bezel') !== false) {
+            return array('Bezel-Set', 'Bezel Set', 'Bezel');
+        }
+        if (stripos($bare, 'Infinity') !== false) {
+            return array('Infinity-Inspired', 'Infinity Inspired', 'Infinity');
+        }
+        if (stripos($bare, 'Comfort') !== false) {
+            return array('Comfort-Fit', 'Comfort Fit', 'Comfort');
+        }
+        if (stripos($bare, 'Knife') !== false) {
+            return array('Knife Edge', 'Knife-Edge');
+        }
+        if (stripos($bare, 'Stepped') !== false) {
+            return array('Stepped Edge', 'Stepped-Edge', 'Step Edge');
+        }
+        if (stripos($bare, 'Beveled') !== false) {
+            return array('Beveled Edge', 'Beveled-Edge', 'Bevel');
+        }
+        if (stripos($bare, 'Ultra-Lightweight') !== false) {
+            return array('Ultra-Lightweight', 'Ultra Lightweight', 'Ultra Light');
+        }
+        if (stripos($bare, 'Lightweight') !== false) {
+            return array('Lightweight', 'Light Weight');
         }
         if (stripos($bare, 'Eternity') !== false) {
             // Production's Stuller catalog has zero "Eternity"-labeled
@@ -3221,7 +3268,7 @@ class Shop extends CI_Controller
                 return array(
                     $this->cl_rc_source("`category_name` IN ('Rings','Toe Rings') AND `list_price` < 1500 AND `list_price` > 0", $p . 'rc'),
                     $this->cl_overnight_source("`ProductClass` = 'RING' AND `price` < 1500 AND `price` > 0", $p . 'on'),
-                    $this->cl_stuller_source("`stuller_category` = 'Engagements-Rings' AND `stuller_product_type` = 'Rings' AND `list_price` < 1500 AND `list_price` > 0", $p . 'st', 'Bridal Reserve', 'idx_cat_type_price'),
+                    $this->cl_stuller_source("`stuller_category` = 'Engagements-Rings' AND `stuller_product_type` = 'Rings' AND `list_price` < 1500 AND `list_price` > 0", $p . 'st', 'Bridal Reserve'),
                 );
 
             case 'wedding-bands':
@@ -3297,6 +3344,14 @@ class Shop extends CI_Controller
         $cat = $this->resolve_col($cols, array('category_name', 'Category', 'x_category'));
         if ($cat !== '') {
             $where = str_replace('`category_name`', '`' . $cat . '`', $where);
+        } elseif (strpos($where, '`category_name`') !== false) {
+            $where = '1=0';
+        }
+        $price = $this->resolve_col($cols, array('list_price', 'price', 'Sale Price', 'Price'));
+        if ($price !== '') {
+            $where = str_replace('`list_price`', '`' . $price . '`', $where);
+        } elseif (strpos($where, '`list_price`') !== false) {
+            $where = '1=0';
         }
         $sku = $this->resolve_col($cols, array('sku', 'default_code'));
         $name = $this->resolve_col($cols, array('name', 'Name'));
@@ -3317,7 +3372,12 @@ class Shop extends CI_Controller
         $cols = $this->table_columns($this->table_overnight);
         $sku = $this->resolve_col($cols, array('sku', 'entity_id'));
         $name = $this->resolve_col($cols, array('name', 'Name'));
-        $price = $this->resolve_col($cols, array('price', 'priceRetail'));
+        $price = $this->resolve_col($cols, array('price', 'priceRetail', 'Sale Price', 'Price'));
+        if ($price !== '') {
+            $where = str_replace('`price`', '`' . $price . '`', $where);
+        } elseif (strpos($where, '`price`') !== false) {
+            $where = '1=0';
+        }
         $img = $this->resolve_col($cols, array('default_image_url', 'image1'));
         return array(
             'key' => $key, 'table' => $this->table_overnight, 'where' => $where,
@@ -3334,7 +3394,24 @@ class Shop extends CI_Controller
         $cols = $this->table_columns($this->table_stuller);
         $sku = $this->resolve_col($cols, array('stuller_sku', 'sku'));
         $name = $this->resolve_col($cols, array('name', 'Name'));
-        $price = $this->resolve_col($cols, array('list_price', 'stuller_showcase_price'));
+        $price = $this->resolve_col($cols, array('list_price', 'stuller_showcase_price', 'Sale Price', 'Price'));
+        $category = $this->resolve_col($cols, array('stuller_category', 'Category'));
+        $type = $this->resolve_col($cols, array('stuller_product_type', 'ProductType'));
+        if ($category !== '') {
+            $where = str_replace('`stuller_category`', '`' . $category . '`', $where);
+        } elseif (strpos($where, '`stuller_category`') !== false) {
+            $where = '1=0';
+        }
+        if ($type !== '') {
+            $where = str_replace('`stuller_product_type`', '`' . $type . '`', $where);
+        } elseif (strpos($where, '`stuller_product_type`') !== false) {
+            $where = '1=0';
+        }
+        if ($price !== '') {
+            $where = str_replace('`list_price`', '`' . $price . '`', $where);
+        } elseif (strpos($where, '`list_price`') !== false) {
+            $where = '1=0';
+        }
         $img = $this->resolve_col($cols, array('stuller_group_images_url', 'stuller_image_url', 'stuller_fully_set_images_url', 'Image URL', 'GroupImages', 'FullySetImages'));
         $img_expr = $img !== '' ? "SUBSTRING_INDEX(`{$img}`, ',', 1)" : "''";
         return array(
@@ -3354,6 +3431,17 @@ class Shop extends CI_Controller
         $sku = $this->resolve_col($cols, array('sku', 'Style No', 'Stock Number'));
         $name = $this->resolve_col($cols, array('product_name', 'Product Name'));
         $price = $this->resolve_col($cols, array('price', 'Lowest Price', 'List Price (source)'));
+        $category = $this->resolve_col($cols, array('menu_category', 'Category'));
+        if ($category !== '') {
+            $where = str_replace('`menu_category`', '`' . $category . '`', $where);
+        } elseif (strpos($where, '`menu_category`') !== false) {
+            $where = '1=0';
+        }
+        if ($price !== '') {
+            $where = str_replace('`price`', '`' . $price . '`', $where);
+        } elseif (strpos($where, '`price`') !== false) {
+            $where = '1=0';
+        }
         $img = $this->resolve_col($cols, array('image_main_url', 'Main Image URL', 'Image 1'));
         return array(
             'key' => $key, 'table' => $this->table_urban, 'where' => $where,
@@ -3393,10 +3481,12 @@ class Shop extends CI_Controller
         $cols = $this->table_columns($this->table_diamonds);
         $sku = $this->resolve_col($cols, array('sku', 'default_code'));
         $name = $this->resolve_col($cols, array('name', 'Name'));
-        $price = $this->resolve_col($cols, array('list_price'));
-        $img = $this->resolve_col($cols, array('x_image_url', 'Image_URL'));
-        $cat = $this->resolve_col($cols, array('category_name'));
-        $where = "`{$cat}` = " . $this->db->escape($category_name) . " AND `{$price}` < 1500 AND `{$price}` > 0";
+        $price = $this->resolve_col($cols, array('list_price', 'price', 'Sale Price', 'Price'));
+        $img = $this->resolve_col($cols, array('x_image_url', 'Image_URL', 'Image URL'));
+        $cat = $this->resolve_col($cols, array('category_name', 'Category'));
+        $where = ($cat !== '' && $price !== '')
+            ? "`{$cat}` = " . $this->db->escape($category_name) . " AND `{$price}` < 1500 AND `{$price}` > 0"
+            : '1=0';
         return array(
             'key' => $key, 'table' => $this->table_diamonds, 'where' => $where,
             'sku' => $sku !== '' ? "`{$sku}`" : "''",

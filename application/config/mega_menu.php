@@ -91,27 +91,25 @@ $config['mega_menu'] = array(
         // Top-level nav destination per client direction - confirmed this
         // page exists and works on demo's own domain too, not just prod.
         'url'   => 'wedding-rings.html',
-        'two_col' => array('Shop by Style', 'Shop by Fit'),
+        'two_col' => array('Shop by Style'),
         'cards' => array(
             array('Shop by Style', 'Shop by Metal'),
-            array('Shop by Fit', 'Shop All'),
+            array('Shop All'),
         ),
         'promo' => array(
             array('img' => 'https://www.diamondbayou.com/images/Engagement_big.0e61d.jpg', 'cap' => 'Wedding Bands'),
             array('img' => 'https://www.diamondbayou.com/images/CreativeStudio_big.6130a.jpg', 'cap' => 'Best Selling Bands'),
         ),
         'columns' => array(
+            // Only expose filters backed by catalog products. Unsupported
+            // style/fit labels previously opened empty result pages.
             'Shop by Style' => _mm_items('wedding-bands', 'style', array(
-                'Eternity Bands', 'Anniversary Bands', 'Comfort-Fit Bands', 'Flat Bands', 'Half Round Bands',
-                'Milgrain Bands', 'Channel-Set Bands', 'Bezel-Set Bands', 'Infinity-Inspired Bands',
-                'Three-Stone Bands', 'Sculptural Bands',
+                'Eternity Bands', 'Anniversary Bands', 'Channel-Set Bands',
             )),
             'Shop by Metal' => _mm_items('wedding-bands', 'metal', array(
                 '10K / 14K / 18K White, Yellow & Rose Gold', 'Platinum', '925 Sterling Silver',
             )),
-            'Shop by Fit' => _mm_items('wedding-bands', 'fit', array(
-                'Comfort-Fit', 'Knife Edge', 'Stepped-Edge', 'Beveled-Edge', 'Lightweight', 'Ultra-Lightweight',
-            )),
+
             'Shop All' => _mm_links(array(
                 array('All Wedding Bands', 'shop/wedding-bands'),
                 array('Best Selling Bands', 'shop/wedding-bands'),
