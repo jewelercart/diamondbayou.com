@@ -338,13 +338,17 @@ class Shop extends CI_Controller
             }
         }
 
-        $routable = array('richard_cannon', 'overnight', 'stuller', 'diamonds', 'lab');
+        $routable = array('richard_cannon', 'stuller', 'diamonds', 'lab');
         foreach ($products as &$p) {
             $source = isset($p['source']) ? $p['source'] : '';
             $id = isset($p['id']) ? (int) $p['id'] : 0;
 
-            if (empty($p['detail_url']) && $id > 0 && in_array($source, $routable, true)) {
-                $p['detail_url'] = SITE_URL . 'shop/product_details/' . $source . '/' . $id;
+            if (empty($p['detail_url']) && $id > 0) {
+                if ($source === 'overnight') {
+                    $p['detail_url'] = SITE_URL . 'collection/overnight_mounting_details/' . $id;
+                } elseif (in_array($source, $routable, true)) {
+                    $p['detail_url'] = SITE_URL . 'shop/product_details/' . $source . '/' . $id;
+                }
             }
 
             if ($id > 0 && isset($rows_by_source[$source][$id])) {
@@ -451,10 +455,15 @@ class Shop extends CI_Controller
             $type = $this->pick($row, array('stuller_product_type', 'ProductType', 'product_type'));
             $shape = $this->pick($row, array('stuller_center_stone_shape', 'CenterShape', 'Stone Shape'));
             $style = $this->pick($row, array('stuller_group_description', 'GroupDescription', 'Style'));
+            $metal = $this->pick($row, array('Metal Type', 'metal_type', 'Metal', 'Metal Color'));
+            $sku = $this->pick($row, array('stuller_sku', 'sku', 'Internal Reference', 'Internal_Reference'));
+            if (isset($row['id'])) { $specs['Catalog ID'] = (string) $row['id']; }
+            if ($sku !== '') { $specs['SKU'] = $sku; }
             if ($category !== '') { $specs['Category'] = $category; }
             if ($type !== '') { $specs['Type'] = $type; }
             if ($shape !== '') { $specs['Center Stone Shape'] = $shape; }
             if ($style !== '') { $specs['Style'] = $style; }
+            if ($metal !== '') { $specs['Metal'] = $metal; }
         } elseif ($source === 'lab') {
             $fields = array(
                 'Category' => array('category', 'Category'),
@@ -3143,39 +3152,119 @@ class Shop extends CI_Controller
     }
 
     /* ===================== WEDDING BANDS =====================
-     * Stuller only - Richard Cannon and Overnight have no dedicated
-     * wedding band category. All filter types share the same base gate:
-     * stuller_category='Wedding-Bands' AND stuller_product_type='Rings'
-     * (the product_type also has 27 "Shanks" rows - component parts, not
-     * finished bands - excluded the same way as the Rings clearance fix).
+     * Stuller exports classify bands either in a dedicated Wedding-Bands
+     * category or under Rings with "band" in the description/name.
      */
 
     private function fetch_wedding_bands($filter_type, $filter_name, $limit, $offset)
     {
-        $notes = array();
-        list($where, $binds) = $this->wedding_bands_where($filter_type, $filter_name);
-        $counts = array('stuller' => $this->count_where($this->table_stuller, $where, $binds));
-        $rows = $this->select_where($this->table_stuller, $where, $binds, $limit, $offset, 'stuller');
-        $products = array();
-        foreach ($rows as $r) {
-            $products[] = $this->normalize_product($r, 'stuller', 'Bridal Reserve', array());
+        // The production filtered Stuller table has no wedding-band category
+        // or style metadata. These dedicated tables drive the existing live
+        // wedding-band catalogs and detail/checkout pages.
+        $catalogs = array(
+            'diamond'  => array('stuller_products_wb_diamonds', 'stuller_images_wb_diamonds', 'wedding_bands_diamond', 'wb_diamond', 'Diamond Wedding Bands'),
+            'ladies'  => array('stuller_products_wb_ladies', 'stuller_images_wb_ladies', 'wedding_bands_ladies', 'wb_ladies', 'Ladies Wedding Bands'),
+            'mens'    => array('stuller_products_wb_mens', 'stuller_images_wb_mens', 'wedding_bands_mens', 'wb_mens', "Men's Wedding Bands"),
+            'platinum' => array('stuller_products_wb_platinum', 'stuller_images_wb_platinum', 'wedding_bands_platinum', 'wb_platinum', 'Platinum Wedding Bands'),
+        );
+        if ($filter_type === 'collection' && isset($catalogs[$filter_name])) {
+            $catalogs = array($filter_name => $catalogs[$filter_name]);
         }
 
-        if ($filter_type === 'style') {
-            $notes[] = "Shop by Style → Stuller Wedding-Bands, stuller_group_description LIKE";
-        } elseif ($filter_type === 'metal') {
-            $notes[] = "Shop by Metal → Stuller Wedding-Bands, name LIKE";
-        } elseif ($filter_type === 'fit') {
-            $notes[] = "Shop by Fit → Stuller Wedding-Bands, stuller_group_description LIKE (fit-related subset)";
-        } else {
-            $notes[] = 'Shop All → Stuller Wedding-Bands only';
+        $counts = array();
+        $where_by_source = array();
+        foreach ($catalogs as $source => $info) {
+            $cols = $this->table_columns($info[0]);
+            if (!$cols) { $counts[$source] = 0; continue; }
+            $where = '1=1';
+            if ($filter_type === 'style' && $filter_name !== '') {
+                $parts = array();
+                foreach ($this->wedding_band_style_terms($filter_name) as $term) {
+                    $escaped = $this->db->escape_like_str(strtolower($term));
+                    foreach (array('title', 'name', 'description', 'specifications') as $column) {
+                        if (in_array($column, $cols, true)) { $parts[] = "LOWER(`{$column}`) LIKE '%{$escaped}%'"; }
+                    }
+                }
+                $where .= $parts ? ' AND (' . implode(' OR ', array_unique($parts)) . ')' : ' AND 1=0';
+            } elseif ($filter_type === 'metal' && $filter_name !== '') {
+                $parts = array();
+                foreach ($this->metal_search_terms($filter_name) as $term) {
+                    $escaped = $this->db->escape_like_str($term);
+                    foreach (array('title', 'specifications') as $column) {
+                        if (in_array($column, $cols, true)) { $parts[] = "`{$column}` LIKE '%{$escaped}%'"; }
+                    }
+                }
+                $where .= $parts ? ' AND (' . implode(' OR ', array_unique($parts)) . ')' : ' AND 1=0';
+            }
+            $where_by_source[$source] = $where;
+            $counts[$source] = $this->count_where($info[0], $where, array());
+        }
+
+        $products = array();
+        $skip = $offset;
+        $need = $limit;
+        foreach ($catalogs as $source => $info) {
+            if ($need <= 0) { break; }
+            $count = isset($counts[$source]) ? $counts[$source] : 0;
+            if ($skip >= $count) { $skip -= $count; continue; }
+            if ($count <= 0) { continue; }
+            $take = min($need, $count - $skip);
+            $sql = 'SELECT * FROM `' . $info[0] . '` WHERE ' . $where_by_source[$source]
+                . ' ORDER BY `id` ASC LIMIT ' . (int) $skip . ', ' . (int) $take;
+            $this->log_sql('SELECT', $info[0], $sql, array());
+            if ($this->show_sql) { continue; }
+            try { $query = $this->db->query($sql); } catch (Exception $e) { $query = false; }
+            $rows = $query ? $query->result_array() : array();
+            $ids = array();
+            foreach ($rows as $row) { $ids[] = (int) $row['id']; }
+            $images = array();
+            if ($ids) {
+                $image_sql = 'SELECT `pid`, `image` FROM `' . $info[1] . '` WHERE `pid` IN ('
+                    . implode(',', $ids) . ') ORDER BY `id` ASC';
+                try { $image_query = $this->db->query($image_sql); } catch (Exception $e) { $image_query = false; }
+                if ($image_query) {
+                    foreach ($image_query->result_array() as $image_row) {
+                        $pid = (int) $image_row['pid'];
+                        if (count(isset($images[$pid]) ? $images[$pid] : array()) < 3 && !empty($image_row['image'])) {
+                            $images[$pid][] = SITE_URL . 'stuller/' . $info[2] . '/' . $image_row['image'];
+                        }
+                    }
+                }
+            }
+            foreach ($rows as $row) {
+                $id = (int) $row['id'];
+                $gallery = isset($images[$id]) ? $images[$id] : array();
+                $media = $this->extract_product_media($row, 'wedding');
+                $specs = array();
+                foreach (explode(';', isset($row['specifications']) ? $row['specifications'] : '') as $part) {
+                    $pair = explode(':', $part, 2);
+                    if (count($pair) === 2 && trim($pair[0]) !== '' && trim($pair[1]) !== '' && count($specs) < 12) {
+                        $specs[trim($pair[0])] = trim($pair[1]);
+                    }
+                }
+                $products[] = array(
+                    'id' => $id,
+                    'sku' => isset($row['item_number']) ? (string) $row['item_number'] : '',
+                    'name' => !empty($row['title']) ? $row['title'] : (!empty($row['name']) ? $row['name'] : $info[4] . ' #' . $id),
+                    'price' => isset($row['price']) ? $row['price'] : '',
+                    'image' => $gallery ? $gallery[0] : '',
+                    'gallery' => $gallery,
+                    'video' => $media['video'],
+                    'source' => 'wedding_' . $source,
+                    'source_label' => $info[4],
+                    'detail_url' => SITE_URL . 'stuller_new_rings/wbands_diamond_detail/' . $id . '/' . $info[3],
+                    'detail_specs' => $specs,
+                );
+            }
+            $need -= count($rows);
+            $skip = 0;
         }
 
         return array(
             'products'      => $products,
-            'total'         => $counts['stuller'],
+            'total'         => array_sum($counts),
             'source_counts' => $counts,
-            'notes'         => $notes,
+            'notes'         => array('Dedicated Stuller wedding-band catalogs'),
         );
     }
 
@@ -3194,11 +3283,25 @@ class Shop extends CI_Controller
         $where = '1=1';
         $binds = array();
 
+        $band_terms = array();
+        if ($desc !== '') { $band_terms[] = "`{$desc}` LIKE '%band%'"; }
+        if ($name !== '') { $band_terms[] = "`{$name}` LIKE '%band%'"; }
+        if ($type !== '') { $band_terms[] = "`{$type}` LIKE '%band%'"; }
         if ($cat !== '') {
-            $where .= " AND LOWER(REPLACE(REPLACE(`{$cat}`, '-', ''), ' ', '')) LIKE '%weddingband%'";
+            $normal_cat = "LOWER(REPLACE(REPLACE(`{$cat}`, '-', ''), ' ', ''))";
+            $category_band = "({$normal_cat} LIKE '%weddingband%' OR {$normal_cat} LIKE '%weddingring%' OR {$normal_cat} IN ('band','bands'))";
+            $where .= ' AND (' . $category_band;
+            if ($band_terms) {
+                $where .= " OR (`{$cat}` = 'Rings' AND (" . implode(' OR ', $band_terms) . '))';
+            }
+            $where .= ')';
+        } elseif ($band_terms) {
+            $where .= ' AND (' . implode(' OR ', $band_terms) . ')';
+        } else {
+            $where .= ' AND 1=0';
         }
         if ($type !== '') {
-            $where .= " AND `{$type}` = 'Rings'";
+            $where .= " AND `{$type}` NOT IN ('Shanks', 'Mounting Components')";
         }
 
         if ($filter_type === 'style' && $filter_name !== '' && ($desc !== '' || $name !== '')) {
@@ -3253,6 +3356,9 @@ class Shop extends CI_Controller
         // Menu labels end in " Bands" (e.g. "Eternity Bands"); the tag
         // field just has the style word itself.
         $bare = preg_replace('/\s+Bands?$/i', '', $label);
+        if (stripos($bare, 'Channel') !== false) {
+            return array('Channel Set', 'Channel-Set', 'Channel Setting');
+        }
         if (stripos($bare, 'Three') !== false || stripos($bare, '3 Stone') !== false) {
             return array('Three-Stone', 'Three Stone', '3-Stone', '3 Stone');
         }
@@ -3707,6 +3813,8 @@ class Shop extends CI_Controller
 
         if ($source === 'urban') {
             $name = $this->pick($row, array('product_name', 'Product Name', 'name', 'Name'));
+        } elseif ($source === 'stuller') {
+            $name = $this->pick($row, array('name', 'Name', 'stuller_group_description', 'GroupDescription', 'Group Description', 'Product Description', 'Description'));
         } else {
             $name = $this->pick($row, array('name', 'Name', 'stuller_group_description'));
         }
@@ -3715,6 +3823,10 @@ class Shop extends CI_Controller
         $price = $this->pick($row, array('list_price', 'stuller_showcase_price', 'Sale Price', 'price', 'Price', 'Lowest Price', 'List Price (source)', 'priceRetail'));
         $image = $this->pick_image($row, $source);
         $id = isset($row['id']) ? $row['id'] : '';
+        if ($name === '' && $source === 'stuller' && $id !== '') {
+            $category_name = $this->pick($row, array('stuller_category', 'Category'));
+            $name = 'Bridal Reserve ' . (stripos($category_name, 'band') !== false ? 'Wedding Band' : 'Ring') . ' #' . $id;
+        }
 
         $product = array(
             'id'           => $id,
@@ -3815,7 +3927,12 @@ class Shop extends CI_Controller
 
             foreach ($this->split_media_values($value) as $url) {
                 if ($is_video) {
-                    $videos[] = $url;
+                    // Some vendor "video" fields link to an HTML product
+                    // page (or even an image), not a playable video file.
+                    if (preg_match('~\.(mp4|webm|ogg)(?:[?#]|$)~i', $url)
+                        || preg_match('#(?:youtube\.com/(?:watch|embed|shorts)|youtu\.be/|vimeo\.com/)#i', $url)) {
+                        $videos[] = $url;
+                    }
                 } else {
                     $images[] = $url;
                 }

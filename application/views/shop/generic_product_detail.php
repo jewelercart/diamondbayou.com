@@ -143,7 +143,11 @@ $specs = !empty($p['detail_specs']) ? $p['detail_specs'] : array();
       </div>
       <?php } ?>
 
-      <a href="#" class="upd-addcart" rel="nofollow" onclick="addcartsubmit('<?php echo htmlspecialchars(SITE_URL . 'jewelleries/addtoshoppingcart', ENT_QUOTES, 'UTF-8'); ?>');return false;">Add To Cart</a>
+      <?php if ($price_num > 0) { ?>
+        <a href="#" class="upd-addcart" rel="nofollow" onclick="addcartsubmit('<?php echo htmlspecialchars(SITE_URL . 'jewelleries/addtoshoppingcart', ENT_QUOTES, 'UTF-8'); ?>');return false;">Add To Cart</a>
+      <?php } else { ?>
+        <a class="upd-addcart" href="mailto:<?php echo htmlspecialchars($site_email, ENT_QUOTES, 'UTF-8'); ?>?subject=<?php echo rawurlencode('Price request: ' . $title); ?>">Request Price</a>
+      <?php } ?>
 
       <div class="upd-contact">
         <a href="mailto:<?php echo htmlspecialchars($site_email, ENT_QUOTES, 'UTF-8'); ?>" class="primary">Email Us</a>

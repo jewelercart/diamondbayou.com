@@ -88,31 +88,30 @@ $config['mega_menu'] = array(
     /* ---------- WEDDING BANDS ---------- */
     'wedding-bands' => array(
         'label' => 'Wedding Bands',
-        // Top-level nav destination per client direction - confirmed this
-        // page exists and works on demo's own domain too, not just prod.
-        'url'   => 'wedding-rings.html',
+        'url'   => 'shop/wedding-bands',
         'two_col' => array('Shop by Style'),
         'cards' => array(
-            array('Shop by Style', 'Shop by Metal'),
-            array('Shop All'),
+            array('Shop by Style', 'Shop Wedding Bands'),
+            array('Shop by Metal', 'Shop All'),
         ),
         'promo' => array(
             array('img' => 'https://www.diamondbayou.com/images/Engagement_big.0e61d.jpg', 'cap' => 'Wedding Bands'),
             array('img' => 'https://www.diamondbayou.com/images/CreativeStudio_big.6130a.jpg', 'cap' => 'Best Selling Bands'),
         ),
         'columns' => array(
-            // Only expose filters backed by catalog products. Unsupported
-            // style/fit labels previously opened empty result pages.
             'Shop by Style' => _mm_items('wedding-bands', 'style', array(
                 'Eternity Bands', 'Anniversary Bands', 'Channel-Set Bands',
             )),
-            'Shop by Metal' => _mm_items('wedding-bands', 'metal', array(
-                '10K / 14K / 18K White, Yellow & Rose Gold', 'Platinum', '925 Sterling Silver',
+            'Shop Wedding Bands' => _mm_links(array(
+                array('Diamond Wedding Bands', 'stuller_new_rings/wedding_bands_diamond'),
+                array('Ladies Wedding Bands', 'stuller_new_rings/wedding_bands_ladies'),
+                array("Men's Wedding Bands", 'stuller_new_rings/wedding_bands_mens'),
             )),
-
+            'Shop by Metal' => _mm_links(array(
+                array('Platinum Wedding Bands', 'stuller_new_rings/wedding_bands_platinum'),
+            )),
             'Shop All' => _mm_links(array(
                 array('All Wedding Bands', 'shop/wedding-bands'),
-                array('Best Selling Bands', 'shop/wedding-bands'),
             )),
         ),
     ),
@@ -345,7 +344,7 @@ $config['mega_menu'] = array(
             'Shop Rings by Style' => _mm_items('lab-jewelry', 'rings-style', array(
                 'Solitaire', 'Three Stone', 'Hidden Halo', 'Side Stone', 'Fashion', 'High Jewelry',
                 'Channel', 'Halo', 'Prong', 'Fancy Shape', 'Vintage', 'Bezel', 'Fancy', 'Curve',
-                'Eternity', 'Anniversary', 'Stackable', 'Half Bezel', 'Five Stone', 'Seven Stone',
+                'Eternity', 'Anniversary', 'Stackable', 'Half Bezel', 'Five Stone', 'Seven Stone', 'Toi et Moi',
             )),
             'Shop Bracelets by Style' => _mm_items('lab-jewelry', 'bracelets-style', array(
                 'Tennis', 'Fashion', 'Bezel', 'Chain', 'High Jewelry', 'Fancy Shape', 'Cluster', 'Paper Clip', 'Color Stone', 'Bangle',
