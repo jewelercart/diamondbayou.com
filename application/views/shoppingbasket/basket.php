@@ -212,6 +212,9 @@
                         if (!empty($details['finalprice'])) {
 
                             $priceObj = json_decode($details['finalprice']);
+                            if (!$priceObj) {
+                                $priceObj = json_decode(str_replace("'", '"', $details['finalprice']));
+                            }
 
                             
 
@@ -234,20 +237,28 @@
                     
 
                       $sku = $details['SerialNumber']
-
                             ?? $details['stock_id']
-
                             ?? $details['item_number']
-
                             ?? $details['productSKU']
-
+                            ?? $details['style_no']
+                            ?? $details['Internal Reference']
+                            ?? $details['Internal_Reference']
                             ?? $details['sku']
-
                             ?? $details['id']
-
                             ?? 'N/A';
 
-                      $price = $details['CostPrice'] ?: $details['Price'] ?: $details['price'] ?: $details['total_price'] ?: $details['product_price'];
+                      // The cart's stored price is the selected checkout price.
+                      // Vendor tables use different column names, so only fall
+                      // back to source prices for older cart rows without one.
+                      $price = isset($item['price']) ? (float) $item['price'] : 0;
+                      if ($price <= 0) {
+                          foreach (['CostPrice', 'Price', 'price', 'list_web_price', 'Sale Price', 'Sale_Price', 'total_price', 'product_price'] as $price_key) {
+                              if (isset($details[$price_key]) && (float) $details[$price_key] > 0) {
+                                  $price = (float) $details[$price_key];
+                                  break;
+                              }
+                          }
+                      }
 
                       $roundedPrice = number_format(ceil($price), 0, '.', ',');
 

@@ -356,6 +356,16 @@ class Shop extends CI_Controller
 
             if ($id > 0 && isset($rows_by_source[$source][$id])) {
                 $row = $rows_by_source[$source][$id];
+                $full_product = $this->normalize_product($row, $source, isset($p['source_label']) ? $p['source_label'] : '', array());
+                if (!empty($full_product['sku'])) {
+                    $p['sku'] = $full_product['sku'];
+                }
+                if (!empty($full_product['name'])) {
+                    $p['name'] = $full_product['name'];
+                }
+                if (!empty($full_product['price']) && (float) str_replace(',', '', $full_product['price']) > 0) {
+                    $p['price'] = $full_product['price'];
+                }
                 $media = $this->extract_product_media($row, $source);
                 if (!empty($media['gallery'])) {
                     $p['gallery'] = $media['gallery'];
@@ -3813,6 +3823,32 @@ class Shop extends CI_Controller
 
     /* ===================== NORMALIZE ===================== */
 
+    /** Use only the Stuller retail variant explicitly named by the product. */
+    private function stuller_retail_price($row)
+    {
+        $name = strtolower($this->pick($row, array('product_name', 'Product Name')));
+        $metal = '';
+        if (strpos($name, 'platinum') !== false) {
+            $metal = 'platinum';
+        } elseif (preg_match('/\b(10|14|18)\s*[- ]?k(?:t|arat)?\b/i', $name, $match)) {
+            $metal = $match[1] . 'k';
+        }
+
+        $diamond = '';
+        if (preg_match('/\blab(?:oratory)?(?:[- ]grown|[- ]created)?\b/i', $name)) {
+            $diamond = 'lab';
+        } elseif (strpos($name, 'natural') !== false) {
+            $diamond = 'natural';
+        }
+        if ($metal === '' || $diamond === '') {
+            return '';
+        }
+
+        $value = $this->pick($row, array($metal . '_' . $diamond . '_retail'));
+        $amount = preg_replace('/[^0-9.]/', '', $value);
+        return $amount !== '' && is_numeric($amount) && (float) $amount > 0 ? $amount : '';
+    }
+
     private function normalize_product($row, $source, $source_label, $cols)
     {
         if ($source === 'lab') {
@@ -3837,18 +3873,39 @@ class Shop extends CI_Controller
         // 'Internal Reference' (space) is production Stuller's raw column
         // name; 'Internal_Reference' (underscore) is Richard Cannon/Diamonds'
         // - both conventions exist depending on which table is being read.
-        $sku = $this->pick($row, array('stuller_sku', 'sku', 'SKU', 'Style No', 'Stock Number', 'default_code', 'Internal_Reference', 'Internal Reference', 'entity_id'));
+        $sku = $this->pick($row, array('stuller_sku', 'base_sku', 'sku', 'SKU', 'Style No', 'Stock Number', 'default_code', 'Internal_Reference', 'Internal Reference', 'entity_id'));
 
         if ($source === 'urban') {
             $name = $this->pick($row, array('product_name', 'Product Name', 'name', 'Name'));
         } elseif ($source === 'stuller') {
-            $name = $this->pick($row, array('name', 'Name', 'stuller_group_description', 'GroupDescription', 'Group Description', 'Product Description', 'Description'));
+            $name = $this->pick($row, array('product_name', 'name', 'Name', 'stuller_group_description', 'GroupDescription', 'Group Description', 'Product Description', 'Description'));
         } else {
             $name = $this->pick($row, array('name', 'Name', 'stuller_group_description'));
         }
         $name = $this->clean_display_name($name);
 
-        $price = $this->pick($row, array('list_price', 'stuller_showcase_price', 'Sale Price', 'price', 'Price', 'Lowest Price', 'List Price (source)', 'priceRetail'));
+        $price = $this->pick($row, array('list_price', 'stuller_showcase_price', 'Sale Price', 'Sale_Price', 'price', 'Price', 'Lowest Price', 'List Price (source)', 'priceRetail'));
+        if ($source === 'stuller') {
+            $variant_price = $this->stuller_retail_price($row);
+            if ($variant_price !== '') {
+                $price = $variant_price;
+            }
+        }
+        if ($source === 'overnight' && (float) str_replace(',', '', $price) <= 0 && !empty($row['finalprice'])) {
+            $variants = json_decode($row['finalprice'], true);
+            if (!is_array($variants)) {
+                // Some supplier imports store the same map with single quotes.
+                $variants = json_decode(str_replace("'", '"', $row['finalprice']), true);
+            }
+            if (is_array($variants)) {
+                foreach ($variants as $variant_price) {
+                    if (is_numeric($variant_price) && (float) $variant_price > 0) {
+                        $price = $variant_price;
+                        break;
+                    }
+                }
+            }
+        }
         $image = $this->pick_image($row, $source);
         $id = isset($row['id']) ? $row['id'] : '';
         if ($name === '' && $source === 'stuller' && $id !== '') {
