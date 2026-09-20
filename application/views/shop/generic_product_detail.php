@@ -1,9 +1,7 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 /**
- * Internal product detail page for non-Urban-Jewelry sources (Richard
- * Cannon / Overnight / Stuller / Diamonds) - see Shop::product_details().
- * Mirrors urban_product_detail.php's layout/Add-to-Cart pattern so every
- * category has the same "View More Details" + cart experience.
+ * Shared shop product detail layout for Richard Cannon, Stuller, Diamonds
+ * and Lab Jewelry. Keep source-specific specifications and media dynamic.
  */
 $p = isset($product) ? $product : array();
 $placeholder = defined('SITE_URL') ? SITE_URL . 'images/no-image.png' : base_url('images/no-image.png');
@@ -24,22 +22,22 @@ $site_phone_tel = preg_replace('/[^0-9+]/', '', $site_phone);
 $specs = !empty($p['detail_specs']) ? $p['detail_specs'] : array();
 ?>
 <style>
-.upd-wrap { --ink:#0a2b49; --muted:#6b7280; --line:#e6e8eb; padding: 28px clamp(16px,3vw,28px) 60px; max-width: 1100px; margin: 0 auto; }
+.upd-wrap { --ink:#0a2b49; --muted:#6b7280; --line:#e6e8eb; padding: 28px clamp(16px,3vw,28px) 60px; max-width: 1440px; margin: 0 auto; }
 .upd-back { display:inline-block; margin-bottom: 18px; font-size: 13px; color: var(--muted); text-decoration:none; }
 .upd-back:hover { color: var(--ink); }
-.upd-grid { display:grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.upd-grid { display:grid; grid-template-columns: minmax(0,2fr) minmax(300px,1fr); gap: 36px; align-items:start; }
 @media (max-width: 820px) { .upd-grid { grid-template-columns: 1fr; } }
-.upd-media-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(110px,1fr); grid-template-rows:repeat(3,minmax(110px,1fr)); gap:8px; min-height:520px; }
-.upd-main-img, .upd-main-video { grid-row:1 / span 3; width:100%; height:100%; min-height:520px; object-fit:contain; border:1px solid var(--line); background:#fff; }
+.upd-media-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(220px,auto); gap:12px; }
+.upd-main-img, .upd-main-video { grid-column:1 / -1; width:100%; height:520px; object-fit:contain; border:1px solid var(--line); background:#fff; }
 .upd-main-img { cursor:zoom-in; }
-.upd-media-thumb { width:100%; height:100%; min-height:110px; object-fit:contain; border:1px solid var(--line); background:#fff; cursor:zoom-in; }
-@media (max-width:820px) { .upd-media-grid { min-height:380px; } .upd-main-img, .upd-main-video { min-height:380px; } }
+.upd-media-thumb { width:100%; height:260px; object-fit:contain; border:1px solid var(--line); background:#fff; cursor:zoom-in; }
+@media (max-width:820px) { .upd-media-grid { grid-auto-rows:auto; } .upd-main-img, .upd-main-video { height:380px; } .upd-media-thumb { height:180px; } }
 .upd-title { font-size:24px; font-weight:600; color:var(--ink); margin:0 0 6px; }
 .upd-sku { color:var(--muted); font-size:13px; margin:0 0 18px; }
 .upd-source { display:inline-block; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); border:1px solid var(--line); padding:3px 8px; margin-bottom:12px; }
 .upd-price { font-size:28px; font-weight:700; color:var(--ink); margin-bottom: 20px; }
 .upd-price small { display:block; font-size:12px; font-weight:500; color:var(--muted); }
-.upd-specs { border-top:1px solid var(--line); margin-top: 10px; }
+.upd-specs { border-top:1px solid var(--line); margin: 10px 0 24px; }
 .upd-specs .row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; gap: 16px; }
 .upd-specs .row span:first-child { color:var(--muted); text-transform:uppercase; font-size:11px; letter-spacing:.03em; flex: 0 0 auto; }
 .upd-specs .row span:last-child { text-align:right; }
@@ -78,7 +76,7 @@ $specs = !empty($p['detail_specs']) ? $p['detail_specs'] : array();
 </script>
 
 <div class="upd-wrap">
-  <a class="upd-back" href="<?php echo htmlspecialchars($back_url, ENT_QUOTES, 'UTF-8'); ?>">&larr; Back to listing</a>
+  <nav aria-label="Breadcrumb" class="upd-back"><a href="<?php echo htmlspecialchars(SITE_URL, ENT_QUOTES, 'UTF-8'); ?>">Home</a> / <a href="<?php echo htmlspecialchars($back_url, ENT_QUOTES, 'UTF-8'); ?>">Shop</a> / <?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></nav>
 
   <form name="gpdForm1" id="gpdForm1" method="post" action="<?php echo htmlspecialchars(SITE_URL . 'jewelleries/addtoshoppingcart'); ?>" style="display:none;">
     <input type="hidden" name="price" value="<?php echo intval(ceil($price_num)); ?>,normal">
@@ -134,14 +132,13 @@ $specs = !empty($p['detail_specs']) ? $p['detail_specs'] : array();
         <?php } ?>
       </div>
 
-      <?php if (!empty($specs)) { ?>
       <h2 id="product-details" style="font-size:18px;color:var(--ink);margin:18px 0 8px;">Product Details</h2>
       <div class="upd-specs">
+        <?php if (empty($specs)) { ?><div class="row"><span>Product</span><span><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></span></div><?php } ?>
         <?php foreach ($specs as $label => $val) { ?>
           <div class="row"><span><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></span><span><?php echo htmlspecialchars($val, ENT_QUOTES, 'UTF-8'); ?></span></div>
         <?php } ?>
       </div>
-      <?php } ?>
 
       <?php if ($price_num > 0) { ?>
         <a href="#" class="upd-addcart" rel="nofollow" onclick="addcartsubmit('<?php echo htmlspecialchars(SITE_URL . 'jewelleries/addtoshoppingcart', ENT_QUOTES, 'UTF-8'); ?>');return false;">Add To Cart</a>
@@ -163,3 +160,4 @@ $specs = !empty($p['detail_specs']) ? $p['detail_specs'] : array();
     <img id="gpdModalImg" src="" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>" />
   </div>
 </div>
+<?php $this->load->view('shop/default_detail_sections'); ?>

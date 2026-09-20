@@ -43,10 +43,10 @@ if (!empty($p['length_range']))   { $specs['Length'] = $p['length_range']; }
 if (!empty($p['dimensions']))     { $specs['Dimensions'] = $p['dimensions']; }
 ?>
 <style>
-.upd-wrap { --ink:#0a2b49; --muted:#6b7280; --line:#e6e8eb; padding: 28px clamp(16px,3vw,28px) 60px; max-width: 1100px; margin: 0 auto; }
+.upd-wrap { --ink:#0a2b49; --muted:#6b7280; --line:#e6e8eb; padding: 28px clamp(16px,3vw,28px) 60px; max-width: 1440px; margin: 0 auto; }
 .upd-back { display:inline-block; margin-bottom: 18px; font-size: 13px; color: var(--muted); text-decoration:none; }
 .upd-back:hover { color: var(--ink); }
-.upd-grid { display:grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.upd-grid { display:grid; grid-template-columns: minmax(0,2fr) minmax(300px,1fr); gap: 36px; }
 @media (max-width: 820px) { .upd-grid { grid-template-columns: 1fr; } }
 .upd-main-img { width:100%; aspect-ratio:1/1; object-fit:cover; border:1px solid var(--line); background:#fff; }
 .upd-media-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(100px,1fr); grid-template-rows:repeat(3,1fr); gap:8px; }
@@ -98,7 +98,7 @@ if (!empty($p['dimensions']))     { $specs['Dimensions'] = $p['dimensions']; }
 </script>
 
 <div class="upd-wrap">
-  <a class="upd-back" href="<?php echo htmlspecialchars($back_url, ENT_QUOTES, 'UTF-8'); ?>">&larr; Back to listing</a>
+  <nav aria-label="Breadcrumb" class="upd-back"><a href="<?php echo htmlspecialchars(SITE_URL, ENT_QUOTES, 'UTF-8'); ?>">Home</a> / <a href="<?php echo htmlspecialchars($back_url, ENT_QUOTES, 'UTF-8'); ?>">Urban Jewelry</a> / <?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></nav>
 
   <form name="updForm1" id="updForm1" method="post" action="<?php echo htmlspecialchars(SITE_URL . 'jewelleries/addtoshoppingcart'); ?>" style="display:none;">
     <input type="hidden" name="price" value="<?php echo intval(ceil($price_num)); ?>,normal">
@@ -156,7 +156,11 @@ if (!empty($p['dimensions']))     { $specs['Dimensions'] = $p['dimensions']; }
         <?php } ?>
       </div>
 
-      <a href="#" class="upd-addcart" rel="nofollow" onclick="addcartsubmit('<?php echo htmlspecialchars(SITE_URL . 'jewelleries/addtoshoppingcart', ENT_QUOTES, 'UTF-8'); ?>');return false;">Add To Cart</a>
+      <?php if ($price_num > 0) { ?>
+        <a href="#" class="upd-addcart" rel="nofollow" onclick="addcartsubmit('<?php echo htmlspecialchars(SITE_URL . 'jewelleries/addtoshoppingcart', ENT_QUOTES, 'UTF-8'); ?>');return false;">Add To Cart</a>
+      <?php } else { ?>
+        <a class="upd-addcart" href="mailto:<?php echo htmlspecialchars($site_email, ENT_QUOTES, 'UTF-8'); ?>?subject=<?php echo rawurlencode('Price request: ' . $title); ?>">Request Price</a>
+      <?php } ?>
 
       <div class="upd-contact">
         <a href="mailto:<?php echo htmlspecialchars($site_email, ENT_QUOTES, 'UTF-8'); ?>" class="primary">Email Us</a>
@@ -172,3 +176,4 @@ if (!empty($p['dimensions']))     { $specs['Dimensions'] = $p['dimensions']; }
     <img id="updModalImg" src="" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>" />
   </div>
 </div>
+<?php $this->load->view('shop/default_detail_sections'); ?>
