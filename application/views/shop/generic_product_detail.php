@@ -20,6 +20,8 @@ $site_email = defined('SITE_EMAIL') ? SITE_EMAIL : 'orders@godstonediamonds.com'
 $site_phone = defined('CONTACT_NO') ? CONTACT_NO : '+1 404 442 4876';
 $site_phone_tel = preg_replace('/[^0-9+]/', '', $site_phone);
 $specs = !empty($p['detail_specs']) ? $p['detail_specs'] : array();
+$detail_category = !empty($p['detail_category']) ? $p['detail_category'] : 'rings';
+$detail_category_label = ucwords(str_replace('-', ' ', $detail_category));
 ?>
 <style>
 .upd-wrap { --ink:#0a2b49; --muted:#6b7280; --line:#e6e8eb; padding: 28px clamp(16px,3vw,28px) 60px; max-width: 1440px; margin: 0 auto; }
@@ -33,6 +35,7 @@ $specs = !empty($p['detail_specs']) ? $p['detail_specs'] : array();
 .upd-media-thumb { width:100%; height:260px; object-fit:contain; border:1px solid var(--line); background:#fff; cursor:zoom-in; }
 @media (max-width:820px) { .upd-media-grid { grid-auto-rows:auto; } .upd-main-img, .upd-main-video { height:380px; } .upd-media-thumb { height:180px; } }
 .upd-title { font-size:24px; font-weight:600; color:var(--ink); margin:0 0 6px; }
+.upd-category { color:var(--muted); font-size:13px; letter-spacing:.05em; text-transform:uppercase; margin-bottom:10px; }
 .upd-sku { color:var(--muted); font-size:13px; margin:0 0 18px; }
 .upd-source { display:inline-block; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); border:1px solid var(--line); padding:3px 8px; margin-bottom:12px; }
 .upd-price { font-size:28px; font-weight:700; color:var(--ink); margin-bottom: 20px; }
@@ -46,6 +49,9 @@ $specs = !empty($p['detail_specs']) ? $p['detail_specs'] : array();
 .upd-contact a.primary { background:var(--ink); color:#fff; }
 .upd-addcart { display:block; width:100%; padding:14px; border:0; background:#0a1e3d; color:#fff; text-align:center; text-decoration:none; font-size:14px; font-weight:700; letter-spacing:.02em; cursor:pointer; }
 .upd-addcart:hover { background:var(--ink); color:#fff; }
+.upd-care { margin:24px 0 0; padding:0; list-style:none; color:#344556; font-size:13px; }
+.upd-care li { padding:10px 0; border-bottom:1px solid var(--line); }
+.upd-care li::before { content:'✓'; color:#1e658e; margin-right:10px; }
 .upd-modal { display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.85); }
 .upd-modal.is-open { display:flex; align-items:center; justify-content:center; }
 .upd-modal img { max-width:90vw; max-height:90vh; object-fit:contain; }
@@ -76,7 +82,7 @@ $specs = !empty($p['detail_specs']) ? $p['detail_specs'] : array();
 </script>
 
 <div class="upd-wrap">
-  <nav aria-label="Breadcrumb" class="upd-back"><a href="<?php echo htmlspecialchars(SITE_URL, ENT_QUOTES, 'UTF-8'); ?>">Home</a> / <a href="<?php echo htmlspecialchars($back_url, ENT_QUOTES, 'UTF-8'); ?>">Shop</a> / <?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></nav>
+  <nav aria-label="Breadcrumb" class="upd-back"><a href="<?php echo htmlspecialchars(SITE_URL, ENT_QUOTES, 'UTF-8'); ?>">Home</a> / <a href="<?php echo htmlspecialchars($back_url, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(isset($back_label) ? $back_label : $detail_category_label, ENT_QUOTES, 'UTF-8'); ?></a> / <?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></nav>
 
   <form name="gpdForm1" id="gpdForm1" method="post" action="<?php echo htmlspecialchars(SITE_URL . 'jewelleries/addtoshoppingcart'); ?>" style="display:none;">
     <input type="hidden" name="price" value="<?php echo intval(ceil($price_num)); ?>,normal">
@@ -87,12 +93,12 @@ $specs = !empty($p['detail_specs']) ? $p['detail_specs'] : array();
     <input type="hidden" name="url" value="<?php echo htmlspecialchars($main_img, ENT_QUOTES, 'UTF-8'); ?>">
     <input type="hidden" name="prodname" value="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>">
     <input type="hidden" name="prid" value="<?php echo isset($p['id']) ? (int) $p['id'] : 0; ?>">
-    <input type="hidden" name="item_type" value="">
+    <input type="hidden" name="item_type" value="<?php echo htmlspecialchars($detail_category, ENT_QUOTES, 'UTF-8'); ?>">
     <input type="hidden" name="txt_addoption" value="addjewelry">
     <input type="hidden" name="table_name" value="<?php echo htmlspecialchars($table_name, ENT_QUOTES, 'UTF-8'); ?>">
     <input type="hidden" name="item_title" value="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>">
     <input type="hidden" name="item_url" value="<?php echo htmlspecialchars(current_url(), ENT_QUOTES, 'UTF-8'); ?>">
-    <input type="hidden" name="product_type" value="">
+    <input type="hidden" name="product_type" value="<?php echo htmlspecialchars($detail_category_label, ENT_QUOTES, 'UTF-8'); ?>">
   </form>
 
   <div class="upd-grid">
@@ -117,6 +123,7 @@ $specs = !empty($p['detail_specs']) ? $p['detail_specs'] : array();
     </div>
 
     <div>
+      <div class="upd-category"><?php echo htmlspecialchars($detail_category_label, ENT_QUOTES, 'UTF-8'); ?></div>
       <?php if (!empty($p['source_label'])) { ?>
         <div class="upd-source"><?php echo htmlspecialchars($p['source_label'], ENT_QUOTES, 'UTF-8'); ?></div>
       <?php } ?>
@@ -152,6 +159,10 @@ $specs = !empty($p['detail_specs']) ? $p['detail_specs'] : array();
           <a href="tel:<?php echo htmlspecialchars($site_phone_tel, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($site_phone, ENT_QUOTES, 'UTF-8'); ?></a>
         <?php } ?>
       </div>
+      <ul class="upd-care" aria-label="Shopping support">
+        <li>Questions about this piece? Call or email our team.</li>
+        <li>Review shipping and returns before checkout.</li>
+      </ul>
     </div>
   </div>
 

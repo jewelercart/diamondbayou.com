@@ -84,6 +84,12 @@
                                 $base_images[] = str_replace("xlarge", "standard", trim($rowsring[$img_field]));
                             }
                         }
+                        if (!$base_images && !empty($rowsring['default_image_url'])) {
+                            $base_images[] = trim($rowsring['default_image_url']);
+                        }
+                        if (!$base_images) {
+                            $base_images[] = SITE_URL . 'images/no-image.png';
+                        }
                 
                         $initial_images = [];
                         for ($i = 1; $i <= 6; $i++) {
@@ -102,9 +108,10 @@
                             $img_url = $initial_images[$i % count($initial_images)];
                             ?>
                             <div class="col-md-6 mb-3 px-2">
-                                <img src="<?= $img_url ?>"
+                                <img src="<?= htmlspecialchars($img_url, ENT_QUOTES, 'UTF-8') ?>"
                                      class="col-md-12 zoom-img"
                                      style="height:400px;"
+                                     onerror="this.onerror=null;this.src='<?= htmlspecialchars(SITE_URL . 'images/no-image.png', ENT_QUOTES, 'UTF-8') ?>';"
                                      onclick="openImageModal('<?= $img_url ?>')">
                             </div>
                             <?php
@@ -713,4 +720,3 @@
           }
       });
     </script>
-    

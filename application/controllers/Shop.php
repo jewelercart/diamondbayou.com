@@ -210,7 +210,7 @@ class Shop extends CI_Controller
             } else {
                 $result = $this->fetch_bracelets($filter_type, $filter_name, $limit, $offset, $q, $urban_facets, $urban_genders_sel, $urban_multi_facets);
             }
-            $data['products']      = $this->attach_detail_urls($result['products']);
+            $data['products']      = $this->attach_detail_urls($result['products'], $category);
             $data['total']         = $result['total'];
             $data['source_counts'] = $result['source_counts'];
             $data['query_notes']   = $result['notes'];
@@ -295,7 +295,7 @@ class Shop extends CI_Controller
      * diamond tables aren't in product_details()'s table map and are
      * skipped rather than pointing at a nonexistent page.
      */
-    private function attach_detail_urls($products)
+    private function attach_detail_urls($products, $listing_category = '')
     {
         $table_map = array(
             'richard_cannon' => $this->table_rc,
@@ -348,6 +348,9 @@ class Shop extends CI_Controller
                     $p['detail_url'] = SITE_URL . 'collection/overnight_mounting_details/' . $id;
                 } elseif (in_array($source, $routable, true)) {
                     $p['detail_url'] = SITE_URL . 'shop/product_details/' . $source . '/' . $id;
+                    if (in_array($listing_category, array('rings', 'earrings', 'bracelets', 'pendants', 'necklaces', 'wedding-bands'), true)) {
+                        $p['detail_url'] .= '?from=' . rawurlencode($listing_category);
+                    }
                 }
             }
 
@@ -413,6 +416,13 @@ class Shop extends CI_Controller
         $cols = $this->table_columns($table);
         $product = $this->normalize_product($row, $source, $label_map[$source], $cols);
         $product['detail_specs'] = $this->product_detail_specs($source, $row);
+        $detail_category = $this->detail_category_slug($source, $row);
+        $from_category = strtolower(trim((string) $this->input->get('from')));
+        if (in_array($from_category, array('rings', 'earrings', 'bracelets', 'pendants', 'necklaces', 'wedding-bands'), true)) {
+            $detail_category = $from_category;
+        }
+        $product['detail_category'] = $detail_category;
+        $back_category = $source === 'lab' && $from_category === '' ? 'lab-jewelry' : $detail_category;
 
         $data = array(
             'title'      => $product['name'] !== '' ? $product['name'] : $label_map[$source],
@@ -420,11 +430,29 @@ class Shop extends CI_Controller
             'product'    => $product,
             'source'     => $source,
             'table_name' => $table,
-            'back_url'   => SITE_URL,
+            'back_url'   => SITE_URL . 'shop/' . $back_category,
+            'back_label' => $this->category_label($back_category),
         );
 
         $output = $this->load->view('shop/generic_product_detail', $data, true);
         $this->updated_output($output, $data);
+    }
+
+    private function detail_category_slug($source, $row)
+    {
+        $raw = $source === 'lab'
+            ? $this->pick($row, array('category', 'Category'))
+            : ($source === 'overnight'
+                ? $this->pick($row, array('ProductClass', 'categoryvalue'))
+                : $this->pick($row, array('Category', 'category_name', 'stuller_category', 'category', 'ProductClass')));
+        $raw = strtolower((string) $raw);
+        if (strpos($raw, 'wedding') !== false && (strpos($raw, 'band') !== false || strpos($raw, 'ring') !== false)) { return 'wedding-bands'; }
+        if (strpos($raw, 'earring') !== false) { return 'earrings'; }
+        if (strpos($raw, 'bracelet') !== false || strpos($raw, 'bangle') !== false) { return 'bracelets'; }
+        if (strpos($raw, 'pendant') !== false) { return 'pendants'; }
+        if (strpos($raw, 'necklace') !== false || strpos($raw, 'chain') !== false) { return 'necklaces'; }
+        if (strpos($raw, 'ring') !== false) { return 'rings'; }
+        return $source === 'diamonds' ? 'diamonds' : 'rings';
     }
 
     /**
