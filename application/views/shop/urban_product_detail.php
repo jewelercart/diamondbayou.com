@@ -18,7 +18,7 @@ if (preg_match('#youtube\.com/watch\?v=([^&]+)#i', $video, $m)) { $video_embed =
 $price_raw = isset($p['price']) ? preg_replace('/[^0-9.]/', '', (string) $p['price']) : '';
 $price_num = ($price_raw !== '' && is_numeric($price_raw)) ? (float) $price_raw : 0;
 $site_email = defined('SITE_EMAIL') ? SITE_EMAIL : 'orders@godstonediamonds.com';
-$site_phone = '678-949-5349';
+$site_phone = defined('CONTACT_NO') ? CONTACT_NO : '+1 404 442 4876';
 $site_phone_tel = preg_replace('/[^0-9+]/', '', $site_phone);
 
 $specs = array();

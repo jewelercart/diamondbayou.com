@@ -230,7 +230,7 @@ if(($row_detail['is_lab_diamond'] == 1) && (@getimagesize($row_detail['image']))
                 <div class="right_dtheading"><?php echo $diamondTitle; ?></div>
                 <div><?php echo $diamond_desc; ?></div><br>
                 <div>
-                    <div class="contact_no_dt"><b><?php echo "678-949-5349"; ?></b></div>
+                    <div class="contact_no_dt"><b><?php echo "+1 404 442 4876"; ?></b></div>
                     <div><a href="mailto:<?php echo "orders@jewelercart.com"; ?>"><?php echo "orders@jewelercart.com"; ?></a></div>
                 </div>
                 <br>

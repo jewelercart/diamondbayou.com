@@ -14,7 +14,7 @@
  * don't render - each is already individually optional below.
  */
 $site_email = defined('SITE_EMAIL') ? SITE_EMAIL : 'orders@godstonediamonds.com';
-$site_phone = '678-949-5349';
+$site_phone = defined('CONTACT_NO') ? CONTACT_NO : '+1 404 442 4876';
 $site_phone_tel = preg_replace('/[^0-9+]/', '', $site_phone);
 
 foreach ($products as $p) {

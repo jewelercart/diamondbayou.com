@@ -1133,7 +1133,7 @@ function view_order_details_content($o_id='', $option='', $manfact = '', $xml_co
 										if(isset($row_itdt['vendorname']) && !is_null($row_itdt['vendorname'])){
 											$vendorNameS = $row_itdt['vendorname'];
 										}
-										$vendorNumberS = '470 763 0598';
+										$vendorNumberS = '+1 404 442 4876';
 										if(isset($row_itdt['vendor_number']) && !is_null($row_itdt['vendor_number'])){
 											$vendorNumberS = $row_itdt['vendor_number'];
 										}

@@ -21,7 +21,7 @@
                 </select>
               </li>
               <li>
-                <div class="call-phone"> <a href="tel:14707630598">
+                <div class="call-phone"> <a href="tel:+14044424876">
                   <div class="icone">
                    <?php include('assets_new_home/img/icone/call.svg');?>
                   </div>

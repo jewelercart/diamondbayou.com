@@ -875,7 +875,7 @@ $reorderedScale = shift_array($colorScale, $shift);
                           <button class="btn btn-light w-100 border rounded-0"><i class="bi bi-envelope me-2"></i>Email Us</button>
                         </div>
                         <div class="col-6">
-                          <button class="btn btn-light w-100 border rounded-0"><i class="bi bi-telephone me-2"></i>678-949-5349</button>
+                          <button class="btn btn-light w-100 border rounded-0"><i class="bi bi-telephone me-2"></i>+1 404 442 4876</button>
                         </div>
                       </div>
                     

@@ -33,7 +33,7 @@ defined('DIR_WRITE_MODE')  OR define('DIR_WRITE_MODE', 0755);
 
 define('SITE_EMAIL', 'orders@godstonediamonds.com');
 define('SITE_URL', 'https://www.diamondbayou.com/');
-define('CONTACT_NO', '1.417.889.4803');
+define('CONTACT_NO', '+1 404 442 4876');
 define('SITE_ADDRESS', 'demo.jbetadev.com');
 define('SITES_NAME', 'Godstone Diamond');
 define('SITE_LABEL', 'Diamond');

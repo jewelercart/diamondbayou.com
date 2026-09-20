@@ -2398,6 +2398,9 @@ function accordian_left_menu($var='', $cateid='') {
 	//// get admin contact info
 
 	function getadmin_contact_info($field_name='sites_title') {
+		if ($field_name === 'contact_info' && defined('CONTACT_NO')) {
+			return CONTACT_NO;
+		}
 
 		$CI = & get_instance();
 
@@ -2418,6 +2421,9 @@ function accordian_left_menu($var='', $cateid='') {
 	//// get site contact info
 
 	function get_site_contact_info($field_name='company_name') {
+		if ($field_name === 'contact_info' && defined('CONTACT_NO')) {
+			return CONTACT_NO;
+		}
 
 		$CI = & get_instance();
 
