@@ -3110,6 +3110,10 @@ print $all_pro; exit;
         $data ['sidestones'] = $this->Diamondmodel->getAllSideStonesNew($data ['diamond'], $start);
         $alldamnstones = $data ['sidestones'];
         $allsidestones = $this->Diamondmodel->getAllSideStonesNew($data ['diamond'], $start);
+		if ($addoption === 'tothreestone' && empty($allsidestones['result'])) {
+			$allsidestones = $this->Diamondmodel->getThreeStoneSidePairs($data['diamond'], $start);
+			$alldamnstones = $allsidestones;
+		}
         $returnhtml = '';
         
         $data ['result'] = $allsidestones;
@@ -3144,7 +3148,7 @@ print $all_pro; exit;
 								<td>' . $sidestone1['Polish'] . '/' . $sidestone1['Sym'] . '<br>' . $sidestone2['Polish'] . '/' . $sidestone2['Sym'] . '</td>
 								<td>' . $sidestone1['Cert'] . '<br>' . $sidestone2['Cert'] . '</td>
 								<td>' . '$' . number_format(round((floatval($sidestone1['price']) + floatval($sidestone2['price'])))) . '</td>
-								<td><a href="#" onclick="viewSidestoneDetails(' . $sidestone1['lot'] . ',' . $sidestone2['lot'] . ',\'' . $addoption . '\',' . $diamond ['lot'] . ',' . $pendantsettingsid . ')" class="underline">Select</a></td>
+								<td><a href="#" onclick="' . htmlspecialchars('viewSidestoneDetails(' . json_encode((string) $sidestone1['lot']) . ',' . json_encode((string) $sidestone2['lot']) . ',' . json_encode((string) $addoption) . ',' . json_encode((string) $diamond['lot']) . ',' . json_encode((string) $pendantsettingsid) . ')', ENT_QUOTES, 'UTF-8') . '" class="underline">Select</a></td>
 							</tr>';
 						}
 					}

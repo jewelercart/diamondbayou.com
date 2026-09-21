@@ -1,9 +1,9 @@
 <?php $pth = substr(FCPATH,0,-10);
 $onclickfunction = '';
 $totalprice = '';
-$metalprice = '';
+$metalprice = isset($ringdetails['price']) ? (float)$ringdetails['price'] : 0;
 
-switch ($metaltype) {
+switch (strtolower((string)$metaltype)) {
     case 'platinum':
         $metalprice = $ringdetails['price'];
         break;
@@ -25,8 +25,9 @@ switch ($addoption) {
 
     case 'tothreestone':
         //$totalprice = $diamonddetails['price'] + $ringdetails['price'] + $side1['price'] + $side2['price'];
+		$metalprice = (float)$ringdetails['price'];
         $totalprice = $diamonddetails['price'] + $metalprice + $side1['price'] + $side2['price'];
-        $onclickfunction = "addtocart('" . $addoption . "','" . $lotno . "','" . $sidestone1 . "','" . $sidestone2 . "','" . $stockno . "','" . $totalprice . "','" . $dsize . "')";
+        $onclickfunction = "addtocart('" . $addoption . "','" . $lotno . "','" . $sidestone1 . "','" . $sidestone2 . "','" . $stockno . "','" . $totalprice . "','" . $dsize . "'," . htmlspecialchars(json_encode((string)$metaltype), ENT_QUOTES, 'UTF-8') . ")";
         break;
 }
 ?>
@@ -102,7 +103,7 @@ switch ($addoption) {
                         $flash2 = config_item('base_url') . 'flash/90.swf';
                         $flash3 = config_item('base_url') . 'flash/180.swf';
 
-                        if (count($flashfiles) > 0) {
+                        if (is_array($flashfiles) && count($flashfiles) > 0) {
                             if ($flashfiles['image45']) {
                                 $image45 = 'images/rings/icons/45' . $flashfiles['image45'];
                                 $image45 = (file_exists($pth.'/'. $image45)) ? config_item('base_url') . $image45 : config_item('base_url') . 'images/rings/icons/45/45degree.jpg';

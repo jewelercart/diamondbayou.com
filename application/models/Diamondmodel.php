@@ -1993,6 +1993,14 @@ class Diamondmodel extends CI_Model {
 		$lot2 = urldecode($lot2);
 		
 		$getShapeQuery = $this->session->userdata( 'getShapeQuery' );
+		if (!is_string($getShapeQuery) || trim($getShapeQuery) === '') {
+			$diamond = $this->getDetailsByLot($lot1);
+			if (empty($diamond['shape'])) return array();
+			return $this->db->from(config_item('table_perfix').'index')
+				->where('shape', $diamond['shape'])->where('price >', 0)
+				->where_not_in('lot', array($lot1, $lot2))
+				->order_by('price', 'DESC')->limit(10)->get()->result_array();
+		}
 		$getShapeQuery .= " AND lot NOT IN ('".$lot1."', '".$lot2."')";
 		$getShapeQuery .= " ORDER BY price DESC";
 		
@@ -4448,6 +4456,43 @@ rare.<br>
 		 //print_r($results['result']);
 		 //die('xyz');
 		return $results;		
+	}
+
+	function getThreeStoneSidePairs($diamond, $start = 0){
+		$empty = array('result' => array(), 'count' => 0);
+		if (empty($diamond['shape']) || empty($diamond['carat'])) return $empty;
+		$centerCarat = (float)$diamond['carat'];
+		$minimum = max(0.08, $centerCarat * 0.15);
+		$maximum = max($minimum, $centerCarat * 0.40);
+		$candidates = $this->db->where('shape', $diamond['shape'])
+			->where('carat >=', $minimum)->where('carat <=', $maximum)
+			->where('price >', 0)->where('lot !=', $diamond['lot'])
+			->order_by('carat', 'DESC')->limit(200)
+			->get(config_item('table_perfix').'index')->result_array();
+		$clarities = array('I3','I2','I1','SI3','SI2','SI1','VS2','VS1','VVS2','VVS1','IF','FL');
+		$pairs = array();
+		$seenPairs = array();
+		foreach ($candidates as $i => $first) {
+			foreach (array_slice($candidates, $i + 1) as $second) {
+				if ((string)$first['lot'] === (string)$second['lot']) continue;
+				$pairLots = array((string)$first['lot'], (string)$second['lot']);
+				sort($pairLots, SORT_STRING);
+				$pairKey = implode('|', $pairLots);
+				if (isset($seenPairs[$pairKey])) continue;
+				if (abs((float)$first['carat'] - (float)$second['carat']) > max(0.05, (float)$first['carat'] * 0.12)) continue;
+				if (abs((float)$first['length'] - (float)$second['length']) > 0.20 || abs((float)$first['width'] - (float)$second['width']) > 0.20) continue;
+				if (empty($first['color']) || empty($second['color']) || abs(ord(strtoupper($first['color'])) - ord(strtoupper($second['color']))) > 2) continue;
+				$firstClarity = array_search(strtoupper($first['clarity']), $clarities, true);
+				$secondClarity = array_search(strtoupper($second['clarity']), $clarities, true);
+				if ($firstClarity === false || $secondClarity === false || abs($firstClarity - $secondClarity) > 2) continue;
+				$seenPairs[$pairKey] = true;
+				$pairs[] = $first;
+				$pairs[] = $second;
+				if (count($pairs) >= 40) break 2;
+			}
+		}
+		$offset = max(0, (int)$start);
+		return array('result' => array_slice($pairs, $offset, 20), 'count' => count($pairs));
 	}
 
 		function sidestoneconditionNew($diamond, $incFlag = ''){

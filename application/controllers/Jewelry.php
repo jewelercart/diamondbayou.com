@@ -127,16 +127,10 @@ class Jewelry extends CI_Controller {
 	}
 	/////// build three stone ring
 	function buildthree_stonesring(){
-		// Map directly to the functional builder flow.
-		return $this->build_three_stone_ring(56);
-
-            $data = $this->getCommonData(); 
-            $data['title'] = 'Build Three Stone Rings';
-            $data['sign_upform'] = signup_form();
-            reset_diamond_filters(); /// reset diamonds filters and shapes
-		
-	    $output = $this->load->view('jewelry/buildthree_stonering' , $data , true);
-		$this->output($output , $data);	
+		$data = $this->getCommonData();
+		$data['title'] = 'Build Your Own Three-Stone Ring';
+		$output = $this->load->view('jewelry/buildthree_stonering', $data, true);
+		$this->output($output, $data);
 	}
 	
 	function jewelry_detail($id=''){
@@ -1008,6 +1002,10 @@ class Jewelry extends CI_Controller {
                 $data['minslide_price'] = $this->jewelrymodel->getMinMaxPrice($metal);
                 $data['maxslide_price'] = $this->jewelrymodel->getMinMaxPrice($metal,'max');
             }
+            // MIN()/MAX() return NULL when no 'Three Stones' rows exist; an empty
+            // value printed into the slider script ([ , ]) breaks the whole page JS.
+            $data['minslide_price'] = is_numeric($data['minslide_price']) ? round($data['minslide_price']) : 0;
+            $data['maxslide_price'] = is_numeric($data['maxslide_price']) ? round($data['maxslide_price']) : 25000;
             
                 
             $threed_list_res = $this->threed_rings_list( $data['threestonerings'], $metal );
@@ -1091,6 +1089,7 @@ class Jewelry extends CI_Controller {
         function threed_rings_list($threestonerings=array(), $metals_option='') {
             $product_lists = '';
             $price_list = array();
+            $i = 1;
             
             if(isset($threestonerings) && count($threestonerings) > 0){
                foreach ($threestonerings as $threestone){ 
@@ -1222,7 +1221,8 @@ class Jewelry extends CI_Controller {
 		$this->load->model('engagementmodel');
 		$this->load->model('jewelrymodel');
 			
-		$details = $this->jewelrymodel->getAllByStock($stockno);
+		$details = $this->jewelrymodel->getThreeStoneByStock($stockno);
+		if (!$details) { show_404(); return; }
 		$similar_rings = $this->jewelrymodel->getSimilarRings($stockno,$details['metal']);
 		
 		$data['details'] = $details;
@@ -1286,9 +1286,8 @@ class Jewelry extends CI_Controller {
 		}
 		
 		$rings_metal = ( $ringmetal == '' ? $details['metal'] : $ringmetal );
-		$metal_cols = metal_ringlabel($rings_metal);
-		$data['rings_metal'] = $metal_cols['view_metal'];
-		$data['ringmt_price'] = $details[$metal_cols['price_column']];
+		$data['rings_metal'] = $details['metal'];
+		$data['ringmt_price'] = $details['price'];
 		
 		$data['metal_list']	= $metal_list;
 		$data['extraheader'] = '<script src="' . SITE_URL . 'js/swfobject.js" type="text/javascript"></script>';

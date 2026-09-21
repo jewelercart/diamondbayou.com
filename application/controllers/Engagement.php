@@ -3575,7 +3575,9 @@ function getRingsByCate($id='', $pageLimit=9)
 
         }
 
-        $data['ringdetails'] = $this->Jewelrymodel->getAllByStock($stockno);
+        $data['ringdetails'] = $addoption === 'tothreestone'
+            ? $this->Jewelrymodel->getThreeStoneByStock($stockno)
+            : $this->Jewelrymodel->getAllByStock($stockno);
 
         $data['diamonddetails'] = $this->Diamondmodel->getDetailsByLot($diamondlotno);
 

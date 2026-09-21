@@ -623,7 +623,7 @@ class Site extends CI_Controller {
 
 	function threestoneringdetails($stockno = '', $centerid = '',$sidestone1 = '',$sidestoen2 = ''){
 		$data = $this->getCommonData();
-		$data['details'] = $this->Jewelrymodel->getAllByStock($stockno);
+		$data['details'] = $this->Jewelrymodel->getThreeStoneByStock($stockno);
 		$data['stockno'] = $stockno;
 		//$data['ringoption'] = $ringoption;
 		$data['centreid'] = $centerid;

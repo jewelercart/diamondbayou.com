@@ -28,9 +28,9 @@ class Cartmodel extends CI_Model {
         $user_id = isset($user->id) ? $user->id : 0;
 		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE lot = '".$lot."' AND user_id = '".$user_id."' AND pendantsetting = '".$settings."'";
 		$result = 	$this->db->query($qry);
-		$isexist = $result->result_array();	
+		$isexist = $result->result_array();
 
-		if(sizeof($isexist) < 1){ 
+		if(sizeof($isexist) < 1){
 			$isinsert = $this->db->insert($this->config->item('table_perfix').'cart',array('sessionid' => $this->session->session_data['session_id'],'lot'=> $lot,'pendantsetting' => $settings,'addoption' => $addoption,'price'=> $price,'totalprice'=> $price,'dsize'=> $dsize,'chain_size'=> $chsize));
 	 		if($isinsert) $return =  'success';
 	 		else $return = 'fail';
@@ -83,16 +83,16 @@ class Cartmodel extends CI_Model {
  		return $return;
  	}
 
- 	function addring($lot,$stockno,$addoption,$price,$dsize,$item_metal,$image_url,$sett_price){
+	function addring($lot,$stockno,$addoption,$price,$dsize,$item_metal,$image_url,$sett_price){
 	    $user = $this->session->userdata('user');
         $user_id = isset($user->id) ? $user->id : 0;
 		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE lot = '".$lot."' AND ringsetting = '".$stockno."' AND user_id = '".$user_id."'";
- 		$result = 	$this->db->query($qry);
- 		$isexist = $result->result_array();
+		$result = 	$this->db->query($qry);
+		$isexist = $result->result_array();
  		$vendorname = $this->session->userdata('vendorname');
 		$vendor_name = ( !empty($vendorname) ? $vendorname : '' );
 
- 		if(sizeof($isexist) < 1){
+		if(sizeof($isexist) < 1){
 			$isinsert = $this->db->insert($this->config->item('table_perfix').'cart',
 				array(
 				'sessionid' => $this->session->session_data['session_id'],
@@ -147,13 +147,14 @@ class Cartmodel extends CI_Model {
 	function addearring($lot,$stockno,$addoption,$price,$sidestone1,$sidestone2,$dsize){
 	    $user = $this->session->userdata('user');
         $user_id = isset($user->id) ? $user->id : 0;
- 		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE lot = '".$lot."' AND sidestone1 = '".$sidestone1."' AND sidestone2 = '".$sidestone2."' AND earringsetting = '".$stockno."' AND user_id = '".$user_id."'";
- 		$result = 	$this->db->query($qry);
- 		$isexist = $result->result_array();
+		$sessionid = $this->session->session_data['session_id'];
+		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE lot = ? AND sidestone1 = ? AND sidestone2 = ? AND earringsetting = ? AND ".($user_id ? "user_id = ?" : "sessionid = ?");
+		$result = 	$this->db->query($qry, array($lot, $sidestone1, $sidestone2, $stockno, $user_id ? $user_id : $sessionid));
+		$isexist = $result->result_array();
 
 		$uniqu_finding = $this->session->userdata('unique_finding');
 		$unique_finding = ( !empty($uniqu_finding) ? $uniqu_finding : '' );
- 		if(sizeof($isexist) < 1){
+		if(sizeof($isexist) < 1){
 			$isinsert = $this->db->insert($this->config->item('table_perfix').'cart',
 				array(
 					'sessionid' => $this->session->session_data['session_id'],
@@ -207,15 +208,16 @@ class Cartmodel extends CI_Model {
 	function add3stonering($lot, $sidestoen1, $sidestone2, $stockno,$addoption,$price,$dsize,$imgURL,$iteMetal,$chsize){
 	    $user = $this->session->userdata('user');
         $user_id = isset($user->id) ? $user->id : 0;
-		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE lot = '".$lot."' AND ringsetting = '".$stockno."' AND sidestone1 = '".$sidestoen1."' AND sidestone2 = '".$sidestone2."' AND user_id = '".$user_id."'";
- 		$result = 	$this->db->query($qry);
- 		$isexist = $result->result_array();
+		$sessionid = $this->session->session_data['session_id'];
+		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE lot = ? AND ringsetting = ? AND sidestone1 = ? AND sidestone2 = ? AND ".($user_id ? "user_id = ?" : "sessionid = ?");
+		$result = 	$this->db->query($qry, array($lot, $stockno, $sidestoen1, $sidestone2, $user_id ? $user_id : $sessionid));
+		$isexist = $result->result_array();
 		$build_3stone = $this->session->userdata('build_3stone');
 		$stoneType = ( !empty($build_3stone) ? $build_3stone : '3D' );
 		$vendorname = $this->session->userdata('vendorname');
 		$vendorsname =  ( !empty($vendorname) ? $vendorname : '' );
 
- 		if(sizeof($isexist) < 1){
+		if(sizeof($isexist) < 1){
 			$isinsert = $this->db->insert($this->config->item('table_perfix').'cart',
 				array(
 				'sessionid' => $this->session->session_data['session_id'],
@@ -256,7 +258,7 @@ class Cartmodel extends CI_Model {
  	}
 
     function getitemsbysessionid($confirm = '') {
-        $sessionid = session_id();
+        $sessionid = isset($this->session->session_data['session_id']) ? $this->session->session_data['session_id'] : session_id();
         $item_status = (!empty($confirm) ? 'B' : 'C');
         $user = $this->session->userdata('user');
         $user_id = isset($user->id) ? $user->id : 0;
@@ -372,6 +374,90 @@ class Cartmodel extends CI_Model {
  		return $return;
 	}
 	
+    /**
+     * Builder items (ring, earring, three-stone, pendant) are saved without a
+     * table_name, so the basket cannot describe them from a product table.
+     * Build the display fields from the chosen setting and diamond(s) instead.
+     * Returns null for any other cart row.
+     */
+    function describeBuilderItem($item)
+    {
+        if (!empty($item['table_name'])) {
+            return null;
+        }
+        $get = function ($table, $col, $val) {
+            $q = $this->db->from($table)->where($col, $val)->limit(1)->get();
+            $r = $q ? $q->row_array() : array();
+            return $r ? $r : array();
+        };
+
+        $lot     = isset($item['lot']) ? $item['lot'] : '';
+        $diamond = $lot !== '' ? $get('dev_index', 'lot', $lot) : array();
+        $out     = array('name' => '', 'sku' => '', 'image' => '', 'url' => '', 'lines' => array(), 'diamond' => $diamond);
+        $carat   = !empty($diamond['carat']) ? rtrim(rtrim(number_format((float) $diamond['carat'], 2), '0'), '.') . '-Carat ' : '';
+        $shape   = !empty($diamond['shape']) ? strtoupper($diamond['shape']) . ' ' : '';
+
+        if (!empty($item['pendantsetting'])) {
+            $set = $get('dev_pendantsettings', 'id', $item['pendantsetting']);
+            $out['name'] = trim($carat . $shape . 'Diamond Pendant');
+            $out['sku']  = 'Pendant ' . (isset($set['stock_number']) ? $set['stock_number'] : $item['pendantsetting']) . ' / Lot ' . $lot;
+            $out['image'] = !empty($set['small_image']) ? base_url($set['small_image']) : '';
+            $out['lines']['Setting'] = isset($set['description']) ? $set['description'] : '';
+            $out['lines']['Metal']   = isset($set['metal']) ? ucfirst($set['metal']) : '';
+            if (!empty($item['chain_size']) && $item['chain_size'] !== 'undefined') {
+                $out['lines']['Chain'] = $item['chain_size'];
+            }
+        } elseif (!empty($item['earringsetting'])) {
+            $set = $get('dev_earringsettings', 'id', $item['earringsetting']);
+            $out['name'] = trim($carat . $shape . 'Diamond Earrings');
+            $pair = array_values(array_unique(array_filter(array($lot, isset($item['sidestone1']) ? $item['sidestone1'] : '', isset($item['sidestone2']) ? $item['sidestone2'] : ''))));
+            $out['sku']  = 'Earring ' . $item['earringsetting'] . ' / Lots ' . implode(' & ', $pair);
+            $out['image'] = !empty($set['small_image']) ? base_url($set['small_image']) : '';
+            $out['lines']['Style'] = isset($set['style']) ? ucfirst($set['style']) : '';
+            $out['lines']['Metal'] = isset($set['metal']) ? ucfirst($set['metal']) : '';
+        } elseif (!empty($item['ringsetting'])) {
+            if (isset($item['addoption']) && $item['addoption'] === 'tothreestone') {
+                $set = $get('dev_rings', 'stock_number', $item['ringsetting']);
+            } elseif (is_numeric($item['ringsetting'])) {
+                $set = $get('dev_engagement_rings', 'id', $item['ringsetting']);
+            } else {
+                // The ring builder saves the ring's first image filename (often cut off) instead of its id.
+                $q   = $this->db->from('dev_engagement_rings')->like('image', $item['ringsetting'], 'after')->limit(1)->get();
+                $set = $q ? $q->row_array() : array();
+                $set = $set ? $set : array();
+            }
+            $three = !empty($item['sidestone1']) || !empty($item['sidestone2']);
+            $base  = !empty($set['name']) ? $set['name'] : (!empty($set['description']) ? $set['description'] : 'Ring');
+            $out['name'] = trim($base . ($three ? ' - Three Stone' : '') . ($carat !== '' ? ' with ' . trim($carat, '- ') . ' ' . trim($shape) . ' Diamond' : ''));
+            $out['sku']  = (!empty($set['item_number']) ? $set['item_number'] : 'Ring ' . $item['ringsetting']) . ' / Lot ' . $lot;
+            $out['image'] = (!empty($item['image_url']) && preg_match('#^https?://#', $item['image_url'])) ? $item['image_url'] : '';
+            if (isset($item['addoption']) && $item['addoption'] === 'tothreestone') {
+                $ringImage = !empty($set['big_image']) ? $set['big_image'] : (!empty($set['image']) ? $set['image'] : '');
+                $ringPath = 'images/rings/' . ltrim($ringImage, '/');
+                if ($ringImage !== '' && is_file(FCPATH . $ringPath)) {
+                    $out['image'] = base_url($ringPath);
+                } elseif ($out['image'] === '') {
+                    $out['image'] = base_url('img/threstone/rw2_noimg.jpg');
+                }
+            }
+            $out['lines']['Metal'] = !empty($item['item_metal']) && $item['item_metal'] !== 'undefined' ? $item['item_metal'] : (!empty($set['metal']) ? $set['metal'] : '');
+            if ($three) {
+                $out['lines']['Side stones'] = trim($item['sidestone1'] . ' ' . $item['sidestone2']);
+            }
+        } else {
+            return null;
+        }
+
+        $out['lines'] = array_filter($out['lines'], 'strlen');
+        $labels = array('shape' => 'shape', 'carat' => 'carat', 'color' => 'color', 'clarity' => 'clarity', 'cut' => 'cut');
+        foreach ($labels as $k => $label) {
+            if (isset($diamond[$k]) && $diamond[$k] !== '') {
+                $out['lines']['Diamond ' . $label] = trim((string) $diamond[$k]);
+            }
+        }
+        return $out;
+    }
+
     function getTableData($id = 0, $tableName = 'dev_engagement_rings')
     {
         if (empty($tableName)) {

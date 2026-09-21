@@ -51,6 +51,10 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 */
 
 $route['default_controller']	= "diamonds/index_new_view";
+$route['diamonds/diamonddetailsajax/(:any)/tothreestone/(:any)'] = 'diamondslist/diamonddetailsajax/$1/tothreestone/$2';
+$route['diamonds/tothrestone/(:any)/tothreestone/(:any)'] = 'diamondslist/tothrestone/$1/tothreestone/$2';
+$route['diamonds/getsidestoneresult/(:any)/(:any)/(:any)/tothreestone'] = 'diamondslist/getsidestoneresult/$1/$2/$3/tothreestone';
+$route['diamonds/sidestonedetailsajax/(:any)/(:any)/tothreestone/(:any)/(:any)'] = 'diamondslist/sidestonedetailsajax/$1/$2/tothreestone/$3/$4';
 $route['about'] = "diamonds/about";
 $route['test.html']	= "diamonds/test";
 $route['test.html']	= "diamonds/copy";

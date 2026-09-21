@@ -150,6 +150,8 @@
                     <?php
 
                       $details = $this->cartmodel->getTableData($item['lot'], $item['table_name']);
+                      $builder = $this->cartmodel->describeBuilderItem($item);
+                      if ($builder) { $details = $builder['diamond']; }
 
                     
 
@@ -260,6 +262,10 @@
                           }
                       }
 
+                      if ($builder) {
+                          $sku = $builder['sku'];
+                          if ($builder['image'] !== '') { $imageSrc = $builder['image']; }
+                      }
                       $roundedPrice = number_format(ceil($price), 0, '.', ',');
 
                       $subtotal += $price;
@@ -300,7 +306,7 @@
 
                     <div class="pe-md-3 flex-grow-1">
 
-                      <span class="mb-1" style="font-size: 20px; font-weight: 500;"><?= $item['name'] ?></span>
+                      <span class="mb-1" style="font-size: 20px; font-weight: 500;"><?= $builder ? $builder['name'] : $item['name'] ?></span>
 
                       <div class="small text-muted">
 
@@ -308,7 +314,11 @@
 
                         <div class="lh-base" style="font-size: 14px;">
 
-                            <?php if($isDiamond) { ?>
+                            <?php if($builder) { ?>
+                                <?php $first_line = true; foreach ($builder['lines'] as $bl_label => $bl_value) { ?>
+                                    <div<?= $first_line ? ' class="mt-3"' : '' ?>><span><?= htmlspecialchars($bl_label) ?>: </span> <span class="text-dark"><?= htmlspecialchars($bl_value) ?></span></div>
+                                <?php $first_line = false; } ?>
+                            <?php } else if($isDiamond) { ?>
 
                                 <div class="mt-3"><span>cut: </span> <span class="text-dark"><?= $details['cut'] ?></span></div>
 
