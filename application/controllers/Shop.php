@@ -3823,32 +3823,6 @@ class Shop extends CI_Controller
 
     /* ===================== NORMALIZE ===================== */
 
-    /** Use only the Stuller retail variant explicitly named by the product. */
-    private function stuller_retail_price($row)
-    {
-        $name = strtolower($this->pick($row, array('product_name', 'Product Name')));
-        $metal = '';
-        if (strpos($name, 'platinum') !== false) {
-            $metal = 'platinum';
-        } elseif (preg_match('/\b(10|14|18)\s*[- ]?k(?:t|arat)?\b/i', $name, $match)) {
-            $metal = $match[1] . 'k';
-        }
-
-        $diamond = '';
-        if (preg_match('/\blab(?:oratory)?(?:[- ]grown|[- ]created)?\b/i', $name)) {
-            $diamond = 'lab';
-        } elseif (strpos($name, 'natural') !== false) {
-            $diamond = 'natural';
-        }
-        if ($metal === '' || $diamond === '') {
-            return '';
-        }
-
-        $value = $this->pick($row, array($metal . '_' . $diamond . '_retail'));
-        $amount = preg_replace('/[^0-9.]/', '', $value);
-        return $amount !== '' && is_numeric($amount) && (float) $amount > 0 ? $amount : '';
-    }
-
     private function normalize_product($row, $source, $source_label, $cols)
     {
         if ($source === 'lab') {
@@ -3885,12 +3859,6 @@ class Shop extends CI_Controller
         $name = $this->clean_display_name($name);
 
         $price = $this->pick($row, array('list_price', 'stuller_showcase_price', 'Sale Price', 'Sale_Price', 'price', 'Price', 'Lowest Price', 'List Price (source)', 'priceRetail'));
-        if ($source === 'stuller') {
-            $variant_price = $this->stuller_retail_price($row);
-            if ($variant_price !== '') {
-                $price = $variant_price;
-            }
-        }
         if ($source === 'overnight' && (float) str_replace(',', '', $price) <= 0 && !empty($row['finalprice'])) {
             $variants = json_decode($row['finalprice'], true);
             if (!is_array($variants)) {
