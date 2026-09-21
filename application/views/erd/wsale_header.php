@@ -5,6 +5,14 @@
 		<title><?php echo ( !empty( $title ) ? $title . ' | Godstone Diamonds' : 'Welcome to ' . getadmin_contact_info('sites_title') ); ?></title>
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<!-- Google tag (gtag.js) -->
+		<script async src="https://www.googletagmanager.com/gtag/js?id=G-BVZP6XRWLC"></script>
+		<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag(){dataLayer.push(arguments);}
+		gtag('js', new Date());
+		gtag('config', 'G-BVZP6XRWLC');
+		</script>
 		<?php echo (isset($meta_tags) && !empty($meta_tags)) ? $meta_tags : '<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />'; ?>
 		<meta name="google-site-verification" content="Epnk9IwQR1i8rkAuuRMxoKDTCbTgdl2g8u5nzLr6jqk" />
 		<link rel="stylesheet" type="text/css" href="<?php echo SITE_URL?>css/font-awesome.min.css"/>

@@ -178,6 +178,13 @@ $route['testimonials']	= "Testimonials/testimonials";
  * /shop/rings/shape/round
  */
 $route['shop'] = 'shop/index';
+$route['affiliate/manufacturer/(:any)'] = 'shop/manufacturer_catalog/$1';
+$route['affiliate/manufacturer-results'] = 'shop/manufacturer_results';
+$route['lab-grown-diamond-rings'] = 'shop/landing_catalog/lab-grown-diamond-rings';
+$route['bezel-engagement-ring'] = 'shop/landing_catalog/bezel-engagement-ring';
+$route['franco-chains'] = 'shop/landing_catalog/franco-chains';
+$route['diamond-bracelet'] = 'shop/landing_catalog/diamond-bracelet';
+$route['lab-grown-engagement-rings'] = 'shop/landing_catalog/lab-grown-engagement-rings';
 // Must come before the generic 3-segment catch-all below, which would
 // otherwise swallow this as shop/index('product_details', $source, $id).
 $route['shop/product_details/(:any)/(:any)'] = 'shop/product_details/$1/$2';

@@ -2,6 +2,14 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+		<!-- Google tag (gtag.js) -->
+		<script async src="https://www.googletagmanager.com/gtag/js?id=G-BVZP6XRWLC"></script>
+		<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag(){dataLayer.push(arguments);}
+		gtag('js', new Date());
+		gtag('config', 'G-BVZP6XRWLC');
+		</script>
 		<title><?php echo $contact_title; ?> Wholesaller and Rtailer Version</title>
 		<link type="text/css" href="<?php echo SITE_URL; ?>css/wh_styles.css" rel="stylesheet" />
 		<link type="text/css" href="<?php echo SITE_URL; ?>css/whsale_styles.css" rel="stylesheet" />
@@ -229,44 +237,20 @@
 											<h4 class="search__filter-block-heading"><span class="search__filter-block-arrow"><img src="<?=SITE_URL?>images/chevron-down.svg" alt="Icon" /></span>Type</h4>
 											<div class="search__filter-block-content">
 												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Diamonds" />
-													<label class="form-check__label"><span class="form-check__name">Diamonds</span> <span class="form-check__number"></span></label>
+													<input type="checkbox" class="form-check__input manufacturer_type" id="manufacturer_overnight" value="overnight" />
+													<label class="form-check__label" for="manufacturer_overnight"><span class="form-check__name">Overnight</span></label>
 												</div>
 												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Enagagement_rings" />
-													<label class="form-check__label"><span class="form-check__name">Enagagement rings</span> <span class="form-check__number"></span></label>
+													<input type="checkbox" class="form-check__input manufacturer_type" id="manufacturer_lab" value="lab-jewelry" />
+													<label class="form-check__label" for="manufacturer_lab"><span class="form-check__name">Lab Jewelry</span></label>
 												</div>
 												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Bracelets" />
-													<label class="form-check__label"><span class="form-check__name">Bracelets</span> <span class="form-check__number"></span></label>
+													<input type="checkbox" class="form-check__input manufacturer_type" id="manufacturer_urban" value="urban-jewelry" />
+													<label class="form-check__label" for="manufacturer_urban"><span class="form-check__name">Urban Jewelry</span></label>
 												</div>
 												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Earrings" />
-													<label class="form-check__label"><span class="form-check__name">Earrings</span> <span class="form-check__number"></span></label>
-												</div>
-												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Necklaces" />
-													<label class="form-check__label"><span class="form-check__name">Necklaces</span> <span class="form-check__number"></span></label>
-												</div>
-												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Wedding Bands" />
-													<label class="form-check__label"><span class="form-check__name">Wedding Bands</span> <span class="form-check__number"></span></label>
-												</div>
-												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Color Fashion" />
-													<label class="form-check__label"><span class="form-check__name">Color Fashion</span> <span class="form-check__number"></span></label>
-												</div>
-												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Diamond Fashion" />
-													<label class="form-check__label"><span class="form-check__name">Diamond Fashion</span> <span class="form-check__number"></span></label>
-												</div>
-												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Bridal Completes" />
-													<label class="form-check__label"><span class="form-check__name">Bridal Completes</span> <span class="form-check__number"></span></label>
-												</div>
-												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="New Arrivals" />
-													<label class="form-check__label"><span class="form-check__name">New Arrivals</span> <span class="form-check__number"></span></label>
+													<input type="checkbox" class="form-check__input manufacturer_type" id="manufacturer_richard" value="richard-cannon" />
+													<label class="form-check__label" for="manufacturer_richard"><span class="form-check__name">Richard Cannon</span></label>
 												</div>
 											</div>
 										</div>
@@ -274,6 +258,7 @@
 								</div>
 							</aside>
 							<main class="product-listing">
+								<div id="manufacturer_results" style="display:none" aria-live="polite"></div>
 								<div class="info-box">
 									<div class="info-box__header">Related Search Terms</div>
 									<div class="info-box__content">
@@ -371,11 +356,6 @@
 									caratArr.push($(this).val());
 								});
 
-								var typeArr = []
-								$("input:checkbox[id=jewelary_type]:checked").each(function(){
-									typeArr.push($(this).val());
-								});
-
 								var sort_by	= '';
 								if ($("#sort_by option:selected").val() != ""){ sort_by = $('#sort_by').val(); }
 
@@ -384,7 +364,8 @@
 
 								data.shapeArr	= shapeArr;
 								data.caratArr	= caratArr;
-								data.typeArr	= typeArr;
+								// Carat is a loose-diamond filter, never a jewelry filter.
+								data.typeArr	= caratArr.length ? ['Diamonds'] : [];
 								data.sort_by	= sort_by;
 								data.searchField= searchField;
 							},
@@ -393,29 +374,66 @@
 							}
 						}
 					});
+					var manufacturerRequest = null;
+					function selectedManufacturers() {
+						return $('.manufacturer_type:checked').map(function(){ return this.value; }).get();
+					}
+					function renderManufacturers(page) {
+						var sources = selectedManufacturers();
+						if (manufacturerRequest) { manufacturerRequest.abort(); manufacturerRequest = null; }
+						$('#manufacturer_results').toggle(sources.length > 0);
+						$('.product-listing > .info-box, .product-listing > .product-tabs').toggle(sources.length === 0);
+						if (!sources.length) { dataTable.draw(); return; }
+						$('#manufacturer_results').html('<p>Loading products...</p>');
+						manufacturerRequest = $.ajax({
+							url: '<?= SITE_URL ?>affiliate/manufacturer-results',
+							dataType: 'json',
+							data: {
+								sources: sources,
+								min_price: $('.low_range').val(),
+								max_price: $('.high_range').val(),
+								page: page || 1
+							},
+							success: function(response) { $('#manufacturer_results').html(response.html); },
+							error: function(xhr, status) {
+								if (status !== 'abort') { $('#manufacturer_results').html('<p>Products could not be loaded. Please try again.</p>'); }
+							}
+						});
+					}
+					$('#manufacturer_results').on('click', '.shop-pagination a', function(event) {
+						event.preventDefault();
+						var page = new URL(this.href).searchParams.get('page');
+						renderManufacturers(parseInt(page, 10) || 1);
+					});
+					$('.manufacturer_type').on('change', function() {
+						if (this.checked) { $('.carat, .shape').prop('checked', false); }
+						renderManufacturers(1);
+					});
 
 					$('#btn-reload').on('click', function(){
 						dataTable.ajax.reload();
 					});
 
 					$(".shape").on('change', function(){
-						dataTable.draw(); 
+						$('.manufacturer_type').prop('checked', false);
+						renderManufacturers(1);
 					});
 
 					$(".carat").on('change', function(){
-						dataTable.draw(); 
+						$('.manufacturer_type').prop('checked', false);
+						renderManufacturers(1);
 					});
 					
-					$(".jewelary_type").on('change', function(){
-						dataTable.draw(); 
-					});
-
 					$('.low_range').keyup(function(){
-						dataTable.draw(); 
+						if (!selectedManufacturers().length) { dataTable.draw(); }
 					});
 
 					$('.high_range').keyup(function(){
-						dataTable.draw(); 
+						if (!selectedManufacturers().length) { dataTable.draw(); }
+					});
+					$('.product__price-range-btn').on('click', function(){
+						if (selectedManufacturers().length) { renderManufacturers(1); }
+						else { dataTable.draw(); }
 					});
 
 					$(".sort_by").on('change', function(){

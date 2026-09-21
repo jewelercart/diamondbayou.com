@@ -4,8 +4,8 @@
  */
 $placeholder = defined('SITE_URL') ? SITE_URL . 'images/no-image.png' : base_url('images/no-image.png');
 $fallback_title = !empty($category_label) ? $category_label : 'Product';
-$base_path = 'shop/' . rawurlencode($category);
-if (!empty($filter_type) && !empty($filter_slug)) {
+$base_path = !empty($listing_path) ? $listing_path : 'shop/' . rawurlencode($category);
+if (empty($listing_path) && !empty($filter_type) && !empty($filter_slug)) {
     $base_path .= '/' . rawurlencode($filter_type) . '/' . rawurlencode($filter_slug);
 }
 $is_urban_bracelets = !empty($is_urban_bracelets);
@@ -15,6 +15,7 @@ $urban_genders_sel = isset($urban_genders_sel) ? $urban_genders_sel : array();
 $urban_filter_options = isset($urban_filter_options) ? $urban_filter_options : array();
 $urban_multi_filters = isset($urban_multi_filters) ? $urban_multi_filters : array();
 $urban_price_buckets_js = isset($urban_price_buckets_js) ? $urban_price_buckets_js : array();
+$listing_query = isset($listing_query) && is_array($listing_query) ? $listing_query : array();
 
 $urban_facet_labels = array(
     'karat'         => 'Karat / Purity',
@@ -24,8 +25,8 @@ $urban_facet_labels = array(
     'stone_clarity' => 'Stone Clarity',
 );
 
-$page_url = function ($p) use ($base_path, $limit, $show_sql, $q_search, $is_urban_bracelets, $urban_filters, $urban_multi_filters, $urban_genders_sel, $urban_facet_labels) {
-    $qs = array('page' => (int) $p);
+$page_url = function ($p) use ($base_path, $limit, $show_sql, $q_search, $is_urban_bracelets, $urban_filters, $urban_multi_filters, $urban_genders_sel, $urban_facet_labels, $listing_query) {
+    $qs = array_merge($listing_query, array('page' => (int) $p));
     if (!empty($limit) && (int) $limit !== 24) {
         $qs['limit'] = (int) $limit;
     }

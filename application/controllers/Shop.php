@@ -239,6 +239,361 @@ class Shop extends CI_Controller
         $this->load->view('shop/listing', $data);
     }
 
+    /** Product-led landing pages used by the five established marketing URLs. */
+    public function landing_catalog($slug = '')
+    {
+        $pages = array(
+            'lab-grown-diamond-rings' => array('Lab-Grown Diamond Rings', 'rings', array('lab')),
+            'bezel-engagement-ring' => array('Bezel Engagement Rings', 'rings', array('lab', 'richard_cannon', 'overnight')),
+            'franco-chains' => array('Franco Chains', 'chains', array('richard_cannon', 'urban')),
+            'diamond-bracelet' => array('Diamond Bracelets', 'bracelets', array('lab', 'richard_cannon', 'urban', 'overnight')),
+            'lab-grown-engagement-rings' => array('Lab-Grown Engagement Rings', 'rings', array('lab')),
+        );
+        if (!isset($pages[$slug])) {
+            show_404();
+            return;
+        }
+
+        $page = $pages[$slug];
+        $this->show_sql = in_array(strtolower((string) $this->input->get('show_sql')), array('yes', '1', 'true'), true);
+        $this->sql_log = array();
+        $current_page = max(1, (int) $this->input->get('page'));
+        $limit = max(12, min(100, (int) $this->input->get('limit') ?: 24));
+        $offset = ($current_page - 1) * $limit;
+        $sources = array(
+            'lab' => array($this->table_lab, 'Lab Jewelry'),
+            'richard_cannon' => array($this->table_rc, 'Signature'),
+            'stuller' => array($this->table_stuller, 'Bridal Reserve'),
+            'urban' => array($this->table_urban, 'Diamond Bayou Originals'),
+            'overnight' => array($this->table_overnight, 'Atelier'),
+        );
+        $counts = array();
+        $filters = array();
+        foreach ($page[2] as $source) {
+            $table = $sources[$source][0];
+            $filters[$source] = $this->landing_where($slug, $source, $this->table_columns($table));
+            $counts[$source] = $this->count_where($table, $filters[$source], array());
+        }
+
+        $products = array();
+        $skip = $offset;
+        $need = $limit;
+        foreach ($page[2] as $source) {
+            $source_total = (int) $counts[$source];
+            if ($need <= 0) {
+                break;
+            }
+            if (!$this->show_sql && $skip >= $source_total) {
+                $skip -= $source_total;
+                continue;
+            }
+            $take = $this->show_sql ? $need : min($need, $source_total - $skip);
+            if ($take <= 0) {
+                continue;
+            }
+            $rows = $this->select_where($sources[$source][0], $filters[$source], array(), $take, $skip, $source);
+            foreach ($rows as $row) {
+                $products[] = $this->normalize_product($row, $source, $sources[$source][1], array());
+            }
+            $need -= count($rows);
+            $skip = 0;
+        }
+
+        $total = array_sum($counts);
+        $data = array(
+            'category' => $page[1],
+            'category_label' => $page[0],
+            'page_title' => $page[0],
+            'title' => $page[0],
+            'listing_path' => $slug,
+            'filter_type' => '',
+            'filter_slug' => '',
+            'products' => $this->attach_detail_urls($products, $page[1]),
+            'total' => $total,
+            'source_counts' => $counts,
+            'query_notes' => array(),
+            'debug_sql' => $this->sql_log,
+            'show_sql' => $this->show_sql,
+            'page' => $current_page,
+            'limit' => $limit,
+            'total_pages' => max(1, (int) ceil($total / $limit)),
+            'is_urban_bracelets' => false,
+        );
+        if ($this->show_sql) {
+            $this->dump_sql_and_die($data);
+        }
+        $output = $this->load->view('shop/product_listing', $data, true);
+        $this->updated_output($output, $data);
+    }
+
+    /** Reseller Type choices: one manufacturer per listing, with a price filter. */
+    public function manufacturer_catalog($slug = '')
+    {
+        $manufacturers = array(
+            'overnight' => array($this->table_overnight, 'overnight', 'Overnight', array('price', 'priceRetail')),
+            'lab-jewelry' => array($this->table_lab, 'lab', 'Lab Jewelry', array('list_web_price')),
+            'urban-jewelry' => array($this->table_urban, 'urban', 'Urban Jewelry', array('Lowest Price', 'price', 'List Price (source)')),
+            'richard-cannon' => array($this->table_rc, 'richard_cannon', 'Richard Cannon', array('Sale Price', 'list_price', 'price', 'Price')),
+        );
+        if (!isset($manufacturers[$slug])) {
+            show_404();
+            return;
+        }
+
+        list($table, $source, $label, $price_candidates) = $manufacturers[$slug];
+        $price_column = $this->resolve_col($this->table_columns($table), $price_candidates);
+        $min_raw = trim((string) $this->input->get('min_price'));
+        $max_raw = trim((string) $this->input->get('max_price'));
+        $min_price = is_numeric($min_raw) && (float) $min_raw >= 0 ? (float) $min_raw : null;
+        $max_price = is_numeric($max_raw) && (float) $max_raw >= 0 ? (float) $max_raw : null;
+        if ($min_price !== null && $max_price !== null && $min_price > $max_price) {
+            $max_price = null;
+        }
+        $where = '1=1';
+        if ($price_column !== '') {
+            $price_sql = "CAST(REPLACE(REPLACE(`{$price_column}`, ',', ''), '$', '') AS DECIMAL(12,2))";
+            if ($min_price !== null) {
+                $where .= ' AND ' . $price_sql . ' >= ' . $this->db->escape($min_price);
+            }
+            if ($max_price !== null) {
+                $where .= ' AND ' . $price_sql . ' <= ' . $this->db->escape($max_price);
+            }
+        }
+
+        $this->show_sql = false;
+        $this->sql_log = array();
+        $page = max(1, (int) $this->input->get('page'));
+        $limit = 24;
+        $total = $this->count_where($table, $where, array());
+        $rows = $this->select_where($table, $where, array(), $limit, ($page - 1) * $limit, $source);
+        $products = array();
+        foreach ($rows as $row) {
+            $product = $this->normalize_product($row, $source, $label, array());
+            // The selected Overnight retail column is also the price used by
+            // the SQL range filter; don't display a different finalprice
+            // variant on this manufacturer listing.
+            if ($source === 'overnight' && $price_column !== '' && isset($row[$price_column])) {
+                $filtered_price = preg_replace('/[^0-9.]/', '', (string) $row[$price_column]);
+                if ($filtered_price !== '' && (float) $filtered_price > 0) {
+                    $product['price'] = $filtered_price;
+                }
+            }
+            $products[] = $product;
+        }
+        $listing_query = array();
+        if ($min_price !== null) { $listing_query['min_price'] = $min_price; }
+        if ($max_price !== null) { $listing_query['max_price'] = $max_price; }
+        $data = array(
+            'category' => 'manufacturer',
+            'category_label' => $label,
+            'page_title' => $label . (stripos($label, 'Jewelry') === false ? ' Jewelry' : ''),
+            'title' => $label . (stripos($label, 'Jewelry') === false ? ' Jewelry' : ''),
+            'listing_path' => 'affiliate/manufacturer/' . $slug,
+            'listing_query' => $listing_query,
+            'filter_type' => '',
+            'filter_slug' => '',
+            'products' => $this->attach_detail_urls($products, 'manufacturer'),
+            'total' => $total,
+            'source_counts' => array($source => $total),
+            'query_notes' => array(),
+            'debug_sql' => array(),
+            'show_sql' => false,
+            'page' => $page,
+            'limit' => $limit,
+            'total_pages' => max(1, (int) ceil($total / $limit)),
+            'is_urban_bracelets' => false,
+            'manufacturer_slug' => $slug,
+            'manufacturer_name' => $label,
+            'price_filter_available' => $price_column !== '',
+            'min_price' => $min_price,
+            'max_price' => $max_price,
+        );
+        $data['manufacturer_grid'] = $this->load->view('shop/product_listing', $data, true);
+        $output = $this->load->view('affiliate/manufacturer_listing', $data, true);
+        $this->updated_output($output, $data);
+    }
+
+    /** AJAX product grid displayed beside the affiliate Type checkboxes. */
+    public function manufacturer_results()
+    {
+        $available = array(
+            'overnight' => array($this->table_overnight, 'overnight', 'Overnight', array('price', 'priceRetail')),
+            'lab-jewelry' => array($this->table_lab, 'lab', 'Lab Jewelry', array('list_web_price')),
+            'urban-jewelry' => array($this->table_urban, 'urban', 'Urban Jewelry', array('Lowest Price', 'price', 'List Price (source)')),
+            'richard-cannon' => array($this->table_rc, 'richard_cannon', 'Richard Cannon', array('Sale Price', 'list_price', 'price', 'Price')),
+        );
+        $requested = $this->input->get('sources');
+        $requested = is_array($requested) ? array_values(array_unique($requested)) : array();
+        $sources = array_values(array_intersect(array_keys($available), $requested));
+        if (!$sources) {
+            $this->output->set_content_type('application/json')->set_output(json_encode(array('html' => '<p>Select a manufacturer under Type.</p>')));
+            return;
+        }
+
+        $min_raw = trim((string) $this->input->get('min_price'));
+        $max_raw = trim((string) $this->input->get('max_price'));
+        $min_price = is_numeric($min_raw) && (float) $min_raw >= 0 ? (float) $min_raw : null;
+        $max_price = is_numeric($max_raw) && (float) $max_raw >= 0 ? (float) $max_raw : null;
+        if ($min_price !== null && $max_price !== null && $min_price > $max_price) {
+            $max_price = null;
+        }
+        $page = max(1, (int) $this->input->get('page'));
+        $limit = 24;
+        $offset = ($page - 1) * $limit;
+        $this->show_sql = false;
+        $this->sql_log = array();
+        $filters = array();
+        $counts = array();
+        $price_cols = array();
+        foreach ($sources as $key) {
+            $entry = $available[$key];
+            $price_cols[$key] = $this->resolve_col($this->table_columns($entry[0]), $entry[3]);
+            $filters[$key] = '1=1';
+            if ($min_price !== null || $max_price !== null) {
+                if ($price_cols[$key] === '') {
+                    $filters[$key] = '1=0';
+                } else {
+                    $price_sql = "CAST(REPLACE(REPLACE(`{$price_cols[$key]}`, ',', ''), '$', '') AS DECIMAL(12,2))";
+                    if ($min_price !== null) { $filters[$key] .= ' AND ' . $price_sql . ' >= ' . $this->db->escape($min_price); }
+                    if ($max_price !== null) { $filters[$key] .= ' AND ' . $price_sql . ' <= ' . $this->db->escape($max_price); }
+                }
+            }
+            $counts[$key] = $this->count_where($entry[0], $filters[$key], array());
+        }
+
+        $products = array();
+        $skip = $offset;
+        $need = $limit;
+        foreach ($sources as $key) {
+            if ($need <= 0) { break; }
+            $source_total = (int) $counts[$key];
+            if ($skip >= $source_total) { $skip -= $source_total; continue; }
+            $entry = $available[$key];
+            $rows = $this->select_where($entry[0], $filters[$key], array(), min($need, $source_total - $skip), $skip, $entry[1]);
+            foreach ($rows as $row) {
+                $product = $this->normalize_product($row, $entry[1], $entry[2], array());
+                if ($entry[1] === 'overnight' && $price_cols[$key] !== '' && isset($row[$price_cols[$key]])) {
+                    $filtered_price = preg_replace('/[^0-9.]/', '', (string) $row[$price_cols[$key]]);
+                    if ($filtered_price !== '' && (float) $filtered_price > 0) { $product['price'] = $filtered_price; }
+                }
+                $products[] = $product;
+            }
+            $need -= count($rows);
+            $skip = 0;
+        }
+        $total = array_sum($counts);
+        $listing_query = array('sources' => $sources);
+        if ($min_price !== null) { $listing_query['min_price'] = $min_price; }
+        if ($max_price !== null) { $listing_query['max_price'] = $max_price; }
+        $data = array(
+            'category' => 'manufacturer',
+            'category_label' => 'Manufacturer Products',
+            'page_title' => 'Manufacturer Products',
+            'listing_path' => 'affiliate',
+            'listing_query' => $listing_query,
+            'filter_type' => '',
+            'filter_slug' => '',
+            'products' => $this->attach_detail_urls($products, 'manufacturer'),
+            'total' => $total,
+            'source_counts' => $counts,
+            'query_notes' => array(),
+            'debug_sql' => array(),
+            'show_sql' => false,
+            'page' => $page,
+            'limit' => $limit,
+            'total_pages' => max(1, (int) ceil($total / $limit)),
+            'is_urban_bracelets' => false,
+        );
+        $html = $this->load->view('shop/product_listing', $data, true);
+        $this->output->set_content_type('application/json')->set_output(json_encode(array('html' => $html), JSON_INVALID_UTF8_SUBSTITUTE));
+    }
+
+    private function landing_where($slug, $source, $cols)
+    {
+        $column = function ($candidates) use ($cols) {
+            $name = $this->resolve_col($cols, $candidates);
+            return $name === '' ? '' : '`' . $name . '`';
+        };
+        $like = function ($candidates, $term) use ($cols) {
+            $parts = array();
+            foreach ($candidates as $candidate) {
+                $name = $this->resolve_col($cols, array($candidate));
+                if ($name !== '') {
+                    $parts[$name] = '`' . $name . '` LIKE ' . $this->db->escape('%' . $term . '%');
+                }
+            }
+            return $parts ? '(' . implode(' OR ', $parts) . ')' : '1=0';
+        };
+
+        if ($source === 'lab') {
+            $category = $column(array('category'));
+            $stone = $column(array('stone_type'));
+            if ($category === '' || $stone === '') {
+                return '1=0';
+            }
+            $where = $category . ' = ' . $this->db->escape($slug === 'diamond-bracelet' ? 'Bracelets' : 'Rings')
+                . ' AND ' . $stone . ' LIKE ' . $this->db->escape('%Diamond%');
+            if ($slug === 'bezel-engagement-ring') {
+                $where .= ' AND ' . $like(array('sub_type', 'product_name'), 'Bezel');
+            } elseif ($slug === 'lab-grown-engagement-rings') {
+                $style = $column(array('sub_type'));
+                $styles = "'Solitaire','Halo','Hidden Halo','Side Stone','Three Stone','3 Stone','Bezel','Vintage','Prong','Fancy Shape'";
+                $style_match = $style === '' ? '1=0' : $style . ' IN (' . $styles . ')';
+                $where .= ' AND (' . $style_match . ' OR '
+                    . $like(array('product_name'), 'Engagement') . ')';
+            }
+            return $where;
+        }
+
+        if ($source === 'stuller') {
+            $type = $column(array('stuller_product_type', 'ProductType'));
+            if ($type === '') {
+                return '1=0';
+            }
+            if ($slug === 'bezel-engagement-ring') {
+                $category = $column(array('stuller_category'));
+                return $category === '' ? '1=0' : $category . " = 'Engagements-Rings' AND " . $type
+                    . " = 'Rings' AND " . $like(array('product_name', 'name', 'Name', 'stuller_group_description'), 'Bezel');
+            }
+            $is_chain = $slug === 'franco-chains';
+            return $type . ' = ' . $this->db->escape($is_chain ? 'Chains' : 'Bracelets')
+                . ' AND ' . $like(array('product_name', 'name', 'Name', 'stuller_group_description'), $is_chain ? 'Franco' : 'Diamond');
+        }
+
+        if ($source === 'richard_cannon') {
+            $category = $column(array('category_name', 'Category'));
+            if ($category === '') {
+                return '1=0';
+            }
+            if ($slug === 'bezel-engagement-ring') {
+                return $category . " IN ('Rings','Engagement Rings') AND "
+                    . $like(array('name', 'Name'), 'Bezel');
+            }
+            $is_chain = $slug === 'franco-chains';
+            return $category . ' = ' . $this->db->escape($is_chain ? 'Chains' : 'Bracelets')
+                . ' AND ' . $like(array('name', 'Name'), $is_chain ? 'Franco' : 'Diamond');
+        }
+
+        if ($source === 'urban') {
+            $category = $column(array('menu_category', 'Category'));
+            $is_chain = $slug === 'franco-chains';
+            $name_match = $like(array('product_name', 'Product Name'), $is_chain ? 'Franco' : 'Bracelet');
+            if ($category !== '') {
+                $name_match = '(' . $category . ' LIKE ' . $this->db->escape($is_chain ? '%Chain%' : '%Bracelet%')
+                    . ' OR ' . $name_match . ')';
+            }
+            return $name_match . ' AND ' . $like(array('product_name', 'Product Name', 'stone_type'), $is_chain ? 'Franco' : 'Diamond');
+        }
+
+        if ($source === 'overnight') {
+            $class = $column(array('ProductClass'));
+            $is_bezel = $slug === 'bezel-engagement-ring';
+            return $class === '' ? '1=0' : $class . ' = ' . $this->db->escape($is_bezel ? 'RING' : 'BRACELET')
+                . ' AND ' . $like(array('name', 'Name'), $is_bezel ? 'Bezel' : 'Diamond');
+        }
+        return '1=0';
+    }
+
     /**
      * Internal product detail page for Urban Jewelry items — keeps
      * customers on-site instead of "View More Details" sending them to the
@@ -4240,7 +4595,7 @@ class Shop extends CI_Controller
         } elseif ($source === 'overnight' || $table === $this->table_overnight) {
             $wanted = array_merge($wanted, array(
                 'sku', 'entity_id', 'name',
-                'price', 'priceRetail',
+                'price', 'priceRetail', 'finalprice',
                 'default_image_url', 'image1',
             ));
         } else {
@@ -4252,7 +4607,7 @@ class Shop extends CI_Controller
             $wanted = array_merge($wanted, array(
                 'sku', 'default_code', 'Internal_Reference',
                 'name', 'Name',
-                'list_price', 'price',
+                'list_price', 'price', 'Price', 'Sale Price',
                 'x_image_url', 'Image_URL',
             ));
         }
