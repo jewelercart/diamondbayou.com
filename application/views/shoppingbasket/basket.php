@@ -149,7 +149,16 @@
 
                     <?php
 
-                      $details = $this->cartmodel->getTableData($item['lot'], $item['table_name']);
+                      $isStuller = strpos($item['table_name'], 'filtered_stuller_products_fixed') !== false;
+                      // Generic Stuller cart rows already contain everything
+                      // needed here. Re-querying the multi-million-row import
+                      // table made /addtocart time out at the origin server.
+                      $details = $isStuller ? array(
+                          'id' => $item['lot'],
+                          'sku' => !empty($item['stock_number']) ? $item['stock_number'] : $item['lot'],
+                          'metal' => !empty($item['item_metal']) && $item['item_metal'] !== 'NA' ? $item['item_metal'] : '',
+                          'product_type' => !empty($item['product_type']) ? $item['product_type'] : '',
+                      ) : $this->cartmodel->getTableData($item['lot'], $item['table_name']);
                       $builder = $this->cartmodel->describeBuilderItem($item);
                       if ($builder) { $details = $builder['diamond']; }
 
@@ -489,6 +498,12 @@
                                 <div><span>Stone Type: </span> <span class="text-dark"><?= $details['stone_type'] ?></span></div>
 
                                 <div><span>Category: </span> <span class="text-dark"> <?= $details['menu_category'] ?></span></div>
+
+                            <?php } else if($isStuller){ ?>
+
+                                <?php if (!empty($details['metal'])) { ?><div class="mt-3"><span>Metal: </span> <span class="text-dark"><?= htmlspecialchars($details['metal']) ?></span></div><?php } ?>
+
+                                <?php if (!empty($details['product_type'])) { ?><div><span>Category: </span> <span class="text-dark"><?= htmlspecialchars($details['product_type']) ?></span></div><?php } ?>
 
                             <?php } else{ ?>
 

@@ -745,7 +745,9 @@ class Shop extends CI_Controller
     {
         $safe_col = '`' . str_replace('`', '``', $col) . '`';
         if ($source === 'stuller' && $key === 'metal_type') {
-            return ' AND ' . $safe_col . ' LIKE ' . $this->db->escape('%' . $this->db->escape_like_str($value) . '%');
+            // Stuller product names start with the metal description. Keep
+            // this as a prefix match so MySQL can use the name index.
+            return ' AND ' . $safe_col . ' LIKE ' . $this->db->escape($this->db->escape_like_str($value) . '%');
         }
         if ($source === 'stuller' && $key === 'style_tag') {
             $parts = array();

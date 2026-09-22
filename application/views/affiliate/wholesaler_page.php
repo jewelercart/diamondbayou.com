@@ -337,11 +337,12 @@
 					var dataTable = $('#ring_grid').DataTable({
 						"serverSide": true,
 						'processing': true,
+						'deferLoading': 0,
 						"lengthMenu": [[15, 21, 30, 32, 50, 100, 200], [15, 21, 30, 32, 50, 100, 200]],
 						"pageLength": 21,
 						'oLanguage': {sProcessing: "<div id='loader'></div>"},
 						"ajax":{
-							url :"<?php echo SITE_URL; ?>diamonds/getrefinesearchresult",
+							url :"/diamonds/getrefinesearchresult",
 							type: "post",
 							'data' : function(data){
 								/* Amount */
@@ -401,7 +402,7 @@
 						if (!sources.length) { $('#manufacturer_filters').empty(); dataTable.draw(); return; }
 						$('#manufacturer_results').html('<p>Loading products...</p>');
 						manufacturerRequest = $.ajax({
-							url: '<?= SITE_URL ?>affiliate/manufacturer-results',
+							url: '/affiliate/manufacturer-results',
 							dataType: 'json',
 							data: {
 								sources: sources,
@@ -427,7 +428,13 @@
 						renderManufacturers(parseInt(page, 10) || 1);
 					});
 					$('.manufacturer_type').on('change', function() {
-						if (this.checked) { $('.carat, .shape').prop('checked', false); }
+						if (!this.checked && !selectedManufacturers().length) {
+							this.checked = true;
+						}
+						if (this.checked) {
+							$('.manufacturer_type').not(this).prop('checked', false);
+							$('.carat, .shape').prop('checked', false);
+						}
 						renderManufacturers(1);
 					});
 					$('#manufacturer_filters').on('change', '.manufacturer-category', function() {

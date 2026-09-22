@@ -164,6 +164,40 @@ class Stuller_admin extends CI_Controller
         $col_center_shape = $this->resolve_col($columns, array('stuller_center_stone_shape'));
         $col_price        = $this->resolve_col($columns, array('list_price', 'stuller_showcase_price', 'Sale Price'));
 
+        // The production import's category values change with the source
+        // feed (currently Rings, Pendants, Earrings, etc.). Build the menu
+        // from the table instead of filtering with obsolete hard-coded
+        // values such as Engagements-Rings, which returned zero products.
+        if ($col_category !== '') {
+            $safe_table = str_replace('`', '``', $this->table);
+            $safe_category = str_replace('`', '``', $col_category);
+            $category_q = $this->db->query("SELECT DISTINCT `{$safe_category}` AS category FROM `{$safe_table}` WHERE `{$safe_category}` IS NOT NULL AND TRIM(`{$safe_category}`) <> '' ORDER BY `{$safe_category}` ASC LIMIT 100");
+            if ($category_q && $category_q->num_rows()) {
+                $dynamic_map = array();
+                foreach ($category_q->result_array() as $category_row) {
+                    $category_name = trim((string) $category_row['category']);
+                    if ($category_name === '') { continue; }
+                    $dynamic_map[$category_name] = array($category_name);
+                    if (!isset($this->category_filter_map[$category_name])) {
+                        $category_lower = strtolower($category_name);
+                        if (strpos($category_lower, 'ring') !== false || strpos($category_lower, 'band') !== false) {
+                            $this->category_filter_map[$category_name] = $this->category_filter_map['Engagement Rings'];
+                        } elseif (strpos($category_lower, 'diamond') !== false && strpos($category_lower, 'lab') !== false) {
+                            $this->category_filter_map[$category_name] = $this->category_filter_map['Lab-Grown Diamonds'];
+                        } elseif (strpos($category_lower, 'diamond') !== false) {
+                            $this->category_filter_map[$category_name] = $this->category_filter_map['Diamonds (Stuller)'];
+                        } else {
+                            $this->category_filter_map[$category_name] = $this->category_filter_map['Chains'];
+                        }
+                    }
+                }
+                if ($dynamic_map) { $this->category_map = $dynamic_map; }
+            }
+        }
+        if ($f_category !== '' && !isset($this->category_map[$f_category])) {
+            $f_category = '';
+        }
+
         // Only the filters relevant to the selected category are active.
         $active_defs = isset($this->category_filter_map[$f_category])
             ? $this->category_filter_map[$f_category]
@@ -221,7 +255,10 @@ class Stuller_admin extends CI_Controller
         }
         if (isset($active_keys['metal_type']) && $filters['metal_type'] !== '' && $col_name !== '') {
             $esc = $this->db->escape_like_str($filters['metal_type']);
-            $where .= ' AND `' . str_replace('`', '``', $col_name) . "` LIKE '%{$esc}%'";
+            // Stuller names begin with their metal description. A prefix
+            // match can use an index; the old leading wildcard forced a
+            // multi-million-row scan and regularly hit Cloudflare's 504.
+            $where .= ' AND `' . str_replace('`', '``', $col_name) . "` LIKE '{$esc}%'";
         }
         if (isset($active_keys['style_tag']) && !empty($style_tags_sel) && $col_description !== '') {
             $tag_parts = array();
@@ -232,13 +269,28 @@ class Stuller_admin extends CI_Controller
             $where .= ' AND (' . implode(' OR ', $tag_parts) . ')';
         }
 
-        $count_sql = "SELECT COUNT(*) AS cnt FROM `{$safe}` WHERE {$where}";
-        $count_q = empty($binds) ? $this->db->query($count_sql) : $this->db->query($count_sql, $binds);
-        $total = ($count_q && $count_q->num_rows()) ? (int) $count_q->row()->cnt : 0;
+        $has_active_filter = $q !== '' || array_filter($filters, 'strlen') || !empty($style_tags_sel);
+        if ($has_active_filter) {
+            // Fetch one extra row instead of counting every match. Exact
+            // COUNT(*) is the dominant cost on filtered Stuller requests
+            // and is unnecessary for rendering the current admin page.
+            $query_limit = $limit + 1;
+            $total = 0;
+        } else {
+            $count_sql = "SELECT COUNT(*) AS cnt FROM `{$safe}` WHERE {$where}";
+            $count_q = empty($binds) ? $this->db->query($count_sql) : $this->db->query($count_sql, $binds);
+            $total = ($count_q && $count_q->num_rows()) ? (int) $count_q->row()->cnt : 0;
+            $query_limit = $limit;
+        }
 
-        $sql = "SELECT * FROM `{$safe}` WHERE {$where} ORDER BY `id` ASC LIMIT " . (int) $offset . ', ' . (int) $limit;
+        $sql = "SELECT * FROM `{$safe}` WHERE {$where} ORDER BY `id` ASC LIMIT " . (int) $offset . ', ' . (int) $query_limit;
         $query = empty($binds) ? $this->db->query($sql) : $this->db->query($sql, $binds);
         $rows = ($query) ? $query->result_array() : array();
+        if ($has_active_filter) {
+            $has_more = count($rows) > $limit;
+            if ($has_more) { $rows = array_slice($rows, 0, $limit); }
+            $total = $offset + count($rows) + ($has_more ? 1 : 0);
+        }
 
         $data['page_name']   = 'Stuller';
         $data['table_name']  = $this->table;
@@ -298,7 +350,11 @@ class Stuller_admin extends CI_Controller
                 $data['filter_options'][$key] = array_keys($this->price_buckets);
                 continue;
             }
-            list($w, $b) = $this->build_where_excluding($key, $ctx);
+            // Keep option lists category-scoped. Reapplying every selected
+            // filter to each DISTINCT query caused several large scans per
+            // request and offered little value in an admin listing.
+            $b = array();
+            $w = $this->category_where($col_category, $f_category, $b);
             $force_idx = isset($this->force_index_map[$key]) ? $this->force_index_map[$key] : '';
             $data['filter_options'][$key] = $this->distinct_values($safe, $col_by_key[$key], $w, $b, 500, $force_idx);
         }
