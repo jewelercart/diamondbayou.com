@@ -265,8 +265,8 @@
 					<div class="main_header">
 						<div class="logo_section">
 							<?php
-							$logoImageUrl = SITE_URL.'assets/images/godstonelogo.png';
-							$headerLogo = '<a href="'.SITE_URL.'Affiliate"><img src="'.$logoImageUrl.'" width="270" alt="'.get_site_title().'" /></a>';
+							$logoImageUrl = SITE_URL.'assets/images/new-african-diamonds.jpeg';
+							$headerLogo = '<a href="'.SITE_URL.'Affiliate"><img src="'.$logoImageUrl.'" width="150" height="150" style="object-fit:cover;border-radius:50%" alt="New African Diamonds &amp; Co." /></a>';
 							echo $headerLogo;
 							?>
 						</div>

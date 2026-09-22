@@ -81,7 +81,7 @@ class Shop extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->helper(array('url', 'menu'));
+        $this->load->helper(array('url', 'menu', 'lab_jewelry_filters'));
         $this->load->config('mega_menu', true);
         $this->load->database();
     }
@@ -330,10 +330,11 @@ class Shop extends CI_Controller
     public function manufacturer_catalog($slug = '')
     {
         $manufacturers = array(
-            'overnight' => array($this->table_overnight, 'overnight', 'Overnight', array('price', 'priceRetail')),
+            'overnight' => array($this->table_overnight, 'overnight', 'Diamond Jewelry', array('price', 'priceRetail')),
             'lab-jewelry' => array($this->table_lab, 'lab', 'Lab Jewelry', array('list_web_price')),
             'urban-jewelry' => array($this->table_urban, 'urban', 'Urban Jewelry', array('Lowest Price', 'price', 'List Price (source)')),
-            'richard-cannon' => array($this->table_rc, 'richard_cannon', 'Richard Cannon', array('Sale Price', 'list_price', 'price', 'Price')),
+            'richard-cannon' => array($this->table_rc, 'richard_cannon', 'Affordable Jewelry', array('list_price', 'Sale Price', 'Sale_Price', 'price', 'Price')),
+            'stuller' => array($this->table_stuller, 'stuller', 'Bridal Jewelry', array('list_price', 'stuller_showcase_price', 'Sale Price')),
         );
         if (!isset($manufacturers[$slug])) {
             show_404();
@@ -417,10 +418,11 @@ class Shop extends CI_Controller
     public function manufacturer_results()
     {
         $available = array(
-            'overnight' => array($this->table_overnight, 'overnight', 'Overnight', array('price', 'priceRetail')),
+            'overnight' => array($this->table_overnight, 'overnight', 'Diamond Jewelry', array('price', 'priceRetail')),
             'lab-jewelry' => array($this->table_lab, 'lab', 'Lab Jewelry', array('list_web_price')),
             'urban-jewelry' => array($this->table_urban, 'urban', 'Urban Jewelry', array('Lowest Price', 'price', 'List Price (source)')),
-            'richard-cannon' => array($this->table_rc, 'richard_cannon', 'Richard Cannon', array('Sale Price', 'list_price', 'price', 'Price')),
+            'richard-cannon' => array($this->table_rc, 'richard_cannon', 'Affordable Jewelry', array('list_price', 'Sale Price', 'Sale_Price', 'price', 'Price')),
+            'stuller' => array($this->table_stuller, 'stuller', 'Bridal Jewelry', array('list_price', 'stuller_showcase_price', 'Sale Price')),
         );
         $requested = $this->input->get('sources');
         $requested = is_array($requested) ? array_values(array_unique($requested)) : array();
@@ -445,10 +447,82 @@ class Shop extends CI_Controller
         $filters = array();
         $counts = array();
         $price_cols = array();
+        $category_input = $this->input->get('manufacturer_category');
+        $facet_input = $this->input->get('manufacturer_facet');
+        $category_input = is_array($category_input) ? $category_input : array();
+        $facet_input = is_array($facet_input) ? $facet_input : array();
+        $search = trim((string) $this->input->get('manufacturer_search'));
+        $filter_groups = array();
         foreach ($sources as $key) {
             $entry = $available[$key];
-            $price_cols[$key] = $this->resolve_col($this->table_columns($entry[0]), $entry[3]);
+            $columns = $this->table_columns($entry[0]);
+            $price_cols[$key] = $this->resolve_col($columns, $entry[3]);
             $filters[$key] = '1=1';
+            $schema = $this->manufacturer_facet_schema($key);
+            if ($key === 'lab-jewelry') {
+                foreach (lab_jewelry_category_options() as $lab_category) {
+                    $schema['categories'][$lab_category] = $lab_category;
+                    $schema['facets'][$lab_category] = $schema['common_facets'];
+                }
+                $lab_category_col = $this->resolve_col($columns, $schema['category_columns']);
+                if ($lab_category_col !== '') {
+                    $safe_table = str_replace('`', '``', $entry[0]);
+                    $safe_col = str_replace('`', '``', $lab_category_col);
+                    $category_query = $this->db->query("SELECT DISTINCT `{$safe_col}` AS category FROM `{$safe_table}` WHERE `{$safe_col}` IS NOT NULL AND TRIM(`{$safe_col}`) <> '' ORDER BY `{$safe_col}` LIMIT 100");
+                    if ($category_query) {
+                        foreach ($category_query->result_array() as $category_row) {
+                            $lab_category = trim((string) $category_row['category']);
+                            $schema['categories'][$lab_category] = $lab_category;
+                            $schema['facets'][$lab_category] = $schema['common_facets'];
+                        }
+                    }
+                }
+            }
+            $category = isset($category_input[$key]) && is_scalar($category_input[$key])
+                ? trim((string) $category_input[$key]) : '';
+            if (!isset($schema['categories'][$category])) { $category = ''; }
+            $selected = isset($facet_input[$key]) && is_array($facet_input[$key]) ? $facet_input[$key] : array();
+            $category_col = $this->resolve_col($columns, $schema['category_columns']);
+            if ($category !== '' && $category_col !== '') {
+                $raw_categories = (array) $schema['categories'][$category];
+                $escaped = array();
+                foreach ($raw_categories as $raw_category) { $escaped[] = $this->db->escape($raw_category); }
+                $filters[$key] .= ' AND `' . str_replace('`', '``', $category_col) . '` IN (' . implode(',', $escaped) . ')';
+            }
+            if ($search !== '') {
+                $search_parts = array();
+                foreach (array('sku', 'entity_id', 'style_no', 'Internal_Reference', 'name', 'Name', 'product_name') as $candidate) {
+                    $col = $this->resolve_col($columns, array($candidate));
+                    if ($col !== '') {
+                        $search_parts[$col] = '`' . str_replace('`', '``', $col) . '` LIKE '
+                            . $this->db->escape('%' . $this->db->escape_like_str($search) . '%');
+                    }
+                }
+                if ($search_parts) { $filters[$key] .= ' AND (' . implode(' OR ', $search_parts) . ')'; }
+            }
+            $facet_defs = $category !== '' && isset($schema['facets'][$category]) ? $schema['facets'][$category] : array();
+            $facet_controls = array();
+            foreach ($facet_defs as $facet_key => $def) {
+                $is_multi = !empty($def['multi']);
+                if ($is_multi) {
+                    $raw_values = isset($selected[$facet_key]) && is_array($selected[$facet_key]) ? $selected[$facet_key] : array();
+                    $value = array_values(array_filter(array_map('trim', array_filter($raw_values, 'is_scalar')), 'strlen'));
+                } else {
+                    $value = isset($selected[$facet_key]) && is_scalar($selected[$facet_key])
+                        ? trim((string) $selected[$facet_key]) : '';
+                }
+                $col = $this->resolve_col($columns, $def['columns']);
+                if ($col === '' && $facet_key !== 'ring_type' && $facet_key !== 'gemstone_type') { continue; }
+                $options = $this->manufacturer_facet_options($entry[0], $columns, $key, $facet_key, $def, $category_col, $schema['categories'][$category]);
+                if ($is_multi) { $value = array_values(array_intersect($options, $value)); }
+                elseif ($value !== '' && !in_array($value, $options, true)) { $value = ''; }
+                if ($value !== '' && $value !== array()) {
+                    $filters[$key] .= $this->manufacturer_facet_condition($key, $facet_key, $col, $columns, $value, $def);
+                }
+                $facet_controls[] = array('key' => $facet_key, 'label' => $def['label'], 'options' => $options, 'value' => $value, 'multi' => $is_multi);
+            }
+            $filter_groups[] = array('source' => $key, 'label' => $entry[2], 'categories' => array_keys($schema['categories']),
+                'category' => $category, 'facets' => $facet_controls);
             if ($min_price !== null || $max_price !== null) {
                 if ($price_cols[$key] === '') {
                     $filters[$key] = '1=0';
@@ -505,7 +579,214 @@ class Shop extends CI_Controller
             'is_urban_bracelets' => false,
         );
         $html = $this->load->view('shop/product_listing', $data, true);
-        $this->output->set_content_type('application/json')->set_output(json_encode(array('html' => $html), JSON_INVALID_UTF8_SUBSTITUTE));
+        $filters_html = $this->load->view('affiliate/manufacturer_filters', array('groups' => $filter_groups, 'search' => $search), true);
+        $this->output->set_content_type('application/json')->set_output(json_encode(array('html' => $html, 'filters_html' => $filters_html), JSON_INVALID_UTF8_SUBSTITUTE));
+    }
+
+    private function manufacturer_facet_schema($source)
+    {
+        if ($source === 'overnight') {
+            $all = array(
+                'ring_type' => array('label' => 'Ring Type / Collection', 'columns' => array('categoryvalue')),
+                'style' => array('label' => 'Style', 'columns' => array('Category')),
+                'metal_type' => array('label' => 'Metal Type', 'columns' => array('metalType')),
+                'metal_color' => array('label' => 'Metal Color', 'columns' => array('metalColor')),
+                'finish_level' => array('label' => 'Finish Level', 'columns' => array('finishLevel')),
+                'center_shape' => array('label' => 'Center Stone Shape', 'columns' => array('CenterShape')),
+                'gemstone_type' => array('label' => 'Gemstone Type', 'columns' => array('GemstoneType1')),
+                'ring_size' => array('label' => 'Ring Size', 'columns' => array('FingerSize')),
+                'diamond_weight' => array('label' => 'Total Diamond Weight', 'columns' => array('TotalDiamondWeight')),
+                'price' => array('label' => 'Price', 'columns' => array('Price', 'price', 'list_web_price')),
+            );
+            return array('category_columns' => array('ProductClass'),
+                'categories' => array('Rings' => 'RING', 'Pendants' => 'PENDANT', 'Earrings' => 'EARRING', 'Bracelets' => 'BRACELET', 'Necklaces' => 'NECKLACE'),
+                'facets' => array(
+                    'Rings' => $all,
+                    'Pendants' => array_diff_key($all, array_flip(array('ring_size'))),
+                    'Earrings' => array_diff_key($all, array_flip(array('ring_size'))),
+                    'Bracelets' => array_diff_key($all, array_flip(array('center_shape', 'ring_size'))),
+                    'Necklaces' => array_diff_key($all, array_flip(array('center_shape', 'ring_size'))),
+                ));
+        }
+        if ($source === 'urban-jewelry') {
+            $all = array(
+                'style' => array('label' => 'Style / Sub-Type', 'columns' => array('Sub-Type', 'style_sub_type', 'sub_type')),
+                'metal_color' => array('label' => 'Metal Color', 'columns' => array('metal_color')),
+                'karat' => array('label' => 'Karat / Purity', 'columns' => array('karat')),
+                'stone_type' => array('label' => 'Stone Type', 'columns' => array('stone_type')),
+                'stone_shape' => array('label' => 'Stone Shape', 'columns' => array('stone_shape')),
+                'stone_color' => array('label' => 'Stone Color', 'columns' => array('stone_color')),
+                'stone_clarity' => array('label' => 'Stone Clarity', 'columns' => array('stone_clarity')),
+                'width_mm' => array('label' => 'Chain Width', 'columns' => array('width_mm')),
+                'length_range' => array('label' => 'Chain Length', 'columns' => array('length_range')),
+                'gender' => array('label' => 'Gender', 'columns' => array('gender')),
+                'price' => array('label' => 'Price', 'columns' => array('price')),
+            );
+            return array('category_columns' => array('menu_category'),
+                'categories' => array('Pendants' => 'Pendants', 'Chains' => 'Chains', 'Bracelets' => 'Bracelets'),
+                'facets' => array(
+                    'Pendants' => array_diff_key($all, array_flip(array('width_mm', 'length_range'))),
+                    'Chains' => array_diff_key($all, array_flip(array('stone_shape', 'stone_color', 'stone_clarity'))),
+                    'Bracelets' => array_diff_key($all, array_flip(array('width_mm', 'length_range'))),
+                ));
+        }
+        if ($source === 'richard-cannon') {
+            $all = array(
+                'metal_type' => array('label' => 'Metal Type', 'columns' => array('x_metal_content')),
+                'shape' => array('label' => 'Diamond Shape', 'columns' => array('x_shape')),
+                'color' => array('label' => 'Diamond Color', 'columns' => array('x_color')),
+                'setting_type' => array('label' => 'Setting Type', 'columns' => array('x_setting_type')),
+                'gemstone' => array('label' => 'Gemstone', 'columns' => array('x_stone_type')),
+                'size' => array('label' => 'Size / Length', 'columns' => array('x_size')),
+                'chain_style' => array('label' => 'Chain Style', 'columns' => array('x_chain_type')),
+                'clasp_type' => array('label' => 'Clasp Type', 'columns' => array('x_clasp')),
+                'back_type' => array('label' => 'Back Type', 'columns' => array('x_backing')),
+                'price' => array('label' => 'Price', 'columns' => array('list_price', 'Sale Price', 'Sale_Price', 'Price')),
+            );
+            $keys = array(
+                'Rings' => array('metal_type','shape','color','setting_type','gemstone','size','price'),
+                'Chains' => array('metal_type','chain_style','clasp_type','size','price'),
+                'Bracelets' => array('metal_type','chain_style','clasp_type','setting_type','gemstone','size','price'),
+                'Earrings' => array('metal_type','shape','color','setting_type','back_type','gemstone','price'),
+                'Necklaces' => array('metal_type','chain_style','clasp_type','setting_type','shape','gemstone','size','price'),
+                'Bangles' => array('metal_type','clasp_type','size','price'),
+                'Anklets' => array('metal_type','chain_style','clasp_type','size','price'),
+                'Pendants' => array('metal_type','shape','chain_style','setting_type','gemstone','price'),
+                'Toe Rings' => array('metal_type','shape','setting_type','price'),
+            );
+            $facets = array();
+            foreach ($keys as $category => $fields) { $facets[$category] = array_intersect_key($all, array_flip($fields)); }
+            return array('category_columns' => array('category_name', 'Category', 'x_category'),
+                'categories' => array_combine(array_keys($keys), array_keys($keys)), 'facets' => $facets);
+        }
+        if ($source === 'stuller') {
+            $all = array(
+                'metal_type' => array('label' => 'Metal Type', 'columns' => array('name', 'Name')),
+                'center_shape' => array('label' => 'Center Stone Shape', 'columns' => array('stuller_center_stone_shape', 'Center Stone Shape')),
+                'description' => array('label' => 'Band / Ring Style (raw)', 'columns' => array('stuller_group_description', 'Group Description')),
+                'style_tag' => array('label' => 'Style Tag', 'columns' => array('stuller_group_description', 'Group Description'), 'multi' => true),
+                'product_type' => array('label' => 'Component Type', 'columns' => array('stuller_product_type', 'ProductType')),
+                'price' => array('label' => 'Price', 'columns' => array('list_price', 'stuller_showcase_price', 'Sale Price')),
+            );
+            $facets = array(
+                'Engagement Rings' => $all,
+                'Wedding Bands' => $all,
+                'Chains' => array_diff_key($all, array('style_tag' => true)),
+                'Diamonds (Stuller)' => array_diff_key($all, array('metal_type' => true, 'style_tag' => true)),
+                'Lab-Grown Diamonds' => array_diff_key($all, array('product_type' => true)),
+            );
+            $facets['Chains']['description']['label'] = 'Description / Sub-Type';
+            $facets['Chains']['product_type']['label'] = 'Chain / Component Type';
+            $facets['Diamonds (Stuller)']['center_shape']['label'] = 'Shape';
+            $facets['Diamonds (Stuller)']['description']['label'] = 'Description / Sub-Type';
+            $facets['Diamonds (Stuller)']['product_type']['label'] = 'Product Type';
+            return array('category_columns' => array('stuller_category', 'Category'),
+                'categories' => array(
+                    'Engagement Rings' => array('Engagements-Rings'),
+                    'Wedding Bands' => array('Wedding-Bands', 'Jewelry'),
+                    'Chains' => array('Chains'),
+                    'Diamonds (Stuller)' => array('Diamonds'),
+                    'Lab-Grown Diamonds' => array('Lab-grown-diamonds'),
+                ), 'facets' => $facets);
+        }
+        // Lab categories are read from the product table so newly imported
+        // jewelry categories appear without another code change.
+        return array('category_columns' => array('category'), 'categories' => array(), 'facets' => array(),
+            'common_facets' => lab_jewelry_filter_definitions(false));
+    }
+
+    private function manufacturer_facet_options($table, $columns, $source, $key, $def, $category_col, $category)
+    {
+        $overnight_price = array('Under $250','$250 - $499','$500 - $999','$1,000 - $1,999','$2,000 - $3,999','$4,000 - $7,999','$8,000 & Up');
+        $urban_price = array('Under $50','$50 - $99','$100 - $199','$200 - $349','$350 - $499','$500 - $749','$750 & Up');
+        if ($key === 'price' && $source === 'overnight') { return $overnight_price; }
+        if ($key === 'price' && $source === 'urban-jewelry') { return $urban_price; }
+        if ($key === 'price' && $source === 'stuller') { return array('Under $250','$250 - $499','$500 - $999','$1,000 - $1,999','$2,000 - $3,999','$4,000 - $7,999','$8,000 - $15,999','$16,000 & Up'); }
+        if ($key === 'diamond_weight') { return array('Under 0.25ct','0.25 - 0.49ct','0.50 - 0.99ct','1.00 - 1.99ct','2.00 - 4.99ct','5.00 - 9.99ct','10.00ct & Up'); }
+        if ($key === 'gender') { return array('Men', 'Women', 'Unisex'); }
+        if ($source === 'stuller' && $key === 'metal_type') { return array('10K Rose Gold','10K White Gold','10K Yellow Gold','14K Rose Gold','14K White Gold','14K Yellow Gold','18K Rose Gold','18K White Gold','18K Yellow Gold','22K Gold','24K Gold','Platinum','Palladium','Sterling Silver','Silver','Two-Tone','Tri-Tone'); }
+        if ($source === 'stuller' && $key === 'style_tag') { return array('Solitaire','Halo','Accented','Channel','Pavé','Pave','Vintage','Twisted','Shank','Peg','Baguette','Three Stone','Anniversary','Wedding','Engagement','Band','Eternity','Cathedral','Bypass','Split','Bezel','Prong'); }
+        if ($source === 'lab-jewelry' && !empty($def['range'])) { return array_keys(lab_jewelry_filter_buckets($key)); }
+        if ($key === 'gemstone_type') {
+            $branches = array();
+            for ($i = 1; $i <= 10; $i++) {
+                $slot = $this->resolve_col($columns, array('GemstoneType' . $i));
+                if ($slot !== '') { $branches[] = 'SELECT `' . str_replace('`', '``', $slot) . '` AS v FROM `'
+                    . str_replace('`', '``', $table) . '` WHERE `'
+                    . str_replace('`', '``', $category_col) . '` = ' . $this->db->escape($category); }
+            }
+            if (!$branches) { return array(); }
+            $query = $this->db->query('SELECT DISTINCT v FROM (' . implode(' UNION ALL ', $branches)
+                . ") gemstones WHERE v IS NOT NULL AND TRIM(v) <> '' ORDER BY v ASC LIMIT 500");
+            $values = array();
+            if ($query) { foreach ($query->result_array() as $row) { $values[] = trim((string) $row['v']); } }
+            return $values;
+        }
+        $col = $this->resolve_col($columns, $def['columns']);
+        if ($col === '') { return array(); }
+        $expr = '`' . str_replace('`', '``', $col) . '`';
+        if ($key === 'ring_type') { $expr = "SUBSTRING_INDEX(SUBSTRING_INDEX({$expr}, ',', 1), '/', 1)"; }
+        $where = '1=1';
+        if ($category_col !== '') {
+            $raw_categories = (array) $category;
+            $escaped = array();
+            foreach ($raw_categories as $raw_category) { $escaped[] = $this->db->escape($raw_category); }
+            $where = '`' . str_replace('`', '``', $category_col) . '` IN (' . implode(',', $escaped) . ')';
+        }
+        $safe = str_replace('`', '``', $table);
+        $sql = "SELECT DISTINCT {$expr} AS v FROM `{$safe}` WHERE {$where} AND {$expr} IS NOT NULL AND TRIM({$expr}) <> '' ORDER BY v ASC LIMIT 500";
+        $query = $this->db->query($sql);
+        $values = array();
+        if ($query) { foreach ($query->result_array() as $row) { $values[] = trim((string) $row['v']); } }
+        return $values;
+    }
+
+    private function manufacturer_facet_condition($source, $key, $col, $columns, $value, $def)
+    {
+        $safe_col = '`' . str_replace('`', '``', $col) . '`';
+        if ($source === 'stuller' && $key === 'metal_type') {
+            return ' AND ' . $safe_col . ' LIKE ' . $this->db->escape('%' . $this->db->escape_like_str($value) . '%');
+        }
+        if ($source === 'stuller' && $key === 'style_tag') {
+            $parts = array();
+            foreach ((array) $value as $tag) {
+                $parts[] = $safe_col . ' LIKE ' . $this->db->escape('%' . $this->db->escape_like_str($tag) . '%');
+            }
+            return $parts ? ' AND (' . implode(' OR ', $parts) . ')' : '';
+        }
+        if ($source === 'lab-jewelry' && !empty($def['range'])) {
+            $buckets = lab_jewelry_filter_buckets($key);
+            if (!isset($buckets[$value])) { return ''; }
+            list($min, $max) = $buckets[$value];
+            $expr = lab_jewelry_numeric_expression($col);
+            $parts = array();
+            if ($min !== null) { $parts[] = $expr . ' >= ' . $this->db->escape($min); }
+            if ($max !== null) { $parts[] = $expr . ' < ' . $this->db->escape($max); }
+            return $parts ? ' AND ' . implode(' AND ', $parts) : '';
+        }
+        if ($key === 'ring_type') { return " AND SUBSTRING_INDEX(SUBSTRING_INDEX({$safe_col}, ',', 1), '/', 1) = " . $this->db->escape($value); }
+        $buckets = array();
+        if ($key === 'diamond_weight') { $buckets = array('Under 0.25ct'=>array(null,.25),'0.25 - 0.49ct'=>array(.25,.5),'0.50 - 0.99ct'=>array(.5,1),'1.00 - 1.99ct'=>array(1,2),'2.00 - 4.99ct'=>array(2,5),'5.00 - 9.99ct'=>array(5,10),'10.00ct & Up'=>array(10,null)); }
+        if ($key === 'price' && $source === 'overnight') { $buckets = array('Under $250'=>array(null,250),'$250 - $499'=>array(250,500),'$500 - $999'=>array(500,1000),'$1,000 - $1,999'=>array(1000,2000),'$2,000 - $3,999'=>array(2000,4000),'$4,000 - $7,999'=>array(4000,8000),'$8,000 & Up'=>array(8000,null)); }
+        if ($key === 'price' && $source === 'urban-jewelry') { $buckets = array('Under $50'=>array(null,50),'$50 - $99'=>array(50,100),'$100 - $199'=>array(100,200),'$200 - $349'=>array(200,350),'$350 - $499'=>array(350,500),'$500 - $749'=>array(500,750),'$750 & Up'=>array(750,null)); }
+        if ($key === 'price' && $source === 'stuller') { $buckets = array('Under $250'=>array(null,250),'$250 - $499'=>array(250,500),'$500 - $999'=>array(500,1000),'$1,000 - $1,999'=>array(1000,2000),'$2,000 - $3,999'=>array(2000,4000),'$4,000 - $7,999'=>array(4000,8000),'$8,000 - $15,999'=>array(8000,16000),'$16,000 & Up'=>array(16000,null)); }
+        if (isset($buckets[$value])) {
+            list($min, $max) = $buckets[$value];
+            $parts = array();
+            if ($min !== null) { $parts[] = "CAST({$safe_col} AS DECIMAL(12,2)) >= " . $this->db->escape($min); }
+            if ($max !== null) { $parts[] = "CAST({$safe_col} AS DECIMAL(12,2)) < " . $this->db->escape($max); }
+            return ' AND ' . implode(' AND ', $parts);
+        }
+        if ($key === 'gender') { return ' AND ' . $safe_col . ' LIKE ' . $this->db->escape('%' . $this->db->escape_like_str($value) . '%'); }
+        if ($key === 'gemstone_type') {
+            $parts = array();
+            for ($i = 1; $i <= 10; $i++) {
+                $slot = $this->resolve_col($columns, array('GemstoneType' . $i));
+                if ($slot !== '') { $parts[] = '`' . str_replace('`', '``', $slot) . '` = ' . $this->db->escape($value); }
+            }
+            return $parts ? ' AND (' . implode(' OR ', $parts) . ')' : '';
+        }
+        return ' AND ' . $safe_col . ' = ' . $this->db->escape($value);
     }
 
     private function landing_where($slug, $source, $cols)
@@ -4607,7 +4888,7 @@ class Shop extends CI_Controller
             $wanted = array_merge($wanted, array(
                 'sku', 'default_code', 'Internal_Reference',
                 'name', 'Name',
-                'list_price', 'price', 'Price', 'Sale Price',
+                'list_price', 'price', 'Price', 'Sale Price', 'Sale_Price',
                 'x_image_url', 'Image_URL',
             ));
         }

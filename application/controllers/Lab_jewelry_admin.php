@@ -4,9 +4,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 /**
  * Lab Jewelry Admin — lab_jewelry_products
  *
- * Generic listing (search + pagination + auto-detected columns), same
- * pattern as Urban Jewelry but without its schema-specific category/gender/
- * price filters, since lab_jwelery's column set isn't fixed here.
+ * Category-driven Lab Jewelry filters shared with the retailer listing.
  *
  * URL: lab_jewelry_admin/listing?pc=tpj&cp=tpj23
  */
@@ -17,7 +15,7 @@ class Lab_jewelry_admin extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->helper(array('url', 'admin_common_func', 'admin_mainmenu'));
+        $this->load->helper(array('url', 'admin_common_func', 'admin_mainmenu', 'lab_jewelry_filters'));
         $this->load->database();
     }
 
@@ -55,6 +53,55 @@ class Lab_jewelry_admin extends CI_Controller
         $safe = str_replace('`', '``', $this->table);
         $where = '1=1';
         $binds = array();
+        $category_col = $this->resolve_col($columns, array('category'));
+        $category = trim((string) $this->input->get('category'));
+        $category_options = lab_jewelry_category_options();
+        if ($category_col !== '') {
+            $safe_category = str_replace('`', '``', $category_col);
+            $category_query = $this->db->query("SELECT DISTINCT `{$safe_category}` AS v FROM `{$safe}` WHERE `{$safe_category}` IS NOT NULL AND TRIM(`{$safe_category}`) <> '' ORDER BY v ASC LIMIT 100");
+            if ($category_query) {
+                foreach ($category_query->result_array() as $item) {
+                    $found = trim((string) $item['v']);
+                    if ($found !== '' && !in_array($found, $category_options, true)) { $category_options[] = $found; }
+                }
+            }
+        }
+        if (!in_array($category, $category_options, true)) { $category = ''; }
+        $filter_defs = $category === '' ? array() : lab_jewelry_filter_definitions(true);
+        $filters = array();
+        $filter_options = array();
+        if ($category !== '' && $category_col !== '') {
+            $where .= ' AND `' . str_replace('`', '``', $category_col) . '` = ' . $this->db->escape($category);
+        }
+        foreach ($filter_defs as $key => $def) {
+            $col = $this->resolve_col($columns, $def['columns']);
+            if ($col === '') { unset($filter_defs[$key]); continue; }
+            $value = trim((string) $this->input->get($key));
+            if (!empty($def['range'])) {
+                $buckets = lab_jewelry_filter_buckets($key);
+                $filter_options[$key] = array_keys($buckets);
+                if ($value !== '' && isset($buckets[$value])) {
+                    list($min, $max) = $buckets[$value];
+                    $expr = lab_jewelry_numeric_expression($col);
+                    if ($min !== null) { $where .= ' AND ' . $expr . ' >= ' . $this->db->escape($min); }
+                    if ($max !== null) { $where .= ' AND ' . $expr . ' < ' . $this->db->escape($max); }
+                } else { $value = ''; }
+            } else {
+                $safe_col = str_replace('`', '``', $col);
+                $safe_category = str_replace('`', '``', $category_col);
+                $options_query = $this->db->query("SELECT DISTINCT `{$safe_col}` AS v FROM `{$safe}` WHERE `{$safe_category}` = "
+                    . $this->db->escape($category) . " AND `{$safe_col}` IS NOT NULL AND TRIM(`{$safe_col}`) <> '' ORDER BY v ASC LIMIT 500");
+                $options = array();
+                if ($options_query) {
+                    foreach ($options_query->result_array() as $item) { $options[] = trim((string) $item['v']); }
+                }
+                $filter_options[$key] = $options;
+                if ($value !== '' && in_array($value, $options, true)) {
+                    $where .= ' AND `' . $safe_col . '` = ' . $this->db->escape($value);
+                } else { $value = ''; }
+            }
+            $filters[$key] = $value;
+        }
 
         if ($q !== '') {
             $esc = $this->db->escape_like_str($q);
@@ -104,6 +151,11 @@ class Lab_jewelry_admin extends CI_Controller
         $data['limit']        = $limit;
         $data['total_pages']  = $limit > 0 ? (int) ceil($total / $limit) : 1;
         $data['q']            = $q;
+        $data['filter_category'] = $category;
+        $data['options_category'] = $category_options;
+        $data['filter_defs'] = $filter_defs;
+        $data['filter_options'] = $filter_options;
+        $data['filters'] = $filters;
         $data['image_cols']   = $image_cols;
         $data['video_cols']   = $video_cols;
         $data['link_cols']    = array('product_url');
@@ -141,6 +193,16 @@ class Lab_jewelry_admin extends CI_Controller
             $return = 'lab_jewelry_admin/listing?pc=tpj&cp=tpj23';
         }
         redirect($return);
+    }
+
+    private function resolve_col($columns, $candidates)
+    {
+        $available = array();
+        foreach ($columns as $column) { $available[strtolower($column)] = $column; }
+        foreach ($candidates as $candidate) {
+            if (isset($available[strtolower($candidate)])) { return $available[strtolower($candidate)]; }
+        }
+        return '';
     }
 
     private function get_table_columns($table)
