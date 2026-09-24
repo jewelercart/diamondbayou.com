@@ -1,16 +1,41 @@
 
-            <?php/*
-                $images = [];
-                for ($n = 1; $n <= 5; $n++) {
+            <?php
+                $images = array();
+                $diamond_images = isset($product['diamond']) && is_array($product['diamond'])
+                    ? $product['diamond'] : array();
+
+                // Vendor feeds may store one URL per image field or several
+                // URLs separated by semicolons in image1. Normalize both
+                // formats before rendering the shared product carousel.
+                for ($n = 1; $n <= 12; $n++) {
                     $field = 'image' . $n;
-                    if (!empty($product['diamond'][$field])) {
-                        $images[] = $product['diamond'][$field];
+                    if (empty($diamond_images[$field])) {
+                        continue;
+                    }
+                    foreach (preg_split('/\s*;\s*/', (string) $diamond_images[$field]) as $image_url) {
+                        $image_url = trim($image_url);
+                        if ($image_url === '') {
+                            continue;
+                        }
+                        $image_url = preg_replace('#^http://#i', 'https://', $image_url);
+                        $images[$image_url] = $image_url;
                     }
                 }
-                
+                $images = array_values($images);
+
+                // Overnight's legacy gemfind image URLs now return 404. Use
+                // a site-owned product image when the supplier asset has
+                // disappeared instead of leaving a broken image element.
+                $fallback_image = SITE_URL . 'assets_new_home/img/lab-diamond-ring.png';
+                $main_image = !empty($product['view1_shapeimage'])
+                    ? preg_replace('#^http://#i', 'https://', trim((string) $product['view1_shapeimage']))
+                    : (isset($images[0]) ? $images[0] : $fallback_image);
+                if (empty($images) && $main_image !== '') {
+                    $images[] = $main_image;
+                }
+
                 $carousel_id = 'carousel-' . uniqid();
-                $main_image = $product['view1_shapeimage'] ?? ($images[0] ?? '');
-                */
+                $image_alt = !empty($product['ringName']) ? $product['ringName'] : 'Product Image';
             ?>
             
             <div class="product-card rounded-0 pb-5">
@@ -25,10 +50,10 @@
                       <?php foreach ($images as $index => $image_url): ?>
                         <div class="carousel-item <?= $index === 0 ? 'active' : '' ?>">
                           <img 
-                            src="<?= trim($image_url) ?>" 
-                            alt="<?= $product->ringName ?? 'Product Image' ?>" 
+                            src="<?= htmlspecialchars(trim($image_url), ENT_QUOTES, 'UTF-8') ?>"
+                            alt="<?= htmlspecialchars($image_alt, ENT_QUOTES, 'UTF-8') ?>"
                             class="d-block w-100 w-75"
-                            onerror="this.onerror=null;this.src='<?= $main_image ?>';"
+                            onerror="this.onerror=null;this.src='<?= htmlspecialchars($fallback_image, ENT_QUOTES, 'UTF-8') ?>';"
                           >
                         </div>
                       <?php endforeach; ?>
@@ -45,7 +70,7 @@
                 <?php else: ?>
                   <!-- Optional fallback image if gallery is empty -->
                   <div class="product-image">
-                    <img src="<?= $main_image ?>" alt="<?= $product->ringName ?? 'Product Image' ?>">
+                    <img src="<?= htmlspecialchars($main_image, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($image_alt, ENT_QUOTES, 'UTF-8') ?>">
                   </div>
                 <?php endif; ?>
               <div class="product-title text-start mt-4"><?= $product['diamond']['name'] ?></div>
@@ -73,24 +98,24 @@
                       <div class="row g-2 mb-3 mt-2">
                           <div class="col-lg-8 h-100">
                             <img 
-                              src="<?= $product['diamond']['image1'] ?>" 
+                              src="<?= !empty($product['diamond']['image1']) ? htmlspecialchars($product['diamond']['image1'], ENT_QUOTES, 'UTF-8') : htmlspecialchars($fallback_image, ENT_QUOTES, 'UTF-8') ?>"
                               class="img-fluid border rounded" 
                               alt="Thumb 1"
-                              onerror="this.onerror=null;this.src='<?= $product['diamond']['image1'] ?>';"
+                              onerror="this.onerror=null;this.src='<?= htmlspecialchars($fallback_image, ENT_QUOTES, 'UTF-8') ?>';"
                             >
                           </div>
                           <div class="col-lg-4 d-flex flex-column gap-2">
                             <img 
-                              src="<?= $product['diamond']['image2'] ?>" 
+                              src="<?= !empty($product['diamond']['image2']) ? htmlspecialchars($product['diamond']['image2'], ENT_QUOTES, 'UTF-8') : htmlspecialchars($fallback_image, ENT_QUOTES, 'UTF-8') ?>"
                               class="img-fluid border rounded" 
                               alt="Thumb 2"
-                              onerror="this.onerror=null;this.src='<?= $product['diamond']['image1'] ?>';"
+                              onerror="this.onerror=null;this.src='<?= htmlspecialchars($fallback_image, ENT_QUOTES, 'UTF-8') ?>';"
                             >
                             <img 
-                              src="<?= $product['diamond']['image3'] ?>" 
+                              src="<?= !empty($product['diamond']['image3']) ? htmlspecialchars($product['diamond']['image3'], ENT_QUOTES, 'UTF-8') : htmlspecialchars($fallback_image, ENT_QUOTES, 'UTF-8') ?>"
                               class="img-fluid border rounded" 
                               alt="Thumb 3"
-                              onerror="this.onerror=null;this.src='<?= $product['diamond']['image1'] ?>';"
+                              onerror="this.onerror=null;this.src='<?= htmlspecialchars($fallback_image, ENT_QUOTES, 'UTF-8') ?>';"
                             >
                           </div>
                         </div>
