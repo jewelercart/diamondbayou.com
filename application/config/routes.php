@@ -193,14 +193,17 @@ $route['shop/product_details/(:any)/(:any)'] = 'shop/product_details/$1/$2';
 // the catch-alls below swallow it as shop/index('urban_jewelry_details', $id),
 // which renders the empty "category not wired yet" debug page.
 $route['shop/urban_jewelry_details/(:any)'] = 'shop/urban_jewelry_details/$1';
-$route['shop/(:any)'] = 'shop/index/$1';
+// Most-specific routes MUST come first. CodeIgniter's (:any) token also
+// consumes slashes, so placing shop/(:any) first swallowed every filtered
+// mega-menu URL into the one-argument route.
+$route['shop/(:any)/(:any)/(:any)'] = 'shop/index/$1/$2/$3';
 // 2-segment form (category/filter_type, no value) - needed for menu links
 // like "Colored Diamonds" that show the whole filter_type bucket unfiltered
 // (e.g. shop/diamonds/color). Without this rule CI's default routing tried
 // to call Shop::diamonds() as a method, which doesn't exist -> 404 -> site
 // fell back to rendering the homepage instead of the category listing.
 $route['shop/(:any)/(:any)'] = 'shop/index/$1/$2';
-$route['shop/(:any)/(:any)/(:any)'] = 'shop/index/$1/$2/$3';
+$route['shop/(:any)'] = 'shop/index/$1';
 
 // FOR TESTIMONIALS
 $route['admin/testimonials/listing']	= "Admin_testimonials/listing";

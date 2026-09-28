@@ -83,9 +83,6 @@ class Jewelry extends CI_Controller {
 	}
 	/////// build earing
 	function build_earings(){
-		// Map directly to the functional builder flow.
-		return $this->search();
-
             $data = $this->getCommonData(); 
             $data['title'] = 'Build Earrings';
 
@@ -114,9 +111,6 @@ class Jewelry extends CI_Controller {
 	}
 	/////// build diamond pendant
 	function buildiamond_pendant(){
-		// Map directly to the functional builder flow.
-		return $this->build_diamond_pendant();
-
             $data = $this->getCommonData(); 
             $data['title'] = 'Build Diamond Pendant';
             $data['sign_upform'] = signup_form();

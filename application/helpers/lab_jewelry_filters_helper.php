@@ -27,7 +27,7 @@ if (!function_exists('lab_jewelry_filter_definitions')) {
 if (!function_exists('lab_jewelry_category_options')) {
     function lab_jewelry_category_options()
     {
-        return array('Rings', 'Bracelets', 'Pendants', 'Earrings', 'Chains', 'Other');
+        return array('Rings', 'Bracelets', 'Pendants', 'Earrings', 'Necklaces', 'Chains', 'Other');
     }
 }
 

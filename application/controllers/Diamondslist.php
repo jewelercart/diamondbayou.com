@@ -2821,10 +2821,7 @@ print $all_pro; exit;
                 break;
 		}
 
-        if ($addoption == 'addtoring' || $addoption == 'tothreestone') {
-            $output = $this->load->view('diamond/diamonddetails', $data, true);
-        } else
-            header('location: ' . config_item('base_url') . 'diamonds/search');
+        $output = $this->load->view('diamond/diamonddetails', $data, true);
 
         echo $output;
     }

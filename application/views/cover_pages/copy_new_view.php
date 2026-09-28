@@ -6,42 +6,162 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="<?=base_url()?>assets_new_home/css/diamond-bayou-2026.css?v=22">
+  <link rel="stylesheet" href="<?=base_url()?>assets_new_home/css/diamond-bayou-2026.css?v=26">
 </head>
 <body class="db-home">
 <?php
 $nav = [
  'Engagement' => [
-  ['Design Your Own Ring', base_url('engagement/engagement_ring_settings/0/addtoring#paginat_st')],
-  ['Engagement Rings', base_url('diamonds/engagement-rings/halo-style')],
-  ['Wedding Bands', base_url('diamonds/all-jewelry/9999/Bands')],
-  ['Overnight Mountings', base_url('diamonds/overnight-mounting')]
+  'Build Your Own' => [
+   ['Build Your Own Ring', base_url('engagement/search')],
+   ['Build Your Own Earring', base_url('jewelry/build_earings')],
+   ['Build Your Own Three Stone Ring', base_url('jewelry/buildthree_stonesring')],
+   ['Build Your Own Pendant', base_url('jewelry/buildiamond_pendant')]
+  ],
+  'Shop by Style' => [
+   ['Solitaire', base_url('shop/engagement/natural-style/solitaire')],
+   ['Halo', base_url('shop/engagement/natural-style/halo')],
+   ['Vintage', base_url('shop/engagement/natural-style/vintage')],
+   ['Three Stone', base_url('shop/engagement/natural-style/three-stone')],
+   ['Bezel Set', base_url('shop/engagement/natural-style/bezel-set')],
+   ['Eternity', base_url('shop/engagement/natural-style/eternity')]
+  ],
+  'Shop by Shape' => [
+   ['Round', base_url('shop/diamonds/shape/round')],
+   ['Oval', base_url('shop/diamonds/shape/oval')],
+   ['Emerald', base_url('shop/diamonds/shape/emerald')],
+   ['Pear', base_url('shop/diamonds/shape/pear')],
+   ['Marquise', base_url('shop/diamonds/shape/marquise')],
+   ['Cushion', base_url('shop/diamonds/shape/cushion')],
+   ['Radiant', base_url('shop/diamonds/shape/radiant')],
+   ['Princess', base_url('shop/diamonds/shape/princess')]
+  ],
+  'Wedding & Bands' => [
+   ['Wedding Bands', base_url('shop/our-collections/mountings/wedding-bands')],
+   ['Complete Bands', base_url('shop/our-collections/mountings/complete-bands')],
+   ['Anniversary - Lab', base_url('shop/lab-jewelry/rings-style/anniversary')],
+   ['Eternity - Lab', base_url('shop/lab-jewelry/rings-style/eternity')],
+   ['Stackable - Lab', base_url('shop/lab-jewelry/rings-style/stackable')]
+  ]
  ],
  'Shop by Style' => [
-  ['Halo Rings', base_url('diamonds/engagement-rings/halo-style')],
-  ['Oval Diamond', base_url('loose-diamonds.html')],
-  ['Three Stone', base_url('jewelry/buildthree_stonesring')],
-  ['Emerald Cut', base_url('loose-diamonds.html')],
-  ['Solitaire', base_url('engagement/engagement_ring_settings/0/addtoring#paginat_st')]
+  'Rings' => [
+   ['Diamond Rings', base_url('shop/our-collections/fine/rings')],
+   ['Round Rings', base_url('shop/our-collections/fine-ring-shape/round')],
+   ['Princess Rings', base_url('shop/our-collections/fine-ring-shape/princess')],
+   ['Prong Set Rings', base_url('shop/our-collections/fine-ring-setting/prong')],
+   ['Bezel Set Rings', base_url('shop/our-collections/fine-ring-setting/bezel')]
+  ],
+  'Earrings' => [
+   ['All Earrings', base_url('shop/our-collections/fine/earrings')],
+   ['Round Earrings', base_url('shop/our-collections/fine-earring-shape/round')],
+   ['Oval Earrings', base_url('shop/our-collections/fine-earring-shape/oval')],
+   ['Hoops', base_url('shop/our-collections/fine-earring-backing/endless-hoop')],
+   ['Screw Back', base_url('shop/our-collections/fine-earring-backing/screw-back')]
+  ],
+  'Necklaces' => [
+   ['All Necklaces', base_url('shop/our-collections/fine/necklaces')],
+   ['Cable Necklaces', base_url('shop/our-collections/fine-necklace-chain/cable')],
+   ['Rope Necklaces', base_url('shop/our-collections/fine-necklace-chain/rope')]
+  ],
+  'Pendants' => [
+   ['All Pendants', base_url('shop/our-collections/fine/pendants')],
+   ['Round Pendants', base_url('shop/our-collections/fine-pendant-shape/round')]
+  ],
+  'Bracelets' => [
+   ['All Bracelets', base_url('shop/our-collections/fine/bracelets')],
+   ['Curb Bracelets', base_url('shop/our-collections/fine-bracelet-chain/curb')],
+   ['Rope Bracelets', base_url('shop/our-collections/fine-bracelet-chain/rope')]
+  ],
+  'Chains' => [
+   ['All Chains', base_url('shop/our-collections/fine/chains')],
+   ['Miami Cuban', base_url('shop/our-collections/fine-chain-style/miami-cuban')],
+   ['Figaro', base_url('shop/our-collections/fine-chain-style/figaro')]
+  ]
  ],
  'Loose Diamonds' => [
-  ['Natural Diamonds', base_url('diamonds/natural-diamonds-search/')],
-  ['Lab Diamonds', base_url('diamonds/lab-diamonds-search/')],
-  ['Colored Diamonds', base_url('diamonds/color-diamonds-search')],
-  ['Lab Colored Diamonds', base_url('diamonds/color-labs-diamonds-search')]
+  'Natural Diamonds' => [
+   ['Round', base_url('diamonds/natural-diamonds-search/shape-round')],
+   ['Oval', base_url('diamonds/natural-diamonds-search/shape-oval')],
+   ['Emerald', base_url('diamonds/natural-diamonds-search/shape-emerald')],
+   ['Pear', base_url('diamonds/natural-diamonds-search/shape-pear')]
+  ],
+  'Lab Diamonds' => [
+   ['Round', base_url('diamonds/natural-diamonds-search/lab-shape-round')],
+   ['Oval', base_url('diamonds/natural-diamonds-search/lab-shape-oval')],
+   ['Radiant', base_url('diamonds/natural-diamonds-search/lab-shape-radiant')],
+   ['Emerald', base_url('diamonds/natural-diamonds-search/lab-shape-emerald')]
+  ],
+  'Fancy Color Diamonds' => [
+   ['Yellow', base_url('diamonds/natural-diamonds-search/colored-yellow')],
+   ['Pink', base_url('diamonds/natural-diamonds-search/colored-pink')],
+   ['Blue', base_url('diamonds/natural-diamonds-search/colored-blue')],
+   ['Green', base_url('diamonds/natural-diamonds-search/colored-green')],
+   ['Black', base_url('diamonds/natural-diamonds-search/colored-black')]
+  ],
+  'Lab Fancy Color' => [
+   ['Yellow', base_url('diamonds/natural-diamonds-search/lab-colored-yellow')],
+   ['Pink', base_url('diamonds/natural-diamonds-search/lab-colored-pink')],
+   ['Blue', base_url('diamonds/natural-diamonds-search/lab-colored-blue')],
+   ['Brown', base_url('diamonds/natural-diamonds-search/lab-colored-brown')],
+   ['Green', base_url('diamonds/natural-diamonds-search/lab-colored-green')]
+  ]
  ],
  'Lab Jewelry' => [
-  ['Lab Diamond Rings', base_url('diamonds/all-jewelry/9999/Rings')],
-  ['Lab Diamond Earrings', base_url('diamonds/all-jewelry/9999/Earrings')],
-  ['Lab Diamond Necklaces', base_url('diamonds/all-jewelry/9999/Necklaces')],
-  ['Lab Diamond Bracelets', base_url('diamonds/all-jewelry/9999/Bracelets')]
+  'Lab Rings' => [
+   ['All Lab Rings', base_url('shop/lab-jewelry/category/rings')],
+   ['Solitaire', base_url('shop/lab-jewelry/rings-style/solitaire')],
+   ['Three Stone', base_url('shop/lab-jewelry/rings-style/three-stone')],
+   ['Hidden Halo', base_url('shop/lab-jewelry/rings-style/hidden-halo')],
+   ['Side Stone', base_url('shop/lab-jewelry/rings-style/side-stone')],
+   ['Toi Et Moi', base_url('shop/lab-jewelry/rings-style/toi-et-moi')]
+  ],
+  'Lab Earrings' => [
+   ['All Lab Earrings', base_url('shop/lab-jewelry/category/earrings')],
+   ['Solitaire', base_url('shop/lab-jewelry/earrings-style/solitaire')],
+   ['Fancy Shape', base_url('shop/lab-jewelry/earrings-style/fancy-shape')],
+   ['Hoops', base_url('shop/lab-jewelry/earrings-style/hoops')],
+   ['Drop', base_url('shop/lab-jewelry/earrings-style/drop')],
+   ['Cluster', base_url('shop/lab-jewelry/earrings-style/cluster')]
+  ],
+  'Lab Pendants' => [
+   ['All Lab Pendants', base_url('shop/lab-jewelry/category/pendants')],
+   ['Solitaire', base_url('shop/lab-jewelry/pendants-style/solitaire')],
+   ['Cross', base_url('shop/lab-jewelry/pendants-style/cross')],
+   ['Fancy Shape', base_url('shop/lab-jewelry/pendants-style/fancy-shape')],
+   ['Heart', base_url('shop/lab-jewelry/pendants-style/heart')]
+  ],
+  'Lab Bracelets & Necklaces' => [
+   ['All Lab Bracelets', base_url('shop/lab-jewelry/category/bracelets')],
+   ['Tennis Bracelets', base_url('shop/lab-jewelry/bracelets-style/tennis')],
+   ['Paper Clip Bracelets', base_url('shop/lab-jewelry/bracelets-style/paper-clip')],
+   ['All Lab Necklaces', base_url('shop/lab-jewelry/category/chains')],
+   ['Tennis Necklaces', base_url('shop/lab-jewelry/necklaces-style/tennis')],
+   ['Diamond By Yard', base_url('shop/lab-jewelry/necklaces-style/diamond-by-yard')]
+  ]
  ],
  'Our Collections' => [
-  ['Lab Jewelry', base_url('fine-jewelry.html')],
-  ['Overnight Mountings', base_url('diamonds/overnight-mounting')],
-  ['Loose Diamonds', base_url('loose-diamonds.html')],
-  ['Urban Jewelry', base_url('diamonds/jwellery_men')],
-  ['Richard Cannon', base_url('fine-jewelry.html')]
+  'Urban Jewelry' => [
+   ['Religious Pendants', base_url('shop/our-collections/urban/religious-pendants')],
+   ['Jesus Pendants', base_url('shop/our-collections/urban/jesus-pendants')],
+   ['Cross Pendants', base_url('shop/our-collections/urban/cross-pendants')],
+   ['Cuban Chains', base_url('shop/our-collections/urban/cuban-chains')],
+   ['Diamond Chains', base_url('shop/our-collections/urban/diamond-chains')]
+  ],
+  'Fine Jewelry' => [
+   ['Rings', base_url('shop/our-collections/fine/rings')],
+   ['Earrings', base_url('shop/our-collections/fine/earrings')],
+   ['Necklaces', base_url('shop/our-collections/fine/necklaces')],
+   ['Pendants', base_url('shop/our-collections/fine/pendants')],
+   ['Bracelets', base_url('shop/our-collections/fine/bracelets')],
+   ['Chains', base_url('shop/our-collections/fine/chains')]
+  ],
+  'Mountings & Settings' => [
+   ['Engagement Rings', base_url('shop/our-collections/mountings/engagement-rings')],
+   ['Wedding Bands', base_url('shop/our-collections/mountings/wedding-bands')],
+   ['Complete Bands', base_url('shop/our-collections/mountings/complete-bands')],
+   ['Two-Stone Jewelry', base_url('shop/our-collections/mountings/two-stone-jewelry')]
+  ]
  ],
  'Giving Back' => [
   ['Bling for a Cause', base_url('bling-for-a-cause')],
@@ -60,8 +180,12 @@ $nav = [
         <button class="db-nav-link" type="button"><?=htmlspecialchars($label)?><span>⌄</span></button>
         <div class="db-mega"><div class="db-mega-inner">
           <p class="db-eyebrow"><?=htmlspecialchars($label)?></p>
-          <div class="db-mega-links">
-          <?php foreach($items as $item): ?><a href="<?=$item[1]?>"><?=$item[0]?><span>→</span></a><?php endforeach; ?>
+          <div class="db-mega-links<?=isset($items[0])?'':' db-mega-groups db-mega-groups-'.count($items)?>">
+          <?php if(isset($items[0])): ?>
+            <?php foreach($items as $item): ?><a href="<?=htmlspecialchars($item[1],ENT_QUOTES,'UTF-8')?>"><?=htmlspecialchars($item[0],ENT_QUOTES,'UTF-8')?><span>→</span></a><?php endforeach; ?>
+          <?php else: ?>
+            <?php foreach($items as $group_label=>$group_items): ?><div class="db-mega-group"><h3><?=htmlspecialchars($group_label,ENT_QUOTES,'UTF-8')?></h3><?php foreach($group_items as $item): ?><a href="<?=htmlspecialchars($item[1],ENT_QUOTES,'UTF-8')?>"><?=htmlspecialchars($item[0],ENT_QUOTES,'UTF-8')?><span>→</span></a><?php endforeach; ?></div><?php endforeach; ?>
+          <?php endif; ?>
           </div>
         </div></div>
       </div>
@@ -71,12 +195,12 @@ $nav = [
 </header>
 <main>
 <section class="db-hero" style="background-image:url('<?=base_url()?>assets_new_home/img/approved-hero.jpg')">
- <div class="db-hero-copy"><p class="db-kicker">Handcrafted to your story</p><h1>Design Your Own<br>Engagement Ring</h1><p>Bring your love to life with a handcrafted design suited to your relationship, your budget, and your style — every detail poured over by hand.</p><a class="db-btn db-btn-light" href="<?=base_url('engagement/engagement_ring_settings/0/addtoring#paginat_st')?>">Start Designing <span>→</span></a><small>Diamond Bayou&nbsp;&nbsp;—&nbsp;&nbsp;New Orleans</small></div>
+ <div class="db-hero-copy"><p class="db-kicker">Handcrafted to your story</p><h1>Design Your Own<br>Engagement Ring</h1><p>Bring your love to life with a handcrafted design suited to your relationship, your budget, and your style — every detail poured over by hand.</p><a class="db-btn db-btn-light" href="<?=base_url('engagement/engagement_ring_settings/0/addtoring#paginat_st')?>">Start Designing <span>→</span></a><small>DIAMOND BAYOU<br>ATLANTA BASED &bull; SOURCED FROM NEW YORK CITY'S DIAMOND DISTRICT<br><span style="text-transform:none">22 years in the diamond business(we are diamond dealers, jewelry manufactures and diamond jewelry designers)</span><br>Bling for a Cause</small></div>
 </section>
 <section class="db-cause-banner" aria-label="Bling for a Cause" style="background-image:url('<?=base_url()?>assets_new_home/img/cause-clean-hd.jpg')"><div><h2>Bling for a Cause</h2><p>Beauty today. A brighter tomorrow.</p></div></section>
 <?php
 $styles=[['Halo Rings','diamonds/engagement-rings/halo-style','style-1.jpg'],['Oval Diamond','loose-diamonds.html','style-2.jpg'],['Three Stone','jewelry/buildthree_stonesring','style-3.jpg'],['Emerald Cut','loose-diamonds.html','style-4.jpg'],['Solitaire','engagement/engagement_ring_settings/0/addtoring#paginat_st','style-5.jpg']];
-$diamonds=[['Round','diamond-shape-1.jpg'],['Oval','diamond-shape-2.jpg'],['Emerald','diamond-shape-3.jpg'],['Pear','diamond-shape-4.jpg'],['Cushion','diamond-shape-5.jpg']];
+$diamonds=[['Round','diamond-shape-1.jfif'],['Oval','diamond-shape-2.jfif'],['Emerald','diamond-shape-3.jfif'],['Pear','diamond-shape-4.jfif'],['Cushion','diamond-shape-5.jfif']];
 ?>
 <section class="db-section db-styles"><div class="db-section-head"><div><h2>Shop by Style</h2><p>Every silhouette, from the quietly classic to the boldly extraordinary.</p></div><a href="<?=base_url('engagement-ring.html')?>">Explore all styles →</a></div><div class="db-five">
 <?php foreach($styles as $s): ?><a class="db-tile" href="<?=base_url($s[1])?>"><div class="db-product-img"><img src="<?=base_url()?>assets_new_home/img/<?=$s[2]?>?v=2" alt="<?=$s[0]?>"></div><strong><?=$s[0]?></strong><span>→</span></a><?php endforeach; ?>
@@ -85,12 +209,12 @@ $diamonds=[['Round','diamond-shape-1.jpg'],['Oval','diamond-shape-2.jpg'],['Emer
 <?php foreach($diamonds as $d): ?><a class="db-tile" href="<?=base_url('loose-diamonds.html')?>"><div class="db-diamond-shape"><img src="<?=base_url()?>assets_new_home/img/<?=$d[1]?>?v=2" alt="<?=$d[0]?> diamond"></div><strong><?=$d[0]?></strong><span>→</span></a><?php endforeach; ?>
 </div></section>
 <section class="db-section db-lab"><div class="db-section-head"><div><h2>Shop Lab Jewelry</h2><p>Exceptional brilliance. A more sustainable tomorrow.</p></div><a href="<?=base_url('fine-jewelry.html')?>">Explore all lab jewelry →</a></div><div class="db-five">
-<?php $lab=[['Lab Diamond Rings','lab-diamond-ring.png','diamonds/all-jewelry/9999/Rings'],['Lab Diamond Earrings','lab-2.jpg','diamonds/all-jewelry/9999/Earrings'],['Lab Diamond Necklaces','lab-3.jpg','diamonds/all-jewelry/9999/Necklaces'],['Lab Diamond Bracelets','lab-4.jpg','diamonds/all-jewelry/9999/Bracelets'],['Lab Diamond Pendants','lab-5.jpg','diamonds/all-jewelry/9999/Necklaces']]; foreach($lab as $x): ?><a class="db-tile" href="<?=base_url($x[2])?>"><div class="db-product-img"><img src="<?=strpos($x[1],'lab-diamond')===0?base_url().'assets_new_home/img/'.$x[1]:base_url().'assets_new_home/img/'.$x[1]?>" alt="<?=$x[0]?>"></div><strong><?=$x[0]?></strong><span>→</span></a><?php endforeach; ?>
+<?php $lab=[['Lab Diamond Rings','lab-diamond-ring.jfif','diamonds/all-jewelry/9999/Rings'],['Lab Diamond Earrings','lab-2.jfif','diamonds/all-jewelry/9999/Earrings'],['Lab Diamond Necklaces','lab-3.jfif','diamonds/all-jewelry/9999/Necklaces'],['Lab Diamond Bracelets','lab-4.jfif','diamonds/all-jewelry/9999/Bracelets'],['Lab Diamond Pendants','lab-5.jfif','diamonds/all-jewelry/9999/Necklaces']]; foreach($lab as $x): ?><a class="db-tile" href="<?=base_url($x[2])?>"><div class="db-product-img"><img src="<?=strpos($x[1],'lab-diamond')===0?base_url().'assets_new_home/img/'.$x[1]:base_url().'assets_new_home/img/'.$x[1]?>" alt="<?=$x[0]?>"></div><strong><?=$x[0]?></strong><span>→</span></a><?php endforeach; ?>
 </div></section>
 <section class="db-section db-collections"><div class="db-section-head"><div><h2>Our Collections</h2><p>Five trusted sources, curated into one collection — so every piece meets the same standard.</p></div><a href="<?=base_url('fine-jewelry.html')?>">Explore all collections →</a></div><div class="db-four">
-<?php $cols=[['Lab Jewelry','collection-1.jpg','fine-jewelry.html'],['Overnight Mountings','collection-2.jpg','diamonds/overnight-mounting'],['Loose Diamonds','collection-3.jpg','loose-diamonds.html'],['Urban Jewelry','trending-now01.png','diamonds/jwellery_men']]; foreach($cols as $c): ?><a class="db-card" href="<?=base_url($c[2])?>"><img src="<?=base_url()?>assets_new_home/img/<?=$c[1]?>" alt="<?=$c[0]?>"><h3><?=$c[0]?></h3><p>Curated with care, quality and unmistakable Diamond Bayou character.</p><span>Shop <?=$c[0]?> →</span></a><?php endforeach; ?>
+<?php $cols=[['Lab Jewelry','collection-1.jfif','fine-jewelry.html'],['Diamond Jewelry','collection-2.jfif','diamonds/overnight-mounting'],['Loose Diamonds','collection-3.jfif','loose-diamonds.html'],['Urban Jewelry','trending-now01.png','diamonds/jwellery_men']]; foreach($cols as $c): ?><a class="db-card" href="<?=base_url($c[2])?>"><img src="<?=base_url()?>assets_new_home/img/<?=$c[1]?>" alt="<?=$c[0]?>"><h3><?=$c[0]?></h3><p>Curated with care, quality and unmistakable Diamond Bayou character.</p><span>Shop <?=$c[0]?> →</span></a><?php endforeach; ?>
 </div></section>
-<section class="db-split"><div class="db-split-img" style="background-image:url('<?=base_url()?>assets_new_home/img/approved-loose-diamond.jpg')"></div><div class="db-split-copy"><p class="db-kicker clay">Certified &amp; Curated</p><h2>Loose Diamonds</h2><p>Every stone is independently certified — choose your center diamond first, then bring it to life in a setting from any of our collections.</p><ul><li>Natural, Round to Fancy Shapes <span>IGI &amp; GIA Certified</span></li><li>Lab Grown, Every Clarity <span>Independently Graded</span></li><li>Natural &amp; Lab Fancy Color <span>Rare, By Request</span></li></ul><a class="db-btn" href="<?=base_url('loose-diamonds.html')?>">Browse Loose Diamonds →</a></div></section>
+<section class="db-split"><div class="db-split-img" style="background-image:url('<?=base_url()?>assets_new_home/img/approved-loose-diamond.jfif')"></div><div class="db-split-copy"><p class="db-kicker clay">Certified &amp; Curated</p><h2>Loose Diamonds</h2><p>Every stone is independently certified — choose your center diamond first, then bring it to life in a setting from any of our collections.</p><ul><li>Natural, Round to Fancy Shapes <span>IGI &amp; GIA Certified</span></li><li>Lab Grown, Every Clarity <span>Independently Graded</span></li><li>Natural &amp; Lab Fancy Color <span>Rare, By Request</span></li></ul><a class="db-btn" href="<?=base_url('loose-diamonds.html')?>">Browse Loose Diamonds →</a></div></section>
 <section class="db-impact" id="impact" style="background-image:url('<?=base_url()?>assets_new_home/img/impact-clean-hd.jpg')"><div><p class="db-kicker">Bling for a Cause</p><h2>Stand for Tomorrow</h2><p>Pick your style. Pick your stand. With every Diamond Bayou piece, you choose the cause your purchase supports.</p><a class="db-btn db-btn-light" href="<?=base_url('bling-for-a-cause')?>">Our Impact →</a></div><div class="db-stats"><div><b>780M</b><span>people without access to safe water</span></div><div><b>5</b><span>causes to choose from</span></div><div><b>100%</b><span>of your chosen cause allocation directed by you</span></div></div></section>
 <section class="db-services"><div>◇<b>Certified Diamonds</b><span>Every stone independently graded</span></div><div>▱<b>Insured Shipping</b><span>Complimentary on every order</span></div><div>✧<b>Handcrafted With Care</b><span>Every detail finished by hand</span></div><div>♡<b>Giving Back</b><span>Every purchase supports a cause</span></div></section>
 <section class="db-newsletter">

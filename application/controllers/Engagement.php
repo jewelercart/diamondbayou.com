@@ -4113,12 +4113,13 @@ function getRingsByCate($id='', $pageLimit=9)
 
 	function search($option = '', $details = false) {
 
-        // The production builder UX expects the working builder flow to start
-        // at engagement_ring_settings (CDEV source path), while this endpoint
-        // historically served as a thin landing page. Redirecting avoids a
-        // broken/blank builder experience without changing global layout.
+        // Show Diamond Bayou's local cover banner before entering the builder.
         if (($option === '' || $option === false) && ($details === false || $details === '' || $details === 'false')) {
-            redirect('engagement/engagement_ring_settings/0/addtoring', 'location', 302);
+            $data = $this->getCommonData();
+            $data['title'] = 'Build Your Own Ring';
+            $data['sign_upform'] = $this->sign_upform;
+            $output = $this->load->view('engagement/build_your_own_ring', $data, true);
+            $this->output($output, $data);
             return;
         }
 

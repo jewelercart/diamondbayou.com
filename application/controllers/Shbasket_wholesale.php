@@ -53,7 +53,7 @@ class Shbasket_Wholesale extends CI_Controller {
 		$allitems = '';
 		$price = '';
 		$items = '';
-		$allitems = $this->Cartmodel->getitemsbysessionid(); 
+		$allitems = $this->Cartmodel->getitemsbysessionid('', 'W'); 
 		$data['mycartitems'] = $allitems;
 		$data['contr_name'] = $this->router->fetch_class();
 		if( !empty($allitems) ) {
@@ -103,7 +103,7 @@ class Shbasket_Wholesale extends CI_Controller {
 		$allitems = $this->session->userdata('myallitmes');
 		$data['myallitems'] = $allitems;
 		$data['paymt_method'] = $this->session->userdata('payment_method');
-		$allitems = $this->Cartmodel->getitemsbysessionid();
+		$allitems = $this->Cartmodel->getitemsbysessionid('', 'W');
 		$data['mycartitems'] = $allitems;
 		$row_cust = $this->User->getCustomerInfo('', 'retailerlist');
 		$data['row_cust'] = $row_cust;
@@ -233,7 +233,7 @@ class Shbasket_Wholesale extends CI_Controller {
 	function selectpaymentmethod() {
 		$data = $this->getCommonData();
 		$data['title'] = 'Choose Your Payment';
-		$allitems = $this->Cartmodel->getitemsbysessionid();
+		$allitems = $this->Cartmodel->getitemsbysessionid('', 'W');
 		$data['mycartitems'] = $allitems;
 		$totalprice = $this->input->post('totalprice',TRUE);
 		$customerid = $this->session->userdata('wh_user_id');
@@ -324,7 +324,7 @@ class Shbasket_Wholesale extends CI_Controller {
 		$data = $this->getCommonData();
 		$data['title'] = 'Confirm and Submit Order';
 
-		$allitems = $this->Cartmodel->getitemsbysessionid();
+		$allitems = $this->Cartmodel->getitemsbysessionid('', 'W');
 		$data['mycartitems'] = $allitems;
 		$data['payment_mthod'] = $this->session->userdata('payment_method');
 		$data['payment_method'] = view_payment_method( $data['payment_mthod'] );
@@ -701,7 +701,7 @@ class Shbasket_Wholesale extends CI_Controller {
 		//$path_to_wsdl = "../wsdl/RateService_v3.wsdl";
 		ini_set("soap.wsdl_cache_enabled", "0");
 		
-		$allitems = $this->Cartmodel->getitemsbysessionid();
+		$allitems = $this->Cartmodel->getitemsbysessionid('', 'W');
 		//print_r($allitems);
 		$client = new SoapClient($path_to_wsdl, array('trace' => 1)); // Refer to http://us3.php.net/manual/en/ref.soap.php for more information
 		$request['WebAuthenticationDetail'] = array('UserCredential' =>
@@ -826,7 +826,7 @@ class Shbasket_Wholesale extends CI_Controller {
 	} 
 
 	function estimateCurlShipping($country='', $zipcode='', $state='', $city='' ){
-		$allitems = $this->Cartmodel->getitemsbysessionid();
+		$allitems = $this->Cartmodel->getitemsbysessionid('', 'W');
 		//print_r($allitems);
 		if($country == '') {
 			$destination = '<StateOrProvinceCode>'.$state.'</StateOrProvinceCode>

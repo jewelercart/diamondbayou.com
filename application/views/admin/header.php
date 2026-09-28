@@ -233,13 +233,14 @@
 									</ul>
 								</li>
 								<li> 
-									<a href="#" onclick="showDropDownMenuAdmin('stuller-bands-submenu')"><i class="fa fa-cogs nav_icon"></i>Third Party Jewelry<span class="nav-badge">9</span> <span class="fa arrow"></span></a>
+									<a href="#" onclick="showDropDownMenuAdmin('stuller-bands-submenu')"><i class="fa fa-cogs nav_icon"></i>Third Party Jewelry<span class="nav-badge">10</span> <span class="fa arrow"></span></a>
 									<ul class="nav nav-second-level" id="stuller-bands-submenu" <?php checkActiveParentPage('tpj'); ?>>
 										<li><a <?php checkActivePage('tpj', 'tpj3'); ?> href="<?=SITE_URL?>virtual_boutique_admin/listing?pc=tpj&cp=tpj3"><span class="glyphicon glyphicon-import"></span> Loose Diamonds</a> </li>
 										<li><a <?php checkActivePage('tpj', 'tpd4'); ?> href="<?=SITE_URL?>richard_cannon_admin/listing?pc=tpj&cp=tpd4"><span class="glyphicon glyphicon-import"></span> Richard Cannon</a> </li>
 										<li><a <?php checkActivePage('tpj', 'tpj12'); ?> href="<?=SITE_URL?>stuller_admin/listing?pc=tpj&cp=tpj12"><span class="glyphicon glyphicon-import"></span> Stuller</a> </li>
 										<li><a <?php checkActivePage('tpj', 'tpj13'); ?> href="<?=SITE_URL?>overnight_mounting_admin/listing?pc=tpj&cp=tpj13"><span class="glyphicon glyphicon-import"></span> Overnight Mounting</a> </li>
 										<li><a <?php checkActivePage('tpj', 'tpj22'); ?> href="<?=SITE_URL?>urban_jewelry_admin/listing?pc=tpj&cp=tpj22"><span class="glyphicon glyphicon-import"></span> Urban Jewelry</a> </li>
+										<li><a href="<?=SITE_URL?>odoo_cron_log/listing?pc=tpj&cp=tpj21&amp;vendor=overnight-china"><span class="glyphicon glyphicon-import"></span> Overnight China / Lab</a> </li>
 										<li><a <?php checkActivePage('tpj', 'tpj21'); ?> href="<?=SITE_URL?>odoo_cron_log/listing?pc=tpj&cp=tpj21"><span class="glyphicon glyphicon-time"></span> Odoo Cron History</a> </li>
 										<li><a <?php checkActivePage('tpj', 'tpj1'); ?> href="<?=SITE_URL?>engagement_rings_fashion_jewelry/stuller_engagement_rings_listing/view/engagement_rings/325?pc=tpj&cp=tpj1"><span class="glyphicon glyphicon-import"></span> Unique Settings</a> </li>
 										<li><a <?php checkActivePage('tpj', 'tpd2'); ?> href="<?=SITE_URL?>jcart_fashion_jewelry/costar_listing/view/jewelercart/338?pc=tpj&cp=tpd2"><span class="glyphicon glyphicon-import"></span> Costar Jewelry</a> </li>

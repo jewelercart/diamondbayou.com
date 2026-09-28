@@ -45,6 +45,36 @@ if (!function_exists('_mm_links')) {
 
 $config['mega_menu'] = array(
 
+    /* ---------- ENGAGEMENT ----------
+     * The visible menu is legacy markup, but this entry provides canonical
+     * labels for Shop controller routes used by that menu.
+     */
+    'engagement' => array(
+        'label' => 'Engagement Rings',
+        'url'   => 'shop/engagement',
+        'columns' => array(
+            'Build Your Own' => _mm_links(array(
+                array('Build Your Own Ring', 'engagement/search'),
+                array('Build Your Own Earring', 'jewelry/build_earings'),
+                array('Build Your Own Three Stone Ring', 'jewelry/buildthree_stonesring'),
+                array('Build Your Own Pendant', 'jewelry/buildiamond_pendant'),
+            )),
+            'Shop by Style' => _mm_items('engagement', 'natural-style', array(
+                'Solitaire', 'Halo', 'Vintage', 'Three Stone', 'Bezel Set', 'Eternity',
+            )),
+            'Shop by Shape' => _mm_items('diamonds', 'shape', array(
+                'Round', 'Oval', 'Emerald', 'Pear', 'Marquise', 'Cushion', 'Radiant', 'Princess',
+            )),
+            'Wedding & Bands' => _mm_links(array(
+                array('Wedding Bands', 'shop/our-collections/mountings/wedding-bands'),
+                array('Complete Bands', 'shop/our-collections/mountings/complete-bands'),
+                array('Anniversary - Lab', 'shop/lab-jewelry/rings-style/anniversary'),
+                array('Eternity - Lab', 'shop/lab-jewelry/rings-style/eternity'),
+                array('Stackable - Lab', 'shop/lab-jewelry/rings-style/stackable'),
+            )),
+        ),
+    ),
+
     /* ---------- RINGS ---------- */
     'rings' => array(
         'label' => 'Rings',
@@ -322,53 +352,67 @@ $config['mega_menu'] = array(
     ),
 
     /* ---------- LAB JEWELRY ----------
-     * Source: filtered_lab_jewelry_products_fixed. Keep the navigation in
-     * one row of four link columns so every section remains visible.
+     * Source: lab_jewelry_products, shared with Lab Jewelry Admin.
+     * Category + Sub-Type values follow the implementation map.
      */
     'lab-jewelry' => array(
         'label' => 'Lab Jewelry',
         'url'   => 'shop/lab-jewelry',
         'mega_left_4' => true,
-        'two_col' => array('Shop Rings by Style', 'Shop Bracelets by Style', 'Shop Pendants by Style', 'Shop Earrings by Style', 'Shop Chains by Style', 'Shop Other'),
+        'two_col' => array('Lab Bracelets & Necklaces'),
         'cards' => array(
-            array('Shop Rings by Style', 'Shop by Diamond Type'),
-            array('Shop Bracelets by Style', 'Shop by Metal'),
-            array('Shop Pendants by Style', 'Shop Chains by Style'),
-            array('Shop Earrings by Style', 'Shop Other', 'Shop All'),
+            array('Lab Rings'),
+            array('Lab Earrings'),
+            array('Lab Pendants'),
+            array('Lab Bracelets & Necklaces'),
         ),
         'promo' => array(
             array('img' => 'https://webassests.s3.us-east-1.amazonaws.com/images/zoom/SJR62874OV/SJR62874OV-W-1.jpg', 'cap' => 'Lab Grown Rings'),
             array('img' => 'https://webassests.s3.us-east-1.amazonaws.com/images/zoom/SJE32206/SJE32206-W-1.jpg', 'cap' => 'Lab Grown Earrings'),
         ),
         'columns' => array(
-            'Shop Rings by Style' => _mm_items('lab-jewelry', 'rings-style', array(
-                'Solitaire', 'Three Stone', 'Hidden Halo', 'Side Stone', 'Fashion', 'High Jewelry',
-                'Channel', 'Halo', 'Prong', 'Fancy Shape', 'Vintage', 'Bezel', 'Fancy', 'Curve',
-                'Eternity', 'Anniversary', 'Stackable', 'Half Bezel', 'Five Stone', 'Seven Stone', 'Toi et Moi',
+            'Lab Rings' => array_merge(
+                _mm_links(array(array('All Lab Rings', 'shop/lab-jewelry/category/rings'))),
+                _mm_items('lab-jewelry', 'rings-style', array('Solitaire', 'Three Stone', 'Hidden Halo', 'Side Stone', 'Toi Et Moi'))
+            ),
+            'Lab Earrings' => array_merge(
+                _mm_links(array(array('All Lab Earrings', 'shop/lab-jewelry/category/earrings'))),
+                _mm_items('lab-jewelry', 'earrings-style', array('Solitaire', 'Fancy Shape', 'Hoops', 'Drop', 'Cluster'))
+            ),
+            'Lab Pendants' => array_merge(
+                _mm_links(array(array('All Lab Pendants', 'shop/lab-jewelry/category/pendants'))),
+                _mm_items('lab-jewelry', 'pendants-style', array('Solitaire', 'Cross', 'Fancy Shape', 'Heart'))
+            ),
+            'Lab Bracelets & Necklaces' => array_merge(
+                _mm_links(array(array('All Lab Bracelets', 'shop/lab-jewelry/category/bracelets'))),
+                _mm_items('lab-jewelry', 'bracelets-style', array('Tennis', 'Paper Clip')),
+                _mm_links(array(array('All Lab Necklaces', 'shop/lab-jewelry/category/chains'))),
+                _mm_items('lab-jewelry', 'necklaces-style', array('Tennis', 'Diamond By Yard'))
+            ),
+        ),
+    ),
+
+    /* ---------- OUR COLLECTIONS ----------
+     * Each group is tied to the production source named in the client map.
+     */
+    'our-collections' => array(
+        'label' => 'Our Collections',
+        'url'   => 'shop/our-collections',
+        'cards' => array(
+            array('Urban Jewelry'),
+            array('Fine Jewelry'),
+            array('Mountings & Settings'),
+        ),
+        'columns' => array(
+            'Urban Jewelry' => _mm_items('our-collections', 'urban', array(
+                'Religious Pendants', 'Jesus Pendants', 'Cross Pendants',
+                'Cuban Chains', 'Diamond Chains',
             )),
-            'Shop Bracelets by Style' => _mm_items('lab-jewelry', 'bracelets-style', array(
-                'Tennis', 'Fashion', 'Bezel', 'Chain', 'High Jewelry', 'Fancy Shape', 'Cluster', 'Paper Clip', 'Color Stone', 'Bangle',
+            'Fine Jewelry' => _mm_items('our-collections', 'fine', array(
+                'Rings', 'Earrings', 'Necklaces', 'Pendants', 'Bracelets', 'Chains',
             )),
-            'Shop Pendants by Style' => _mm_items('lab-jewelry', 'pendants-style', array(
-                'Bezel', 'Fashion', 'Solitaire', 'Cross', 'Fancy Shape', 'Three Stone', 'Circle', 'Cluster',
-                'High Jewelry', 'Halo', 'Heart', 'Toi et Moi', 'Fancy Color',
-            )),
-            'Shop Earrings by Style' => _mm_items('lab-jewelry', 'earrings-style', array(
-                'Fashion', 'Solitaire', 'Fancy Shape', 'Hoops', 'Long', 'High Jewelry', 'Drop', 'Half Bezel',
-                'Halo', 'Toi et Moi', 'Cluster', 'Bezel', 'Fancy Color',
-            )),
-            'Shop Chains by Style' => _mm_items('lab-jewelry', 'chains-style', array(
-                'Fashion', 'Tennis', 'High Jewelry', 'Choker', 'Layered', 'Diamond by Yard', 'Fancy Color',
-                'Fancy Shape', 'Paper Clip', 'Bezel', 'Drilled Diamond',
-            )),
-            'Shop Other' => _mm_items('lab-jewelry', 'other-style', array(
-                'Eternity', 'Anniversary', 'Toi et Moi', 'Solitaire', 'Mens Jewelry', 'Stackable',
-                'Fashion', 'Curve', 'Five Stone', 'Hidden Halo', 'Side Stone',
-            )),
-            'Shop by Diamond Type' => _mm_items('lab-jewelry', 'diamond-type', array('Lab Grown')),
-            'Shop by Metal' => _mm_items('lab-jewelry', 'metal', array('10K / 14K / 18K White, Yellow & Rose Gold')),
-            'Shop All' => _mm_links(array(
-                array('All Lab Jewelry', 'shop/lab-jewelry'),
+            'Mountings & Settings' => _mm_items('our-collections', 'mountings', array(
+                'Engagement Rings', 'Wedding Bands', 'Complete Bands', 'Two-Stone Jewelry',
             )),
         ),
     ),
@@ -413,59 +457,44 @@ $config['mega_menu'] = array(
         ),
     ),
 
-    /* ---------- DIAMONDS ----------
-     * Matches production's diamondbayou.com collapsed layout: one "Shop by
-     * Shape" column (10 shapes + 3 plain category links), not the fully
-     * expanded 4-column version. The color/shape sub-filter routes
-     * (shop/diamonds/color, /lab-shape, /lab-color) still work identically
-     * server-side - only the menu presentation changed, to match what's
-     * live on production.
+    /* ---------- LOOSE DIAMONDS ----------
+     * Source buckets and fields match the implementation map exactly.
      */
     'diamonds' => array(
-        'label' => 'Diamonds',
-        // Matches production's top-level nav destination - confirmed this
-        // page exists and works on demo's own domain too, not just prod.
-        'url'   => 'loose-diamonds.html',
-        'two_col' => array('Shop by Shape'),
+        'label' => 'Loose Diamonds',
+        'url'   => 'diamonds/natural-diamonds-search/',
         'cards' => array(
-            array('Shop by Shape'),
-            array('Diamond Essentials', 'Design Your Own', 'Education'),
-        ),
-        'promo' => array(
-            array('img' => 'https://www.diamondbayou.com/images/DYOEngagement_big.459d4.jpg', 'cap' => 'Design Your Own'),
-            array('img' => 'https://www.diamondbayou.com/images/GIADiamonds_big.c1294.jpg', 'cap' => 'GIA Diamonds'),
+            array('Natural Diamonds'),
+            array('Lab Diamonds'),
+            array('Fancy Color Diamonds'),
+            array('Lab Fancy Color'),
         ),
         'columns' => array(
-            // Routed to the legacy Diamonds::natural_diamonds_search page
-            // (confirmed live and working on demo's own domain) instead of
-            // the newer Shop::diamonds system, to match production's exact
-            // destination pages - production links to the same URL pattern,
-            // just on its own domain.
-            'Shop by Shape' => array_merge(
-                _mm_links(array_map(function ($shape) {
-                    return array($shape, 'diamonds/natural-diamonds-search/shape-' . _mm_slug($shape));
-                }, array('Round', 'Princess', 'Cushion', 'Oval', 'Emerald', 'Pear', 'Asscher', 'Heart', 'Radiant', 'Marquise'))),
-                _mm_links(array(
-                    array('Colored Diamonds', 'diamonds/natural-diamonds-search/colored-diamonds'),
-                    array('Lab-Grown Diamonds', 'diamonds/natural-diamonds-search/lab-diamonds'),
-                    array('Lab-Grown Colored Diamonds', 'diamonds/natural-diamonds-search/lab-colored-diamonds'),
-                ))
-            ),
-            // Confirmed these builder pages exist and work on demo's own
-            // domain too (engagement/search, jewelry/build_earings, etc.) -
-            // link locally instead of sending visitors to production.
-            'Diamond Essentials' => _mm_links(array(
-                array('Build Your Own Diamond Engagement Ring', 'engagement/search'),
-                array('Build Your Own Diamond Earrings', 'jewelry/build_earings'),
-                array('Build Your Own Diamond Pendant', 'jewelry/buildiamond_pendant'),
-                array('Build Your Own Diamond Three Stone Ring', 'jewelry/buildthree_stonesring'),
+            'Natural Diamonds' => _mm_links(array(
+                array('Round', 'diamonds/natural-diamonds-search/shape-round'),
+                array('Oval', 'diamonds/natural-diamonds-search/shape-oval'),
+                array('Emerald', 'diamonds/natural-diamonds-search/shape-emerald'),
+                array('Pear', 'diamonds/natural-diamonds-search/shape-pear'),
             )),
-            'Design Your Own' => _mm_links(array(
-                array('Start With A Diamond', 'shop/diamonds'),
-                array('Start With A Setting', 'shop/diamonds'),
+            'Lab Diamonds' => _mm_links(array(
+                array('Round', 'diamonds/natural-diamonds-search/lab-shape-round'),
+                array('Oval', 'diamonds/natural-diamonds-search/lab-shape-oval'),
+                array('Radiant', 'diamonds/natural-diamonds-search/lab-shape-radiant'),
+                array('Emerald', 'diamonds/natural-diamonds-search/lab-shape-emerald'),
             )),
-            'Education' => _mm_links(array(
-                array('Diamond Guide', 'page/diamond-guide'),
+            'Fancy Color Diamonds' => _mm_links(array(
+                array('Yellow', 'diamonds/natural-diamonds-search/colored-yellow'),
+                array('Pink', 'diamonds/natural-diamonds-search/colored-pink'),
+                array('Blue', 'diamonds/natural-diamonds-search/colored-blue'),
+                array('Green', 'diamonds/natural-diamonds-search/colored-green'),
+                array('Black', 'diamonds/natural-diamonds-search/colored-black'),
+            )),
+            'Lab Fancy Color' => _mm_links(array(
+                array('Yellow', 'diamonds/natural-diamonds-search/lab-colored-yellow'),
+                array('Pink', 'diamonds/natural-diamonds-search/lab-colored-pink'),
+                array('Blue', 'diamonds/natural-diamonds-search/lab-colored-blue'),
+                array('Brown', 'diamonds/natural-diamonds-search/lab-colored-brown'),
+                array('Green', 'diamonds/natural-diamonds-search/lab-colored-green'),
             )),
         ),
     ),

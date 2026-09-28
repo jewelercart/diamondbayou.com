@@ -83,10 +83,11 @@ class Odoo_cron_log extends CI_Controller
         $data['filter_vendor'] = $vendor;
         $data['filter_status'] = $status;
         $data['vendors'] = array(
-            'stuller' => 'Stuller',
-            'richard-cannon' => 'Richard Cannon',
-            'diamond' => 'Diamond',
+            'diamond-jewelry' => 'Lab Jewelry',
             'overnight' => 'Overnight',
+            'urban-jewelry' => 'Urban Jewelry',
+            'richard-cannon' => 'Richard Cannon',
+            'overnight-china' => 'Overnight China / Lab',
         );
 
         $output = $this->load->view('admin/odoo_cron_log_listing', $data, true);

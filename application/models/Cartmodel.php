@@ -8,9 +8,10 @@ class Cartmodel extends CI_Model {
 	function addloosediamond($lot,$addoption,$price,$dsize){
 	    $user = $this->session->userdata('user');
         $user_id = isset($user->id) ? $user->id : 0;
-		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE lot = '".$lot."' AND user_id = '".$user_id."'";
- 		$result = 	$this->db->query($qry);
- 		$isexist = $result->result_array();	
+		$sessionid = $this->session->session_data['session_id'];
+		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE lot = ? AND ".($user_id ? "user_id = ?" : "sessionid = ?");
+ 		$result = 	$this->db->query($qry, array($lot, $user_id ? $user_id : $sessionid));
+ 		$isexist = $result->result_array();
 
  		if(sizeof($isexist) < 1){ 
 			$isinsert = $this->db->insert($this->config->item('table_perfix').'cart',array('sessionid' => $this->session->session_data['session_id'],'lot' => $lot,'addoption' => $addoption,'price' => $price,'totalprice'=> $price,'dsize'=> $dsize));
@@ -26,8 +27,9 @@ class Cartmodel extends CI_Model {
 	function adddiamondpendant($lot,$settings,$addoption,$price,$dsize,$chsize){
 	    $user = $this->session->userdata('user');
         $user_id = isset($user->id) ? $user->id : 0;
-		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE lot = '".$lot."' AND user_id = '".$user_id."' AND pendantsetting = '".$settings."'";
-		$result = 	$this->db->query($qry);
+		$sessionid = $this->session->session_data['session_id'];
+		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE lot = ? AND pendantsetting = ? AND ".($user_id ? "user_id = ?" : "sessionid = ?");
+		$result = 	$this->db->query($qry, array($lot, $settings, $user_id ? $user_id : $sessionid));
 		$isexist = $result->result_array();
 
 		if(sizeof($isexist) < 1){
@@ -52,8 +54,9 @@ class Cartmodel extends CI_Model {
 	function add3stonediamondpendant($lot,$sidestone1,$sidestone2,$settings,$addoption,$price,$size,$chain_size){
 	    $user = $this->session->userdata('user');
         $user_id = isset($user->id) ? $user->id : 0;
-		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE lot = '".$lot."' AND pendantsetting = '".$settings."' AND sidestone1 = '".$sidestone1."' AND sidestone2 = '".$sidestone2."' AND user_id = '".$user_id."'";
-		$result = 	$this->db->query($qry);
+		$sessionid = $this->session->session_data['session_id'];
+		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE lot = ? AND pendantsetting = ? AND sidestone1 = ? AND sidestone2 = ? AND ".($user_id ? "user_id = ?" : "sessionid = ?");
+		$result = 	$this->db->query($qry, array($lot, $settings, $sidestone1, $sidestone2, $user_id ? $user_id : $sessionid));
 		$isexist = $result->result_array();
 		$vendorname = $this->session->userdata('vendorname');
 		$vendorsname =  ( !empty($vendorname) ? $vendorname : '' );
@@ -86,8 +89,9 @@ class Cartmodel extends CI_Model {
 	function addring($lot,$stockno,$addoption,$price,$dsize,$item_metal,$image_url,$sett_price){
 	    $user = $this->session->userdata('user');
         $user_id = isset($user->id) ? $user->id : 0;
-		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE lot = '".$lot."' AND ringsetting = '".$stockno."' AND user_id = '".$user_id."'";
-		$result = 	$this->db->query($qry);
+		$sessionid = $this->session->session_data['session_id'];
+		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE lot = ? AND ringsetting = ? AND ".($user_id ? "user_id = ?" : "sessionid = ?");
+		$result = 	$this->db->query($qry, array($lot, $stockno, $user_id ? $user_id : $sessionid));
 		$isexist = $result->result_array();
  		$vendorname = $this->session->userdata('vendorname');
 		$vendor_name = ( !empty($vendorname) ? $vendorname : '' );
@@ -120,8 +124,9 @@ class Cartmodel extends CI_Model {
 	function addproduct($lot,$stockno,$addoption,$price,$dsize){
 	    $user = $this->session->userdata('user');
         $user_id = isset($user->id) ? $user->id : 0;
- 		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE lot = '".$lot."' AND user_id = '".$user_id."'";
- 		$result = 	$this->db->query($qry);
+ 		$sessionid = $this->session->session_data['session_id'];
+ 		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE lot = ? AND ".($user_id ? "user_id = ?" : "sessionid = ?");
+ 		$result = 	$this->db->query($qry, array($lot, $user_id ? $user_id : $sessionid));
  		$isexist = $result->result_array();
 
  		if(sizeof($isexist) < 1){
@@ -181,8 +186,9 @@ class Cartmodel extends CI_Model {
 	function adddiamondstudearring($stockno,$addoption,$price,$dsize){
 	    $user = $this->session->userdata('user');
         $user_id = isset($user->id) ? $user->id : 0;
- 		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE studearring = ".$stockno." AND user_id = '".$user_id."'";
- 		$result = 	$this->db->query($qry);
+ 		$sessionid = $this->session->session_data['session_id'];
+ 		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE studearring = ? AND ".($user_id ? "user_id = ?" : "sessionid = ?");
+ 		$result = 	$this->db->query($qry, array($stockno, $user_id ? $user_id : $sessionid));
  		$isexist = $result->result_array();
 
  		if(sizeof($isexist) < 1){
@@ -257,26 +263,35 @@ class Cartmodel extends CI_Model {
  		//$this->db->delete
  	}
 
-    function getitemsbysessionid($confirm = '') {
+    function getitemsbysessionid($confirm = '', $order_type = null) {
         $sessionid = isset($this->session->session_data['session_id']) ? $this->session->session_data['session_id'] : session_id();
         $item_status = (!empty($confirm) ? 'B' : 'C');
-        $user = $this->session->userdata('user');
-        $user_id = isset($user->id) ? $user->id : 0;
-
         $table_prefix = config_item('table_perfix');
         $table = $table_prefix . "cart";
 
-        if ($user_id == 0) {
-            $qry = "SELECT * FROM {$table} WHERE sessionid = ? AND buy_status = ?";
-            $params = [$sessionid, $item_status];
+        // A logged-in user may have years of abandoned/test rows. Loading
+        // every unfinished row by user_id made checkout render thousands of
+        // products and eventually fail with a database error/504. The cart
+        // is created under the active session before and after sign-in, so
+        // checkout must read only that browser session's rows.
+        $qry = "SELECT * FROM {$table} WHERE sessionid = ? AND buy_status = ?";
+        $params = [$sessionid, $item_status];
+
+        // Wholesale (affiliate) items are explicitly tagged order_type = 'W'.
+        // Builder/retail items leave order_type NULL. Keep the two carts apart
+        // for the same guest/user session instead of merging them.
+        if ($order_type === 'W') {
+            $qry .= " AND order_type = ?";
+            $params[] = 'W';
         } else {
-            $qry = "SELECT * FROM {$table} WHERE user_id = ? AND buy_status = ?";
-            $params = [$user_id, $item_status];
+            $qry .= " AND (order_type IS NULL OR order_type != 'W')";
         }
+
+        $qry .= " ORDER BY id ASC LIMIT 100";
 
         $return = $this->db->query($qry, $params);
         $result = $return->result_array();
-    
+
         return !empty($result) ? $result : false;
     }
 	
@@ -322,8 +337,9 @@ class Cartmodel extends CI_Model {
 	function addwatch($stockno,$addoption,$price,$dsize){
 	    $user = $this->session->userdata('user');
         $user_id = isset($user->id) ? $user->id : 0;
- 		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE watchid = ".$stockno." AND user_id = '".$user_id."'";
- 		$result = 	$this->db->query($qry);
+ 		$sessionid = $this->session->session_data['session_id'];
+ 		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE watchid = ? AND ".($user_id ? "user_id = ?" : "sessionid = ?");
+ 		$result = 	$this->db->query($qry, array($stockno, $user_id ? $user_id : $sessionid));
  		$isexist = $result->result_array();
 
  		if(sizeof($isexist) < 1){
@@ -350,8 +366,9 @@ class Cartmodel extends CI_Model {
 	function addjewellery($stockno,$addoption,$price,$dsize){
 	    $user = $this->session->userdata('user');
         $user_id = isset($user->id) ? $user->id : 0;
- 		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE jeweleryid = ".$stockno." AND user_id = '".$user_id."'";
- 		$result = 	$this->db->query($qry);
+ 		$sessionid = $this->session->session_data['session_id'];
+ 		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."cart WHERE jeweleryid = ? AND ".($user_id ? "user_id = ?" : "sessionid = ?");
+ 		$result = 	$this->db->query($qry, array($stockno, $user_id ? $user_id : $sessionid));
  		$isexist = $result->result_array();
 
  		if(sizeof($isexist) < 1){
@@ -444,6 +461,12 @@ class Cartmodel extends CI_Model {
             if ($three) {
                 $out['lines']['Side stones'] = trim($item['sidestone1'] . ' ' . $item['sidestone2']);
             }
+        } elseif (isset($item['addoption']) && $item['addoption'] === 'addloosediamond') {
+            $out['name'] = trim($carat . $shape . 'Loose Diamond');
+            $out['sku']  = 'Lot ' . $lot;
+        } elseif (isset($item['addoption']) && $item['addoption'] === 'addtoproduct') {
+            $out['name'] = 'Product ' . $lot;
+            $out['sku']  = (string) $lot;
         } else {
             return null;
         }
@@ -470,12 +493,30 @@ class Cartmodel extends CI_Model {
             'dev_natural_diamonds'       => 'id',
             'dev_color_lab_diamonds'     => 'id',
             'dev_color_natural_diamonds' => 'id',
-            'dev_index' => 'uid', 
-            'dev_jewelries_new'          => 'stock_number'
+            'dev_index' => 'uid',
+            'dev_jewelries_new'          => 'stock_number',
+            'dev_jewelries'              => 'stock_number',
+            'dev_stuller'                => 'stuller_id',
         ];
-    
-        $pk = isset($primaryKeys[$tableName]) ? $primaryKeys[$tableName] : 'id';
-    
+
+        if (isset($primaryKeys[$tableName])) {
+            $pk = $primaryKeys[$tableName];
+        } elseif ($this->db->field_exists('id', $tableName)) {
+            // Vendor import tables vary in schema across environments; only
+            // trust the 'id' guess if the table actually has that column,
+            // otherwise fall back to the table's real primary key.
+            $pk = 'id';
+        } else {
+            $fields = $this->db->field_data($tableName);
+            $pk = 'id';
+            foreach ($fields as $field) {
+                if (!empty($field->primary_key)) {
+                    $pk = $field->name;
+                    break;
+                }
+            }
+        }
+
         $this->db->where($pk, $id);
         $this->db->order_by($pk, 'DESC');
         $this->db->limit(1);

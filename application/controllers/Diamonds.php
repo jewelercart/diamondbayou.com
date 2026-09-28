@@ -1008,7 +1008,36 @@ class Diamonds extends CI_Controller {
         // Judul halaman
         $data['title'] = "Diamond Engagement & Wedding Rings";
 
-        // Ambil data diamond
+        // Resolve the mega-menu slug into the Finder source and its selected
+        // shape/color. All four menu groups use this one Finder page.
+        $finder_type = 'natural';
+        $finder_shape = '';
+        $finder_fancy_color = '';
+        if (strpos($page_name, 'lab-shape-') === 0) {
+            $finder_type = 'lab';
+            $finder_shape = strtoupper(substr($page_name, strlen('lab-shape-')));
+        } elseif (strpos($page_name, 'shape-') === 0) {
+            $finder_shape = strtoupper(substr($page_name, strlen('shape-')));
+        } elseif (strpos($page_name, 'lab-colored-') === 0) {
+            $finder_type = 'labcolored';
+            $finder_fancy_color = strtoupper(substr($page_name, strlen('lab-colored-')));
+        } elseif (strpos($page_name, 'colored-') === 0 && $page_name !== 'colored-diamonds') {
+            $finder_type = 'colored';
+            $finder_fancy_color = strtoupper(substr($page_name, strlen('colored-')));
+        } elseif ($page_name === 'lab-diamonds') {
+            $finder_type = 'lab';
+        } elseif ($page_name === 'colored-diamonds') {
+            $finder_type = 'colored';
+        } elseif ($page_name === 'lab-colored-diamonds') {
+            $finder_type = 'labcolored';
+        }
+
+        $data['finder_type'] = $finder_type;
+        $data['finder_shape'] = $finder_shape;
+        $data['finder_fancy_color'] = $finder_fancy_color;
+
+        // Load the correct source immediately so the first rendered product
+        // page matches the selected menu item even before AJAX pagination.
         $limit = 12;
         $offset = 0;
         // active_tab is computed below from $page_name (e.g. "shape-round"
@@ -1017,10 +1046,30 @@ class Diamonds extends CI_Controller {
         // showed the exact same unfiltered list regardless of which shape
         // was clicked. get_diamonds()/count_all_diamonds() already support
         // a shape filter; this now actually uses it for shape-* pages.
-        $shape_filter = (strpos($page_name, 'shape-') === 0) ? strtoupper(substr($page_name, 6)) : '';
-        $diamond_filters = $shape_filter !== '' ? array('shape' => $shape_filter) : array();
-        $data['diamonds'] = $this->Diamondmodel->get_diamonds($limit, $offset, $diamond_filters);
-        $data['total'] = $this->Diamondmodel->count_all_diamonds($diamond_filters);
+        $finder_tables = array(
+            'natural' => 'dev_natural_diamonds',
+            'lab' => 'dev_lab_diamonds',
+            'colored' => 'dev_color_natural_diamonds',
+            'labcolored' => 'dev_color_lab_diamonds',
+        );
+        $finder_table = $finder_tables[$finder_type];
+        $this->db->from($finder_table);
+        if ($finder_shape !== '') {
+            $this->db->where('UPPER(shape)', $finder_shape);
+        }
+        if ($finder_fancy_color !== '') {
+            $this->db->where('UPPER(fancy_color)', $finder_fancy_color);
+        }
+        $data['total'] = $this->db->count_all_results();
+
+        $this->db->from($finder_table);
+        if ($finder_shape !== '') {
+            $this->db->where('UPPER(shape)', $finder_shape);
+        }
+        if ($finder_fancy_color !== '') {
+            $this->db->where('UPPER(fancy_color)', $finder_fancy_color);
+        }
+        $data['diamonds'] = $this->db->limit($limit, $offset)->get()->result();
 
         // Tambahkan active_tab berdasarkan $page_name
         switch ($page_name) {
@@ -1095,8 +1144,14 @@ class Diamonds extends CI_Controller {
                 break;
         
             default:
-                $data['active_tab'] = 'natural';
+                $data['active_tab'] = $finder_type;
                 break;
+        }
+
+        // New shape/color slugs always use the source tab determined above;
+        // legacy switch values remain supported for old inbound URLs.
+        if ($finder_type !== 'natural' || $finder_fancy_color !== '') {
+            $data['active_tab'] = $finder_type;
         }
     
         // Pilih view berdasarkan bentuk page_name

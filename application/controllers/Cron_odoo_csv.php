@@ -44,33 +44,40 @@ class Cron_odoo_csv extends CI_Controller
 
     /** Vendor key => config */
     private $vendors = array(
-        'stuller' => array(
-            'name'       => 'Stuller',
-            'csv_url'    => 'https://odoo.jbetadev.com/export/stuller-full.csv',
-            'import_url' => 'https://demo.diamondbayou.com/stuller_admin/listing?pc=tpj&cp=tpj12',
-            'table'      => 'filtered_stuller_products_fixed',
-            'type'       => 'stuller',
+        'diamond-jewelry' => array(
+            'name'       => 'Lab Jewelry',
+            'csv_url'    => 'https://odoo.jbetadev.com/export/diamond-jewelry-full.csv',
+            'import_url' => 'https://www.diamondbayou.com/lab_jewelry_admin/listing?pc=tpj&cp=tpj23',
+            'table'      => 'lab_jewelry_products',
+            'type'       => 'lab_jewelry',
         ),
         'richard-cannon' => array(
             'name'       => 'Richard Cannon',
             'csv_url'    => 'https://odoo.jbetadev.com/export/richard-cannon-full.csv',
-            'import_url' => 'https://demo.diamondbayou.com/richard_cannon_admin/listing?pc=tpj&cp=tpd4',
+            'import_url' => 'https://www.diamondbayou.com/richard_cannon_admin/listing?pc=tpj&cp=tpd4',
             'table'      => 'filtered_richard_cannon_products_fixed',
             'type'       => 'richard_cannon',
         ),
-        'diamond' => array(
-            'name'       => 'Diamond',
-            'csv_url'    => 'https://odoo.jbetadev.com/export/diamond-full.csv',
-            'import_url' => 'https://demo.diamondbayou.com/virtual_boutique_admin/listing?pc=tpj&cp=tpj3',
-            'table'      => 'filtered_diamond_products_fixed',
-            'type'       => 'diamond',
+        'urban-jewelry' => array(
+            'name'       => 'Urban Jewelry',
+            'csv_url'    => 'https://odoo.jbetadev.com/export/urban-jewelry-full.csv',
+            'import_url' => 'https://www.diamondbayou.com/urban_jewelry_admin/listing?pc=tpj&cp=tpj22',
+            'table'      => 'urban_jewelry',
+            'type'       => 'urban_jewelry',
         ),
         'overnight' => array(
             'name'       => 'Overnight',
             'csv_url'    => 'https://odoo.jbetadev.com/export/overnight-full.csv',
-            'import_url' => 'https://demo.diamondbayou.com/overnight_mounting_admin/listing?pc=tpj&cp=tpj13',
+            'import_url' => 'https://www.diamondbayou.com/overnight_mounting_admin/listing?pc=tpj&cp=tpj13',
             'table'      => 'overnight_mounting_api',
             'type'       => 'overnight',
+        ),
+        'overnight-china' => array(
+            'name'       => 'Overnight China / Lab',
+            'csv_url'    => 'https://odoo.jbetadev.com/export/overnight-china-full.csv',
+            'import_url' => 'https://www.diamondbayou.com/odoo_cron_log/listing?pc=tpj&cp=tpj21',
+            'table'      => 'overnight_china_lab_products',
+            'type'       => 'overnight_china',
         ),
     );
 
@@ -427,6 +434,8 @@ class Cron_odoo_csv extends CI_Controller
         $cfg   = $this->vendors[$key];
         $table = $cfg['table'];
         $type  = $cfg['type'];
+        // Validate required pricing input before touching the live table.
+        $price_lookup = $this->load_authoritative_prices($type);
 
         if (!is_readable($csv_file)) {
             throw new Exception('CSV not readable: ' . $csv_file);
@@ -457,10 +466,14 @@ class Cron_odoo_csv extends CI_Controller
             $csv_headers[] = $name;
         }
 
-        // Extra columns needed for unique keys / site fields
-        $extra = array('sku');
+        $this->ensure_import_table($table);
+
+        // Family fields drive one-card-per-design storefront listings.
+        $extra = array('sku', 'family_key', 'family_prefix', 'family_first');
         if ($type === 'overnight') {
             $extra = array_merge($extra, array(
+                'manufacturer_cost_raw', 'default_price_incl_shipping_cad',
+                'list_web_price', 'online_profit', 'price_basis', 'price', 'priceRetail',
                 'entity_id', 'GemstoneCaratWeight1',
                 'GemstoneType1', 'NoOfGemstones1', 'GemstoneShape1',
                 'GemstoneLotNo1', 'GemstoneLotCode1', 'GemstoneSettingLaborCode1',
@@ -469,11 +482,36 @@ class Cron_odoo_csv extends CI_Controller
                 'image1', 'image2', 'image3', 'image4',
                 'video1', 'video2', 'video3', 'video4',
             ));
+        } elseif ($type === 'lab_jewelry') {
+            $extra = array_merge($extra, array(
+                'style_no', 'product_name', 'list_web_price', 'main_image_url',
+                'image_gallery_urls', 'video_url',
+                'category', 'sub_type', 'metal', 'karat',
+                'manufacturer_cost_raw', 'default_price_incl_shipping_cad', 'online_profit',
+            ));
+        } elseif ($type === 'urban_jewelry') {
+            $extra = array_merge($extra, array(
+                'product_name', 'menu_category', 'style_sub_type', 'price',
+                'default_price_incl_shipping_cad', 'list_web_price', 'price_basis',
+                'default_metal_option', 'default_stone_type', 'price_variations_json', 'display_order',
+                'image_main_url', 'image_gallery_urls', 'brand', 'gender',
+                'metal_weight_grams', 'stone_weight_ct', 'stone_type',
+                'stone_shape', 'stone_color', 'stone_clarity', 'is_enabled',
+            ));
         }
 
         $created_cols = $this->ensure_table_columns_from_csv($table, $csv_headers, $extra);
         if (!empty($created_cols)) {
             $this->log('INFO', $table . ' created missing columns: ' . implode(', ', $created_cols));
+        }
+
+        // Legacy Lab tables can have short VARCHAR media columns. A complete
+        // x_images JSON value is much longer and would be silently truncated.
+        if ($type === 'lab_jewelry') {
+            $this->ensure_media_column_capacity($table, array(
+                'x_image_url', 'x_images', 'x_video',
+                'main_image_url', 'image_gallery_urls', 'video_url',
+            ));
         }
 
         $this->ensure_db_alive();
@@ -505,7 +543,10 @@ class Cron_odoo_csv extends CI_Controller
         $skipped_blank = 0;
         $skipped_dup   = 0;
         $seen          = array();
+        $seen_families = array();
         $batches_since_ping = 0;
+        $price_matched = 0;
+        $price_missing = 0;
 
         while (($row = fgetcsv($fh)) !== false) {
             if ($this->row_is_empty($row)) {
@@ -531,6 +572,22 @@ class Cron_odoo_csv extends CI_Controller
                 }
                 $seen[$ukey] = true;
             }
+
+            if (!empty($price_lookup)) {
+                $sku_for_price = $this->row_sku($data, $type === 'urban_jewelry');
+                if ($sku_for_price !== '' && isset($price_lookup[$sku_for_price])) {
+                    $this->apply_authoritative_price($data, $table_cols, $price_lookup[$sku_for_price], $type);
+                    $price_matched++;
+                } else {
+                    $price_missing++;
+                }
+            }
+
+            $family = $this->product_family($type, $data);
+            $data['family_prefix'] = $family['prefix'];
+            $data['family_key'] = $family['key'];
+            $data['family_first'] = isset($seen_families[$family['key']]) ? '0' : '1';
+            $seen_families[$family['key']] = true;
 
             $batch[] = $data;
             if (count($batch) >= $batch_size) {
@@ -561,10 +618,142 @@ class Cron_odoo_csv extends CI_Controller
             . ' skipped_duplicate=' . $skipped_dup
         );
 
+        if (!empty($price_lookup)) {
+            $this->log('INFO', $table . ' authoritative pricing: matched=' . $price_matched . ' missing=' . $price_missing);
+            if ($price_matched === 0) {
+                throw new Exception('Authoritative pricing file loaded but no SKU matched for ' . $cfg['name']);
+            }
+        }
+
+        if ($inserted === 0) {
+            throw new Exception(
+                'Import produced zero rows for ' . $cfg['name']
+                . ' (blank unique keys=' . $skipped_blank . ', duplicates=' . $skipped_dup . ')'
+            );
+        }
+
+        // insert_batch() returning successfully only proves that the current
+        // connection accepted each batch. Explicitly commit, reconnect, and
+        // verify from a fresh connection before reporting SUCCESS. This also
+        // protects CLI imports on hosts whose MySQL session has autocommit
+        // disabled outside CodeIgniter.
+        $safe_table = str_replace('`', '``', $table);
+        $before_commit = $this->verified_table_count($safe_table);
+        $this->log('INFO', $table . ' verification before COMMIT: ' . $before_commit);
+        if (!$this->db_query_retry('COMMIT')) {
+            throw new Exception('Could not commit imported rows for ' . $cfg['name']);
+        }
+        $after_commit = $this->verified_table_count($safe_table);
+        $this->log('INFO', $table . ' verification after COMMIT: ' . $after_commit);
+
         // Filter / unique-key indexes for admin listing performance
         $this->ensure_filter_indexes($key, $table);
 
-        return $inserted;
+        $this->ensure_db_alive(true);
+        $persisted = $this->verified_table_count($safe_table);
+        $this->log('INFO', $table . ' persisted row verification: expected=' . $inserted . ' actual=' . $persisted);
+        if ($persisted <= 0) {
+            throw new Exception(
+                'Import batches ran but no rows persisted for ' . $cfg['name']
+                . '. Check CLI/web MySQL connection and autocommit configuration.'
+            );
+        }
+
+        return $persisted;
+    }
+
+    private function verified_table_count($safe_table)
+    {
+        $verify_query = $this->db_query_retry("SELECT COUNT(*) AS cnt FROM `{$safe_table}`");
+        if (!$verify_query || !$verify_query->num_rows()) {
+            return 0;
+        }
+        $row = $verify_query->row_array();
+        $identity_query = $this->db_query_retry('SELECT DATABASE() AS db_name, @@hostname AS db_host, CONNECTION_ID() AS connection_id');
+        $identity = ($identity_query && $identity_query->num_rows()) ? $identity_query->row_array() : array();
+        $this->log(
+            'INFO',
+            'DB verification target: host=' . (isset($identity['db_host']) ? $identity['db_host'] : '')
+            . ' database=' . (isset($identity['db_name']) ? $identity['db_name'] : '')
+            . ' connection=' . (isset($identity['connection_id']) ? $identity['connection_id'] : '')
+        );
+        return isset($row['cnt']) ? (int) $row['cnt'] : 0;
+    }
+
+    /** Load client-approved exact-SKU prices generated from the supplied workbooks. */
+    private function load_authoritative_prices($type)
+    {
+        $files = array(
+            'lab_jewelry' => FCPATH . 'import/pricing/lab-jewelry-prices.csv',
+            'overnight' => FCPATH . 'import/pricing/overnight-prices.csv',
+            'urban_jewelry' => FCPATH . 'import/pricing/urban-jewelry-prices.csv',
+        );
+        if (!isset($files[$type])) {
+            return array();
+        }
+        $file = $files[$type];
+        if (!is_readable($file)) {
+            throw new Exception('Required authoritative pricing file not found: ' . $file);
+        }
+        $fh = fopen($file, 'rb');
+        $header = $fh ? fgetcsv($fh) : false;
+        if ($header === false) {
+            if ($fh) { fclose($fh); }
+            throw new Exception('Invalid authoritative pricing file: ' . $file);
+        }
+        $header = array_map('trim', $header);
+        $lookup = array();
+        while (($values = fgetcsv($fh)) !== false) {
+            $record = array();
+            foreach ($header as $i => $name) {
+                $record[$name] = isset($values[$i]) ? trim((string) $values[$i]) : '';
+            }
+            $sku = isset($record['sku']) ? trim($record['sku']) : '';
+            if ($type !== 'urban_jewelry') {
+                $sku = strtoupper($sku);
+            }
+            if ($sku !== '') {
+                $lookup[$sku] = $record;
+            }
+        }
+        fclose($fh);
+        $this->log('INFO', 'Loaded authoritative ' . $type . ' prices: ' . count($lookup));
+        return $lookup;
+    }
+
+    private function row_sku($data, $preserve_case = false)
+    {
+        foreach (array('sku', 'SKU', 'style_no') as $name) {
+            if (isset($data[$name]) && trim((string) $data[$name]) !== '') {
+                $sku = trim((string) $data[$name]);
+                return $preserve_case ? $sku : strtoupper($sku);
+            }
+        }
+        return '';
+    }
+
+    private function apply_authoritative_price(&$data, $table_cols, $price, $type)
+    {
+        foreach (array('manufacturer_cost_raw', 'default_price_incl_shipping_cad', 'list_web_price', 'online_profit', 'price_basis') as $name) {
+            if (isset($price[$name])) {
+                $this->set_alias($data, $table_cols, $name, $price[$name]);
+            }
+        }
+        if ($type === 'urban_jewelry') {
+            foreach (array('default_metal_option', 'default_stone_type', 'price_variations_json', 'display_order') as $name) {
+                if (isset($price[$name])) {
+                    $this->set_alias($data, $table_cols, $name, $price[$name]);
+                }
+            }
+            if (isset($price['list_web_price'])) {
+                $this->set_alias($data, $table_cols, 'price', $price['list_web_price']);
+            }
+        }
+        // Retail-facing compatibility fields must contain retail, never supplier cost.
+        if ($type === 'overnight' && isset($price['list_web_price'])) {
+            $this->set_alias($data, $table_cols, 'price', $price['list_web_price']);
+            $this->set_alias($data, $table_cols, 'priceRetail', $price['list_web_price']);
+        }
     }
 
     /**
@@ -581,8 +770,11 @@ class Cron_odoo_csv extends CI_Controller
                 'entity_id', 'GemstoneCaratWeight1', 'GemstoneCaratWeight',
                 'Category', 'categoryvalue', 'metalType', 'metalColor',
                 'finishLevel', 'CenterShape', 'GemstoneType', 'GemstoneType1',
-                'FingerSize', 'TotalDiamondWeight', 'sku',
+                'FingerSize', 'TotalDiamondWeight', 'sku', 'family_key', 'family_first',
             ),
+            'diamond-jewelry' => array('sku', 'category_name', 'categ_id', 'family_key', 'family_first'),
+            'urban-jewelry' => array('sku', 'Category', 'Sub_Type', 'family_key', 'family_first'),
+            'overnight-china' => array('sku', 'Category', 'ProductClass', 'family_key', 'family_first'),
             'diamond' => array(
                 'sku', 'category_name', 'Category', 'x_shape', 'Shape',
                 'x_color_metal', 'Color_Metal', 'x_clarity', 'Clarity',
@@ -594,6 +786,7 @@ class Cron_odoo_csv extends CI_Controller
             'richard-cannon' => array(
                 'sku', 'category_name', 'Category', 'x_shape', 'Shape',
                 'x_type', 'x_color_metal', 'Color_Metal', 'x_carat', 'Carat',
+                'family_key', 'family_first',
             ),
             'stuller' => array(
                 'sku', 'SKU', 'stuller_sku', 'name', 'Name',
@@ -705,7 +898,13 @@ class Cron_odoo_csv extends CI_Controller
             return $entity . '|' . $carat;
         }
 
-        $sku = isset($data['sku']) ? trim((string) $data['sku']) : '';
+        $sku = '';
+        foreach (array('sku', 'SKU', 'style_no', 'Style_No', 'Stock_Number', 'Internal_Reference') as $column) {
+            if (isset($data[$column]) && trim((string) $data[$column]) !== '') {
+                $sku = trim((string) $data[$column]);
+                break;
+            }
+        }
         return $sku;
     }
 
@@ -755,7 +954,9 @@ class Cron_odoo_csv extends CI_Controller
             }
 
             if (isset($table_cols['default_image_url'])) {
-                $data['default_image_url'] = $this->cell($cols, $row, array('Default_image_url', 'default_image_url'));
+                $data['default_image_url'] = $this->normalize_overnight_media_url(
+                    $this->cell($cols, $row, array('Default_image_url', 'default_image_url'))
+                );
             }
 
             $images = $this->parse_overnight_media_links(
@@ -791,7 +992,7 @@ class Cron_odoo_csv extends CI_Controller
             }
         } else {
             // Stuller / Richard Cannon / Diamond → unique sku
-            $sku = $this->cell($cols, $row, array('sku', 'default_code', 'stuller_sku', 'SKU', 'Internal_Reference'));
+            $sku = $this->cell($cols, $row, array('sku', 'default_code', 'stuller_sku', 'SKU', 'Style No', 'Stock Number', 'Internal_Reference'));
             if ($sku === '') {
                 return null;
             }
@@ -806,9 +1007,114 @@ class Cron_odoo_csv extends CI_Controller
             }
         }
 
+        // Compatibility aliases used by the existing admin and retail code.
+        if ($type === 'lab_jewelry') {
+            $lab_name = $this->cell($cols, $row, array('name'));
+            $lab_style = $this->cell($cols, $row, array('category_name'));
+            $this->set_alias($data, $table_cols, 'style_no', $sku);
+            $this->set_alias($data, $table_cols, 'product_name', $lab_name);
+            $this->set_alias($data, $table_cols, 'list_web_price', $this->cell($cols, $row, array('list_price')));
+            $this->set_alias($data, $table_cols, 'main_image_url', $this->cell($cols, $row, array('x_image_url')));
+            $this->set_alias($data, $table_cols, 'image_gallery_urls', $this->cell($cols, $row, array('x_images')));
+            $this->set_alias($data, $table_cols, 'video_url', $this->cell($cols, $row, array('x_video')));
+            $this->set_alias($data, $table_cols, 'category', $this->lab_department($sku, $lab_name));
+            $this->set_alias($data, $table_cols, 'sub_type', $lab_style);
+            $this->set_alias($data, $table_cols, 'metal', $this->cell($cols, $row, array('x_color_metal')));
+            $this->set_alias($data, $table_cols, 'karat', $this->cell($cols, $row, array('x_metal_content')));
+        } elseif ($type === 'urban_jewelry') {
+            $this->set_alias($data, $table_cols, 'product_name', $this->cell($cols, $row, array('Product Name')));
+            $this->set_alias($data, $table_cols, 'menu_category', $this->cell($cols, $row, array('Category')));
+            $this->set_alias($data, $table_cols, 'style_sub_type', $this->cell($cols, $row, array('Sub-Type')));
+            $this->set_alias($data, $table_cols, 'price', $this->cell($cols, $row, array('Lowest Price')));
+            $this->set_alias($data, $table_cols, 'image_main_url', $this->cell($cols, $row, array('Main Image URL')));
+            $this->set_alias($data, $table_cols, 'brand', $this->cell($cols, $row, array('Brand')));
+            $this->set_alias($data, $table_cols, 'gender', $this->cell($cols, $row, array('Gender')));
+            $this->set_alias($data, $table_cols, 'metal_weight_grams', $this->cell($cols, $row, array('Metal Weight (g)')));
+            $this->set_alias($data, $table_cols, 'stone_weight_ct', $this->cell($cols, $row, array('Stone Weight (ct)')));
+            $this->set_alias($data, $table_cols, 'stone_type', $this->cell($cols, $row, array('Stone Type')));
+            $this->set_alias($data, $table_cols, 'stone_shape', $this->cell($cols, $row, array('Stone Shape')));
+            $this->set_alias($data, $table_cols, 'stone_color', $this->cell($cols, $row, array('Stone Color')));
+            $this->set_alias($data, $table_cols, 'stone_clarity', $this->cell($cols, $row, array('Stone Clarity')));
+            $this->set_alias($data, $table_cols, 'is_enabled', '1');
+        }
+
         // Never write id
         unset($data['id']);
         return $data;
+    }
+
+    private function set_alias(&$data, $table_cols, $column, $value)
+    {
+        if (isset($table_cols[$column])) {
+            $data[$column] = trim((string) $value);
+        }
+    }
+
+    /** Convert the Lab feed's SKU convention into the storefront department. */
+    private function lab_department($sku, $name)
+    {
+        $sku = strtoupper(trim((string) $sku));
+        if (strpos($sku, 'BR') === 0 || strpos($sku, 'BGL') === 0) { return 'Bracelets'; }
+        if (strpos($sku, 'PSE') === 0 || strpos($sku, 'E') === 0) { return 'Earrings'; }
+        if (strpos($sku, 'PSP') === 0 || strpos($sku, 'P') === 0) { return 'Pendants'; }
+        if (strpos($sku, 'N') === 0 || strpos($sku, 'CH') === 0) { return 'Chains'; }
+        if (strpos($sku, 'R') === 0 || strpos($sku, 'WB') === 0) { return 'Rings'; }
+
+        $plain_name = strtoupper((string) $name);
+        if (strpos($plain_name, 'EARRING') !== false || strpos($plain_name, 'HOOP') !== false) { return 'Earrings'; }
+        if (strpos($plain_name, 'PENDANT') !== false || strpos($plain_name, 'PENDENT') !== false) { return 'Pendants'; }
+        if (strpos($plain_name, 'BRACELET') !== false || strpos($plain_name, 'BANGLE') !== false) { return 'Bracelets'; }
+        if (strpos($plain_name, 'NECKLACE') !== false || strpos($plain_name, 'CHAIN') !== false || strpos($plain_name, 'CHOKER') !== false) { return 'Chains'; }
+        if (strpos($plain_name, 'RING') !== false || strpos($plain_name, 'BAND') !== false) { return 'Rings'; }
+        return 'Other';
+    }
+
+    private function product_family($type, $data)
+    {
+        $sku = '';
+        foreach (array('sku', 'SKU', 'style_no', 'Style_No', 'Stock_Number', 'Internal_Reference', 'entity_id') as $column) {
+            if (!empty($data[$column])) { $sku = trim((string) $data[$column]); break; }
+        }
+        $prefix = $sku;
+        if ($type === 'lab_jewelry') {
+            $prefix = preg_replace('/-(?:\d+(?:\.\d+)?CT|\d+(?:\.\d+)?IN|S(?:-|$)).*$/i', '', $sku);
+            if ($prefix === $sku && strpos($sku, '-') !== false) { $prefix = strstr($sku, '-', true); }
+        } elseif ($type === 'richard_cannon') {
+            $prefix = preg_replace('/-\d+(?:\.\d+)?$/', '', $sku);
+        } elseif ($type === 'overnight' || $type === 'overnight_china') {
+            // Overnight appends the selectable center size, carat, dimensions,
+            // or ring size to the design code. All examples below are one
+            // design family, not separate catalog products:
+            //   51318-E-6.5X5 / 51318-E-8.5X6 -> 51318-E
+            //   51313-E-2 / 51313-E-21/2     -> 51313-E
+            //   81415-S4 / 81415-S9          -> 81415
+            //   51121-E 8.8 RD               -> 51121-E
+            $prefix = preg_replace('/-S\d+(?:\.\d+)?$/i', '', $sku);
+            $prefix = preg_replace('/S\d+(?:\.\d+)?$/i', '', $prefix);
+            $prefix = preg_replace(
+                '/(?<=[A-Z])(?:-|\s)?(?:\d+(?:\.\d+)?|\.\d+|(?:\d+)?\d+\/\d+)'
+                . '(?:X\d+(?:\.\d+)?){0,2}(?:\s*[A-Z]{1,3})?$/i',
+                '',
+                $prefix
+            );
+        }
+        $prefix = trim((string) $prefix, " \t\n\r\0\x0B-");
+        if ($prefix === '') { $prefix = $sku; }
+
+        // A vendor SKU prefix is the design identity. Category is deliberately
+        // excluded: suppliers frequently classify variations of one design in
+        // different collections (for example New Bridal vs New Styles).
+        return array('prefix' => $prefix, 'key' => sha1($type . '|' . strtolower($prefix)));
+    }
+
+    private function ensure_import_table($table)
+    {
+        $safe = str_replace('`', '``', $table);
+        $sql = "CREATE TABLE IF NOT EXISTS `{$safe}` (`id` INT UNSIGNED NOT NULL AUTO_INCREMENT, PRIMARY KEY (`id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+        if (!$this->db_query_retry($sql)) {
+            $err = $this->db->error();
+            throw new Exception('Cannot create/read import table ' . $table . ': ' . (isset($err['message']) ? $err['message'] : 'unknown'));
+        }
     }
 
     private function get_table_columns($table)
@@ -960,6 +1266,28 @@ class Cron_odoo_csv extends CI_Controller
         return $created;
     }
 
+    /** Ensure imported media JSON and URLs cannot be truncated. */
+    private function ensure_media_column_capacity($table, $columns)
+    {
+        $table_cols = $this->get_table_columns($table);
+        $safe_table = str_replace('`', '``', $table);
+
+        foreach ((array) $columns as $column) {
+            $real_column = $this->resolve_table_column_name($table_cols, $column);
+            if ($real_column === '') {
+                continue;
+            }
+            $type = strtolower($this->get_column_type($table, $real_column));
+            if (preg_match('/^(text|mediumtext|longtext)/', $type)) {
+                continue;
+            }
+            $safe_column = str_replace('`', '``', $real_column);
+            if ($this->db_query_retry("ALTER TABLE `{$safe_table}` MODIFY COLUMN `{$safe_column}` LONGTEXT NULL")) {
+                $this->log('INFO', "Expanded media column {$table}.{$real_column} to LONGTEXT");
+            }
+        }
+    }
+
     /**
      * Make a safe MySQL column name from a CSV header.
      * e.g. "Images Link" → "Images_Link"
@@ -1028,13 +1356,39 @@ class Cron_odoo_csv extends CI_Controller
             return;
         }
 
+        // This project runs an older CI database layer on production where
+        // insert_batch() can return NULL without executing the INSERT when
+        // db_debug is disabled. Build the multi-row INSERT explicitly so a
+        // reported batch always corresponds to a real MySQL statement.
+        $columns = array_keys(reset($batch));
+        $safe_columns = array();
+        foreach ($columns as $column) {
+            $safe_columns[] = '`' . str_replace('`', '``', $column) . '`';
+        }
+        $values_sql = array();
+        foreach ($batch as $row) {
+            $values = array();
+            foreach ($columns as $column) {
+                $values[] = array_key_exists($column, $row) && $row[$column] !== null
+                    ? $this->db->escape($row[$column]) : 'NULL';
+            }
+            $values_sql[] = '(' . implode(',', $values) . ')';
+        }
+        $safe_table = str_replace('`', '``', $table);
+        $insert_sql = 'INSERT INTO `' . $safe_table . '` (' . implode(',', $safe_columns) . ') VALUES '
+            . implode(',', $values_sql);
+
         $attempts = 0;
         while ($attempts < 3) {
             $attempts++;
             $this->ensure_db_alive($attempts > 1);
-            $ok = $this->db->insert_batch($table, $batch);
+            $ok = $this->db->query($insert_sql);
             if ($ok !== false) {
-                return;
+                $affected = method_exists($this->db, 'affected_rows') ? (int) $this->db->affected_rows() : count($batch);
+                if ($affected > 0) {
+                    return;
+                }
+                throw new Exception('INSERT executed but affected zero rows for ' . $table);
             }
             $err = $this->db->error();
             $code = isset($err['code']) ? (int) $err['code'] : 0;
@@ -1124,7 +1478,7 @@ class Cron_odoo_csv extends CI_Controller
                 foreach ($keys as $k) {
                     $u = trim((string) $decoded[$k]);
                     if ($u !== '') {
-                        $urls[] = $u;
+                        $urls[] = $this->normalize_overnight_media_url($u);
                     }
                 }
             }
@@ -1135,12 +1489,28 @@ class Cron_odoo_csv extends CI_Controller
             foreach ($parts as $p) {
                 $p = trim($p, " \t\n\r\0\x0B\"'");
                 if ($p !== '' && (stripos($p, 'http') === 0 || strpos($p, '/') !== false)) {
-                    $urls[] = $p;
+                    $urls[] = $this->normalize_overnight_media_url($p);
                 }
             }
         }
 
         return array_slice(array_values(array_unique($urls)), 0, 4);
+    }
+
+    /** Convert retired connect-host paths to Overnight's current public S3 media. */
+    private function normalize_overnight_media_url($url)
+    {
+        $url = trim((string) $url);
+        if (stripos($url, 'connect.overnightmountings.com/gemfind/library/Images_And_Videos/') !== false
+            || stripos($url, 'www.overnightmountings.com/gemfind/library/Images_And_Videos/') !== false) {
+            $path = parse_url($url, PHP_URL_PATH);
+            $filename = $path ? basename($path) : '';
+            if ($filename !== '') {
+                $filename = preg_replace('/\s+\.(?=[^.]+$)/', '.', trim(rawurldecode($filename)));
+                return 'https://overnightmountings.s3.amazonaws.com/' . rawurlencode($filename);
+            }
+        }
+        return str_replace(' ', '%20', $url);
     }
 
     private function cell($cols, $row, $names)

@@ -17,6 +17,7 @@ if (preg_match('#youtu\.be/([^?&/]+)#i', $video, $m)) { $video_embed = 'https://
 if (preg_match('#youtube\.com/watch\?v=([^&]+)#i', $video, $m)) { $video_embed = 'https://www.youtube.com/embed/' . $m[1]; }
 $price_raw = isset($p['price']) ? preg_replace('/[^0-9.]/', '', (string) $p['price']) : '';
 $price_num = ($price_raw !== '' && is_numeric($price_raw)) ? (float) $price_raw : 0;
+$price_variations = !empty($p['price_variations']) && is_array($p['price_variations']) ? $p['price_variations'] : array();
 $site_email = defined('SITE_EMAIL') ? SITE_EMAIL : 'orders@godstonediamonds.com';
 $site_phone = defined('CONTACT_NO') ? CONTACT_NO : '+1 404 442 4876';
 $site_phone_tel = preg_replace('/[^0-9+]/', '', $site_phone);
@@ -59,6 +60,8 @@ if (!empty($p['dimensions']))     { $specs['Dimensions'] = $p['dimensions']; }
 .upd-sku { color:var(--muted); font-size:13px; margin:0 0 18px; }
 .upd-price { font-size:28px; font-weight:700; color:var(--ink); margin-bottom: 20px; }
 .upd-price small { display:block; font-size:12px; font-weight:500; color:var(--muted); }
+.upd-option-label { display:block; margin:0 0 7px; color:var(--ink); font-size:12px; font-weight:700; text-transform:uppercase; }
+.upd-option-select { width:100%; margin:0 0 20px; padding:12px 38px 12px 12px; border:1px solid #aeb8c2; background:#fff; color:var(--ink); font-size:14px; }
 .upd-specs { border-top:1px solid var(--line); margin-top: 10px; }
 .upd-specs .row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
 .upd-specs .row span:first-child { color:var(--muted); text-transform:uppercase; font-size:11px; letter-spacing:.03em; }
@@ -95,14 +98,30 @@ if (!empty($p['dimensions']))     { $specs['Dimensions'] = $p['dimensions']; }
         var modal = document.getElementById('updImageModal');
         if (modal) { modal.classList.remove('is-open'); }
     }
+    window.updChangePrice = function(select){
+        var option = select.options[select.selectedIndex];
+        var price = parseFloat(option.getAttribute('data-price') || '0');
+        var label = option.getAttribute('data-label') || '';
+        var priceNode = document.getElementById('updPriceValue');
+        var basisNode = document.getElementById('updPriceBasis');
+        var form = document.getElementById('updForm1');
+        if (priceNode && price > 0) {
+            priceNode.textContent = '$' + price.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+        if (basisNode) { basisNode.textContent = label; }
+        if (form && price > 0) {
+            form.elements.price.value = price.toFixed(2) + ',normal';
+            form.elements.main_price.value = price.toFixed(2);
+        }
+    }
 </script>
 
 <div class="upd-wrap">
   <nav aria-label="Breadcrumb" class="upd-back"><a href="<?php echo htmlspecialchars(SITE_URL, ENT_QUOTES, 'UTF-8'); ?>">Home</a> / <a href="<?php echo htmlspecialchars($back_url, ENT_QUOTES, 'UTF-8'); ?>">Urban Jewelry</a> / <?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></nav>
 
   <form name="updForm1" id="updForm1" method="post" action="<?php echo htmlspecialchars(SITE_URL . 'jewelleries/addtoshoppingcart'); ?>" style="display:none;">
-    <input type="hidden" name="price" value="<?php echo intval(ceil($price_num)); ?>,normal">
-    <input type="hidden" name="main_price" value="<?php echo intval(ceil($price_num)); ?>">
+    <input type="hidden" name="price" value="<?php echo number_format($price_num, 2, '.', ''); ?>,normal">
+    <input type="hidden" name="main_price" value="<?php echo number_format($price_num, 2, '.', ''); ?>">
     <input type="hidden" name="vender" value="urban_jewelry">
     <input type="hidden" name="vendors_name" value="Diamond Bayou Originals">
     <input type="hidden" name="vendor_number" value="">
@@ -140,14 +159,32 @@ if (!empty($p['dimensions']))     { $specs['Dimensions'] = $p['dimensions']; }
       <h1 class="upd-title"><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></h1>
       <p class="upd-sku">SKU: <?php echo htmlspecialchars(isset($p['sku']) ? $p['sku'] : '', ENT_QUOTES, 'UTF-8'); ?></p>
 
+      <?php if (!empty($price_variations)) { ?>
+        <label class="upd-option-label" for="updPriceVariation">Choose metal / stone variation</label>
+        <select class="upd-option-select" id="updPriceVariation" onchange="updChangePrice(this)">
+          <?php foreach ($price_variations as $variation) {
+              $variation_metal = isset($variation['metal']) ? trim((string) $variation['metal']) : '';
+              $variation_stone = isset($variation['stone']) ? trim((string) $variation['stone']) : '';
+              $variation_price = isset($variation['price']) ? (float) $variation['price'] : 0;
+              $variation_label = $variation_metal . ($variation_stone !== '' ? ' / ' . $variation_stone : '');
+              $is_default = $variation_metal === (isset($p['default_metal_option']) ? $p['default_metal_option'] : '')
+                  && $variation_stone === (isset($p['default_stone_type']) ? $p['default_stone_type'] : '');
+          ?>
+            <option value="<?php echo htmlspecialchars($variation_label, ENT_QUOTES, 'UTF-8'); ?>" data-label="<?php echo htmlspecialchars($variation_label, ENT_QUOTES, 'UTF-8'); ?>" data-price="<?php echo htmlspecialchars((string) $variation_price, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $is_default ? ' selected' : ''; ?>><?php echo htmlspecialchars($variation_label, ENT_QUOTES, 'UTF-8'); ?> — $<?php echo number_format($variation_price, 2, '.', ','); ?></option>
+          <?php } ?>
+        </select>
+      <?php } ?>
+
       <div class="upd-price">
         <?php if ($price_num > 0) { ?>
-          $<?php echo number_format(ceil($price_num), 0, '.', ','); ?>
-          <small>Retail Price</small>
+          <span id="updPriceValue">$<?php echo number_format($price_num, 2, '.', ','); ?></span>
+          <small>Retail Price<?php if (!empty($p['price_basis'])) { ?> · <span id="updPriceBasis"><?php echo htmlspecialchars($p['price_basis'], ENT_QUOTES, 'UTF-8'); ?></span><?php } ?></small>
         <?php } else { ?>
           Price on request
         <?php } ?>
       </div>
+
+      <?php $this->load->view('shop/family_variants', array('family_variants' => isset($family_variants) ? $family_variants : array())); ?>
 
       <h2 id="product-details" style="font-size:18px;margin:24px 0 8px;">Product Details</h2>
       <div class="upd-specs">

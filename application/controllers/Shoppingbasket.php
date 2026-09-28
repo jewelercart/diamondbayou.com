@@ -4,7 +4,11 @@ class Shoppingbasket extends CI_Controller
     function __construct()
     {
         parent::__construct();
-        check_ulogin();
+        // Guests can review their session cart before signing in; checkout and
+        // other basket actions still require sign-in.
+        if (!in_array($this->router->fetch_method(), array('mybasket', 'mybasket2'), true)) {
+            check_ulogin();
+        }
         $this->load->helper('stullering');
         $this->load->helper('security');
         $this->load->helper('ringsection');

@@ -266,7 +266,7 @@ $curr = isset($page) ? (int) $page : 1;
           <div class="sr-card__meta">
             <div class="sr-card__price">
               <?php if ($price_num > 0) { ?>
-                $<?php echo number_format(ceil($price_num), 0, '.', ','); ?>
+                $<?php echo number_format($price_num, 2, '.', ','); ?>
                 <small>Retail Price</small>
               <?php } else { ?>
                 &nbsp;<small>Price on request</small>

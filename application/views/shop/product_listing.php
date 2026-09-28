@@ -16,6 +16,118 @@ $urban_filter_options = isset($urban_filter_options) ? $urban_filter_options : a
 $urban_multi_filters = isset($urban_multi_filters) ? $urban_multi_filters : array();
 $urban_price_buckets_js = isset($urban_price_buckets_js) ? $urban_price_buckets_js : array();
 $listing_query = isset($listing_query) && is_array($listing_query) ? $listing_query : array();
+$site_min_price = isset($site_min_price) ? $site_min_price : $this->input->get('min_price');
+$site_max_price = isset($site_max_price) ? $site_max_price : $this->input->get('max_price');
+if ($site_min_price !== null && $site_min_price !== '') { $listing_query['min_price'] = $site_min_price; }
+if ($site_max_price !== null && $site_max_price !== '') { $listing_query['max_price'] = $site_max_price; }
+$is_lab_catalog = isset($category) && $category === 'lab-jewelry';
+$site_filter_categories = array(
+    'engagement' => 'Engagement', 'rings' => 'Rings', 'wedding-bands' => 'Wedding Bands',
+    'necklaces' => 'Necklaces', 'earrings' => 'Earrings', 'pendants' => 'Pendants',
+    'chains' => 'Chains', 'bracelets' => 'Bracelets', 'lab-jewelry' => 'Lab Jewelry',
+    'urban-jewelry' => 'Urban Jewelry', 'diamonds' => 'Diamonds', 'clearance' => 'Clearance',
+);
+$lab_filter_categories = array(
+    '' => 'All categories', 'rings' => 'Rings', 'bracelets' => 'Bracelets',
+    'pendants' => 'Pendants', 'earrings' => 'Earrings', 'necklaces' => 'Necklaces',
+    'chains' => 'Chains', 'other' => 'Other',
+);
+$lab_selected_category = '';
+if ($is_lab_catalog) {
+    if (isset($filter_type) && $filter_type === 'category') {
+        $lab_selected_category = strtolower((string) $filter_slug);
+    } else {
+        $lab_style_category_map = array(
+            'rings-style' => 'rings', 'bracelets-style' => 'bracelets',
+            'pendants-style' => 'pendants', 'earrings-style' => 'earrings',
+            'necklaces-style' => 'necklaces', 'chains-style' => 'chains',
+            'other-style' => 'other',
+        );
+        if (isset($filter_type, $lab_style_category_map[$filter_type])) {
+            $lab_selected_category = $lab_style_category_map[$filter_type];
+        }
+    }
+}
+$context_filter_categories = array();
+$context_selected_category = '';
+if (isset($category) && $category === 'engagement') {
+    $context_filter_categories = array(
+        '' => array('All categories', site_url('shop/engagement')),
+        'solitaire' => array('Solitaire', site_url('shop/engagement/natural-style/solitaire')),
+        'halo' => array('Halo', site_url('shop/engagement/natural-style/halo')),
+        'vintage' => array('Vintage', site_url('shop/engagement/natural-style/vintage')),
+        'three-stone' => array('Three Stone', site_url('shop/engagement/natural-style/three-stone')),
+        'bezel-set' => array('Bezel Set', site_url('shop/engagement/natural-style/bezel-set')),
+        'eternity' => array('Eternity', site_url('shop/engagement/natural-style/eternity')),
+    );
+    $context_selected_category = isset($filter_type) && $filter_type === 'natural-style' ? (string) $filter_slug : '';
+} elseif (isset($category, $filter_type) && $category === 'our-collections') {
+    if ($filter_type === 'fine' || strpos((string) $filter_type, 'fine-') === 0) {
+        $context_filter_categories = array(
+            '' => array('All categories', site_url('shop/our-collections')),
+            'rings' => array('Rings', site_url('shop/our-collections/fine/rings')),
+            'earrings' => array('Earrings', site_url('shop/our-collections/fine/earrings')),
+            'necklaces' => array('Necklaces', site_url('shop/our-collections/fine/necklaces')),
+            'pendants' => array('Pendants', site_url('shop/our-collections/fine/pendants')),
+            'bracelets' => array('Bracelets', site_url('shop/our-collections/fine/bracelets')),
+            'chains' => array('Chains', site_url('shop/our-collections/fine/chains')),
+        );
+        if ($filter_type === 'fine') {
+            $context_selected_category = (string) $filter_slug;
+        } elseif (preg_match('/^fine-(ring|earring|necklace|pendant|bracelet|chain)-/', (string) $filter_type, $category_match)) {
+            $context_selected_category = $category_match[1] . ($category_match[1] === 'jewelry' ? '' : 's');
+        }
+    } elseif ($filter_type === 'urban') {
+        $context_filter_categories = array(
+            '' => array('All categories', site_url('shop/our-collections')),
+            'religious-pendants' => array('Religious Pendants', site_url('shop/our-collections/urban/religious-pendants')),
+            'jesus-pendants' => array('Jesus Pendants', site_url('shop/our-collections/urban/jesus-pendants')),
+            'cross-pendants' => array('Cross Pendants', site_url('shop/our-collections/urban/cross-pendants')),
+            'cuban-chains' => array('Cuban Chains', site_url('shop/our-collections/urban/cuban-chains')),
+            'diamond-chains' => array('Diamond Chains', site_url('shop/our-collections/urban/diamond-chains')),
+        );
+        $context_selected_category = (string) $filter_slug;
+    } elseif ($filter_type === 'mountings') {
+        $context_filter_categories = array(
+            '' => array('All categories', site_url('shop/our-collections')),
+            'engagement-rings' => array('Engagement Rings', site_url('shop/our-collections/mountings/engagement-rings')),
+            'wedding-bands' => array('Wedding Bands', site_url('shop/our-collections/mountings/wedding-bands')),
+            'complete-bands' => array('Complete Bands', site_url('shop/our-collections/mountings/complete-bands')),
+            'two-stone-jewelry' => array('Two-Stone Jewelry', site_url('shop/our-collections/mountings/two-stone-jewelry')),
+        );
+        $context_selected_category = (string) $filter_slug;
+    }
+}
+
+// Build secondary shop filters from the same canonical mega-menu data used
+// by the header. Each selection points to an existing controller-supported
+// route, so Engagement, Shop by Style, Our Collections and other shop menus
+// stay synchronized without maintaining another hard-coded option list.
+$shop_menu_filter_groups = array();
+if (isset($category) && $category !== '' && empty($manufacturer_slug)) {
+    $this->config->load('mega_menu', true);
+    $shop_menu_config = $this->config->item('mega_menu', 'mega_menu');
+    if (!empty($shop_menu_config[$category]['columns'])) {
+        $current_shop_route = trim('shop/' . $category
+            . (!empty($filter_type) ? '/' . $filter_type : '')
+            . (!empty($filter_slug) ? '/' . $filter_slug : ''), '/');
+        foreach ($shop_menu_config[$category]['columns'] as $group_label => $group_items) {
+            $group_options = array();
+            foreach ((array) $group_items as $group_item) {
+                $item_path = isset($group_item['url']) ? trim((string) $group_item['url'], '/') : '';
+                if ($item_path === '' || strpos($item_path, 'shop/') !== 0) { continue; }
+                $group_options[] = array(
+                    'label' => isset($group_item['label']) ? $group_item['label'] : menu_unslug(basename($item_path)),
+                    'url' => site_url($item_path),
+                    'selected' => $item_path === $current_shop_route,
+                );
+            }
+            if (count($group_options) >= 2) {
+                $shop_menu_filter_groups[] = array('label' => $group_label, 'options' => $group_options);
+            }
+        }
+    }
+}
 
 $urban_facet_labels = array(
     'karat'         => 'Karat / Purity',
@@ -80,6 +192,16 @@ $curr = isset($page) ? (int) $page : 1;
   letter-spacing: -0.02em;
 }
 .shop-pl-head .sub { color: var(--muted); font-size: 14px; margin: 0; }
+.shop-catalog-tabs { display:flex; flex-wrap:wrap; gap:10px; margin:0 var(--pad) 18px; }
+.shop-catalog-tabs a { color:var(--ink); border:1px solid #d8e0e8; border-radius:999px; padding:10px 18px; text-decoration:none; white-space:nowrap; }
+.shop-catalog-tabs a[aria-current="page"] { background:var(--ink); border-color:var(--ink); color:#fff; }
+.shop-site-filters { margin:0 var(--pad) 20px; padding:18px; border:1px solid #d8e0e8; background:#fff; }
+.shop-site-filters h2 { margin:0 0 14px; color:var(--ink); font-size:20px; font-weight:600; }
+.shop-site-filters__fields { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
+.shop-site-filters label { display:grid; gap:5px; color:var(--ink); font-size:12px; font-weight:600; }
+.shop-site-filters input,.shop-site-filters select { min-width:150px; padding:10px 14px; border:1px solid #aeb8c2; border-radius:999px; background:#fff; }
+.shop-site-filters button,.shop-site-filters .reset { padding:11px 18px; border:0; border-radius:999px; background:var(--ink); color:#fff; text-decoration:none; cursor:pointer; font-size:14px; }
+@media (max-width:600px) { .shop-site-filters label,.shop-site-filters input,.shop-site-filters select { width:100%; } }
 
 .shop-sql-debug {
   margin: 0 var(--pad) 20px;
@@ -399,6 +521,7 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
   .shop-pl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 }
 @media (max-width: 520px) {
+  .shop-catalog-tabs { flex-wrap:nowrap; overflow-x:auto; padding-bottom:4px; scrollbar-width:thin; }
   .shop-pl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .sr-card__media img { padding: 10px; }
   .sr-card__body { padding: 12px; min-height: 132px; }
@@ -408,6 +531,86 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
 </style>
 
 <div class="shop-pl-wrap">
+  <?php if (empty($manufacturer_slug)) { ?>
+  <?php
+    $catalog_tabs = array(
+      '' => array('All types', site_url('affiliate')),
+      'overnight' => array('Diamond Jewelry', site_url('affiliate/manufacturer/overnight')),
+      'lab-jewelry' => array('Lab Jewelry', site_url('affiliate/manufacturer/lab-jewelry')),
+      'urban-jewelry' => array('Urban Jewelry', site_url('affiliate/manufacturer/urban-jewelry')),
+      'richard-cannon' => array('Jewelry', site_url('affiliate/manufacturer/richard-cannon')),
+    );
+    $active_catalog_tab = in_array(isset($category) ? $category : '', array('lab-jewelry', 'urban-jewelry'), true)
+      ? $category
+      : '';
+  ?>
+  <nav class="shop-catalog-tabs" aria-label="Product catalogs">
+    <?php foreach ($catalog_tabs as $tab_slug => $tab) { ?>
+      <a href="<?php echo htmlspecialchars($tab[1], ENT_QUOTES, 'UTF-8'); ?>"<?php echo $active_catalog_tab === $tab_slug ? ' aria-current="page"' : ''; ?>><?php echo htmlspecialchars($tab[0], ENT_QUOTES, 'UTF-8'); ?></a>
+    <?php } ?>
+  </nav>
+  <section class="shop-site-filters" aria-label="Product filters">
+    <h2>Filter <?php echo htmlspecialchars(isset($category_label) ? $category_label : 'Products', ENT_QUOTES, 'UTF-8'); ?></h2>
+    <form method="get" action="<?php echo htmlspecialchars(site_url($base_path), ENT_QUOTES, 'UTF-8'); ?>" id="sitewideShopFilters">
+      <div class="shop-site-filters__fields">
+        <label>Category
+          <select id="sitewideCategory">
+            <?php if ($is_lab_catalog) { foreach ($lab_filter_categories as $slug => $label) {
+                $lab_category_url = $slug === '' ? site_url('shop/lab-jewelry') : site_url('shop/lab-jewelry/category/' . $slug);
+            ?>
+              <option value="<?php echo htmlspecialchars($lab_category_url, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $lab_selected_category === $slug ? ' selected' : ''; ?>><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></option>
+            <?php } } elseif (!empty($context_filter_categories)) { foreach ($context_filter_categories as $slug => $context_option) { ?>
+              <option value="<?php echo htmlspecialchars($context_option[1], ENT_QUOTES, 'UTF-8'); ?>"<?php echo $context_selected_category === $slug ? ' selected' : ''; ?>><?php echo htmlspecialchars($context_option[0], ENT_QUOTES, 'UTF-8'); ?></option>
+            <?php } } else { foreach ($site_filter_categories as $slug => $label) { ?>
+              <option value="<?php echo htmlspecialchars(site_url('shop/' . $slug), ENT_QUOTES, 'UTF-8'); ?>"<?php echo isset($category) && $category === $slug ? ' selected' : ''; ?>><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></option>
+            <?php } } ?>
+          </select>
+        </label>
+        <?php foreach ($shop_menu_filter_groups as $menu_group) { ?>
+          <label><?php echo htmlspecialchars($menu_group['label'], ENT_QUOTES, 'UTF-8'); ?>
+            <select class="shop-context-filter">
+              <option value="">All</option>
+              <?php foreach ($menu_group['options'] as $menu_option) { ?>
+                <option value="<?php echo htmlspecialchars($menu_option['url'], ENT_QUOTES, 'UTF-8'); ?>"<?php echo !empty($menu_option['selected']) ? ' selected' : ''; ?>><?php echo htmlspecialchars($menu_option['label'], ENT_QUOTES, 'UTF-8'); ?></option>
+              <?php } ?>
+            </select>
+          </label>
+        <?php } ?>
+        <label>Min price ($)<input type="number" name="min_price" min="0" step="1" value="<?php echo ($site_min_price !== null && $site_min_price !== '') ? htmlspecialchars((string) $site_min_price, ENT_QUOTES, 'UTF-8') : ''; ?>"></label>
+        <label>Max price ($)<input type="number" name="max_price" min="0" step="1" value="<?php echo ($site_max_price !== null && $site_max_price !== '') ? htmlspecialchars((string) $site_max_price, ENT_QUOTES, 'UTF-8') : ''; ?>"></label>
+        <button type="submit">Apply filters</button>
+        <a class="reset" href="<?php echo htmlspecialchars(site_url($base_path), ENT_QUOTES, 'UTF-8'); ?>">Reset</a>
+      </div>
+    </form>
+  </section>
+  <script>
+  (function(){
+    var form=document.getElementById('sitewideShopFilters');
+    var category=document.getElementById('sitewideCategory');
+    if(!form||!category){return;}
+    var contextFilters=form.querySelectorAll('.shop-context-filter');
+    contextFilters.forEach(function(select){
+      select.addEventListener('change',function(){
+        if(!select.value){return;}
+        form.dataset.contextTarget=select.value;
+        contextFilters.forEach(function(other){if(other!==select){other.selectedIndex=0;}});
+      });
+    });
+    category.addEventListener('change',function(){
+      delete form.dataset.contextTarget;
+      contextFilters.forEach(function(select){select.selectedIndex=0;});
+    });
+    form.addEventListener('submit',function(event){
+      event.preventDefault();
+      var params=new URLSearchParams(new FormData(form));
+      var selectedContext=form.querySelector('.shop-context-filter option:checked:not([value=""])');
+      var target=form.dataset.contextTarget||(selectedContext?selectedContext.value:category.value);
+      var query=params.toString();
+      window.location.href=target+(query?'?'+query:'');
+    });
+  })();
+  </script>
+  <?php } ?>
   <div class="shop-pl-head">
     <h1><?php echo htmlspecialchars(isset($page_title) ? $page_title : $fallback_title, ENT_QUOTES, 'UTF-8'); ?></h1>
     <div class="sub">

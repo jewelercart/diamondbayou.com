@@ -15,10 +15,11 @@ assets/
 jewelry_blog/
 uploads/
 ci_sessions/
-
+~$diamond-bayou_website_filters_updated (2).xlsx
+diamond-bayou_website_filters_updated (2).xlsx
 # Reference Systems
 cdev.jbetadev.com/
-.remember
+.remembergraphify-out/
 .vscode
 
 # Zip, SQL, and Archive files
@@ -29,6 +30,9 @@ cdev.jbetadev.com/
 *.tar
 *.xls
 *.csv
+!import/pricing/lab-jewelry-prices.csv
+!import/pricing/overnight-prices.csv
+!import/pricing/urban-jewelry-prices.csv
 
 # Cache and temporary folders
 application/cache/*

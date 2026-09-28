@@ -48,7 +48,7 @@ foreach ($products as $p) {
       <div class="sr-card__meta">
         <div class="sr-card__price">
           <?php if ($price_num > 0) { ?>
-            $<?php echo number_format(ceil($price_num), 0, '.', ','); ?>
+            $<?php echo number_format($price_num, 2, '.', ','); ?>
             <small>Retail Price</small>
           <?php } else { ?>
             &nbsp;<small>Price on request</small>
@@ -67,6 +67,7 @@ foreach ($products as $p) {
         $video_embed = $video;
         if (preg_match('#youtu\.be/([^?&/]+)#i', $video, $m)) { $video_embed = 'https://www.youtube.com/embed/' . $m[1]; }
         if (preg_match('#youtube\.com/watch\?v=([^&]+)#i', $video, $m)) { $video_embed = 'https://www.youtube.com/embed/' . $m[1]; }
+        if (preg_match('#vimeo\.com/(?:video/)?([0-9]+)#i', $video, $m)) { $video_embed = 'https://player.vimeo.com/video/' . $m[1]; }
     ?>
     <div class="sr-card__overlay">
       <button type="button" class="sr-overlay-close" aria-label="Close">

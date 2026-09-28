@@ -131,16 +131,16 @@
    </p>
    <ul class="nav nav-tabs finder-tabs justify-content-center border-0" role="tablist">
      <li class="nav-item" role="presentation">
-       <button class="nav-link active" data-bs-toggle="tab" type="button" role="tab" data-type="natural">Natural</button>
+       <button class="nav-link <?= $finder_type === 'natural' ? 'active' : '' ?>" data-bs-toggle="tab" type="button" role="tab" data-type="natural">Natural</button>
      </li>
      <li class="nav-item" role="presentation">
-       <button class="nav-link" data-bs-toggle="tab" type="button" role="tab" data-type="lab">Lab Diamonds</button>
+       <button class="nav-link <?= $finder_type === 'lab' ? 'active' : '' ?>" data-bs-toggle="tab" type="button" role="tab" data-type="lab">Lab Diamonds</button>
      </li>
      <li class="nav-item" role="presentation">
-       <button class="nav-link" data-bs-toggle="tab" type="button" role="tab" data-type="colored">Colored Diamonds</button>
+       <button class="nav-link <?= $finder_type === 'colored' ? 'active' : '' ?>" data-bs-toggle="tab" type="button" role="tab" data-type="colored">Colored Diamonds</button>
      </li>
      <li class="nav-item" role="presentation">
-       <button class="nav-link" data-bs-toggle="tab" type="button" role="tab" data-type="labcolored">Lab Colored Diamonds</button>
+       <button class="nav-link <?= $finder_type === 'labcolored' ? 'active' : '' ?>" data-bs-toggle="tab" type="button" role="tab" data-type="labcolored">Lab Colored Diamonds</button>
      </li>
    </ul>
 </div>
@@ -945,7 +945,12 @@ let isLastPage = false;
 let totalLoadedDiamonds = 0;
 let lastTestimonialAt = 0;
 let testimonialInserted = false;
-let activeFilters = {};
+const initialFinderType = <?= json_encode(isset($finder_type) ? $finder_type : 'natural') ?>;
+const initialFinderShape = <?= json_encode(isset($finder_shape) ? $finder_shape : '') ?>;
+const initialFinderFancyColor = <?= json_encode(isset($finder_fancy_color) ? $finder_fancy_color : '') ?>;
+let activeFilters = { type: initialFinderType };
+if (initialFinderShape !== '') activeFilters.shape = [initialFinderShape];
+if (initialFinderFancyColor !== '') activeFilters.fancy_color = initialFinderFancyColor;
 
 function loadDiamonds(page = 1, filters = {}) {
     if (isLoading || isLastPage) return;
@@ -1052,7 +1057,29 @@ $(document).on('change', '.filter-input', function() {
 });
 
 $(document).ready(function () {
-  let selectedShapes = new Set();
+  let selectedShapes = new Set(initialFinderShape !== '' ? [initialFinderShape] : []);
+
+  if (initialFinderShape !== '') {
+    $('.shape-item').filter(function () {
+      return String($(this).data('shape')).toUpperCase() === initialFinderShape;
+    }).addClass('active');
+  }
+
+  $('.finder-tabs .nav-link').on('click', function () {
+    const type = String($(this).data('type') || 'natural');
+    $('.finder-tabs .nav-link').removeClass('active');
+    $(this).addClass('active');
+    activeFilters.type = type;
+    if (type === 'natural' || type === 'lab') {
+      delete activeFilters.fancy_color;
+    }
+    currentPage = 1;
+    totalLoadedDiamonds = 0;
+    lastTestimonialAt = 0;
+    isLastPage = false;
+    $('#diamond-container').html('');
+    loadDiamonds(currentPage, activeFilters);
+  });
 
   $('.shape-item').on('click', function () {
     const shape = $(this).data('shape');
@@ -1067,14 +1094,6 @@ $(document).ready(function () {
     }
     
     activeFilters.shape = Array.from(selectedShapes);
-    console.log("isi dari active shape di select shape = " + activeFilters.active_shape);
-    if (activeFilters.active_shape !== "") {
-        if (!activeFilters.shape.includes(activeFilters.active_shape)) {
-            activeFilters.shape.push(activeFilters.active_shape);
-        }
-        selectedShape = "";
-    }
-    console.log("isi dari active filter shape" + activeFilters.shape);
     currentPage = 1;
     isLastPage = false;
     $('#diamond-container').html('');

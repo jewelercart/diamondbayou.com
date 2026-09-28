@@ -89,6 +89,11 @@ class Shoppingbasketmodel extends CI_Model {
 	}
 
 	function saveShippinginfo($orderid = '',$customerid = '',$paymentmethod = '',$creditcardname = '',$creditcardno = '',$cvvcode = '',$cardexpirydate = '',$toname = '',$tophone = '',$tophonecodecountry = '',$toext = '',$tocompany ='',$toaddress = '',$tocity = '', $tostate = '', $tocountry = '',$topostcode = '',$referenceno = '',$giftcertificate = '',$howdidyouknow = '', $fname = '', $lname = '', $company = '', $adress = '', $city = '',  $state ='', $country = '', $postcode = '', $phonecodecountry = '', $phone = '',  $ext = '', $shippingmethod, $shippingamount,$issamedestination = 0,$isdeliverd = 0){
+		// Guest checkout never has a session userid, so callers pass null/'' here.
+		// customerid has no default and rejects NULL, which broke every guest
+		// checkout (all payment methods hit this same insert). 0 = guest order,
+		// matched by getShippingInfo() below so the confirmation page still finds it.
+		$customerid = (!empty($customerid)) ? $customerid : 0;
 		$qry2 = "SELECT * FROM ".$this->config->item('table_perfix')."shippinginfo WHERE orderid = '".$orderid."'";
 		$result2 = $this->db->query($qry2);
 		$orderexist = $result2->result_array();
@@ -364,7 +369,9 @@ class Shoppingbasketmodel extends CI_Model {
 	}	
 
 	function getShippingInfo($orderid, $customerid) {
-		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."shippinginfo WHERE orderid = '".$orderid."' AND customerid = '".$customerid."' order by id desc LIMIT 0, 1"; 
+		// Match the same guest normalization used in saveShippinginfo().
+		$customerid = (!empty($customerid)) ? $customerid : 0;
+		$qry = "SELECT * FROM ".$this->config->item('table_perfix')."shippinginfo WHERE orderid = '".$orderid."' AND customerid = '".$customerid."' order by id desc LIMIT 0, 1";
 		$result = $this->db->query($qry);
 		$shippinginfo = $result->result_array();
 

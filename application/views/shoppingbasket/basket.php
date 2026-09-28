@@ -149,18 +149,60 @@
 
                     <?php
 
+                      $builder = null;
+                      if (empty($item['table_name'])) {
+                          $builder_name = 'Diamond Jewelry';
+                          $builder_sku = !empty($item['lot']) ? 'Lot ' . $item['lot'] : 'Custom Item';
+                          $builder_lines = array();
+                          if (!empty($item['pendantsetting'])) {
+                              $builder_name = 'Diamond Pendant';
+                              $builder_sku = 'Pendant ' . $item['pendantsetting'] . (!empty($item['lot']) ? ' / Lot ' . $item['lot'] : '');
+                          } elseif (!empty($item['earringsetting'])) {
+                              $builder_name = 'Diamond Earrings';
+                              $lots = array_filter(array($item['lot'], $item['sidestone1'], $item['sidestone2']));
+                              $builder_sku = 'Earring ' . $item['earringsetting'] . ($lots ? ' / Lots ' . implode(' & ', array_unique($lots)) : '');
+                          } elseif (!empty($item['ringsetting'])) {
+                              $builder_name = (!empty($item['sidestone1']) || !empty($item['sidestone2'])) ? 'Three-Stone Diamond Ring' : 'Diamond Engagement Ring';
+                              $builder_sku = 'Ring ' . $item['ringsetting'] . (!empty($item['lot']) ? ' / Lot ' . $item['lot'] : '');
+                          }
+                          if (!empty($item['item_metal']) && $item['item_metal'] !== 'undefined' && $item['item_metal'] !== 'NA') {
+                              $builder_lines['Metal'] = $item['item_metal'];
+                          }
+                          if (!empty($item['dsize']) && $item['dsize'] !== 'undefined') {
+                              $builder_lines['Size'] = $item['dsize'];
+                          }
+                          $builder = array(
+                              'name' => $builder_name,
+                              'sku' => $builder_sku,
+                              'image' => !empty($item['image_url']) ? $item['image_url'] : '',
+                              'lines' => $builder_lines,
+                              'diamond' => array(),
+                          );
+                      }
                       $isStuller = strpos($item['table_name'], 'filtered_stuller_products_fixed') !== false;
-                      // Generic Stuller cart rows already contain everything
-                      // needed here. Re-querying the multi-million-row import
-                      // table made /addtocart time out at the origin server.
-                      $details = $isStuller ? array(
-                          'id' => $item['lot'],
-                          'sku' => !empty($item['stock_number']) ? $item['stock_number'] : $item['lot'],
-                          'metal' => !empty($item['item_metal']) && $item['item_metal'] !== 'NA' ? $item['item_metal'] : '',
-                          'product_type' => !empty($item['product_type']) ? $item['product_type'] : '',
-                      ) : $this->cartmodel->getTableData($item['lot'], $item['table_name']);
-                      $builder = $this->cartmodel->describeBuilderItem($item);
-                      if ($builder) { $details = $builder['diamond']; }
+                      $details = array_fill_keys(array(
+                          'finalprice', 'SerialNumber', 'stock_id', 'item_number', 'productSKU',
+                          'style_no', 'Internal Reference', 'Internal_Reference', 'sku', 'id',
+                          'CostPrice', 'Price', 'price', 'list_web_price', 'Sale Price',
+                          'Sale_Price', 'total_price', 'product_price', 'shape', 'cut', 'color',
+                          'depth', 'clarity', 'metal', 'category', 'Size', 'metalType',
+                          'metalColor', 'diamondQuality', 'FingerSize', 'weight', 'chain_type',
+                          'ring_size', 'Information', 'product_details', 'karat', 'metal_color',
+                          'stone_type', 'menu_category', 'metal_weight', 'MerchandisingCategory4',
+                          'product_type'
+                      ), '');
+                      if ($builder) {
+                          $details = array_merge($details, $builder['diamond']);
+                      } else {
+                          // A cart is an order snapshot: render it from the
+                          // saved row instead of re-querying a vendor catalog
+                          // for every item. Those per-item lookups made the
+                          // response stream for minutes and end in a 504.
+                          $details['id'] = $item['lot'];
+                          $details['sku'] = !empty($item['stock_number']) ? $item['stock_number'] : $item['lot'];
+                          $details['metal'] = !empty($item['item_metal']) && $item['item_metal'] !== 'NA' ? $item['item_metal'] : '';
+                          $details['product_type'] = !empty($item['product_type']) ? $item['product_type'] : '';
+                      }
 
                     
 

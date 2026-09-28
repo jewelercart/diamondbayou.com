@@ -147,7 +147,7 @@ body.db-home{background:#fbfaf7;color:#0D1627}
 /* Match the native 4:3 canvas of the client-supplied full-product images. */
 .db-five .db-product-img,.db-five .db-diamond-shape{aspect-ratio:4/3}
 .db-styles .db-product-img img{object-fit:cover!important;transform:scale(2.35)!important;transform-origin:center}
-.db-diamonds .db-diamond-shape img{object-fit:cover!important;transform:translateY(-4%) scale(2.05)!important;transform-origin:center}
+.db-diamonds .db-diamond-shape img{object-fit:contain!important;object-position:center!important;transform:none!important;transform-origin:center}
 @media(max-width:700px){.db-five .db-product-img,.db-five .db-diamond-shape{aspect-ratio:4/3}}
 
 /* Keep complete products visible in the Lab Jewelry and Collections rows. */
@@ -158,6 +158,16 @@ body.db-home{background:#fbfaf7;color:#0D1627}
 .db-collections .db-card img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;object-position:center 26%;background:#f7f3ec}
 .db-collections .db-card:nth-child(4) img{object-position:center}
 @media(max-width:700px){.db-lab .db-product-img{padding:6px}.db-collections .db-four{gap:18px 10px}.db-collections .db-card img{height:auto;aspect-ratio:2/1}}
+
+/* Grouped mega-menus for Lab Jewelry, Loose Diamonds, and Our Collections. */
+.db-mega-groups{align-items:start}
+.db-mega-groups-3{grid-template-columns:repeat(3,1fr)}
+.db-mega-groups-4{grid-template-columns:repeat(4,1fr)}
+.db-mega-groups-6{grid-template-columns:repeat(6,1fr);gap:0 22px}
+.db-mega-group h3{margin:0;padding:0 0 12px;border-bottom:1px solid var(--navy);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.db-mega-group a{font-size:12px;padding:10px 0}
+.db-mega-group a span{margin-left:12px}
+@media(max-width:980px){.db-mega-groups{grid-template-columns:1fr}.db-mega-group{padding:12px 0}}
 
 /* Replace the soft, flattened hero lettering with crisp live HTML while
    preserving the supplied hero photograph on the right. */
