@@ -82,7 +82,7 @@ class Site extends CI_Controller {
 
 			// More headers
 			$headers .= 'From: '.SITE_ADDRESS.'<'.SITE_EMAIL.'>' . "\r\n";
-			mail($to,$subject,$message,$headers);
+			store_form_mail($to,$subject,$message,$headers);
 			echo 1;
 		} else {
 			echo 2;
@@ -248,7 +248,7 @@ class Site extends CI_Controller {
 				// More headers
 				$headers .= 'From: <'.$cont_email.'>' . "\r\n";
 			
-				mail(SITE_EMAIL,$subject,$message,$headers);
+				store_form_mail(SITE_EMAIL,$subject,$message,$headers);
 			}
 			$fileName = $this->config->item('template').'contact_us';
 						
@@ -458,7 +458,7 @@ class Site extends CI_Controller {
 		$headers .= 'Bcc: support@godstonediamonds.com\r\n';
 		$headers .= "Reply-To: $email_address";
 
-        mail($to,$subject,$message,$headers);
+        store_form_mail($to,$subject,$message,$headers);
 
         return 'Email has sent successfully!';
 	}
@@ -623,7 +623,7 @@ class Site extends CI_Controller {
 
 	function threestoneringdetails($stockno = '', $centerid = '',$sidestone1 = '',$sidestoen2 = ''){
 		$data = $this->getCommonData();
-		$data['details'] = $this->Jewelrymodel->getAllByStock($stockno);
+		$data['details'] = $this->Jewelrymodel->getThreeStoneByStock($stockno);
 		$data['stockno'] = $stockno;
 		//$data['ringoption'] = $ringoption;
 		$data['centreid'] = $centerid;
@@ -674,10 +674,10 @@ class Site extends CI_Controller {
 			$headers .= "Content-type: text/html; charset=iso-8859-1\r\n";
 			$headers .= "X-Priority: 3\r\n";
 			$headers .= "X-Mailer: PHP". phpversion() ."\r\n" ;
-			mail($to,$subject,$message,$headers);
+			store_form_mail($to,$subject,$message,$headers);
 
 			$headers2 = $headers;
-			mail($toEmail,$subject,$message,$headers2);
+			store_form_mail($toEmail,$subject,$message,$headers2);
 
 			echo 'You are Subscribed successfully!';
 		} else {
@@ -700,7 +700,7 @@ class Site extends CI_Controller {
 		$full_name   = $frien_fname.' '.$frien_lname;
 		$friend_name = $frien_frfname.' '.$frien_frlname;
 	 
-		$to = $frien_fremail.', support@godstonediamonds.com';
+		$to = $frien_fremail.', '.($this->config->item('diamond_inquiry_email') ?: 'diamonds@diamondbayou.com');
 		$subject = "Ask a Friend";
 		
 		$message = '<html>
@@ -744,7 +744,7 @@ class Site extends CI_Controller {
 		$headers .= 'From: '.getadmin_contact_info().'<'.getadmin_contact_info('email').'>' . "\r\n";
 		$headers .= 'Bcc: '. getadmin_contact_info('email'). "\r\n";
 		
-		mail($to,$subject,$message,$headers);
+		store_form_mail($to,$subject,$message,$headers);
 		
 		echo 'Email has sent successfully!';
 		
@@ -763,7 +763,7 @@ class Site extends CI_Controller {
 	  
 	  $exper_fullname = $exprt_fname.' '.$exprt_lname;
 	 
-		$to = getadmin_contact_info('email');
+		$to = $this->config->item('diamond_inquiry_email') ?: 'diamonds@diamondbayou.com';
 		$subject = "Email Us / Ask an Expert";
 		
 		$message = '<html>
@@ -799,15 +799,8 @@ class Site extends CI_Controller {
 		</body>
 		</html>';
 		
-		// Always set content-type when sending HTML email
-		$headers = "MIME-Version: 1.0" . "\r\n";
-		$headers .= "Content-type:text/html;charset=UTF-8" . "\r\n";
-		
-		// More headers
-		$headers .= 'From: '.getadmin_contact_info().'<'.$exprt_email.'>' . "\r\n";
-		$headers .= 'Bcc: support@godstonediamonds.com' . "\r\n";
-		
-		mail($to,$subject,$message,$headers);
+		// Sent from the store's own address (customer's address is the Reply-To), so it is not blocked as spoofed mail.
+		fraud_send_mail($to, '[Diamond page] ' . $subject . ' - ' . $exper_fullname, $message, $exprt_email);
 		
 		echo 'Email has sent successfully!';
 		
@@ -1897,8 +1890,8 @@ function getRingTitle($rowring=array(), $similar='') {
 			$headers .= "Content-type:text/html;charset=UTF-8" . "\r\n";
 			$headers .= 'From: '.SITE_ADDRESS.'<'.SITE_EMAIL.'>' . "\r\n";
 
-			mail($to,$subject,$message,$headers);
-			mail($emailAddress,$subject,$messageUser,$headers);
+			store_form_mail($to,$subject,$message,$headers);
+			store_form_mail($emailAddress,$subject,$messageUser,$headers);
 			echo 'You made an Offer successfully please allow up to 24 hours for a qoute!';
 		} else {
 			echo 'With this email address is Make and Offer already here.';

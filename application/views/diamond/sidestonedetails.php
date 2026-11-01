@@ -16,6 +16,7 @@
 		
 	$hyperlink = '#';
 	if($addoption == 'addsidestone')				{$hyperlink = config_item('base_url').'engagement/threestoneringsettings/'.$centerlot.'/'.$sidestone1['lot'].'/'.$sidestone2['lot'].'/'. $addoption;}
+	elseif($addoption == 'tothreestone')			{$hyperlink = config_item('base_url').'engagement/threestoneringsettings/'.$centerlot.'/'.$sidestone1['lot'].'/'.$sidestone2['lot'].'/'. $addoption;}
 	elseif($addoption == 'addpendantsetings3stone')	{
 		//$hyperlink = config_item('base_url').'diamonds/addthisdiamond/'.$addoption.'/'.$centerlot.'/'. $pendantsettingsid.'/'.$sidestone1['lot'].'/'.$sidestone2['lot'];
 		$hyperlink = '##';

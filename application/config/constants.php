@@ -31,9 +31,11 @@ defined('FILE_WRITE_MODE') OR define('FILE_WRITE_MODE', 0666);
 defined('DIR_READ_MODE')   OR define('DIR_READ_MODE', 0755);
 defined('DIR_WRITE_MODE')  OR define('DIR_WRITE_MODE', 0755);
 
-define('SITE_EMAIL', 'orders@godstonediamonds.com');
-define('SITE_URL', 'https://www.diamondbayou.com/');
-define('CONTACT_NO', '1.417.889.4803');
+define('SITE_EMAIL', 'orders@diamondbayou.com');
+$is_localhost = isset($_SERVER['HTTP_HOST'])
+    && in_array(strtolower($_SERVER['HTTP_HOST']), array('localhost:8080', '127.0.0.1:8080'), true);
+define('SITE_URL', $is_localhost ? 'http://' . $_SERVER['HTTP_HOST'] . '/' : 'https://www.diamondbayou.com/');
+define('CONTACT_NO', '+1 404 442 4876');
 define('SITE_ADDRESS', 'demo.jbetadev.com');
 define('SITES_NAME', 'Godstone Diamond');
 define('SITE_LABEL', 'Diamond');

@@ -39,6 +39,10 @@ class Coverpage extends CI_Controller {
     }
     
     function about_us() {
+        $data = array(
+            'title' => 'About Diamond Bayou',
+            'meta_description' => 'Meet Diamond Bayou founder Fred the Jeweler and discover the experience, craftsmanship and purpose behind the brand.'
+        );
         $output = $this->load->view('cover_pages/include/head', $data, true);
         $output .= $this->load->view('cover_pages/include/header', $data, true);
         $output .= $this->load->view('cover_pages/about-us', $data, true);

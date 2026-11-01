@@ -146,17 +146,20 @@ class Urban_jewelry_admin extends CI_Controller
 
         $col_category = $this->resolve_col($columns, array('menu_category', 'category', 'Category'));
 
+        // Imports of the Urban feed have used both normalized database names
+        // and the original spreadsheet headings. Resolve either form so a
+        // fresh table upload cannot leave the admin dropdowns empty.
         $col_by_key = array(
-            'style'         => $this->resolve_col($columns, array('style_sub_type')),
-            'metal_color'   => $this->resolve_col($columns, array('metal_color')),
-            'karat'         => $this->resolve_col($columns, array('karat')),
-            'stone_type'    => $this->resolve_col($columns, array('stone_type')),
-            'stone_shape'   => $this->resolve_col($columns, array('stone_shape')),
-            'stone_color'   => $this->resolve_col($columns, array('stone_color')),
-            'stone_clarity' => $this->resolve_col($columns, array('stone_clarity')),
-            'width_mm'      => $this->resolve_col($columns, array('width_mm')),
-            'length_range'  => $this->resolve_col($columns, array('length_range')),
-            'price'         => $this->resolve_col($columns, array('price')),
+            'style'         => $this->resolve_col($columns, array('style_sub_type', 'Sub-Type', 'sub_type', 'Style / Sub-Type', 'style')),
+            'metal_color'   => $this->resolve_col($columns, array('metal_color', 'Metal Color')),
+            'karat'         => $this->resolve_col($columns, array('karat', 'Karat / Purity', 'Metal Karat', 'metal_karat')),
+            'stone_type'    => $this->resolve_col($columns, array('stone_type', 'Stone Type')),
+            'stone_shape'   => $this->resolve_col($columns, array('stone_shape', 'Stone Shape')),
+            'stone_color'   => $this->resolve_col($columns, array('stone_color', 'Stone Color')),
+            'stone_clarity' => $this->resolve_col($columns, array('stone_clarity', 'Stone Clarity')),
+            'width_mm'      => $this->resolve_col($columns, array('width_mm', 'Width MM', 'Chain Width')),
+            'length_range'  => $this->resolve_col($columns, array('length_range', 'Length Range', 'Chain Length')),
+            'price'         => $this->resolve_col($columns, array('price', 'Lowest Price', 'List Price (source)', 'list_price')),
         );
         $col_gender = $this->resolve_col($columns, array('gender'));
 
@@ -271,8 +274,11 @@ class Urban_jewelry_admin extends CI_Controller
                 continue;
             }
             list($w, $b) = $this->build_where_excluding($key, $ctx);
-            $force_idx = isset($this->force_index_map[$key]) ? $this->force_index_map[$key] : '';
-            $data['filter_options'][$key] = $this->distinct_values($safe, $col_by_key[$key], $w, $b, 500, $force_idx);
+            // The feed table may be replaced during import, so its optional
+            // indexes are not guaranteed to survive. At only a few thousand
+            // rows the unforced DISTINCT query is fast and, more importantly,
+            // always returns the complete style/sub-style list.
+            $data['filter_options'][$key] = $this->distinct_values($safe, $col_by_key[$key], $w, $b, 500);
         }
 
         $output = $this->load->view('admin/urban_jewelry_listing', $data, true);

@@ -74,6 +74,8 @@ function admin_left_sidebar() {
 				<li> <a href="'.SITE_URL.'admin/polygonimport"> <span>&nbsp;</span> <i class="fa fa-circle"></i> <b>Polygon Diamonds</b> </a> </li>
 				<li> <a href="'.SITE_URL.'admin/ideximport"> <span>&nbsp;</span> <i class="fa fa-circle"></i> <b>Idex Diamonds</b> </a> </li>
 				<li> <a href="'.SITE_URL.'admin/customers"> <span>&nbsp;</span> <i class="fa fa-circle"></i> <b>Manage Customers</b> </a> </li>
+				<li> <a href="'.SITE_URL.'admin/affiliate_customers"> <span>&nbsp;</span> <i class="fa fa-circle"></i> <b>Affiliate Customers</b> </a> </li>
+				<li> <a href="'.SITE_URL.'admin/affiliate-tracking"> <span>&nbsp;</span> <i class="fa fa-circle"></i> <b>Affiliate Tracking</b> </a> </li>
 				<li> <a href="'.SITE_URL.'admin/inventory"> <span>&nbsp;</span> <i class="fa fa-circle"></i> <b>Watches Bulk Upload</b> </a> </li>
 				<li> <a href="'.SITE_URL.'admin/jewelriesinventory"> <span>&nbsp;</span> <i class="fa fa-circle"></i> <b>Jewelry Bulk Upload</b> </a> </li>
 				<li> <a href="'.SITE_URL.'admin/povadajewelries"> <span>&nbsp;</span> <i class="fa fa-circle"></i> <b>Povada Jewelry</b> </a> </li>

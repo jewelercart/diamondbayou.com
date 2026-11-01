@@ -84,7 +84,7 @@ $options_list = array('addpendantsetings3stone','tothreestone');
         <form name="form1" id="form1" method="post" action="<?php echo htmlspecialchars(SITE_URL.'shbasket_wholesale/addtoshoppingcart'); ?>">
         <div class="mainwrap">
             <div class="leftdetail col-sm-4">
-                <div class="diamond_shimg"><img src="<?php echo $view_shapeimage; ?>" alt="<?php echo $diamond_shape; ?> Diamond"></div><br>
+                <div class="diamond_shimg"><img src="<?php echo htmlspecialchars($view_shapeimage, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($diamond_shape, ENT_QUOTES, 'UTF-8'); ?> Diamond" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($view_shapeimage_fallback, ENT_QUOTES, 'UTF-8'); ?>';"></div><br>
                 <div class="diamond_logo"><img src="<?php echo IMGSRC_LINK; ?>diamond_logo_dt.jpg" alt="<?php echo $diamond_shape; ?> Diamond"></div>
                 <div class="labdescription">
                     <div class="dtheading">Diamond Grading Report</div>
@@ -426,7 +426,6 @@ quality requirements.<br>
     </div>
     <div class="moredetail_bgblock daviddt_block">
         <div class="mainwrap">
-            <div class="aboutdavid_img"><img src="<?php echo IMGSRC_LINK; ?>about_david_dt.jpg" width="100%" alt="About Your <?php echo SITES_NAME; ?>"></div><br><br>
             <div class="davidstern_cols col-sm-6">
                 <div class="davidHeading">CARAT</div>
                 <div>The international unit of weight used for measuring diamonds 
@@ -507,49 +506,6 @@ Much is made of a diamond's clarity, but of the Four Cs, it is the easiest to un
             </div>
                 <div class="clear"></div><br><br>
                 <div class="aboutdavid_img text-center"><img src="<?php echo IMGSRC_LINK; ?>clarity_dt.jpg" alt="Your Diamond Detail"></div><br><br>
-        </div>
-    </div>
-    <div class="moredetail_bgblock daviddt_block">
-        <div class="mainwrap"><br><br>
-            <div class="davidstern_cols col-sm-6">
-                <div class="davidHeading">Diamond Price Guarantee</div>
-                <div>The <?php echo SITES_NAME; ?> Fine Jewelry Diamond Price Match Guarantee makes it easy to purchase diamonds with peace of mind. If you find a comparable GIA certified diamond at a lower price, call <?php echo CONTACT_NO; ?>. If the offer meets our qualifications, we'll match the price. There is no comparison when it comes to the value and quality of <?php echo SITES_NAME; ?> Fine Jewelry diamonds.</div>
-            </div>
-            <div class="davidstern_cols1 col-sm-6 pull-right">
-                <div class="davidHeading"><?php echo SITES_NAME; ?> UPGRADE PROGRAM</div>
-                <div>As part of our jeweler for life commitment, <?php echo SITES_NAME; ?> Fine Jewelry is pleased to offer a lifetime diamond upgrade program on all GIA and AGSL certified diamonds. Simply call a Diamond & Jewelry Consultant at <?php echo CONTACT_NO; ?> to learn more about our upgrade program and to select your new diamond*.</div>
-            </div>
-                <div class="clear"></div><br><br>
-                <div class="aboutdavid_img text-center"><img src="<?php echo IMGSRC_LINK; ?>diamond_price_dt.jpg" alt="Your Diamond Detail"></div><br><br>
-        </div>
-    </div>
-    <div class="shiping_block">
-    <div class="mainwrap">
-        <div class="shiping_imgbk">
-            <img src="<?php echo IMGSRC_LINK; ?>shiping_dt.jpg" alt="Shipping Detail">
-        </div>
-        <div class="shiping_detailbk">
-            <div class="shipheading">Shipping</div>
-            <div>
-                <?php echo check_empty($shipping_row['content'], 'Coming Soon'); ?>
-            </div>
-            <br><br>
-            <div class="shipheading">Financing</div>
-            <div>
-                <?php echo check_empty($finance_row['content'], 'Coming Soon'); ?>
-            </div>
-        </div>
-        <div class="clear"></div>
-    </div>
- </div>
-    <div class="bottom_linksbg">
-        <div class="mainwrap">
-            <ul>
-                <li><a href="#">Track Your Order  ></a></li>
-                <li><a href="#">Conflict-Free Diamonds & Sourcing  ></a></li>
-                <li><a href="#">Special Offers and News  ></a></li>
-                <li><a href="#">Blog  ></a></li>
-            </ul> 
         </div>
     </div>
 </div>

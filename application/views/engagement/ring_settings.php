@@ -1,3 +1,13 @@
+<?php
+$ring_builder_view_data = get_defined_vars();
+$ring_builder_legacy_chrome = empty($ring_builder_current_chrome);
+if ($ring_builder_legacy_chrome) {
+	echo $this->load->view('cover_pages/include/head', $ring_builder_view_data, true);
+	echo '<style>body>nav.theme-header,body>header:not(.main-header),body>.footer_sectionbg{display:none!important}</style>';
+	echo $this->load->view('cover_pages/include/header', $ring_builder_view_data, true);
+	echo '<main class="ring-builder-page">';
+}
+?>
 <style>
 .txtsmall{color:#fff;font-weight:700}
 .search{color:#fff;font-weight:700}
@@ -5,6 +15,44 @@
 .norings_found{padding:20px 0 20px 20px;font-size:20px}
 .rightbox_head{margin:9px 0 10px}
 [type=radio]:checked, [type=radio]:not(:checked){position:relative;left:0px;}
+.builder-shape-intro{float:left;width:100%;padding:12px 8px 20px;color:#111;text-transform:none}
+.builder-shape-intro strong{display:block;font-size:22px;font-weight:500;text-transform:uppercase}
+.builder-shape-intro span{display:block;margin-top:5px;font-size:13px}
+.builder-result-count{float:left;width:100%;padding:10px 8px 18px;color:#111;font-size:16px;font-weight:700}
+.builder-loading{padding:45px 20px;text-align:center;color:#A97361;font-size:18px;font-weight:600}
+.ring-builder-page{--builder-brown:#A97361;--builder-beige:#F5EFE8;display:block;box-sizing:border-box;max-width:100%;overflow-x:clip;padding:28px max(24px,calc((100vw - 1240px)/2)) 55px;background:#fff;color:#0D1627}
+.ring-builder-page .diamond_block{width:100%;max-width:1240px;margin:0 auto;padding:0}
+.ring-builder-page .diamond_block.ringsettings{display:flex;flex-wrap:wrap;align-items:flex-start}
+.ring-builder-page .ringsettings>#Filters,.ring-builder-page .ringsettings>.clear{flex:0 0 100%;max-width:100%}
+.ring-builder-page .ringsettings>br{display:none}
+.ring-builder-page .ringsettings>.col-sm-9{box-sizing:border-box;flex:0 0 75%;max-width:75%;min-width:0;padding-right:22px}
+.ring-builder-page .ringsettings>.col-sm-3{box-sizing:border-box;flex:0 0 25%;max-width:25%;min-width:0}
+.ring-builder-page .ringsettings>.workbench_section{margin-top:427px}
+.ring-builder-page #searchresult{display:flex;box-sizing:border-box;flex-wrap:wrap;align-items:flex-start;width:100%;max-width:100%;min-width:0;gap:12px}
+.ring-builder-page #searchresult .builder-shape-intro,.ring-builder-page #searchresult .builder-result-count,.ring-builder-page #searchresult .builder-loading,.ring-builder-page #searchresult .norings_found{flex:0 0 100%;max-width:100%}
+.ring-builder-page #searchresult .engagement-product{display:flex;box-sizing:border-box;flex:0 0 calc(33.333% - 8px);flex-direction:column;align-items:center;width:calc(33.333% - 8px)!important;max-width:calc(33.333% - 8px);min-width:0;margin:0;padding-right:0;text-align:center}
+.ring-builder-page #searchresult .pricebk_list{display:flex;float:none!important;flex-direction:column;align-items:center;box-sizing:border-box;width:100%!important;padding:14px 12px 0!important;text-align:center!important}
+.ring-builder-page #searchresult .pricebk_list .txtsmall,.ring-builder-page #searchresult .viewdt_block{display:block;width:100%;margin:0 auto;text-align:center!important;line-height:17px}
+.ring-builder-page #searchresult .viewdt_block{padding-top:3px}
+.ring-builder-page .workbench_block .setting_bk{box-sizing:border-box;overflow:hidden}
+.ring-builder-page .workbench_block .leftimg{display:flex;float:left;align-items:center;justify-content:center;width:64px;height:64px}
+.ring-builder-page .workbench_block .leftimg img{display:block;max-width:60px;max-height:60px;width:auto!important;height:auto!important;object-fit:contain}
+.ring-builder-page .workbench_block .right_chosen{box-sizing:border-box;max-width:calc(100% - 72px);min-height:64px;padding-top:4px}
+.ring-builder-page .workbench_block .select_img{clear:both;padding-top:5px}
+.ring-builder-page ul.funnel-container{display:flex;height:76px;overflow:visible;border:1px solid var(--builder-brown);border-radius:0;background:var(--builder-beige)}
+.ring-builder-page .funnel-step{display:block;flex:1;min-width:0;border-radius:0;color:#0D1627}
+.ring-builder-page ul.funnel-container>li.step-active>div{left:0;width:100%;height:74px;border:0;box-shadow:none;background:#eadbd3}
+.ring-builder-page li.funnel-step:before{display:none!important}
+.ring-builder-page li.funnel-step:after,.ring-builder-page li.funnel-step.step-active:after,.ring-builder-page .funnel-container>li:not(:last-child).funnel-step:after{content:"";display:block;position:absolute;z-index:2;top:0!important;right:-23px;width:24px!important;height:75px!important;border:0;background:linear-gradient(135deg,transparent 0 48%,var(--builder-brown) 49% 50%,transparent 51%)!important;clip-path:polygon(0 0,100% 50%,0 100%,0 97%,94% 50%,0 3%)}
+.ring-builder-page .funnel-step:last-child:after{display:none!important}
+.ring-builder-page .funnel-step-content,.ring-builder-page .title_1,.ring-builder-page .title_2,.ring-builder-page .title_3{color:#0D1627}
+.ring-builder-page .funnel-step a{color:#0D1627!important}
+.ring-builder-page .price_1,.ring-builder-page .price_2,.ring-builder-page .price_3{color:var(--builder-brown)!important}
+.ring-builder-page .breadcrumb_list{border-color:#0D1627;margin-top:14px}
+.ring-builder-page .breadcrumb_list span:before{content:"\203A";padding:0 7px;color:var(--builder-brown);font-size:20px;font-weight:700;vertical-align:-1px}
+.ring-builder-page .breadcrumb_list a{color:var(--builder-brown)!important;text-decoration:none}
+.ring-builder-page .breadcrumb_list a:hover{text-decoration:underline}
+@media(max-width:767px){.ring-builder-page{padding:20px 12px 40px}.ring-builder-page ul.funnel-container{height:auto;min-height:72px}.ring-builder-page .title_1,.ring-builder-page .title_2,.ring-builder-page .title_3{font-size:13px}.ring-builder-page .funnel-step-content{font-size:32px}.ring-builder-page li.funnel-step:after{display:none!important}.ring-builder-page .ringsettings>.col-sm-9,.ring-builder-page .ringsettings>.col-sm-3{flex:0 0 100%;max-width:100%;padding-right:0}.ring-builder-page .ringsettings>.workbench_section{margin-top:24px}.ring-builder-page #searchresult .engagement-product{flex:0 0 100%;width:100%!important;max-width:100%}}
 </style>
 <link type="text/css" href="<?php echo SITE_URL; ?>css/steps_bar_section.css" rel="stylesheet" />
  <?php
@@ -16,9 +64,46 @@ $viewshape_image = SITE_URL .'images/shapes_images/'.$shape_image;
 function setCheckBox() {
 	$('input#solitairechk').removeAttr('checked');	
 }
+function selectBuilderStyle() {
+	$('#ringshape').val('all');
+	getringresults(0, 15);
+}
+function selectBuilderShape(shape) {
+	$('#ringshape').val(shape);
+	getringresults(0, 15);
+	return false;
+}
+var builderPriceOrder = '';
+function sortBuilderRings(direction) {
+	builderPriceOrder = direction;
+	var container = $('#searchresult');
+	var cards = container.children('.engagement-product[data-builder-price]').get();
+	cards.sort(function(a, b) {
+		var difference = parseFloat($(a).attr('data-builder-price')) - parseFloat($(b).attr('data-builder-price'));
+		return direction === 'desc' ? -difference : difference;
+	});
+	$.each(cards, function(_, card) { container.append(card); });
+	return false;
+}
 $(document).ready(function() {
+	$(document).off('click.builderShape', '.builder-shape-select')
+		.on('click.builderShape', '.builder-shape-select', function(event) {
+			event.preventDefault();
+			return selectBuilderShape($(this).attr('data-builder-shape'));
+		});
 	getringresults();
-	get_ring_results();
+});
+// Keep the client-approved Round selector stable even if an older cached
+// controller returns imported family media. ajaxComplete runs after the shape
+// cards have been inserted into #searchresult.
+function enforceRoundShapeImage() {
+	$('.builder-shape-select[data-builder-shape="B"] img')
+		.attr('src', '<?php echo SITE_URL; ?>assets_new_home/img/ring-builder/round-shape-v2.png')
+		.removeAttr('srcset');
+}
+$(document).ajaxComplete(enforceRoundShapeImage);
+$(document).ajaxComplete(function() {
+	if (builderPriceOrder) sortBuilderRings(builderPriceOrder);
 });
 </script>
 <div class="clr"></div>
@@ -111,32 +196,32 @@ $(document).ready(function() {
 					<li>
 						<span>Halo Setting</span><br />
 						<label for="style_opt4"><img src="<?php echo SITE_URL; ?>img/page_img/halo_setting.jpg" alt="Halo Setting" /></label>
-						<input id="style_opt4" type="radio" value="40" checked="checked" name="styles_option" onclick="getringresults(); get_ring_results()" />
+						<input id="style_opt4" type="radio" value="40" checked="checked" name="styles_option" onchange="selectBuilderStyle()" />
 					</li>
 					<li>
 						<span>Accented</span><br />
 						<label for="style_opt5"><img src="<?php echo SITE_URL; ?>img/page_img/truth-colection.jpg" alt="Accented" /></label>
-						<input id="style_opt5" type="radio" value="39" name="styles_option" onclick="getringresults(); get_ring_results()" />
+						<input id="style_opt5" type="radio" value="39" name="styles_option" onchange="selectBuilderStyle()" />
 					</li>
 					<li>
 						<span>Three Stone</span><br />
 						<label for="style_opt3"><img src="<?php echo SITE_URL; ?>img/page_img/three-stne.jpg" alt="Three Stone" /></label>
-						<input id="style_opt3" type="radio" value="56" name="styles_option" onclick="getringresults(); get_ring_results()" />
+						<input id="style_opt3" type="radio" value="56" name="styles_option" onchange="selectBuilderStyle()" />
 					</li>
 					<li>
 						<span>Solitaire</span><br />
 						<label for="style_opt1"><img src="<?php echo SITE_URL; ?>img/page_img/solitair-img.jpg" alt="Solitaire" /></label>
-						<input id="style_opt1" name="styles_option" type="radio" value="52" onclick="getringresults(); get_ring_results()" />
+						<input id="style_opt1" name="styles_option" type="radio" value="52" onchange="selectBuilderStyle()" />
 					</li>
 					<li>
 						<span>Sculptural</span><br />
 						<label for="style_opt2"><img src="<?php echo SITE_URL; ?>img/page_img/pave_sidest.jpg" alt="Sculptural" /></label>
-						<input id="style_opt2" name="styles_option" value="8" type="radio" onclick="getringresults(); get_ring_results()" />
+						<input id="style_opt2" name="styles_option" value="8" type="radio" onchange="selectBuilderStyle()" />
 					</li>
 					<li>
 						<span>Vintage</span><br />
 						<label for="style_opt6"><img src="<?php echo SITE_URL; ?>img/page_img/novela-colection.jpg" alt="Vintage" /></label>
-						<input id="style_opt6" type="radio" value="179" name="styles_option" onclick="getringresults(); get_ring_results()" />
+						<input id="style_opt6" type="radio" value="179" name="styles_option" onchange="selectBuilderStyle()" />
 					</li>
 				</ul>
 			</div>
@@ -160,33 +245,20 @@ $(document).ready(function() {
 					<div class="clear"></div>
 					<br>
 					<div class="box-row">
-						<div class="signat-bk"> Price : <a href="#">Low To High</a>&nbsp;&nbsp;<a href="#">High To Low</a> </div>
+						<div class="signat-bk"> Price : <a href="#paginat_st" onclick="return sortBuilderRings('asc')">Low To High</a>&nbsp;&nbsp;<a href="#paginat_st" onclick="return sortBuilderRings('desc')">High To Low</a> </div>
 					</div>
 					<div class="clear"></div>
 				</div>
 			</div>
 			<div class="clear"></div>
 			<div class="paginat_st" id="paginat_st">
-				<div class="paginate_left col-sm-5">
-					Page <span class="previous_ar"></span>&nbsp;
-					<select name="paginat_box" id="paginat_box" onchange="rdLink('paginat_box')" class="ddbox-st1">
-						<option value="">1</option>
-						<option value="">2</option>
-						<option value="">3</option>
-						<option value="">4</option>
-						<option value="">5</option>
-					</select>
-					&nbsp;<span class="next_ar"></span>&nbsp; of 5 pages &nbsp;&nbsp;&nbsp;&nbsp;
-				</div>
-				<div class="paginate_right col-sm-3" id="vprod_page_limit">
-					View Products: <a href="#javascript">9</a> | <a href="#javascript">27</a> | <a href="#javascript">54</a>
-				</div>
+				<div class="paginate_left col-sm-8">All approved ring families are shown after selecting a shape.</div>
 				<div class="clear"></div>
 			</div>
 		</div>
 		<div class="clear"></div>
 		<div>
-			<div id="searchresult"></div>
+			<div id="searchresult"><div class="builder-loading">Loading ring shapes&hellip;</div></div>
 		</div>
 	</div>
     <div class="col-sm-3 workbench_section">
@@ -504,3 +576,9 @@ $(document).ready(function() {
 				<div class="clear"></div>
 			
 	  	</div>
+<?php
+if ($ring_builder_legacy_chrome) {
+	echo '</main>';
+	echo $this->load->view('cover_pages/include/footer', $ring_builder_view_data, true);
+}
+?>

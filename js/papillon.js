@@ -355,7 +355,7 @@ jQuery(document).ready(function() {
 			{display: 'Symmetry', name : 'Sym', width : 40, sortable : false, align: 'center',hide: true},
 			{display: 'Price/Carat', name : 'pricepercrt', width : 50, sortable : false, align: 'center',hide: true}
 		],*/
-		sortname: "price",
+		sortname: window.threeStoneBuilderSearch ? "carat" : "price",
 		sortorder: "asc",
 		usepager: true,
 		title: '<h1 class="pageheader">Diamonds Search Result</h1>',
@@ -363,7 +363,7 @@ jQuery(document).ready(function() {
 		rp: 25,
 		showTableToggleBtn: false,
 		striped:false,
-		width: 770,
+		width: window.threeStoneBuilderSearch ? 900 : 770,
 		height: "auto",
 		onSuccess : function() {
 			$("#ds_details_tip12_cursor,#ds_details_tip12").hide();

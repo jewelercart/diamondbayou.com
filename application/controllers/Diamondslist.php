@@ -17,6 +17,18 @@ class Diamondslist extends CI_Controller {
 		$this->session->unset_userdata('whsale_section');
 	}
 
+	private function builderDiamondShape($addOption, $settingId) {
+		if ($addOption !== 'addtoring') return '';
+		$names = array('B'=>'ROUND', 'PR'=>'PRINCESS', 'C'=>'CUSHION', 'R'=>'RADIANT',
+			'E'=>'EMERALD', 'P'=>'PEAR', 'O'=>'OVAL', 'AS'=>'ASSCHER', 'M'=>'MARQUISE', 'H'=>'HEART');
+		$shape = strtoupper(trim((string) $this->input->get('diamond_shape', true)));
+		if ($shape === '' && (string) $this->session->userdata('ringID') === (string) $settingId) {
+			$shape = strtoupper(trim((string) $this->session->userdata('shape')));
+		}
+		if (isset($names[$shape])) return $names[$shape];
+		return in_array($shape, $names, true) ? $shape : '';
+	}
+
 	/* reset diamond filters */
 	function resetDiamondFilter($search='') {
 		$array_items = array(
@@ -936,6 +948,59 @@ print $all_pro; exit;
         $this->output->set_output($output);
     }
 
+    /**
+     * Render the legacy diamond-detail content inside the current Diamond Bayou
+     * site chrome. The detail view still depends on its original scripts, but it
+     * must not expose the retired affiliate header/menu.
+     */
+    private function diamondDetailOutput($layout = null, $data = array()) {
+        if (!isset($this->User)) {
+            $this->load->model('User');
+        }
+
+        $data['loginlink'] = method_exists($this->User, 'loginhtml')
+            ? $this->User->loginhtml()
+            : '';
+
+        $assets  = '<link rel="stylesheet" href="'.SITE_URL.'css/site-body.css" />';
+        $assets .= '<link rel="stylesheet" href="'.SITE_URL.'css/site-page.css" />';
+        $assets .= '<link rel="stylesheet" href="'.SITE_URL.'css/site-style.css" />';
+        $assets .= '<link rel="stylesheet" href="'.SITE_URL.'css/tamal.css" />';
+        $assets .= '<link rel="stylesheet" href="'.SITE_URL.'css/home_style.css" />';
+        $assets .= '<link rel="stylesheet" href="'.SITE_URL.'css/steps_bar_section.css" />';
+        $assets .= '<link rel="stylesheet" href="'.SITE_URL.'css/jquery.popup.css" />';
+        // Reload the current theme after the legacy detail stylesheet so its
+        // broad body/link rules cannot restyle the Diamond Bayou header.
+        $assets .= '<link rel="stylesheet" href="'.SITE_URL.'assets_new_home/css/custom-style.css?v=20260928-2" />';
+        $assets .= '<link rel="stylesheet" href="'.SITE_URL.'assets_new_home/css/custom.css?v=20260930" />';
+        $assets .= '<link rel="stylesheet" href="'.SITE_URL.'assets_new_home/css/diamond-detail.css?v=20260930" />';
+        $assets .= '<script src="'.SITE_URL.'assets_new_home/js/jquery.min.js"></script>';
+        $assets .= '<script>var $=jQuery;var base_url='.json_encode(SITE_URL).';var BASE_URL=base_url;var base_link=base_url;</script>';
+        $assets .= '<script src="'.SITE_URL.'js/jquery.popup.js"></script>';
+        $assets .= '<script src="'.SITE_URL.'js/jquery.popupoverlay.js"></script>';
+        $assets .= '<script src="'.SITE_URL.'js/facebox.js"></script>';
+        $assets .= '<script src="'.SITE_URL.'js/function.js"></script>';
+        $assets .= '<script src="'.SITE_URL.'js/t.js"></script>';
+        $assets .= isset($data['extraheader']) ? $data['extraheader'] : '';
+        if (!empty($data['onloadextraheader'])) {
+            $assets .= '<script>jQuery(function(){'.(string) $data['onloadextraheader'].'});</script>';
+        }
+
+        $output  = $this->load->view('cover_pages/include/head', $data, true);
+        $output .= $assets;
+        $output .= $this->load->view('cover_pages/include/header', $data, true);
+        $output .= '<main class="diamond-detail-page">'.$layout.'</main>';
+
+        // jQuery is already loaded before the legacy detail view. Keep that same
+        // instance so its popup/tab plugins remain attached after the footer.
+        $footer = $this->load->view('cover_pages/include/footer', $data, true);
+        $jqueryTag = '<script src="'.base_url().'assets_new_home/js/jquery.min.js"></script>';
+        $output .= str_replace($jqueryTag, '', $footer);
+
+        $this->output->cache(0);
+        $this->output->set_output($output);
+    }
+
     private function getShapeName($shapelist) {
         $shapename = '';
         $shapestr = '';
@@ -1233,7 +1298,10 @@ print $all_pro; exit;
 		if( $option == 'toearring' ) {
 			$data['carat_mstart'] = 0.36;
 		} elseif( $option == 'tothreestone' ) {
-			$data['carat_mstart'] = ( $ringcarat > 0 ? $ringcarat : 0.36 );
+			$includedSidesSearch = $this->session->userdata('three_stone_included_sides');
+			$data['carat_mstart'] = !empty($includedSidesSearch['center_min'])
+				? $includedSidesSearch['center_min']
+				: (!empty($includedSidesSearch['count']) ? .5 : ( $ringcarat > 0 ? $ringcarat : 0.36 ));
 		} elseif(in_array ($option, $adoptionSet) ) {
 			$data['carat_mstart'] = 0.46;
 		} else {
@@ -1328,14 +1396,18 @@ print $all_pro; exit;
         $maxprice = 1000000; //$this->Diamondmodel->getMaxPrice();
         switch ($option) {
             case 'tothreestone' :
-                $this->session->set_userdata('caratmin', .5);
-                $this->session->set_userdata('caratmax', 3.50);
+                $includedSides = $settingsid === (string) $this->session->userdata('ringID')
+                    ? $this->session->userdata('three_stone_included_sides') : array();
+                $centerMin = !empty($includedSides['center_min']) ? (float) $includedSides['center_min'] : .5;
+                $centerMax = !empty($includedSides['center_max']) ? (float) $includedSides['center_max'] : 3.50;
+                $this->session->set_userdata('caratmin', $centerMin);
+                $this->session->set_userdata('caratmax', $centerMax);
                 $minprice = (($this->session->userdata('searchminprice')) ? $this->session->userdata('searchminprice') : 250);
                 $maxprice = (($this->session->userdata('searchmaxprice')) ? $this->session->userdata('searchmaxprice') : 1000000);
 
                 $caratminmax = array(
-                    'min' => 0.5,
-                    'max' => '3.50');
+                    'min' => $centerMin,
+                    'max' => $centerMax);
                 break;
             case 'addpendantsetings3stone' :
                 $this->session->set_userdata('caratmin', $dmin_price);
@@ -1549,12 +1621,26 @@ print $all_pro; exit;
     
         // Ambil dari query string
         $diamond_image = $this->input->get('diamond_image', true); // aman
+		$requiredShape = $this->builderDiamondShape($add_option, $setting_id);
     
-        $data['lot']         = $lot;
+        $row_detail = $add_option === 'tothreestone' && strpos((string) $setting_id, 'overnight-') === 0
+            ? $this->Diamondmodel->getBuilderDiamondByLot($lot)
+            : $this->Diamondmodel->getDetailsByLot($lot,
+                $add_option === 'addtoring' || strpos((string) $setting_id, 'overnight-') === 0,
+                $requiredShape);
+        if (!$row_detail) {
+            show_404();
+            return;
+        }
+        $detail_lot = !empty($row_detail['lot']) ? $row_detail['lot']
+            : (!empty($row_detail['Stock_n']) ? $row_detail['Stock_n'] : $lot);
+        if ($setting_id === '') {
+            $setting_id = (string) $this->session->userdata('ringID');
+        }
+
+        $data['lot']         = $detail_lot;
         $data['addoption']   = $add_option;
         $data['settingsid']  = $setting_id;
-    
-        $row_detail = $this->Diamondmodel->getDetailsByLot($lot);
         $data['row_detail'] = $row_detail;
     
         $data['row_sdiamond'] = $this->Diamondmodel->getSimilarDiamonds(
@@ -1566,7 +1652,25 @@ print $all_pro; exit;
     
         $image_path      = config_item('base_url') . 'images/shapes_images/';
         $coloredm_imgpath = config_item('base_url') . 'img/diamond_shapes/';
+        $view_diamondimg = '';
         $data['diamond_shape'] = view_shape_value($view_diamondimg, $row_detail['shape']);
+
+        // Every detail panel gets a local, known-good shape image fallback. Supplier
+        // image URLs routinely expire or block embedding even when the grid image loaded.
+        $shape_key = strtolower(str_replace(array(' ', '_', '-'), '', (string) $data['diamond_shape']));
+        $shape_aliases = array(
+            'ascher' => 'asscher', 'cushionmodified' => 'cushion',
+            'squareradiant' => 'radiant', 'square' => 'princess',
+            'trilliant' => 'pear', 'pearshape' => 'pear'
+        );
+        if (isset($shape_aliases[$shape_key])) $shape_key = $shape_aliases[$shape_key];
+        $valid_shape_keys = array('round', 'princess', 'cushion', 'radiant', 'emerald', 'pear', 'oval', 'asscher', 'marquise', 'heart');
+        $data['view_shapeimage_fallback'] = in_array($shape_key, $valid_shape_keys, true)
+            ? $image_path . $shape_key . '.jpg'
+            : $coloredm_imgpath . 'dm_noimage.jpg';
+		if ($shape_key === 'marquise') {
+			$data['view_shapeimage_fallback'] = 'https://view.gem360.in/gem360/2605220454-10678/thumb.jpg';
+		}
     
         $image_dmshape = strtolower($data['diamond_shape']);
         $image_cltype = getDiamondColr($row_detail['fcolor_value']);
@@ -1577,9 +1681,18 @@ print $all_pro; exit;
             $data['view_shapeimage'] = (getimagesize($shape_image) ? $shape_image : $coloredm_imgpath . 'dm_noimage.jpg');
         } else {
             $data['diamond_type'] = 'White Diamond';
-    
-            // Gunakan kembali https:// agar bisa diakses
-            $data['view_shapeimage'] = "https://" . $diamond_image;
+
+            if (!empty($diamond_image)) {
+                $data['view_shapeimage'] = preg_match('#^https?://#i', $diamond_image)
+                    ? $diamond_image
+                    : 'https://'.$diamond_image;
+            } else {
+				$data['view_shapeimage'] = $add_option === 'addtoring'
+					? $data['view_shapeimage_fallback']
+					: (!empty($row_detail['image_url'])
+                    ? $row_detail['image_url']
+                    : $data['view_shapeimage_fallback']);
+            }
             log_message('debug', 'isi dari view diamond image= ' . $data['view_shapeimage']);
         }
 		
@@ -1595,7 +1708,13 @@ print $all_pro; exit;
 			$settings_ar = array('','fancy_color','addtoring','addpendantsetings3stone','tothreestone', 'whsale');
 			$pagerdLink = ( ( in_array($setting_id,$settings_ar) || in_array($add_option,$settings_ar)) ? 'diamondslist/diamond_detail/' : 'jewelry/build_owndiamond_pendant/');
 			
-			$data['detail_pglink'] = config_item('base_url').$pagerdLink.$row_detail['lot'].'/'.$add_option.'/'.$setting_id;
+			$data['detail_pglink'] = config_item('base_url').$pagerdLink
+				.rawurlencode((string) $detail_lot).'/'.rawurlencode((string) $add_option)
+				.'/'.rawurlencode((string) $setting_id)
+				.'?diamond_shape='.rawurlencode((string) $row_detail['shape']);
+			if (filter_var($data['view_shapeimage'], FILTER_VALIDATE_URL)) {
+				$data['detail_pglink'] .= '&diamond_image='.rawurlencode($data['view_shapeimage']);
+			}
 			$data['addto_dmlink']  = $data['detail_pglink']; //config_item('base_url').'jewelry/pendantdetailsview/'.$add_option.'/'.$lot.'/'.$setting_id;
 		
 			$page_filename = 'viewpendants_detail';
@@ -2200,7 +2319,7 @@ print $all_pro; exit;
         $query = isset($_POST ['query']) ? $_POST ['query'] : '';
         $qtype = isset($_POST ['qtype']) ? $_POST ['qtype'] : 'title';
 		$page_name = ( $settingsid === 'fancy_color' ? '' : 'search' );
-        $results = $this->Diamondmodel->getSearch($page, $rp, $sortname, $sort_order, $query, $qtype, '', $addoption, $page_name,$fcolr);
+        $results = $this->Diamondmodel->getSearch($page, $rp, $sortname, $sort_order, '', $query, $qtype, '', $addoption, $page_name, $fcolr);
 		$addoption_ar = array('addpendantsetings', 'tothreestone'); //print_ar($results);
 
 		header("Expires: Mon, 26 Jul 1997 05:00:00 GMT" );
@@ -2457,7 +2576,33 @@ print $all_pro; exit;
         $data['lot'] 		= $lot;
         $data['addoption']  = $add_option;
         $data['settingsid'] = $setting_id;
-        $row_detail = $this->Diamondmodel->getDetailsByLot($lot);
+		$requiredShape = $this->builderDiamondShape($add_option, $setting_id);
+        $row_detail = $this->Diamondmodel->getDetailsByLot(
+            $lot,
+            $add_option === 'addtoring' || strpos((string) $setting_id, 'overnight-') === 0,
+            $requiredShape
+        );
+        if (!$row_detail) {
+            show_404();
+            return;
+        }
+        if ($add_option === 'addtoring' && strpos((string) $setting_id, 'overnight-') === 0
+            && (string) $this->session->userdata('ringID') === (string) $setting_id) {
+            $shapeNames = array('B'=>'ROUND','PR'=>'PRINCESS','C'=>'CUSHION','R'=>'RADIANT',
+                'E'=>'EMERALD','P'=>'PEAR','O'=>'OVAL','AS'=>'ASSCHER','M'=>'MARQUISE','H'=>'HEART');
+            $selectedShape = strtoupper(trim((string) $this->session->userdata('shape')));
+            $diamondShape = strtoupper(trim((string) $row_detail['shape']));
+            if (isset($shapeNames[$selectedShape]) && $diamondShape !== $selectedShape
+                && $diamondShape !== $shapeNames[$selectedShape]) {
+                redirect('engagement/choose_urdiamond/true/'.$selectedShape.'/addtoring/true/'.$setting_id);
+                return;
+            }
+        }
+        // From here onward use the inventory SKU returned by the exact lookup.
+        // This keeps the displayed data, cart action and builder session tied to
+        // the same diamond even when an older URL supplied its internal row id.
+        $lot = !empty($row_detail['lot']) ? (string) $row_detail['lot'] : (string) $lot;
+        $data['lot'] = $lot;
         $data['row_detail'] = $row_detail;
         $data['row_sdiamond'] = $this->Diamondmodel->getSimilarDiamonds($row_detail);
         $data['buynow_link'] = htmlspecialchars(SITE_URL.'jewelleries/addtoshoppingcart/');
@@ -2472,7 +2617,28 @@ print $all_pro; exit;
         }
         $image_path = config_item('base_url').'images/shapes_images/';
         $coloredm_imgpath = config_item('base_url').'img/diamond_shapes/';
+        $view_diamondimg = '';
         $data['diamond_shape'] = view_shape_value($view_diamondimg, $row_detail['shape']);
+
+        // Supplier image links can expire or reject hotlinking. Keep a local
+        // shape image available for every diamond detail page.
+        $shape_key = strtolower(str_replace(array(' ', '_', '-'), '', (string) $data['diamond_shape']));
+        $shape_aliases = array(
+                'roundbrilliant' => 'round',
+                'princesscut' => 'princess',
+                'pearshape' => 'pear',
+                'pearshaped' => 'pear',
+                'marquisecut' => 'marquise'
+        );
+        if (isset($shape_aliases[$shape_key])) $shape_key = $shape_aliases[$shape_key];
+        $valid_shape_keys = array('round', 'princess', 'cushion', 'radiant', 'emerald', 'pear', 'oval', 'asscher', 'marquise', 'heart');
+        $data['view_shapeimage_fallback'] = in_array($shape_key, $valid_shape_keys, true)
+            ? $image_path.$shape_key.'.jpg'
+            : $coloredm_imgpath.'dm_noimage.jpg';
+        if ($shape_key === 'marquise') {
+                // Match the Marquise image used by the builder result cards.
+                $data['view_shapeimage_fallback'] = 'https://view.gem360.in/gem360/2605220454-10678/thumb.jpg';
+        }
 
         $image_dmshape = strtolower($data['diamond_shape']);
         $image_cltype = getDiamondColr($row_detail['fcolor_value']);
@@ -2484,7 +2650,12 @@ print $all_pro; exit;
 
         } else {
                 $data['diamond_type'] = 'White Diamond';
-                $data['view_shapeimage'] = $image_path.$view_diamondimg;
+                $selectedImage = (string) $this->input->get('diamond_image', true);
+                $data['view_shapeimage'] = filter_var($selectedImage, FILTER_VALIDATE_URL)
+                    && preg_match('~^https?://~i', $selectedImage)
+                    ? $selectedImage
+                    : ($add_option === 'addtoring' ? $data['view_shapeimage_fallback']
+                        : (!empty($row_detail['image_url']) ? $row_detail['image_url'] : $data['view_shapeimage_fallback']));
         }
         //// save setting id
         if(isset($setting_id) && !empty($setting_id)) {
@@ -2531,7 +2702,7 @@ print $all_pro; exit;
         }
         ///////
         $output = $this->load->view('diamondslist/viewdiamond_detail', $data, true);
-        $this->output($output, $data);
+        $this->diamondDetailOutput($output, $data);
     }
 
     function viewCompareListBySesion($return='', $add_option='', $setting_id='') {
@@ -2821,10 +2992,8 @@ print $all_pro; exit;
                 break;
 		}
 
-        if ($addoption == 'addtoring' || $addoption == 'tothreestone') {
-            $output = $this->load->view('diamond/diamonddetails', $data, true);
-        } else
-            header('location: ' . config_item('base_url') . 'diamonds/search');
+        $inline = (string) $this->input->get('inline') === '1';
+        $output = $this->load->view($inline ? 'diamond/diamonddetails_inline' : 'diamond/diamonddetails', $data, true);
 
         echo $output;
     }
@@ -2866,6 +3035,61 @@ print $all_pro; exit;
 
 	function tothrestone($lot, $addoption = '', $pendantsettingsid = '') {
         $data = $this->getCommonData();
+        if ($addoption === 'tothreestone' && strpos((string) $pendantsettingsid, 'overnight-') === 0 && (string) $this->input->get('step') === 'complete') {
+            // Older detail links pointed at automatic completion; customers must
+            // inspect and explicitly select a matched pair instead.
+            redirect('diamonds/tothrestone/' . rawurlencode((string) $lot) . '/tothreestone/' . rawurlencode((string) $pendantsettingsid) . '?step=sides', 'refresh');
+            return;
+        }
+        if ($addoption === 'tothreestone' && strpos((string) $pendantsettingsid, 'overnight-') === 0 && (string) $this->input->get('step') !== 'sides') {
+            $data['diamond'] = $this->Diamondmodel->getBuilderDiamondByLot($lot);
+            if (empty($data['diamond'])) {
+                redirect('diamonds/search/true/false/tothreestone/true/' . rawurlencode((string) $pendantsettingsid), 'refresh');
+                return;
+            }
+            $lot = !empty($data['diamond']['lot']) ? (string) $data['diamond']['lot'] : (string) $lot;
+            $this->session->set_userdata('center_dmid', $lot);
+            $this->session->set_userdata('diamnd_id', $lot);
+            $data['title'] = 'Center Diamond Details';
+            $this->load->model('Ringbuildermodel');
+            $selectedSetting = $this->Ringbuildermodel->getByOvernightId((int) substr((string) $pendantsettingsid, strlen('overnight-')));
+            $includedSides = $selectedSetting ? $this->Ringbuildermodel->includedSideDiamonds($selectedSetting) : false;
+            $data['included_side_diamonds'] = $includedSides;
+            $data['center_compatible'] = true;
+            if ($includedSides) {
+                $this->session->set_userdata('ringID', $pendantsettingsid);
+                $this->session->set_userdata('three_stone_included_sides', $includedSides);
+                $requiredShape = strtolower(trim(isset($selectedSetting['supported_shape']) ? (string) $selectedSetting['supported_shape'] : ''));
+                if (in_array($requiredShape, array('round','princess','cushion','radiant','emerald','pear','oval','asscher','marquise','heart'), true)) {
+                    $this->session->set_userdata('three_stone_selected_shape', $requiredShape);
+                }
+                $data['center_compatible'] = $this->Ringbuildermodel->centerFitsIncludedSides($selectedSetting, $data['diamond']);
+            }
+            $data['side_stone_url'] = config_item('base_url') . 'diamonds/tothrestone/' . rawurlencode($lot) . '/tothreestone/' . rawurlencode($pendantsettingsid) . '?step=sides';
+            if ($includedSides) {
+                $ringFields = $this->session->userdata('rqring_fields');
+                $ringFields = is_array($ringFields) ? $ringFields : array();
+                $ringSize = !empty($ringFields['ring_size']) ? $ringFields['ring_size'] : '7';
+                $ringMetal = !empty($ringFields['metal_type']) ? $ringFields['metal_type'] : '14K';
+                $data['side_stone_url'] = config_item('base_url') . 'engagement/addtobasket/'
+                    . rawurlencode($lot) . '/' . rawurlencode($pendantsettingsid)
+                    . '/tothreestone/false/false/' . rawurlencode($ringSize) . '/' . rawurlencode($ringMetal);
+            }
+            $data['complete_ring_url'] = $data['side_stone_url'];
+            $data['pair_error'] = $this->session->flashdata('three_stone_pair_error');
+            if ($includedSides && !$data['center_compatible']) {
+                $data['pair_error'] = 'This setting includes ' . (int)$includedSides['count'] . ' side diamonds'
+                    . ($includedSides['total'] > 0 ? ' (' . number_format($includedSides['total'], 3) . ' ct total)' : '')
+                    . '. Choose a '
+                    . ($includedSides['center_min'] !== null ? number_format($includedSides['center_min'], 2)
+                        . '–' . number_format($includedSides['center_max'], 2) . ' ct ' : '')
+                    . (isset($requiredShape) && $requiredShape !== '' ? ucfirst($requiredShape) . ' ' : '')
+                    . 'center diamond to continue.';
+            }
+            $data['back_to_diamonds_url'] = config_item('base_url') . 'diamonds/search/true/false/tothreestone/true/' . rawurlencode($pendantsettingsid);
+            $this->diamondDetailOutput($this->load->view('diamond/three_stone_center_detail', $data, true), $data);
+            return;
+        }
         $data ['title'] = 'Find Sidestone';
         $basket = $this->session->userdata('basket');
         $data ['tabhtml'] = $this->Commonmodel->getThreeStoneTab('sidestone');
@@ -2878,11 +3102,36 @@ print $all_pro; exit;
         $condition = '';
 		$data['onclickfunction'] = '';
         if (isset($lot)) {
-            $data ['diamond'] = $this->Diamondmodel->getDetailsByLot($lot);
-            $data ['sidestones'] = $this->Diamondmodel->getSidestoneByCenterLot ( $data ['diamond'] );
+            $data ['diamond'] = strpos((string) $pendantsettingsid, 'overnight-') === 0
+                ? $this->Diamondmodel->getBuilderDiamondByLot($lot)
+                : $this->Diamondmodel->getDetailsByLot($lot);
+            if (empty($data['diamond'])) {
+                redirect('diamonds/search/true/false/tothreestone/true/' . rawurlencode((string) $pendantsettingsid), 'refresh');
+                return;
+            }
+            $data['center_image'] = $this->threeStoneImageUrls($data['diamond']);
+            // Preserve the chosen center stone for the side-stone and final
+            // three-stone steps, including approved fixed-inventory diamonds.
+            $lot = !empty($data['diamond']['lot']) ? (string) $data['diamond']['lot'] : (string) $lot;
+            $this->session->set_userdata('center_dmid', $lot);
+            $this->session->set_userdata('diamnd_id', $lot);
+            $overnightPair = $addoption === 'tothreestone' && strpos((string) $pendantsettingsid, 'overnight-') === 0;
+            if ($overnightPair) {
+                $this->load->model('Ringbuildermodel');
+                $selectedSetting = $this->Ringbuildermodel->getByOvernightId((int) substr((string) $pendantsettingsid, strlen('overnight-')));
+                if ($selectedSetting && $this->Ringbuildermodel->includedSideDiamonds($selectedSetting)) {
+                    $ringFields = $this->session->userdata('rqring_fields');
+                    $ringFields = is_array($ringFields) ? $ringFields : array();
+                    redirect('engagement/addtobasket/' . rawurlencode($lot) . '/' . rawurlencode($pendantsettingsid)
+                        . '/tothreestone/false/false/' . rawurlencode(!empty($ringFields['ring_size']) ? $ringFields['ring_size'] : '7')
+                        . '/' . rawurlencode(!empty($ringFields['metal_type']) ? $ringFields['metal_type'] : '14K'), 'refresh');
+                    return;
+                }
+            }
+            $data ['sidestones'] = $overnightPair ? array() : $this->Diamondmodel->getSidestoneByCenterLot($data['diamond']);
             $data ['onloadextraheader'] = "getsidestoneresult(0);";
             $data ['hlot'] = $lot;
-            $option = $this->getsidestonecondition($data ['diamond']);
+            $option = $overnightPair ? array() : $this->getsidestonecondition($data['diamond']);
             $data['color'] = isset ($option['color'])?$option['color']:"";
             $data['carat'] = isset ($option['carat'])?$option['carat']:"";
             $data['clarity'] = isset ($option['clarity'])?$option['clarity']:"";
@@ -2895,7 +3144,10 @@ print $all_pro; exit;
         } else
             $output = $this->load->view('diamond/searchsidestone', $data, true);
 
-        $this->output($output, $data);
+        // The legacy wholesale wrapper collapses this page to its footer under
+        // the current theme. Render the side-stone step in the same current
+        // Diamond Bayou chrome used by the diamond-detail panel.
+        $this->diamondDetailOutput($output, $data);
     }
 
 	function getmylot(){
@@ -3104,12 +3356,38 @@ print $all_pro; exit;
         return $data;
     }
 
+    private function threeStoneImageUrls($stone) {
+        $shape = strtolower(trim(isset($stone['shape']) ? (string) $stone['shape'] : ''));
+        $shapeNames = array('b' => 'round', 'pr' => 'princess', 'r' => 'radiant', 'e' => 'emerald',
+            'as' => 'asscher', 'o' => 'oval', 'p' => 'pear', 'h' => 'heart', 'c' => 'cushion', 'm' => 'marquise');
+        if (isset($shapeNames[$shape])) $shape = $shapeNames[$shape];
+        $available = array('round', 'princess', 'cushion', 'radiant', 'emerald', 'pear', 'oval', 'asscher', 'heart', 'marquise');
+        $fallback = rtrim(config_item('base_url'), '/') . '/images/shapes_images/'
+            . (in_array($shape, $available, true) ? $shape : 'round') . '.jpg';
+        $image = $fallback;
+        foreach (array('image_url', 'actual_image', 'image') as $field) {
+            if (empty($stone[$field])) continue;
+            $source = trim((string) $stone[$field]);
+            if (preg_match('#^https?://#i', $source)) $image = $source;
+            elseif (strpos($source, '//') === 0) $image = 'https:' . $source;
+            elseif (strpos($source, '/') === 0) $image = rtrim(config_item('base_url'), '/') . $source;
+            elseif (preg_match('#^[a-z0-9.-]+\.[a-z]{2,}/#i', $source)) $image = 'https://' . $source;
+            break;
+        }
+        return array('src' => $image, 'fallback' => $fallback);
+    }
+
 	function getsidestoneresult($lot, $page = 0, $pendantsettingsid = '', $addoption = ''){
         $start = ($page == 'undefined') ? 0 : $page;
-        $data ['diamond'] = $this->Diamondmodel->getDetailsByLot($lot);
-        $data ['sidestones'] = $this->Diamondmodel->getAllSideStonesNew($data ['diamond'], $start);
-        $alldamnstones = $data ['sidestones'];
-        $allsidestones = $this->Diamondmodel->getAllSideStonesNew($data ['diamond'], $start);
+        $overnightPair = $addoption === 'tothreestone' && strpos((string) $pendantsettingsid, 'overnight-') === 0;
+        $data ['diamond'] = $overnightPair
+            ? $this->Diamondmodel->getBuilderDiamondByLot($lot)
+            : $this->Diamondmodel->getDetailsByLot($lot);
+        if (empty($data['diamond'])) { echo '<p class="no-side-stones">Center diamond not found.</p>'; return; }
+        $allsidestones = $overnightPair
+            ? $this->Diamondmodel->getThreeStoneSidePairs($data['diamond'], $start)
+            : $this->Diamondmodel->getAllSideStonesNew($data['diamond'], $start);
+        $alldamnstones = $allsidestones;
         $returnhtml = '';
         
         $data ['result'] = $allsidestones;
@@ -3120,7 +3398,7 @@ print $all_pro; exit;
         $returnhtml .= '<div>
 			<table width="500px" style="text-align:center;">
 				<tr class="tablaheader">
-					<td width="50px">Weight</td>
+					<td width="90px">Carat / stone</td>
 					<td width="80px">Cut</td>
 					<td>Color</td>
 					<td>Clarity</td>
@@ -3129,28 +3407,43 @@ print $all_pro; exit;
 					<td width="90px">Price</td>
 					<td width="60px">Details</td>
 				</tr>';
-				if (isset($sidestones) && is_array($sidestones)) {
+				if (!empty($sidestones) && is_array($sidestones)) {
 					$sidestones = array_chunk($sidestones, 2);
 					foreach ($sidestones as $sidestone) {
 						if (isset($sidestone[0]) && isset($sidestone[1])) {
 							$sidestone1 = $sidestone[0];
 							$sidestone2 = $sidestone[1];
 							$totalWeight = floatval($sidestone1['carat']) + floatval($sidestone2['carat']);
+							$measure1 = !empty($sidestone1['Meas']) ? (string)$sidestone1['Meas'] :
+								(trim((string)$sidestone1['length']) !== '' && trim((string)$sidestone1['width']) !== '' ? $sidestone1['length'].' × '.$sidestone1['width'].' mm' : '-');
+							$measure2 = !empty($sidestone2['Meas']) ? (string)$sidestone2['Meas'] :
+								(trim((string)$sidestone2['length']) !== '' && trim((string)$sidestone2['width']) !== '' ? $sidestone2['length'].' × '.$sidestone2['width'].' mm' : '-');
+							$selectUrl = config_item('base_url') . 'engagement/threestoneringsettings/'
+								. rawurlencode((string) $diamond['lot']) . '/'
+								. rawurlencode((string) $sidestone1['lot']) . '/'
+								. rawurlencode((string) $sidestone2['lot']) . '/'
+								. rawurlencode((string) $addoption);
+							$image1 = $this->threeStoneImageUrls($sidestone1);
+							$image2 = $this->threeStoneImageUrls($sidestone2);
+							$pairImages = '<div class="side-pair-images">'
+								. '<figure><img src="' . htmlspecialchars($image1['src'], ENT_QUOTES, 'UTF-8') . '" onerror="this.onerror=null;this.src=\'' . htmlspecialchars($image1['fallback'], ENT_QUOTES, 'UTF-8') . '\';" alt="Side diamond 1"><figcaption>Side 1</figcaption></figure>'
+								. '<figure><img src="' . htmlspecialchars($image2['src'], ENT_QUOTES, 'UTF-8') . '" onerror="this.onerror=null;this.src=\'' . htmlspecialchars($image2['fallback'], ENT_QUOTES, 'UTF-8') . '\';" alt="Side diamond 2"><figcaption>Side 2</figcaption></figure>'
+								. '</div>';
 							$returnhtml .= '<tr>
-								<td>' . $totalWeight . '</td>
-								<td>' . $sidestone1['cut'] . '</td>
-								<td>' . $sidestone1['color'] . '<br>' . $sidestone2['color'] . '</td>
-								<td>' . $sidestone1['clarity'] . '<br>' . $sidestone2['clarity'] . '</td>
-								<td>' . $sidestone1['Polish'] . '/' . $sidestone1['Sym'] . '<br>' . $sidestone2['Polish'] . '/' . $sidestone2['Sym'] . '</td>
-								<td>' . $sidestone1['Cert'] . '<br>' . $sidestone2['Cert'] . '</td>
+								<td>' . $pairImages . '<strong>Side 1:</strong> ' . number_format((float)$sidestone1['carat'], 3) . '<br><strong>Side 2:</strong> ' . number_format((float)$sidestone2['carat'], 3) . '<br><small>' . number_format($totalWeight, 3) . ' total</small><br><small>Shape: ' . htmlspecialchars((string)$sidestone1['shape'], ENT_QUOTES, 'UTF-8') . '</small><br><small>1: ' . htmlspecialchars($measure1, ENT_QUOTES, 'UTF-8') . '<br>2: ' . htmlspecialchars($measure2, ENT_QUOTES, 'UTF-8') . '</small></td>
+								<td>' . htmlspecialchars(trim((string)$sidestone1['cut']) !== '' ? (string)$sidestone1['cut'] : '-', ENT_QUOTES, 'UTF-8') . '<br>' . htmlspecialchars(trim((string)$sidestone2['cut']) !== '' ? (string)$sidestone2['cut'] : '-', ENT_QUOTES, 'UTF-8') . '</td>
+								<td>' . htmlspecialchars(trim((string)$sidestone1['color']) !== '' ? (string)$sidestone1['color'] : '-', ENT_QUOTES, 'UTF-8') . '<br>' . htmlspecialchars(trim((string)$sidestone2['color']) !== '' ? (string)$sidestone2['color'] : '-', ENT_QUOTES, 'UTF-8') . '</td>
+								<td>' . htmlspecialchars(trim((string)$sidestone1['clarity']) !== '' ? (string)$sidestone1['clarity'] : '-', ENT_QUOTES, 'UTF-8') . '<br>' . htmlspecialchars(trim((string)$sidestone2['clarity']) !== '' ? (string)$sidestone2['clarity'] : '-', ENT_QUOTES, 'UTF-8') . '</td>
+								<td>' . htmlspecialchars(trim((string)$sidestone1['Polish']) !== '' ? (string)$sidestone1['Polish'] : '-', ENT_QUOTES, 'UTF-8') . '/' . htmlspecialchars(trim((string)$sidestone1['Sym']) !== '' ? (string)$sidestone1['Sym'] : '-', ENT_QUOTES, 'UTF-8') . '<br>' . htmlspecialchars(trim((string)$sidestone2['Polish']) !== '' ? (string)$sidestone2['Polish'] : '-', ENT_QUOTES, 'UTF-8') . '/' . htmlspecialchars(trim((string)$sidestone2['Sym']) !== '' ? (string)$sidestone2['Sym'] : '-', ENT_QUOTES, 'UTF-8') . '</td>
+								<td>' . htmlspecialchars((string)$sidestone1['Cert'], ENT_QUOTES, 'UTF-8') . '<br>' . htmlspecialchars((string)$sidestone2['Cert'], ENT_QUOTES, 'UTF-8') . '</td>
 								<td>' . '$' . number_format(round((floatval($sidestone1['price']) + floatval($sidestone2['price'])))) . '</td>
-								<td><a href="#" onclick="viewSidestoneDetails(' . $sidestone1['lot'] . ',' . $sidestone2['lot'] . ',\'' . $addoption . '\',' . $diamond ['lot'] . ',' . $pendantsettingsid . ')" class="underline">Select</a></td>
+								<td><a href="' . htmlspecialchars($selectUrl, ENT_QUOTES, 'UTF-8') . '" class="side-pair-select">Select Pair</a></td>
 							</tr>';
 						}
 					}
 				}else{
-					$returnhtml .= '<tr>
-						<td colspan="8">No side stone found</td>
+				$returnhtml .= '<tr>
+						<td colspan="8" class="no-side-stones">No suitably sized side-stone pairs are currently available for this center diamond. Please choose a different center diamond or contact us for assistance.</td>
 					</tr>';
 				}
 			$returnhtml .= '</table>

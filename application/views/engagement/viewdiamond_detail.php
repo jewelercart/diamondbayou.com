@@ -426,7 +426,6 @@ quality requirements.<br>
     </div>
     <div class="moredetail_bgblock daviddt_block">
         <div class="mainwrap">
-            <div class="aboutdavid_img"><img src="<?php echo IMGSRC_LINK; ?>about_david_dt.jpg" width="100%" alt="About Your <?php echo SITES_NAME; ?>"></div><br><br>
             <div class="davidstern_cols col-sm-6">
                 <div class="davidHeading">CARAT</div>
                 <div>The international unit of weight used for measuring diamonds 

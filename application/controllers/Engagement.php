@@ -110,8 +110,52 @@ class Engagement extends CI_Controller {
 
         $this->output->set_output($output);
 
-		$this->output->cache(120);
+		// Never cache: these pages show this visitor's own ring, diamond and cart (cached copies were shared between visitors).
+		$this->output->cache(0);
 
+    }
+
+    /**
+     * Render a legacy ring-builder view inside the current site chrome.
+     *
+     * The builder still needs its original grid styles and JavaScript, but it
+     * must no longer expose the retired ERD header/footer theme.
+     */
+    private function ringBuilderOutput($layout = null, $data = array()) {
+
+        if (!isset($this->User)) {
+            $this->load->model('User');
+        }
+
+        $data['loginlink'] = method_exists($this->User, 'loginhtml')
+            ? $this->User->loginhtml()
+            : '';
+
+        $assets  = '<link rel="stylesheet" href="' . SITE_URL . 'css/site-body.css" />';
+        $assets .= '<link rel="stylesheet" href="' . SITE_URL . 'css/site-page.css" />';
+        $assets .= '<link rel="stylesheet" href="' . SITE_URL . 'css/site-style.css" />';
+        $assets .= '<link rel="stylesheet" href="' . SITE_URL . 'css/tamal.css" />';
+        $assets .= '<link rel="stylesheet" href="' . SITE_URL . 'css/jquery.popup.css" />';
+        $assets .= '<script src="' . SITE_URL . 'assets_new_home/js/jquery.min.js"></script>';
+        $assets .= '<script>var $=jQuery;var base_url=' . json_encode(SITE_URL) . ';var BASE_URL=base_url;var base_link=base_url;</script>';
+        $assets .= '<script src="' . SITE_URL . 'js/facebox.js"></script>';
+        $assets .= '<script src="' . SITE_URL . 'js/function.js"></script>';
+
+        $output  = $this->load->view('cover_pages/include/head', $data, true);
+        $output .= $assets;
+        $output .= $this->load->view('cover_pages/include/header', $data, true);
+        $output .= '<main class="ring-builder-page">' . $layout . '</main>';
+
+        // jQuery is already loaded above because the builder has inline code.
+        // Avoid replacing the jQuery instance (and its facebox plugin) in the footer.
+        $footer = $this->load->view('cover_pages/include/footer', $data, true);
+        $jqueryTag = '<script src="' . base_url() . 'assets_new_home/js/jquery.min.js"></script>';
+        $output .= str_replace($jqueryTag, '', $footer);
+
+        // The retired builder chrome was cached for two hours. This route now
+        // owns its complete current-theme response, so never cache old markup.
+        $this->output->cache(0);
+        $this->output->set_output($output);
     }
 
 
@@ -566,6 +610,10 @@ class Engagement extends CI_Controller {
 
         $data = $this->getCommonData();
 
+        // Lets the view distinguish the current wrapper from a stale cached
+        // legacy controller on production.
+        $data['ring_builder_current_chrome'] = true;
+
         $data['title'] = 'Engagement Ring Settings';
 
         $data['page'] = 'engagement';
@@ -727,7 +775,7 @@ class Engagement extends CI_Controller {
 
             $output = $this->load->view('engagement/ring_settings', $data, true);
 
-            $this->output($output, $data, false, false);
+            $this->ringBuilderOutput($output, $data);
 
         }elseif ($extraoption != '') {
 
@@ -875,7 +923,7 @@ class Engagement extends CI_Controller {
 
             $output = $this->load->view('engagement/ring_settings', $data, true);
 
-            $this->output($output, $data, false, false);
+            $this->ringBuilderOutput($output, $data);
 
 		} else {
 
@@ -970,6 +1018,11 @@ class Engagement extends CI_Controller {
 	/* choose your diamond */
 
 	function choose_urdiamond($details=true, $shape=false, $option = 'addtoring', $ispremium=true, $settingsid = ''){
+		// The URL identifies the active builder setting. Restore it before the
+		// workbench and AJAX cards read the session (other tabs may change it).
+		if ($option === 'addtoring' && strpos((string) $settingsid, 'overnight-') === 0) {
+			$this->session->set_userdata('ringID', $settingsid);
+		}
 
 	    
 
@@ -1013,7 +1066,14 @@ class Engagement extends CI_Controller {
 
 		if(isset($data['setting_ring_id']) && !empty($data['setting_ring_id'])) {
 
-			$data['setting_image'] = SITE_URL."selection/engagement-rings-detail/".$ringrq_fields['image_vurl'];
+			$settingImg = trim((string) $ringrq_fields['image_vurl']);
+			if (preg_match('~^(?:https?:)?//|^data:~i', $settingImg)) {
+				$data['setting_image'] = $settingImg;
+			} elseif ($this->session->userdata('ring_type') === 'overnight') {
+				$data['setting_image'] = SITE_URL . ltrim($settingImg, '/');
+			} else {
+				$data['setting_image'] = SITE_URL."selection/engagement-rings-detail/".$ringrq_fields['image_vurl'];
+			}
 
 		} else {
 
@@ -1076,6 +1136,8 @@ class Engagement extends CI_Controller {
         if (in_array($shape, $shapearray)) {
 
             $this->session->set_userdata('shape', $shape);
+
+            $data['diashape'] = $shape;
 
             $this->session->set_userdata('cutmin', 0);
 
@@ -1152,6 +1214,8 @@ class Engagement extends CI_Controller {
             default :
 
                 $caratminmax = $this->Diamondmodel->getMinMaxCarat();
+
+                if ($option === 'addtoring') $caratminmax['min'] = 0.50;
 
                 $this->session->set_userdata('caratmin', $caratminmax['min']);
 
@@ -1972,8 +2036,77 @@ function getRingsByCate($id='', $pageLimit=9)
 
         $cut = $this->session->userdata('cut');
 
-        $rp = 15;
+        // A selected shape should expose the complete approved catalog, just
+        // like the dedicated three-stone builder. Images are lazy-loaded below
+        // so hundreds of family cards do not all download at once.
+        $rp = 5000;
 
+		// The workbook is the allow-list for both builders. Its mapped Overnight
+		// family supplies the approved image, video and sellable variations; the
+		// workbook supplies shape eligibility and the four metal prices.
+		$this->load->model('Ringbuildermodel');
+		if ($this->Ringbuildermodel->isReady()) {
+			if ($shape === '' || strtolower($shape) === 'all' || strtolower($shape) === 'undefined') {
+				$html = '<div class="builder-shape-intro"><strong>Choose a Shape</strong>'
+					. '<span>Select a center-stone shape to view compatible ring families.</span></div>';
+				// A style radio must not hide an available center shape from the chooser.
+				foreach ($this->Ringbuildermodel->getShapeCards(false) as $card) {
+					$row = $card['row'];
+					$shapeCode = htmlspecialchars($card['code'], ENT_QUOTES, 'UTF-8');
+					// The Round selector is a fixed visual cue, not product-family media.
+					// Pinning it prevents an Overnight video strip or another SKU from
+					// replacing the client-approved image when imports are refreshed.
+					$shapeImage = $card['code'] === 'B'
+						? SITE_URL . 'assets_new_home/img/ring-builder/round-shape-v2.png'
+						: ($card['code'] === 'PR'
+							? SITE_URL . 'crone/imgcats/Princess_ENR8663-W-TOP_thumb_160.jpg'
+							: $row['small_image']);
+					$html .= '<div class="engagement-product builder-shape-card col-sm-4">'
+						. '<a class="builder-shape-select" data-builder-shape="' . $shapeCode . '" href="#paginat_st">'
+						. '<div class="ringtile"><img style="width:160px;height:160px;object-fit:contain" src="'
+						. htmlspecialchars($shapeImage, ENT_QUOTES, 'UTF-8') . '" alt="'
+						. htmlspecialchars($card['label'], ENT_QUOTES, 'UTF-8') . ' ring settings"></div></a>'
+						. '<div class="pricebk_list"><div class="txtsmall">'
+						. htmlspecialchars($card['label'], ENT_QUOTES, 'UTF-8')
+						. (!empty($card['peg_head_only']) ? '<br>Supports peg head' : '') . '</div>'
+						. '<a class="viewdt_block builder-shape-select" data-builder-shape="' . $shapeCode
+						. '" href="#paginat_st">View Rings</a></div><br></div>';
+				}
+				echo $html;
+				return;
+			}
+
+			$builder = $this->Ringbuildermodel->getMountings(false, $shape, $Solitaire, $rp, $start);
+			if (empty($builder['result']) && $start == 0) {
+				// Some shapes (notably Asscher) have approved settings in a
+				// different style. Keep the selected center shape authoritative.
+				$builder = $this->Ringbuildermodel->getMountings(false, $shape, '', $rp, $start);
+			}
+			$html = '<div class="builder-result-count">' . number_format((int) $builder['count']) . ' Rings Found</div>';
+			$builderShapeLabels = array('B'=>'Round','PR'=>'Princess','AS'=>'Asscher','C'=>'Cushion',
+				'E'=>'Emerald','M'=>'Marquise','O'=>'Oval','P'=>'Pear','R'=>'Radiant','H'=>'Heart');
+			$selectedShapeLabel = isset($builderShapeLabels[strtoupper((string) $shape)])
+				? $builderShapeLabels[strtoupper((string) $shape)] : (string) $shape;
+			foreach ($builder['result'] as $row) {
+				$isPegHead = isset($row['supported_shape'])
+					&& $row['supported_shape'] === 'Peg Head (Universal / Any Shape)';
+				$isMultiShape = isset($row['supported_shape'])
+					&& $row['supported_shape'] === 'Solitaire / Multi-Shape Compatible';
+				$url = $row['builder_url'] . '?builder=ring&builder_shape=' . rawurlencode($shape)
+					. ($isPegHead ? '&peg_head=1' : ($isMultiShape ? '&universal=1' : ''));
+				$html .= '<div class="engagement-product col-sm-4" data-builder-price="' . (float) $row['builder_price'] . '">'
+					. '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '"><div class="ringtile">'
+					. '<img loading="lazy" decoding="async" style="width:160px;height:160px;object-fit:contain" src="' . htmlspecialchars($row['small_image'], ENT_QUOTES, 'UTF-8') . '" onerror="this.onerror=null;this.src=\'' . htmlspecialchars(SITE_URL . 'product-image-unavailable.svg', ENT_QUOTES, 'UTF-8') . '\'" alt="' . htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8') . '"></div></a>'
+					. '<div class="pricebk_list"><div class="txtsmall">' . htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8') . '</div>'
+					. ($isPegHead || $isMultiShape ? '<div class="txtsmall">Supports ' . htmlspecialchars($selectedShapeLabel, ENT_QUOTES, 'UTF-8')
+						. ($isPegHead ? ' center (peg head)' : ' center (multi-shape setting)') . '<br>Sample image may show another shape</div>' : '')
+					. '<div class="txtsmall">$' . number_format((float) $row['builder_price'], 2) . '</div>'
+					. '<a class="viewdt_block" href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '">Select Setting</a></div><br></div>';
+			}
+			if (empty($builder['result'])) $html = '<div class="norings_found">No Rings Found</div>';
+			echo $html;
+			return;
+		}
 
 		$results = array('count'=>0, 'result'=>array());
 
@@ -1986,7 +2119,17 @@ function getRingsByCate($id='', $pageLimit=9)
 
 		
 
-		$row_gn = $this->Engagementmodel->getGenericProducts($Solitaire, $signat_sett, $rings_sshape, $other_design);
+		// Safe fallback for installations where the approved workbook mapping has
+		// not been imported yet. Production uses Ringbuildermodel above.
+		$row_gn = $this->Engagementmodel->getGenericProducts(
+			$Solitaire,
+			$signat_sett,
+			$rings_sshape,
+			$other_design,
+			$shape,
+			$start,
+			$rp
+		);
 
 		if(isset($row_gn['cate']) && count($row_gn['cate']) > 0 ) {
 
@@ -2177,6 +2320,111 @@ function getRingsByCate($id='', $pageLimit=9)
 
 		echo $returnhtml;
 
+    }
+
+    /** Store an approved Overnight mounting in the existing builder session. */
+    public function select_overnight_setting($id = 0, $builder = 'ring')
+    {
+        $this->load->model('Ringbuildermodel');
+        $variantId = (int) $this->input->post('builder_variant_id', true);
+        $selectedShape = strtolower(trim((string) $this->input->post('builder_shape', true)));
+        if ($builder === 'ring' && $this->input->get('builder_shape', true)) {
+            $selectedShape = strtolower(trim((string) $this->input->get('builder_shape', true)));
+        }
+        if ($builder === 'three') {
+            $postedShape = $this->input->post('builder_shape', true);
+            $selectedShape = strtolower(trim((string) $postedShape));
+            if ($postedShape === null) $selectedShape = strtolower(trim((string) $this->session->userdata('three_stone_selected_shape')));
+            $threeShapes = array('round','princess','cushion','radiant','emerald','pear','oval','asscher','marquise','heart');
+            if (!in_array($selectedShape, $threeShapes, true)) {
+                show_error('Please select a center diamond shape before continuing.', 400);
+                return;
+            }
+        }
+        if ($builder === 'ring') {
+            // The URL may carry an old workbook shape (for example PR on a
+            // Cushion setting). Always use the selected product's center shape.
+            $actualSetting = $this->Ringbuildermodel->getByOvernightId($variantId > 0 ? $variantId : (int) $id);
+            $actualShape = $actualSetting && isset($actualSetting['supported_shape'])
+                ? strtolower(trim((string) $actualSetting['supported_shape'])) : '';
+            if (in_array($actualShape, array('round','princess','cushion','radiant','emerald','pear','oval','asscher','marquise','heart'), true)) {
+                $selectedShape = $actualShape;
+            }
+        }
+        $row = $variantId > 0 || ($builder === 'ring' && $selectedShape !== '')
+            ? $this->Ringbuildermodel->getVariantForMounting((int) $id, $variantId > 0 ? $variantId : (int) $id, $selectedShape)
+            : ($builder === 'three' ? false : $this->Ringbuildermodel->getByOvernightId((int) $id));
+        if (!$row || ($builder === 'three' && empty($row['is_three_stone']))) {
+            show_404();
+            return;
+        }
+        $includedSides = $builder === 'three' ? $this->Ringbuildermodel->includedSideDiamonds($row) : false;
+        $allowed = array('10k' => 'price_10k', '14k' => 'price_14k', '18k' => 'price_18k', 'platinum' => 'price_platinum');
+        $metal = strtolower((string) $this->input->post('builder_metal', true));
+        if (!isset($allowed[$metal])) $metal = '14k';
+        $color = strtolower(trim((string) $this->input->post('builder_color', true)));
+        if (!in_array($color, array('white', 'yellow', 'rose'), true)) $color = 'white';
+        $ringSize = trim((string) $this->input->post('builder_ring_size', true));
+        if (!preg_match('/^(?:[3-9]|1[0-3])(?: (?:1\/4|1\/2|3\/4))?$/', $ringSize)) $ringSize = '7';
+        $price = (float) $row[$allowed[$metal]];
+        $quality = $builder === 'three' && $this->input->post('builder_quality', true) === 'vs1_vs2'
+            ? 'vs1_vs2' : 'si1_si2';
+        if ($builder === 'three' && $quality === 'vs1_vs2') $price += 800;
+        $ringId = 'overnight-' . (int) $row['id'];
+        $builderShapeNames = array('b'=>'Round', 'pr'=>'Princess', 'as'=>'Asscher', 'c'=>'Cushion',
+            'e'=>'Emerald', 'm'=>'Marquise', 'o'=>'Oval', 'p'=>'Pear', 'r'=>'Radiant', 'h'=>'Heart');
+        $shapeName = $selectedShape !== ''
+            ? (isset($builderShapeNames[$selectedShape]) ? $builderShapeNames[$selectedShape] : ucfirst($selectedShape))
+            : trim((string) $row['supported_shape']);
+        $shapeKey = strtoupper(preg_replace('/[^A-Z0-9]+/', ' ', $shapeName));
+        $shapeKey = trim(preg_replace('/\s+/', ' ', $shapeKey));
+        $shapeCodes = array(
+            'ROUND' => 'B', 'BRILLIANT' => 'B', 'B' => 'B',
+            'PRINCESS' => 'PR', 'PR' => 'PR',
+            'CUSHION' => 'C', 'RECTANGULAR CUSHION' => 'C', 'SQUARE CUSHION' => 'C', 'C' => 'C',
+            'RADIANT' => 'R', 'RECTANGULAR RADIANT' => 'R', 'SQUARE RADIANT' => 'R', 'R' => 'R',
+            'EMERALD' => 'E', 'E' => 'E', 'PEAR' => 'P', 'P' => 'P',
+            'OVAL' => 'O', 'O' => 'O', 'OV' => 'O', 'ASSCHER' => 'AS', 'AS' => 'AS',
+            'MARQUISE' => 'M', 'M' => 'M', 'HEART' => 'H', 'H' => 'H'
+        );
+        $postedShapeKey = strtoupper(trim($selectedShape));
+        $shapeCode = $postedShapeKey !== '' && isset($shapeCodes[$postedShapeKey])
+            ? $shapeCodes[$postedShapeKey]
+            : (isset($shapeCodes[$shapeKey]) ? $shapeCodes[$shapeKey] : '');
+        $fields = array(
+            'lot_id' => (int) $row['id'], 'image_vurl' => $row['small_image'],
+            'metal_type' => strtoupper($metal), 'metal_color' => ucfirst($color) . ' Gold',
+            'ring_size' => $ringSize, 'ring_price' => $price,
+            'diam_count' => '', 'rings_shape' => $shapeName, 'rings_carat' => '',
+            'prodct_name' => $row['name'], 'diamond_carat' => ''
+        );
+        $this->session->set_userdata('ringID', $ringId);
+        $this->session->set_userdata('ring_type', 'overnight');
+        $this->session->set_userdata('rqring_fields', $fields);
+        $this->session->set_userdata('shape', $shapeCode !== '' ? $shapeCode : $shapeName);
+        if ($builder === 'ring') {
+            $this->session->set_userdata(array('caratmin' => 0.50, 'caratmax' => 15));
+        }
+        if ($builder === 'three') {
+            $this->session->set_userdata('three_stone_quality', $quality);
+            $this->session->set_userdata('three_stone_selected_shape', strtolower($shapeName));
+            $this->session->set_userdata('three_stone_included_sides', $includedSides ?: array());
+            $this->session->unset_userdata(array('depthmin', 'depthmax', 'tablemin', 'tablemax', 'pricePerCaratmin', 'pricePerCaratmax'));
+            $this->session->set_userdata(array(
+                'searchminprice' => 150, 'searchmaxprice' => 1000000,
+                'caratmin' => $includedSides && $includedSides['center_min'] !== null ? $includedSides['center_min'] : 0.07,
+                'caratmax' => $includedSides && $includedSides['center_max'] !== null ? $includedSides['center_max'] : 15,
+                'cutmin' => 0, 'cutmax' => 3,
+                'colormin' => 0, 'colormax' => 8,
+                'claritymin' => 0, 'claritymax' => 9,
+                'polismin' => 0, 'polismax' => 3,
+                'symmetmin' => 0, 'symmetmax' => 3,
+                'fluromin' => 0, 'fluromax' => 4
+            ));
+            redirect('diamonds/search/true/' . rawurlencode($shapeCode) . '/tothreestone/true/' . rawurlencode($ringId), 'refresh');
+            return;
+        }
+        redirect('engagement/choose_urdiamond/true/' . rawurlencode($shapeCode !== '' ? $shapeCode : 'false') . '/addtoring/true/' . rawurlencode($ringId), 'refresh');
     }
 
 
@@ -2591,9 +2839,38 @@ function getRingsByCate($id='', $pageLimit=9)
 
     function complete_youring($d_id=false, $ring_id, $option, $catid='') {
 
+		$data = $this->getCommonData();
+
 		$d_id	 = urldecode($d_id);
 
 		$ring_id = urldecode($ring_id);
+		// A supplier image URL was previously able to occupy the ring-id URL
+		// segment (for example /1393878/https:/addtoring). Recover the selected
+		// setting and return the browser to the canonical builder URL.
+		if (preg_match('#^https?:?$#i', (string) $ring_id)) {
+			$ring_id_candidates = array(
+				(string) $this->session->userdata('setings_id'),
+				(string) $this->session->userdata('ringID')
+			);
+			foreach ($ring_id_candidates as $saved_ring_id) {
+				if ($saved_ring_id !== '' && !preg_match('#^https?:?$#i', $saved_ring_id)) {
+					$this->session->set_userdata('ringID', $saved_ring_id);
+					redirect(
+						'engagement/complete_youring/'.rawurlencode((string) $d_id).'/'.
+						rawurlencode($saved_ring_id).'/'.rawurlencode((string) $option),
+						'refresh'
+					);
+					return;
+				}
+			}
+		}
+		$is_overnight_builder = strpos((string) $ring_id, 'overnight-') === 0;
+		$overnight_builder_row = false;
+		if ($is_overnight_builder) {
+			$this->load->model('Ringbuildermodel');
+			$overnight_builder_row = $this->Ringbuildermodel->getByOvernightId((int) substr($ring_id, strlen('overnight-')));
+			if (!$overnight_builder_row) { show_404(); return; }
+		}
 
 		$data['signup_form'] = signup_form();
 
@@ -2604,6 +2881,23 @@ function getRingsByCate($id='', $pageLimit=9)
 		$data['add_option'] = $option;        
 
 		$data['row_diamond'] = $this->Diamondmodel->getDetailsByLot($d_id);
+		if ($is_overnight_builder && $option === 'addtoring' && !empty($data['row_diamond'])) {
+			$shapeCodes = array('B'=>'B','ROUND'=>'B','PR'=>'PR','PRINCESS'=>'PR','C'=>'C','CUSHION'=>'C',
+				'R'=>'R','RADIANT'=>'R','E'=>'E','EMERALD'=>'E','P'=>'P','PEAR'=>'P','O'=>'O','OVAL'=>'O',
+				'AS'=>'AS','ASSCHER'=>'AS','M'=>'M','MARQUISE'=>'M','H'=>'H','HEART'=>'H');
+			$settingShape = strtoupper(trim((string)$overnight_builder_row['supported_shape']));
+			$selectedShape = strtoupper(trim((string)$this->session->userdata('shape')));
+			$expectedShape = isset($shapeCodes[$settingShape]) ? $shapeCodes[$settingShape]
+				: (isset($shapeCodes[$selectedShape]) ? $shapeCodes[$selectedShape] : '');
+			$diamondShape = strtoupper(trim((string)$data['row_diamond']['shape']));
+			$actualShape = isset($shapeCodes[$diamondShape]) ? $shapeCodes[$diamondShape] : '';
+			if ($expectedShape !== '' && $actualShape !== $expectedShape) {
+				$this->session->set_userdata('shape', $expectedShape);
+				redirect('engagement/choose_urdiamond/true/' . rawurlencode($expectedShape)
+					. '/addtoring/true/' . rawurlencode($ring_id), 'location', 302);
+				return;
+			}
+		}
 
 		$hearts_collection = $this->session->userdata('hearts_collection');
 
@@ -2614,6 +2908,14 @@ function getRingsByCate($id='', $pageLimit=9)
 			$data['odring_id'] = $data['row_ring']['item_sku'];
 
 			$data['rings_carat'] = check_empty($data['row_ring']['carat'], 'NA');
+
+		} elseif ($is_overnight_builder) {
+
+			$data['odring_id'] = $overnight_builder_row['sku'];
+
+			$data['row_ring'] = $overnight_builder_row;
+
+			$data['rings_carat'] = isset($data['row_diamond']['carat']) ? $data['row_diamond']['carat'] : '';
 
 		} else {
 
@@ -2705,7 +3007,7 @@ function getRingsByCate($id='', $pageLimit=9)
 
 		$data['total_rprice'] = (isset($data['main_price'])?$data['main_price']:0)+(isset($data['row_diamond']['price'])?$data['row_diamond']['price']:0);
 
-		$ringtype = $this->Diamondmodel->checkRingType($ring_id);
+		$ringtype = $is_overnight_builder ? false : $this->Diamondmodel->checkRingType($ring_id);
 
 		if(!empty($ringtype) && $ringtype->costar_id > 0){
 
@@ -2773,7 +3075,9 @@ function getRingsByCate($id='', $pageLimit=9)
 
 				} else {
 
-					$data['view_link'] = SITE_URL . 'site/engagementRingDetail/'.$ring_cate_id.'/'.$data['setting_ring_id'];
+				$data['view_link'] = $is_overnight_builder
+					? SITE_URL . 'shop/product_details/diamond-jewelry/' . (int) $overnight_builder_row['id'] . '?builder=ring'
+					: SITE_URL . 'site/engagementRingDetail/'.$ring_cate_id.'/'.$data['setting_ring_id'];
 
 				}
 
@@ -2796,6 +3100,7 @@ function getRingsByCate($id='', $pageLimit=9)
 				$data['diamond_shapes'] = SITE_URL.'images/shapes_images/'.$shape_image;
 
 			}
+			$data['diamond_shape_fallback'] = SITE_URL.'images/shapes_images/'.$shape_image;
 
 			$data['diamond_price'] = _nf($row_diamond['price'], 2);
 
@@ -2811,7 +3116,7 @@ function getRingsByCate($id='', $pageLimit=9)
 
 		$output = $this->load->view('engagement/complete_ring', $data, true);
 
-		$this->output($output, $data);
+		$this->ringBuilderOutput($output, $data);
 
     }
 
@@ -2977,7 +3282,7 @@ function getRingsByCate($id='', $pageLimit=9)
 
 				<div class="right_chosen">';
 
-					if(isset($data['d_id']) && !empty($data['d_id'])) {  
+					if(isset($data['d_id']) && !empty($data['d_id']) && !empty($row_diamond)) {  
 
 						$right_sidebar .= '<table cellpadding="0" cellspacing="0" border="0" width="100%">
 
@@ -3024,6 +3329,11 @@ function getRingsByCate($id='', $pageLimit=9)
 	/* workbench right sidebar for Overnight */
 
 	function workbenchRingOvernightSidebar() {
+
+		// The current workbench renderer understands approved Overnight builder
+		// rows and their external media URLs. Keep one rendering path so the
+		// setting image, metal, size, shape and price stay consistent.
+		return $this->workbenchRighSidebar();
 
         $data['d_id'] = $this->session->userdata('diamnd_id');
 
@@ -3169,7 +3479,7 @@ function getRingsByCate($id='', $pageLimit=9)
 
 				<div class="right_chosen">';
 
-					if(isset($data['d_id']) && !empty($data['d_id'])) {  
+					if(isset($data['d_id']) && !empty($data['d_id']) && !empty($row_diamond)) {  
 
 						$right_sidebar .= '<table cellpadding="0" cellspacing="0" border="0" width="100%">
 
@@ -3225,11 +3535,19 @@ function getRingsByCate($id='', $pageLimit=9)
 
         $hearts_collection   = $this->session->userdata('hearts_collection');
 
-        $row_diamond = $this->Diamondmodel->getDetailsByLot($data['d_id']);
+        $row_diamond = !empty($data['d_id'])
+            ? $this->Diamondmodel->getDetailsByLot($data['d_id'])
+            : array();
+
+        if (!is_array($row_diamond)) $row_diamond = array();
 
         $view_shapeimg = view_shape_value($shape_image, isset($row_diamond['shape'])?$row_diamond['shape']:'');
 
         $ringrq_fields = $this->session->userdata('rqring_fields');
+
+        if (!is_array($ringrq_fields)) $ringrq_fields = array();
+
+        $hasRing = !empty($ringID) && !empty($ringrq_fields['lot_id']);
 
         $ringDmShape =  $this->session->userdata('shape');
 
@@ -3237,11 +3555,17 @@ function getRingsByCate($id='', $pageLimit=9)
 
         $view_ringdmsh = view_shape_value($ringimg, $ringdm_shape);
 
-        $rowdetail = $this->Diamondmodel->getDetailsByLot($data['d_id']);
+        $prodRing_id = '';
+
+        $prodRing_metal = '';
+
+        $prodRing_size = 'NA';
+
+        $prodRing_price = 0;
 
 
 
-        if( !empty($hearts_collection) ) {
+        if($hasRing && !empty($hearts_collection) ) {
 
             $rowring = $this->Davidsternmodel->getSternCollectionDetail($ringrq_fields['lot_id']);
 
@@ -3255,7 +3579,17 @@ function getRingsByCate($id='', $pageLimit=9)
 
             $prodRing_price = $ringrq_fields['ring_price'];
 
-        } else {
+        } elseif ($hasRing && $ringType === 'overnight') {
+
+			$this->load->model('Ringbuildermodel');
+			$builderRing = $this->Ringbuildermodel->getByOvernightId(isset($ringrq_fields['lot_id']) ? (int) $ringrq_fields['lot_id'] : 0);
+			if (!$builderRing) $hasRing = false;
+			$prodRing_id = $builderRing ? $builderRing['sku'] : '';
+			$prodRing_metal = isset($ringrq_fields['metal_type']) ? $ringrq_fields['metal_type'] : '';
+			$prodRing_size = isset($ringrq_fields['ring_size']) && $ringrq_fields['ring_size'] !== '' ? $ringrq_fields['ring_size'] : 'NA';
+			$prodRing_price = isset($ringrq_fields['ring_price']) ? $ringrq_fields['ring_price'] : 0;
+
+        } elseif ($hasRing) {
 
 			if(isset($ringrq_fields['lot_id'])){
 
@@ -3289,13 +3623,13 @@ function getRingsByCate($id='', $pageLimit=9)
 
 		/* diamond section */
 
-		if(isset($data['d_id']) && !empty($data['d_id'])) {
+		if(isset($data['d_id']) && !empty($data['d_id']) && !empty($row_diamond)) {
 
 			if(isset($row_diamond['is_lab_diamond']) && $row_diamond['is_lab_diamond'] == 1){
 
 				$shapes1_image	= $row_diamond['image_url'];
 
-			}elseif($row_diamond['image_url'] != '' ){
+			}elseif(!empty($row_diamond['image_url'])){
 
 				$shapes1_image	= $row_diamond['image_url'];
 
@@ -3315,7 +3649,11 @@ function getRingsByCate($id='', $pageLimit=9)
 
 			$shapes1_image = config_item('base_url').'img/page_img/no_image.jpg';
 
-			$link_option = '<a href="'.config_item('base_url').'"engagement/choose_urdiamond">Select</a>';
+			$diamondSelectUrl = $hasRing
+				? config_item('base_url').'engagement/choose_urdiamond/true/false/addtoring/true/'.rawurlencode($ringID)
+				: config_item('base_url').'engagement/engagement_ring_settings/0/addtoring#paginat_st';
+
+			$link_option = '<a href="'.$diamondSelectUrl.'">Select</a>';
 
 			$subtt_price = '0.00';
 
@@ -3325,9 +3663,16 @@ function getRingsByCate($id='', $pageLimit=9)
 
 		/* ring section */
 
-		if(isset($ringID) && !empty($ringID)) {
+		if($hasRing && !empty($ringrq_fields['image_vurl'])) {
 
-			$prodRing_image = config_item('base_url') . 'selection/engagement-rings-detail/' . $ringrq_fields['image_vurl'];
+			$imageValue = trim((string) $ringrq_fields['image_vurl']);
+			if (preg_match('~^(?:https?:)?//|^data:~i', $imageValue)) {
+				$prodRing_image = $imageValue;
+			} elseif ($ringType === 'overnight') {
+				$prodRing_image = config_item('base_url') . ltrim($imageValue, '/');
+			} else {
+				$prodRing_image = config_item('base_url') . 'selection/engagement-rings-detail/' . ltrim($imageValue, '/');
+			}
 
 		} else {
 
@@ -3347,7 +3692,7 @@ function getRingsByCate($id='', $pageLimit=9)
 
 				<div class="right_chosen">';		  
 
-					if(isset($ringID) && !empty($ringID)) {
+					if($hasRing) {
 
 						$rmLink = config_item('base_url').'engagement/remove_unique_setting';
 
@@ -3363,7 +3708,7 @@ function getRingsByCate($id='', $pageLimit=9)
 
 								<tr class=" font9px"><td align="right">Size : </td><td align="left">&nbsp;'.$prodRing_size.'</td></tr>
 
-								<tr class=" font9px"><td align="right">Total Diamonds: </td><td align="left">&nbsp;'.$ringrq_fields['diam_count'].'</td></tr>
+								<tr class=" font9px"><td align="right">Total Diamonds: </td><td align="left">&nbsp;'.(isset($ringrq_fields['diam_count']) ? $ringrq_fields['diam_count'] : '').'</td></tr>
 
 								<tr class=" font9px"><td align="right">Shape : </td><td align="left">&nbsp;'.$view_ringdmsh.'</td></tr>
 
@@ -3377,7 +3722,7 @@ function getRingsByCate($id='', $pageLimit=9)
 
 						$selectLink = '<a href="'.config_item('base_url').'engagement/engagement_ring_settings/0/addtoring">Select</a>';
 
-						$right_sidebar .= 'No Choosen';	
+						$right_sidebar .= 'Not selected';	
 
 					}
 
@@ -3393,11 +3738,11 @@ function getRingsByCate($id='', $pageLimit=9)
 
 				<h4>Select Your Diamond</h4>
 
-				<div class="leftimg"><img src="'.$shapes1_image.'" width="60" alt="'.$view_shapeimg.'" /></div>
+				<div class="leftimg"><img src="'.$shapes1_image.'" width="60" alt="'.$view_shapeimg.'" onerror="this.onerror=null;this.src=&quot;'.config_item('base_url').'images/shapes_images/'.(in_array(strtolower(isset($row_diamond['shape']) ? $row_diamond['shape'] : ''), array('round','princess','cushion','radiant','emerald','pear','oval','asscher','marquise','heart'), true) ? strtolower($row_diamond['shape']) . '.jpg' : 'round.jpg').'&quot;;" /></div>
 
 				<div class="right_chosen">';
 
-					if(isset($data['d_id']) && !empty($data['d_id'])) {  
+					if(isset($data['d_id']) && !empty($data['d_id']) && !empty($row_diamond)) {
 
 						$right_sidebar .= '<table cellpadding="0" cellspacing="0" border="0" width="100%">
 
@@ -3417,7 +3762,7 @@ function getRingsByCate($id='', $pageLimit=9)
 
 					} else {
 
-						$right_sidebar .= 'No Choosen';	
+						$right_sidebar .= 'Not selected';	
 
 					}
 
@@ -3457,15 +3802,46 @@ function getRingsByCate($id='', $pageLimit=9)
 
         $data['addoption'] = $addoption;
 
+        $ringFields = $this->session->userdata('rqring_fields');
+        $ringFields = is_array($ringFields) ? $ringFields : array();
+        $selectedSize = !empty($ringFields['ring_size']) ? $ringFields['ring_size'] : '7';
+        $selectedMetal = !empty($ringFields['metal_type']) ? $ringFields['metal_type'] : '14K';
+        $data['selected_ring_size'] = $selectedSize;
+        $data['selected_ring_metal'] = $selectedMetal;
+
         $data['extraheader'] = '';
 
         $data['extraheader'] .= '<script src="' . config_item('base_url') . 'js/swfobject.js" type="text/javascript"></script>';
 
-        $data['threestonerings'] = $this->Jewelrymodel->getAllThreestoneRing();
+        $selectedRingId = (string) $this->session->userdata('ringID');
+        if (strpos($selectedRingId, 'overnight-') === 0) {
+            $center = $this->Diamondmodel->getBuilderDiamondByLot($centrestoneid);
+            $side1 = $this->Diamondmodel->getBuilderDiamondByLot($sidestoneid1);
+            $side2 = $this->Diamondmodel->getBuilderDiamondByLot($sidestoneid2);
+            if (!$center || !$side1 || !$side2 ||
+				!$this->Diamondmodel->isValidThreeStoneSidePair($center, $side1, $side2, true)) {
+                show_error('This side-diamond pair is not a valid match for the selected center diamond.', 400);
+                return;
+            }
+            $this->load->model('Ringbuildermodel');
+            $selectedRing = $this->Ringbuildermodel->getByOvernightId(
+                (int) substr($selectedRingId, strlen('overnight-'))
+            );
+            $data['threestonerings'] = $selectedRing ? array($selectedRing) : array();
+            $data['selected_overnight_setting'] = true;
+            $data['complete_ring_url'] = config_item('base_url') . 'engagement/addtobasket/'
+                . rawurlencode($centrestoneid) . '/' . rawurlencode($selectedRingId)
+                . '/tothreestone/' . rawurlencode($sidestoneid1) . '/' . rawurlencode($sidestoneid2)
+                . '/' . rawurlencode($selectedSize) . '/' . rawurlencode($selectedMetal);
+        } else {
+            $data['threestonerings'] = $this->Jewelrymodel->getAllThreestoneRing();
+            $data['selected_overnight_setting'] = false;
+            $data['complete_ring_url'] = '';
+        }
 
         $output = $this->load->view('engagement/threestonerings', $data, true);
 
-        $this->output($output, $data);
+        $this->ringBuilderOutput($output, $data);
 
     }
 
@@ -3528,6 +3904,30 @@ function getRingsByCate($id='', $pageLimit=9)
 
 
 	function addtobasket($diamondlotno = '', $stockno = '', $addoption = '', $sidestone1 = '', $sidestone2 = '', $dsize = '', $metaltype = '') {
+		$overnightThreeStone = $addoption === 'tothreestone' && strpos((string)$stockno, 'overnight-') === 0;
+		$includedSides = false;
+		if ($overnightThreeStone) {
+			$builderCenter = $this->Diamondmodel->getBuilderDiamondByLot($diamondlotno);
+			$this->load->model('Ringbuildermodel');
+			$builderSetting = $this->Ringbuildermodel->getByOvernightId((int) substr((string) $stockno, strlen('overnight-')));
+			$includedSides = $builderSetting ? $this->Ringbuildermodel->includedSideDiamonds($builderSetting) : false;
+			if ($includedSides) {
+				if (!$this->Ringbuildermodel->centerFitsIncludedSides($builderSetting, $builderCenter)) {
+					redirect('diamonds/tothrestone/' . rawurlencode((string) $diamondlotno)
+						. '/tothreestone/' . rawurlencode((string) $stockno), 'location', 302);
+					return;
+				}
+				$sidestone1 = $sidestone2 = '';
+			} else {
+				$builderSide1 = $this->Diamondmodel->getBuilderDiamondByLot($sidestone1);
+				$builderSide2 = $this->Diamondmodel->getBuilderDiamondByLot($sidestone2);
+				if (!$builderCenter || !$builderSide1 || !$builderSide2 ||
+					!$this->Diamondmodel->isValidThreeStoneSidePair($builderCenter, $builderSide1, $builderSide2, true)) {
+					show_error('This side-diamond pair is not a valid match for the selected center diamond.', 400);
+					return;
+				}
+			}
+		}
 
         $data = $this->getCommonData();
 
@@ -3554,12 +3954,13 @@ function getRingsByCate($id='', $pageLimit=9)
         $data['side1'] = '';
 
         $data['side2'] = '';
+        $data['included_sides'] = $includedSides;
 
         if ($sidestone1 != '' && $sidestone2 != '') {
 
-            $data['side1'] = $this->Diamondmodel->getDetailsByLot($sidestone1);
+            $data['side1'] = $overnightThreeStone ? $builderSide1 : $this->Diamondmodel->getDetailsByLot($sidestone1);
 
-            $data['side2'] = $this->Diamondmodel->getDetailsByLot($sidestone2);
+            $data['side2'] = $overnightThreeStone ? $builderSide2 : $this->Diamondmodel->getDetailsByLot($sidestone2);
 
         }
 
@@ -3575,9 +3976,20 @@ function getRingsByCate($id='', $pageLimit=9)
 
         }
 
-        $data['ringdetails'] = $this->Jewelrymodel->getAllByStock($stockno);
+        $data['ringdetails'] = $addoption === 'tothreestone'
+            ? $this->Jewelrymodel->getThreeStoneByStock($stockno)
+            : $this->Jewelrymodel->getAllByStock($stockno);
+        if ($overnightThreeStone && $includedSides && is_array($data['ringdetails'])) {
+            $ringFields = $this->session->userdata('rqring_fields');
+            if (is_array($ringFields) && !empty($ringFields['ring_price'])
+                && isset($ringFields['lot_id']) && (int)$ringFields['lot_id'] === (int)substr((string)$stockno, strlen('overnight-'))) {
+                $data['ringdetails']['price'] = (float)$ringFields['ring_price'];
+            }
+            $data['three_stone_quality'] = $this->session->userdata('three_stone_quality') === 'vs1_vs2'
+                ? 'VS1-VS2 (F-G)' : 'SI1-SI2 (G-H)';
+        }
 
-        $data['diamonddetails'] = $this->Diamondmodel->getDetailsByLot($diamondlotno);
+        $data['diamonddetails'] = $overnightThreeStone ? $builderCenter : $this->Diamondmodel->getDetailsByLot($diamondlotno);
 
         $basket = $this->session->userdata('basket');
 
@@ -3597,7 +4009,7 @@ function getRingsByCate($id='', $pageLimit=9)
 
         $output = $this->load->view('engagement/addbasket', $data, true);
 
-        $this->output($output, $data);
+        $this->ringBuilderOutput($output, $data);
 
     }
 
@@ -4111,12 +4523,18 @@ function getRingsByCate($id='', $pageLimit=9)
 
 	function search($option = '', $details = false) {
 
-        // The production builder UX expects the working builder flow to start
-        // at engagement_ring_settings (CDEV source path), while this endpoint
-        // historically served as a thin landing page. Redirecting avoids a
-        // broken/blank builder experience without changing global layout.
+        // "Create a Ring" is the start of a new build. The legacy landing page
+        // retained the previous workbench session and could skip the shape and
+        // setting steps, so reset only builder state and open the shape chooser.
         if (($option === '' || $option === false) && ($details === false || $details === '' || $details === 'false')) {
-            redirect('engagement/engagement_ring_settings/0/addtoring', 'location', 302);
+            // The project's custom Session library expects associative keys.
+            $this->session->unset_userdata(array(
+                'ringID' => '', 'ring_type' => '', 'ring_cate_id' => '',
+                'rqring_fields' => '', 'diamnd_id' => '', 'mydiamondid' => '',
+                'shape' => '', 'build_ring' => '', 'category' => '',
+                'cert' => '', 'cut' => ''
+            ));
+            redirect('engagement/engagement_ring_settings/0/addtoring#paginat_st', 'location', 302);
             return;
         }
 

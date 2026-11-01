@@ -89,10 +89,12 @@ function billForm() {
 		<input type="hidden" name="totalprice" id="totalprice" value="">
 	</form>
 	<div class="ordereview_sumry">
+		<?php $this->load->view('shoppingbasket/partials/secure_fulfillment_notice'); ?>
 		<div class="ship_row row-fluid">
 			<div id="heading_left" class="mainPageHeading col-sm-4 mt-3">
 				<h1 class="head_seting">Confirm &amp; Submit Order</h1>
 			</div>
+
 			<div class="heading_right col-sm-7 text-right">
 				<ul class="shiping_tabs">
 					<li class="active_circle">Shipping + Billing</li>
@@ -294,7 +296,7 @@ function billForm() {
 								// 			<div class="clear"></div><br>
 								// 			<div class="botom_line"></div><br></div>';
 
-								// 			$tearTotal = $tearTotal + $item_final_wireprice;
+								// 			$tearTotal = $tearTotal + (($payment_mthod === 'payment_bankwire') ? $item_final_wireprice : $discount_price);
 								// 		break;
 
 								// 		case 'addpendantsetings':
@@ -1399,7 +1401,8 @@ function billForm() {
 
 
 
-        $tringTotal = $tringTotal + $itmWirePrice;
+        // The 3% wire-transfer price applies only when the customer pays by bank wire.
+        $tringTotal = $tringTotal + (($payment_mthod === 'payment_bankwire') ? $itmWirePrice : $discount_price);
 
         break;
 
@@ -1575,7 +1578,7 @@ function billForm() {
 
 
 
-        $tearTotal = $tearTotal + $item_final_wireprice;
+        $tearTotal = $tearTotal + (($payment_mthod === 'payment_bankwire') ? $item_final_wireprice : $discount_price);
 
 
 
@@ -2009,7 +2012,7 @@ function billForm() {
 					// $itemName = loose_diamond_title($details);
 					$itemName = $item['name'];
 
-					$wirePrice = $item_details['price'] ?: $item_details['total_price'];
+					$wirePrice = $item['totalprice'] ?: $item['price']; // price saved on the cart row when the item was added (the lot lookup returns an unrelated diamond)
 
 					// if((strpos($item['image_url'], config_item('base_url')) !== false)){
 
@@ -2066,7 +2069,7 @@ function billForm() {
 
                                             <span>Lot : '.$item['lot'].'</span>
 
-                                            <span>$'._nf($details['price']).'</span>
+                                            <span>$'._nf($item['totalprice'] ?: $item['price']).'</span>
 
                                     </div>
 
@@ -2279,9 +2282,11 @@ function billForm() {
 
                                         }                                        
 
-					$uniqueWirePrice = wire_price($unRingPrice + $diamond['price'] + $engr_price);
+					$uniqueFullPrice = $unRingPrice + $diamond['price'] + $engr_price;
+					$uniqueWirePrice = wire_price($uniqueFullPrice);
 
-					$netTotalCartPrice = $uniqueWirePrice;
+					// The 3% wire price applies only to bank-wire payments; card orders pay the full cart price.
+					$netTotalCartPrice = (isset($payment_mthod) && $payment_mthod === 'payment_bankwire') ? $uniqueWirePrice : $uniqueFullPrice;
 
     if( $engr_price > 0)
 
@@ -2373,9 +2378,11 @@ case 'addwatch':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-    $uniqueWirePrice = wire_price($unRingPrice);
+    $uniqueFullPrice = $unRingPrice;
+    $uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	// The 3% wire price applies only to bank-wire payments; card orders pay the full cart price.
+	$netTotalCartPrice = (isset($payment_mthod) && $payment_mthod === 'payment_bankwire') ? $uniqueWirePrice : $uniqueFullPrice;
 
 
 
@@ -2473,9 +2480,11 @@ case 'diamond_bracelet':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-    $uniqueWirePrice = wire_price($unRingPrice);
+    $uniqueFullPrice = $unRingPrice;
+    $uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	// The 3% wire price applies only to bank-wire payments; card orders pay the full cart price.
+	$netTotalCartPrice = (isset($payment_mthod) && $payment_mthod === 'payment_bankwire') ? $uniqueWirePrice : $uniqueFullPrice;
 
 
 
@@ -2597,9 +2606,11 @@ case 'rolex_watch':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-    $uniqueWirePrice = wire_price($unRingPrice);
+    $uniqueFullPrice = $unRingPrice;
+    $uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	// The 3% wire price applies only to bank-wire payments; card orders pay the full cart price.
+	$netTotalCartPrice = (isset($payment_mthod) && $payment_mthod === 'payment_bankwire') ? $uniqueWirePrice : $uniqueFullPrice;
 
 
 
@@ -2729,9 +2740,11 @@ case 'tvjohny_collection_item':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-    $uniqueWirePrice = wire_price($unRingPrice);
+    $uniqueFullPrice = $unRingPrice;
+    $uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	// The 3% wire price applies only to bank-wire payments; card orders pay the full cart price.
+	$netTotalCartPrice = (isset($payment_mthod) && $payment_mthod === 'payment_bankwire') ? $uniqueWirePrice : $uniqueFullPrice;
 
     $tvjohny_fields = getTvJonyTableFields(); /// ringsection helper
 
@@ -2889,9 +2902,11 @@ case 'tvjohny_collection_item':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-	$uniqueWirePrice = wire_price($unRingPrice);
+	$uniqueFullPrice = $unRingPrice;
+	$uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	// The 3% wire price applies only to bank-wire payments; card orders pay the full cart price.
+	$netTotalCartPrice = (isset($payment_mthod) && $payment_mthod === 'payment_bankwire') ? $uniqueWirePrice : $uniqueFullPrice;
 
 
 
@@ -3029,9 +3044,11 @@ case 'qualityrings':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-    $uniqueWirePrice = wire_price($unRingPrice + $engr_price);
+    $uniqueFullPrice = $unRingPrice + $engr_price;
+    $uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	// The 3% wire price applies only to bank-wire payments; card orders pay the full cart price.
+	$netTotalCartPrice = (isset($payment_mthod) && $payment_mthod === 'payment_bankwire') ? $uniqueWirePrice : $uniqueFullPrice;
 
 
 
@@ -3149,9 +3166,11 @@ case 'sterncolectionjewelry':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-    $uniqueWirePrice = wire_price($unRingPrice + $engr_price);
+    $uniqueFullPrice = $unRingPrice + $engr_price;
+    $uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	// The 3% wire price applies only to bank-wire payments; card orders pay the full cart price.
+	$netTotalCartPrice = (isset($payment_mthod) && $payment_mthod === 'payment_bankwire') ? $uniqueWirePrice : $uniqueFullPrice;
 
 
 
@@ -3259,9 +3278,11 @@ case 'sterncollection':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-	$uniqueWirePrice = wire_price($unRingPrice + $engr_price);
+	$uniqueFullPrice = $unRingPrice + $engr_price;
+	$uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	// The 3% wire price applies only to bank-wire payments; card orders pay the full cart price.
+	$netTotalCartPrice = (isset($payment_mthod) && $payment_mthod === 'payment_bankwire') ? $uniqueWirePrice : $uniqueFullPrice;
 
 
 
@@ -3369,9 +3390,11 @@ case 'sterncollection':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-    $uniqueWirePrice = wire_price($unRingPrice + $engr_price);
+    $uniqueFullPrice = $unRingPrice + $engr_price;
+    $uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	// The 3% wire price applies only to bank-wire payments; card orders pay the full cart price.
+	$netTotalCartPrice = (isset($payment_mthod) && $payment_mthod === 'payment_bankwire') ? $uniqueWirePrice : $uniqueFullPrice;
 
 
 
@@ -3576,7 +3599,7 @@ case 'sterncollection':
 							<?php } ?>
 							<div class="clear"></div><br><br>
 							<div class="botom_line"></div><br>
-							<div class="sumry_notes">Order by 2 PM PT Today and receive your order by <?php echo nextDate(); ?> via FedEx. Subject to payment authorization.</div>
+							<div class="sumry_notes"><?php echo htmlspecialchars(delivery_window_text(), ENT_QUOTES, 'UTF-8'); ?><br>We will mail your order via USPS Registered Mail to your nearest USPS post office, where you pick it up with your photo ID. Subject to payment authorization.</div>
 						</div>
 					</div>
 					<div class="shiping_right col-sm-5 pull-right">
@@ -3652,207 +3675,7 @@ case 'sterncollection':
 							We can only accept US, Canadian, and Australian credit cards online. For other cards, 
 							please contact us. If you would like to pay with more than one credit card, call <?php echo CONTACT_NO; ?>.<br> */ ?>
 							<link rel="stylesheet" href="<?php echo config_item('base_url'); ?>css/paypalstyle.css">
-							<div id="paymentSection">
-								<input type="hidden" name="city" value="<?php echo $cust_info->city; ?>">
-								<input type="hidden" name="zipcode" value="<?php echo $cust_info->postcode; ?>">
-								<input type="hidden" name="countryCode" value="<?php echo $cust_info->country; ?>">
-								<input type="hidden" name="payableAmount" value="<?php echo number_format($subTotalAmount,0, '.', ''); ?>">
-								<input type="hidden" name="payableAmount" value="<?php echo number_format($netTotalOrderAmount,0, '.', ''); ?>">
-								<ul>
-									<li>
-										<label>Card number</label>
-										<input type="text" placeholder="1234 5678 9012 3456" maxlength="20" id="card_number" name="card_number">
-									</li>
-									<li class="vertical">
-										<ul>
-											<li>
-												<label>Expiry month</label>
-												<input type="text" placeholder="MM" maxlength="2" id="expiry_month" name="expiry_month">
-											</li>
-											<li>
-												<label>Expiry year</label>
-												<input type="text" placeholder="YYYY" maxlength="4" id="expiry_year" name="expiry_year">
-											</li>
-											<li>
-												<label>CVV</label>
-												<input type="text" placeholder="123" maxlength="3" id="cvv" name="cvv">
-											</li>
-										</ul>
-									</li>
-									<li>
-										<label>Name on card</label>
-										<input type="text" placeholder="John Doe" id="name_on_card" name="name_on_card">
-									</li>
-									<li>
-										<input type="hidden" name="card_type" id="card_type" value=""/>
-										<input type="hidden" name="odrID" id="odrID" value="<?php echo $this->session->userdata('svar_orderid');?>"/>
-										<input type="submit" name="card_submit" id="cardSubmitBtn" value="Pay Now" class="payment-btn"  >
-									</li>
-								</ul>
-								
-							</div>
-							<div id="payment-errors" class="p-2 text-danger">
-							    <?php echo isset($api_message)?$api_message:'' ?>
-							</div>
-							<script src="<?php echo config_item('base_url'); ?>js/creditCardValidator.js"></script>
-						
-						
-							
-  <!-- Stripe JavaScript library -->
-    <script type="text/javascript" src="https://js.stripe.com/v2/"></script>    
-    
-    <script type="text/javascript">
-        //set your publishable key
-        Stripe.setPublishableKey('<?php echo STRIPE_PUBLISH_KEY; ?>');
-        
-        //callback to handle the response from stripe
-        function stripeResponseHandler(status, response) {
-            if (response.error) {
-                //enable the submit button
-                $('#cardSubmitBtn').removeAttr("disabled");
-                //display the errors on the form
-                // $('#payment-errors').attr('hidden', 'false');
-                $('#payment-errors').addClass('alert alert-danger');
-                $("#payment-errors").html(response.error.message);
-            } else {
-                var form$ = $("#frmcontinue");
-                //get token id
-                var token = response['id'];
-                //insert the token into the form
-                form$.append("<input type='hidden' name='stripeToken' value='" + token + "' />");
-                //submit form to the server
-                form$.get(0).submit();
-            }
-        }
-        $(document).ready(function() {
-            //on form submit
-			<?php if($payment_mthod === 'payment_card') { ?>
-            $("#frmcontinue").submit(function(event) {
-                //disable the submit button to prevent repeated clicks
-                $('#cardSubmitBtn').attr("disabled", "disabled");
-                
-                //create single-use token to charge the user
-                Stripe.createToken({
-                    number: $('#card_number').val(),
-                    cvc: $('#cvv').val(),
-                    exp_month: $('#expiry_month').val(),
-                    exp_year: $('#expiry_year').val()
-                }, stripeResponseHandler);
-                
-                //submit from callback
-                return false;
-            });
-			<?php } ?>
-        });
-    </script>
-   
-        
-        	<script>
-							
-        
-				
-							
-							function cardFormValidate(){
-								var cardValid = 0;
-								// Card number validation
-								jQuery('#card_number').validateCreditCard(function(result) {
-									var cardType = (result.card_type == null)?'':result.card_type.name;
-									if(cardType == 'Visa'){
-										var backPosition = result.valid?'2px -163px, 260px -87px':'2px -163px, 260px -61px';
-									}else if(cardType == 'MasterCard'){
-										var backPosition = result.valid?'2px -247px, 260px -87px':'2px -247px, 260px -61px';
-									}else if(cardType == 'Maestro'){
-										var backPosition = result.valid?'2px -289px, 260px -87px':'2px -289px, 260px -61px';
-									}else if(cardType == 'Discover'){
-										var backPosition = result.valid?'2px -331px, 260px -87px':'2px -331px, 260px -61px';
-									}else if(cardType == 'Amex'){
-										var backPosition = result.valid?'2px -121px, 260px -87px':'2px -121px, 260px -61px';
-									}else{
-										var backPosition = result.valid?'2px -121px, 260px -87px':'2px -121px, 260px -61px';
-									}
-									$('#card_number').css("background-position", backPosition);
-									if(result.valid){
-										$("#card_type").val(cardType);
-										$("#card_number").removeClass('required');
-										cardValid = 1;
-									}else{
-										$("#card_type").val('');
-										$("#card_number").addClass('required');
-										cardValid = 0;
-									}
-								});
-								  
-								// Card details validation
-								var cardName = $("#name_on_card").val();
-								var expMonth = $("#expiry_month").val();
-								var expYear = $("#expiry_year").val();
-								var cvv = $("#cvv").val();
-								var regName = /^[a-z ,.'-]+$/i;
-								var regMonth = /^01|02|03|04|05|06|07|08|09|10|11|12$/;
-								var regYear = /^2025|2026|2027|2028|2029|2030|2031|2032|2033|2034|2035|2036|2037|2038|2039|2040|2041|2042|2043|2044|2045|2046|2047$/;
-								var regCVV = /^[0-9]{3,3}$/;
-								if(cardValid == 0){
-									$("#card_number").addClass('required');
-									$("#card_number").focus();
-									return false;
-								}else if(!regMonth.test(expMonth)){
-									$("#card_number").removeClass('required');
-									$("#expiry_month").addClass('required');
-									$("#expiry_month").focus();
-									return false;
-								}else if(!regYear.test(expYear)){
-									$("#card_number").removeClass('required');
-									$("#expiry_month").removeClass('required');
-									$("#expiry_year").addClass('required');
-									$("#expiry_year").focus();
-									return false;
-								}else if(!regCVV.test(cvv)){
-									$("#card_number").removeClass('required');
-									$("#expiry_month").removeClass('required');
-									$("#expiry_year").removeClass('required');
-									$("#cvv").addClass('required');
-									$("#cvv").focus();
-									return false;
-								}else if(!regName.test(cardName)){
-									$("#card_number").removeClass('required');
-									$("#expiry_month").removeClass('required');
-									$("#expiry_year").removeClass('required');
-									$("#cvv").removeClass('required');
-									$("#name_on_card").addClass('required');
-									$("#name_on_card").focus();
-									return false;
-								}else{
-									$("#card_number").removeClass('required');
-									$("#expiry_month").removeClass('required');
-									$("#expiry_year").removeClass('required');
-									$("#cvv").removeClass('required');
-									$("#name_on_card").removeClass('required');
-									$('#cardSubmitBtn').prop('disabled', false);  
-									return true;
-								}
-							}
-
-							
-							$(document).ready(function(){
-								$("input#card_number").keyup(function(){
-									cardFormValidate();
-								});
-								$("input#expiry_month").keyup(function(){
-									cardFormValidate();
-								});
-								$("input#expiry_year").keyup(function(){
-									cardFormValidate();
-								});
-								$("input#cvv").keyup(function(){
-									cardFormValidate();
-								});
-								$("input#name_on_card").keyup(function(){
-									cardFormValidate();
-								});
-
-							
-							});
-							</script>
+							<?php $this->load->view('shoppingbasket/partials/stripe_card_form', array('cust_info' => $cust_info, 'payable_amount' => $netTotalOrderAmount, 'api_message' => isset($api_message) ? $api_message : ''));  ?>
 						<?php /*	  <div class="card_form" style="display:none;" >
 								<div id="cardResponse" class="errorMsg"></div>
 								<div class="label_rows">

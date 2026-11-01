@@ -27,8 +27,8 @@ input#amount{width:50px}
 				<div class="nav-icon">
 					<div class="left-icon">
 					
-						<a href="#"><i class="fa fa-comment-o" aria-hidden="true"></i></a>
-						<a href="#"><i class="fa fa-envelope-o" aria-hidden="true"></i></a>
+						<a href="#" title="Live chat" onclick="if(typeof liveChat==='function'){liveChat();} return false;"><i class="fa fa-comment-o" aria-hidden="true"></i></a>
+						<a href="mailto:orders@diamondbayou.com" title="Email us"><i class="fa fa-envelope-o" aria-hidden="true"></i></a>
 						<a href="#"><i class="fa fa-television" aria-hidden="true"></i></a>
 					</div>
 					<div class="right-icon">
@@ -37,9 +37,9 @@ input#amount{width:50px}
                                 <i class="fa fa-sign-out" aria-hidden="true"></i>
                             </a>
                         <?php endif; ?>
-						<a href="<?php echo config_item('base_url') ?>account/membersignin"><i class="fa fa-user-o" aria-hidden="true"></i></a>
-						<a href="<?php echo config_item('base_url') ?>account/membersignin"><i class="fa fa-heart-o" aria-hidden="true"></i></a>
-						<a href="<?php echo SITE_URL; ?>shoppingbasket/mybasket"><i class="fa fa-shopping-bag" aria-hidden="true"></i></a>
+						<a href="<?php echo config_item('base_url') . ($this->session->userdata('user') ? 'account' : 'account/membersignin'); ?>" title="Account"><i class="fa fa-user-o" aria-hidden="true"></i></a>
+						<a href="<?php echo config_item('base_url') ?>wishlist" title="Wishlist"><i class="fa fa-heart-o" aria-hidden="true"></i></a>
+						<a href="<?php echo SITE_URL; ?>addtocart" title="Cart"><i class="fa fa-shopping-bag" aria-hidden="true"></i></a>
 					</div>
 				</div>
 				<style>

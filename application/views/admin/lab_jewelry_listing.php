@@ -16,6 +16,9 @@
 .oma-toolbar a.btn-secondary {
     background: #fff; color: #333; border-color: #ccc;
 }
+.oma-filters { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin:0 0 14px; padding:10px 0; border-bottom:1px solid #e5e5e5; }
+.oma-filters label { display:block; font-weight:600; font-size:12px; margin-bottom:4px; }
+.oma-filters select { padding:5px 8px; min-width:155px; max-width:230px; border:1px solid #ccc; border-radius:3px; }
 .oma-table-scroll {
     width: 100%; overflow: auto; border: 1px solid #ddd; background: #fff;
     max-height: 70vh;
@@ -70,6 +73,11 @@ if (!isset($video_cols)) { $video_cols = array(); }
 if (!isset($link_cols)) { $link_cols = array('product_url'); }
 if (!isset($table_name)) { $table_name = 'lab_jwelery'; }
 if (!isset($has_enabled)) { $has_enabled = false; }
+if (!isset($filter_category)) { $filter_category = ''; }
+if (!isset($options_category)) { $options_category = array(); }
+if (!isset($filter_defs)) { $filter_defs = array(); }
+if (!isset($filter_options)) { $filter_options = array(); }
+if (!isset($filters)) { $filters = array(); }
 
 $listing_action = SITE_URL . 'lab_jewelry_admin/listing';
 
@@ -136,6 +144,10 @@ if (!function_exists('lj_extract_image_urls')) {
       <form class="oma-toolbar" method="get" action="<?php echo htmlspecialchars($listing_action, ENT_QUOTES, 'UTF-8'); ?>">
         <input type="hidden" name="pc" value="tpj" />
         <input type="hidden" name="cp" value="tpj23" />
+        <input type="hidden" name="category" value="<?php echo htmlspecialchars($filter_category, ENT_QUOTES, 'UTF-8'); ?>" />
+        <?php foreach ($filters as $key => $value) { ?>
+          <input type="hidden" name="<?php echo htmlspecialchars($key, ENT_QUOTES, 'UTF-8'); ?>" value="<?php echo htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); ?>" />
+        <?php } ?>
         <input type="text" name="q" value="<?php echo htmlspecialchars($q, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Search SKU / name / category..." />
         <select name="limit">
           <?php foreach (array(25, 50, 100, 200) as $opt) { ?>
@@ -144,6 +156,36 @@ if (!function_exists('lj_extract_image_urls')) {
         </select>
         <button type="submit">Search</button>
         <a class="btn btn-secondary" href="<?php echo SITE_URL; ?>lab_jewelry_admin/listing?pc=tpj&cp=tpj23">Reset</a>
+      </form>
+
+      <form class="oma-filters" method="get" action="<?php echo htmlspecialchars($listing_action, ENT_QUOTES, 'UTF-8'); ?>">
+        <input type="hidden" name="pc" value="tpj" />
+        <input type="hidden" name="cp" value="tpj23" />
+        <input type="hidden" name="q" value="<?php echo htmlspecialchars($q, ENT_QUOTES, 'UTF-8'); ?>" />
+        <input type="hidden" name="limit" value="<?php echo (int) $limit; ?>" />
+        <div>
+          <label for="lab-category">Category</label>
+          <select id="lab-category" name="category" onchange="Array.prototype.forEach.call(this.form.querySelectorAll('select'), function(select) { if (select.name !== 'category') select.value = ''; }); this.form.submit()">
+            <option value="">All Categories</option>
+            <?php foreach ($options_category as $option) { ?>
+              <option value="<?php echo htmlspecialchars($option, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $option === $filter_category ? 'selected' : ''; ?>><?php echo htmlspecialchars($option, ENT_QUOTES, 'UTF-8'); ?></option>
+            <?php } ?>
+          </select>
+        </div>
+        <?php foreach ($filter_defs as $key => $def) {
+          $selected = isset($filters[$key]) ? $filters[$key] : '';
+          $options = isset($filter_options[$key]) ? $filter_options[$key] : array();
+        ?>
+          <div>
+            <label for="lab-<?php echo htmlspecialchars($key, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($def['label'], ENT_QUOTES, 'UTF-8'); ?></label>
+            <select id="lab-<?php echo htmlspecialchars($key, ENT_QUOTES, 'UTF-8'); ?>" name="<?php echo htmlspecialchars($key, ENT_QUOTES, 'UTF-8'); ?>" onchange="this.form.submit()">
+              <option value="">All <?php echo htmlspecialchars($def['label'], ENT_QUOTES, 'UTF-8'); ?></option>
+              <?php foreach ($options as $option) { ?>
+                <option value="<?php echo htmlspecialchars($option, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $option === $selected ? 'selected' : ''; ?>><?php echo htmlspecialchars($option, ENT_QUOTES, 'UTF-8'); ?></option>
+              <?php } ?>
+            </select>
+          </div>
+        <?php } ?>
       </form>
 
       <?php if (empty($rows)) { ?>
@@ -165,7 +207,8 @@ if (!function_exists('lj_extract_image_urls')) {
               <?php
               $return_qs = http_build_query(array(
                   'pc' => 'tpj', 'cp' => 'tpj23', 'limit' => (int) $limit, 'q' => $q, 'page' => (int) $page,
-              ));
+                  'category' => $filter_category,
+              ) + $filters);
               foreach ($rows as $row) {
                   $rid = isset($row['id']) ? (int) $row['id'] : 0;
                   $enabled = !isset($row['is_enabled']) || (int) $row['is_enabled'] === 1;
@@ -229,9 +272,9 @@ if (!function_exists('lj_extract_image_urls')) {
         <?php
           $totp = max(1, (int) $total_pages);
           $cur  = (int) $page;
-          $base_qs = http_build_query(array(
-              'pc' => 'tpj', 'cp' => 'tpj23', 'limit' => (int) $limit, 'q' => $q,
-          ));
+          $base_qs = http_build_query(array_merge(array(
+              'pc' => 'tpj', 'cp' => 'tpj23', 'limit' => (int) $limit, 'q' => $q, 'category' => $filter_category,
+          ), $filters));
           $base = $listing_action . '?' . $base_qs . '&page=';
         ?>
         <div class="oma-paging">

@@ -2,6 +2,14 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+		<!-- Google tag (gtag.js) -->
+		<script async src="https://www.googletagmanager.com/gtag/js?id=G-BVZP6XRWLC"></script>
+		<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag(){dataLayer.push(arguments);}
+		gtag('js', new Date());
+		gtag('config', 'G-BVZP6XRWLC');
+		</script>
 		<title><?php echo $contact_title; ?> Wholesaller and Rtailer Version</title>
 		<link type="text/css" href="<?php echo SITE_URL; ?>css/wh_styles.css" rel="stylesheet" />
 		<link type="text/css" href="<?php echo SITE_URL; ?>css/whsale_styles.css" rel="stylesheet" />
@@ -12,13 +20,15 @@
 		#main-menu{color: #fff;}
 		.tophheadr_bk{background: #000000;}
 		.header_top_logo{padding: 15px 0px 10px 0px;}
+		.distributor-signup-btn{display:inline-block;background:#ffd51e;color:#111!important;padding:13px 24px;font-size:20px;font-weight:700;text-transform:uppercase;text-decoration:none;border:1px solid #d7b000;line-height:1.2;}
+		.distributor-signup-btn:hover{background:#ffe052;color:#111!important;text-decoration:none;}
 		</style>
 	</head>
 	<body>
 		<div class="main_wraper">
 			<div class="tophheadr_bk">
 				<div class="header_top_logo">
-					<a href="<?php echo SITE_URL; ?>affiliate"><img src="<?php echo SITE_URL; ?>assets/images/godstonelogo.png" alt="<?php echo $contact_title; ?>" style="width:200px" /></a>
+					<a href="<?php echo SITE_URL; ?>"><img src="<?php echo SITE_URL; ?>assets/site_images/diamond-bayou-logo.png" alt="Diamond Bayou" style="width:200px;height:auto" /></a>
 				</div>
 				<br>
 				<div id="main-menu">
@@ -28,30 +38,10 @@
 								<div class="main-nav-column">
 									<div class="devide">
 										<ul>
-											<?php
-											echo '<li><a href="'.SITE_URL.'rings/ringCollections/1401">Engagement Rings</a></li>
-											<li><a href="'.SITE_URL.'rings/ringCollections/1402">Wedding Bands</a></li>
-											<li><a href="'.SITE_URL.'rings/ringCollections/1403">Mens Wedding Bands</a></li>
-											<li><a href="'.SITE_URL.'rings/ringCollections/1404">Tennis Bracelet</a></li>
-											<li><a href="'.SITE_URL.'rings/ringCollections/1405">Diamond Stud Earrings</a></li>
-											<li><a href="'.SITE_URL.'rings/ringCollections/1406">Fashion Rings</a></li>
-											<li><a href="'.SITE_URL.'rings/ringCollections/1407">Tennis Necklace</a></li>
-											<li><a href="'.SITE_URL.'rings/ringCollections/1408">Diamond Hoop Earrings</a></li>';
-											?>
-										</ul>
-									</div>
-									<div class="devide">
-										<ul>
-											<?php
-											echo '<li><a href="'.SITE_URL.'rings/ringCollections/1409">Eternity Bands</a></li>
-											<li><a href="'.SITE_URL.'rings/ringCollections/1410">Diamond Wedding Bands</a></li>
-											<li><a href="'.SITE_URL.'rings/ringCollections/1411">Stackable Rings</a></li>
-											<li><a href="'.SITE_URL.'rings/ringCollections/1412">Mens Diamond Wedding Bands</a></li>
-											<li><a href="'.SITE_URL.'rings/ringCollections/1415">Men Styles</a></li>
-											<li><a href="'.SITE_URL.'rings/ringCollections/1416">Jewelry</a></li>
-											<li><a href="'.SITE_URL.'rings/ringCollections/1413">Diamonds</a></li>
-											<li><a href="'.SITE_URL.'rings/ringCollections/1414">Lab Diamonds</a></li>';
-											?>
+											<li><a href="<?php echo SITE_URL; ?>affiliate?manufacturer=overnight">Diamond Jewelry</a></li>
+											<li><a href="<?php echo SITE_URL; ?>affiliate?manufacturer=lab-jewelry">Lab Jewelry</a></li>
+											<li><a href="<?php echo SITE_URL; ?>affiliate?manufacturer=urban-jewelry">Urban Jewelry</a></li>
+											<li><a href="<?php echo SITE_URL; ?>affiliate?manufacturer=richard-cannon">Jewelry</a></li>
 										</ul>
 									</div>
 								</div>
@@ -62,8 +52,24 @@
 								<div class="main-nav-column">
 									<div class="devide">
 										<ul>
-											<li><a href="<?php echo SITE_URL?>diamondslist/search/true/W">White Diamonds</a></li>
-											<li><a href="<?php echo SITE_URL?>diamondslist/search/true/L">Lab Diamonds</a></li>
+											<li><a href="<?php echo SITE_URL; ?>diamonds/natural-diamonds-search/">Natural Diamonds</a></li>
+											<li><a href="<?php echo SITE_URL; ?>diamonds/color-diamonds-search">Color Diamonds</a></li>
+											<li><a href="<?php echo SITE_URL; ?>diamonds/lab-diamonds-search/">Lab Diamonds</a></li>
+											<li><a href="<?php echo SITE_URL; ?>diamonds/color-labs-diamonds-search">Color Lab Diamonds</a></li>
+										</ul>
+									</div>
+								</div>
+							</div>
+						</li>
+						<li class="margin_none"> <a href="#javascrip;">Build Your Own</a>
+							<div>
+								<div class="main-nav-column">
+									<div class="devide">
+										<ul>
+											<li><a href="<?php echo SITE_URL; ?>engagement/search">Build Your Own Ring</a></li>
+											<li><a href="<?php echo SITE_URL; ?>jewelry/build_earings">Build Your Own Earring</a></li>
+											<li><a href="<?php echo SITE_URL; ?>jewelry/buildthree_stonesring">Build Your Own Three Stone Ring</a></li>
+											<li><a href="<?php echo SITE_URL; ?>jewelry/buildiamond_pendant">Build Your Own Pendant</a></li>
 										</ul>
 									</div>
 								</div>
@@ -83,8 +89,7 @@
 					<div><img src="<?php echo SITE_URL.'images/dealers.jpg?v=0.1'; ?>" alt="Authorize Reseller" /></div>
 					<br><br><br><br><br>
 					<div class="clear"></div><br><br><br>
-					<div style="text-align: center;"><a href="<?php echo SITE_URL; ?>affiliate/account_login"><img src="<?php echo WHSITE_IMGURL; ?>sign_inbtn.jpg" alt="Sign In" /></a></div>
-					<div style="text-align: center;"><a href="<?php echo SITE_URL; ?>affiliate/account_login"><img src="<?php echo WHSITE_IMGURL; ?>create_acbtn.jpg" alt="Create Account" /></a></div>
+					<div style="text-align: center;"><a class="distributor-signup-btn" href="<?php echo SITE_URL; ?>affiliate/account_signup">Become our Distributor Today!</a></div>
 				</div>
 				<div class="clear"></div>
 			</div>
@@ -155,6 +160,25 @@
 				.dataTables_filter{display:none}
 				table.dataTable.display tbody tr:hover>.sorting_1, table.dataTable.order-column.hover tbody tr:hover>.sorting_1{background:transparent!important}
 				#ring_grid_wrapper{width:100%}
+				.manufacturer-filter-panel{border-top:1px solid #ddd;padding:14px 8px;margin-top:14px}
+				.manufacturer-filter-panel h4{font-size:16px;margin:0 0 12px}
+				.manufacturer-filter-panel h5{font-size:14px;margin:14px 0 8px}
+				.manufacturer-filter-panel label{display:block;margin:9px 0;font-size:13px}
+				.manufacturer-filter-panel select,.manufacturer-filter-panel input{display:block;width:100%;max-width:100%;padding:7px;border:1px solid #ccc;background:#fff}
+				.manufacturer-filter-search{display:flex;gap:4px}
+				.manufacturer-filter-search button{border:0;background:#222;color:#fff;padding:7px;cursor:pointer}
+				.manufacturer-filter-reset{border:0;background:none;color:#337ab7;padding:0;cursor:pointer;font-size:12px}
+				.manufacturer-facet-set{border:0;margin:10px 0;padding:0;max-height:180px;overflow:auto}
+				.manufacturer-facet-set legend{font-size:13px;font-weight:600;margin:0}
+				.manufacturer-facet-set label{display:flex;align-items:center;gap:6px;margin:4px 0}
+				.manufacturer-facet-set input{width:auto}
+				/* This reseller page has no mobile filter toggle. Keep its left links
+				   visible instead of letting search.css move the panel off-screen. */
+				@media (max-width:1199px){
+					.search-result .container__row{display:flex;flex-wrap:nowrap}
+					.search-result .search__filter{position:static;left:auto;width:25%;max-width:25%;height:auto;overflow:visible;z-index:auto;background:transparent;padding:0;transition:none;flex:0 0 25%}
+					.search-result .product-listing{max-width:calc(75% - 20px);margin:0 0 0 20px;flex:1 1 auto}
+				}
 				</style>
 				<div class="search-result">
 					<div class="container">
@@ -226,54 +250,36 @@
 											</div>
 										</div>
 										<div class="search__filter-block">
-											<h4 class="search__filter-block-heading"><span class="search__filter-block-arrow"><img src="<?=SITE_URL?>images/chevron-down.svg" alt="Icon" /></span>Type</h4>
-											<div class="search__filter-block-content">
+											<h4 class="search__filter-block-heading is--active"><span class="search__filter-block-arrow"><img src="<?=SITE_URL?>images/chevron-down.svg" alt="Icon" /></span>Type</h4>
+											<div class="search__filter-block-content" style="display:block">
 												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Diamonds" />
-													<label class="form-check__label"><span class="form-check__name">Diamonds</span> <span class="form-check__number"></span></label>
+													<input type="checkbox" class="form-check__input manufacturer_type" id="manufacturer_overnight" value="overnight" />
+													<label class="form-check__label" for="manufacturer_overnight"><span class="form-check__name">Diamond Jewelry</span></label>
 												</div>
 												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Enagagement_rings" />
-													<label class="form-check__label"><span class="form-check__name">Enagagement rings</span> <span class="form-check__number"></span></label>
+													<input type="checkbox" class="form-check__input manufacturer_type" id="manufacturer_lab" value="lab-jewelry" checked />
+													<label class="form-check__label" for="manufacturer_lab"><span class="form-check__name">Lab Jewelry</span></label>
 												</div>
 												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Bracelets" />
-													<label class="form-check__label"><span class="form-check__name">Bracelets</span> <span class="form-check__number"></span></label>
+													<input type="checkbox" class="form-check__input manufacturer_type" id="manufacturer_urban" value="urban-jewelry" />
+													<label class="form-check__label" for="manufacturer_urban"><span class="form-check__name">Urban Jewelry</span></label>
 												</div>
 												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Earrings" />
-													<label class="form-check__label"><span class="form-check__name">Earrings</span> <span class="form-check__number"></span></label>
+													<input type="checkbox" class="form-check__input manufacturer_type" id="manufacturer_richard" value="richard-cannon" />
+													<label class="form-check__label" for="manufacturer_richard"><span class="form-check__name">Jewelry</span></label>
 												</div>
 												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Necklaces" />
-													<label class="form-check__label"><span class="form-check__name">Necklaces</span> <span class="form-check__number"></span></label>
-												</div>
-												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Wedding Bands" />
-													<label class="form-check__label"><span class="form-check__name">Wedding Bands</span> <span class="form-check__number"></span></label>
-												</div>
-												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Color Fashion" />
-													<label class="form-check__label"><span class="form-check__name">Color Fashion</span> <span class="form-check__number"></span></label>
-												</div>
-												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Diamond Fashion" />
-													<label class="form-check__label"><span class="form-check__name">Diamond Fashion</span> <span class="form-check__number"></span></label>
-												</div>
-												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="Bridal Completes" />
-													<label class="form-check__label"><span class="form-check__name">Bridal Completes</span> <span class="form-check__number"></span></label>
-												</div>
-												<div class="form-check">
-													<input type="checkbox" class="form-check__input jewelary_type" id="jewelary_type" name="jewelary_type" value="New Arrivals" />
-													<label class="form-check__label"><span class="form-check__name">New Arrivals</span> <span class="form-check__number"></span></label>
+													<input type="checkbox" class="form-check__input manufacturer_type" id="manufacturer_stuller" value="stuller" />
+													<label class="form-check__label" for="manufacturer_stuller"><span class="form-check__name">Bridal Jewelry</span></label>
 												</div>
 											</div>
 										</div>
 									</form>
+									<div id="manufacturer_filters" style="display:none" aria-live="polite"></div>
 								</div>
 							</aside>
 							<main class="product-listing">
+								<div id="manufacturer_results" style="display:none" aria-live="polite"></div>
 								<div class="info-box">
 									<div class="info-box__header">Related Search Terms</div>
 									<div class="info-box__content">
@@ -346,11 +352,12 @@
 					var dataTable = $('#ring_grid').DataTable({
 						"serverSide": true,
 						'processing': true,
+						'deferLoading': 0,
 						"lengthMenu": [[15, 21, 30, 32, 50, 100, 200], [15, 21, 30, 32, 50, 100, 200]],
 						"pageLength": 21,
 						'oLanguage': {sProcessing: "<div id='loader'></div>"},
 						"ajax":{
-							url :"<?php echo SITE_URL; ?>diamonds/getrefinesearchresult",
+							url :"/diamonds/getrefinesearchresult",
 							type: "post",
 							'data' : function(data){
 								/* Amount */
@@ -371,11 +378,6 @@
 									caratArr.push($(this).val());
 								});
 
-								var typeArr = []
-								$("input:checkbox[id=jewelary_type]:checked").each(function(){
-									typeArr.push($(this).val());
-								});
-
 								var sort_by	= '';
 								if ($("#sort_by option:selected").val() != ""){ sort_by = $('#sort_by').val(); }
 
@@ -384,7 +386,8 @@
 
 								data.shapeArr	= shapeArr;
 								data.caratArr	= caratArr;
-								data.typeArr	= typeArr;
+								// Stone Shape and Carat both target loose diamonds.
+								data.typeArr	= (shapeArr.length || caratArr.length) ? ['Diamonds'] : [];
 								data.sort_by	= sort_by;
 								data.searchField= searchField;
 							},
@@ -393,34 +396,130 @@
 							}
 						}
 					});
+					var manufacturerRequest = null;
+					var requestedManufacturer = new URLSearchParams(window.location.search).get('manufacturer');
+					var validManufacturers = ['overnight', 'lab-jewelry', 'urban-jewelry', 'richard-cannon', 'stuller'];
+					var initialManufacturer = validManufacturers.indexOf(requestedManufacturer) !== -1 ? requestedManufacturer : 'lab-jewelry';
+					var manufacturerState = {
+						category: initialManufacturer === 'lab-jewelry' ? {'lab-jewelry': 'Rings'} : {},
+						facet: initialManufacturer === 'lab-jewelry' ? {'lab-jewelry': {sub_type: 'TOI ET MOI'}} : {},
+						search: ''
+					};
+					function selectedManufacturers() {
+						return $('.manufacturer_type:checked').map(function(){ return this.value; }).get();
+					}
+					function renderManufacturers(page) {
+						var sources = selectedManufacturers();
+						if (manufacturerRequest) { manufacturerRequest.abort(); manufacturerRequest = null; }
+						$('#manufacturer_results').toggle(sources.length > 0);
+						$('#manufacturer_filters').toggle(sources.length > 0);
+						$('.product-listing > .info-box, .product-listing > .product-tabs').toggle(sources.length === 0);
+						if (!sources.length) { $('#manufacturer_filters').empty(); dataTable.draw(); return; }
+						$('#manufacturer_results').html('<p>Loading products...</p>');
+						manufacturerRequest = $.ajax({
+							url: '/affiliate/manufacturer-results',
+							dataType: 'json',
+							data: {
+								sources: sources,
+								min_price: $('.low_range').val(),
+								max_price: $('.high_range').val(),
+								manufacturer_category: manufacturerState.category,
+								manufacturer_facet: manufacturerState.facet,
+								manufacturer_search: manufacturerState.search,
+								page: page || 1
+							},
+							success: function(response) {
+								$('#manufacturer_results').html(response.html);
+								$('#manufacturer_filters').html(response.filters_html);
+							},
+							error: function(xhr, status) {
+								if (status !== 'abort') { $('#manufacturer_results').html('<p>Products could not be loaded. Please try again.</p>'); }
+							}
+						});
+					}
+					$('#manufacturer_results').on('click', '.shop-pagination a', function(event) {
+						event.preventDefault();
+						var page = new URL(this.href).searchParams.get('page');
+						renderManufacturers(parseInt(page, 10) || 1);
+					});
+					$('.manufacturer_type').on('change', function() {
+						if (!this.checked && !selectedManufacturers().length) {
+							this.checked = true;
+						}
+						if (this.checked) {
+							$('.manufacturer_type').not(this).prop('checked', false);
+							$('.carat, .shape').prop('checked', false);
+						}
+						renderManufacturers(1);
+					});
+					$('#manufacturer_filters').on('change', '.manufacturer-category', function() {
+						var source = $(this).data('source');
+						manufacturerState.category[source] = this.value;
+						manufacturerState.facet[source] = {};
+						renderManufacturers(1);
+					});
+					$('#manufacturer_filters').on('change', '.manufacturer-facet', function() {
+						var source = $(this).data('source');
+						if (!manufacturerState.facet[source]) { manufacturerState.facet[source] = {}; }
+						manufacturerState.facet[source][$(this).data('key')] = this.value;
+						renderManufacturers(1);
+					});
+					$('#manufacturer_filters').on('change', '.manufacturer-facet-multi', function() {
+						var source = $(this).data('source');
+						var key = $(this).data('key');
+						if (!manufacturerState.facet[source]) { manufacturerState.facet[source] = {}; }
+						manufacturerState.facet[source][key] = $('#manufacturer_filters .manufacturer-facet-multi').filter(function() {
+							return $(this).data('source') === source && $(this).data('key') === key && this.checked;
+						}).map(function() { return this.value; }).get();
+						renderManufacturers(1);
+					});
+					$('#manufacturer_filters').on('click', '.manufacturer-filter-reset', function() {
+						var source = $(this).data('source');
+						delete manufacturerState.category[source];
+						delete manufacturerState.facet[source];
+						renderManufacturers(1);
+					});
+					$('#manufacturer_filters').on('click', '.manufacturer-filter-search-button', function() {
+						manufacturerState.search = $('#manufacturer_search').val();
+						renderManufacturers(1);
+					});
+					$('#manufacturer_filters').on('keydown', '#manufacturer_search', function(event) {
+						if (event.key === 'Enter') { event.preventDefault(); manufacturerState.search = this.value; renderManufacturers(1); }
+					});
 
 					$('#btn-reload').on('click', function(){
 						dataTable.ajax.reload();
 					});
 
 					$(".shape").on('change', function(){
-						dataTable.draw(); 
+						$('.manufacturer_type').prop('checked', false);
+						renderManufacturers(1);
 					});
 
 					$(".carat").on('change', function(){
-						dataTable.draw(); 
+						$('.manufacturer_type').prop('checked', false);
+						renderManufacturers(1);
 					});
 					
-					$(".jewelary_type").on('change', function(){
-						dataTable.draw(); 
-					});
-
 					$('.low_range').keyup(function(){
-						dataTable.draw(); 
+						if (!selectedManufacturers().length) { dataTable.draw(); }
 					});
 
 					$('.high_range').keyup(function(){
-						dataTable.draw(); 
+						if (!selectedManufacturers().length) { dataTable.draw(); }
+					});
+					$('.product__price-range-btn').on('click', function(){
+						if (selectedManufacturers().length) { renderManufacturers(1); }
+						else { dataTable.draw(); }
 					});
 
 					$(".sort_by").on('change', function(){
 						dataTable.draw(); 
 					});
+					$('.manufacturer_type').prop('checked', false).filter(function() {
+						return this.value === initialManufacturer;
+					}).prop('checked', true);
+					renderManufacturers(1);
 				});
 
 				function sortFunction(){

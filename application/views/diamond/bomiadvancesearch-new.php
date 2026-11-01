@@ -14,6 +14,13 @@ $contacts_info = get_site_title('contact_info');
 <?php if($this->uri->segment(2) == 'search') : ?>
 <style>
 #con {margin: 28px 0 0 -86px!important;}
+<?php if (in_array($addoption, array('toearring', 'addpendantsetings'), true)) : ?>
+/* The compacted builder content must sit above the header's empty overlay.
+   Keep the real navigation above it only while the customer uses the menu. */
+#builder-diamond-search-start,
+#builder-diamond-search-start + div {position:relative;z-index:100;}
+.main-header:has(.drodwon-list:hover),.main-header:focus-within {z-index:101;}
+<?php endif; ?>
 </style>
 <?php endif; ?>
 <script>        
@@ -34,10 +41,105 @@ $(document).ready(function () {
 	});
 	$("[name='my-checkbox']").bootstrapSwitch();
 	setTimeout(get_diamond_shape, 3000);
+	<?php if (in_array($addoption, array('toearring', 'addpendantsetings'), true)) { ?>
+	// The legacy header reserves hidden menu height on this route. Remove only
+	// the measured empty gap; do not alter the diamond filters or step bar.
+	function compactBuilderSearchTopGap() {
+		var content = document.getElementById('builder-diamond-search-start');
+		var nav = document.querySelector('.main-header .nav-col');
+		if (!content || !nav) return;
+		content.style.marginTop = '0px';
+		var gap = content.getBoundingClientRect().top - nav.getBoundingClientRect().bottom;
+		if (gap > 80) content.style.marginTop = '-' + Math.round(gap - 12) + 'px';
+	}
+	compactBuilderSearchTopGap();
+	$(window).on('load resize', compactBuilderSearchTopGap);
+	<?php } ?>
+	<?php if (strcmp('toearring', $addoption) === 0) { ?>
+
+	// Earring results are diamond pairs. Load the clicked pair into the page's
+	// right detail column instead of the legacy Facebox popup.
+	window.viewEarringPairDetails = function(lot, lot2, settingsid, addoption) {
+		var detail = $('#vdiamond_detail');
+		var url = base_url + 'jewelry/earringdiamondsajax/'
+			+ encodeURIComponent(lot) + '/'
+			+ encodeURIComponent(lot2) + '/'
+			+ encodeURIComponent(settingsid || 'false') + '/'
+			+ encodeURIComponent(addoption || 'toearring');
+
+		detail.addClass('earring-pair-detail').html('<div class="loading_text">Loading.....</div>');
+		$.ajax({
+			type: 'POST',
+			url: url,
+			success: function(response) {
+				detail.html(response);
+			},
+			error: function() {
+				detail.html('<div class="rgHead">Unable to load diamond details.</div>');
+			}
+		});
+		return false;
+	};
+	<?php } ?>
+	<?php if (strcmp('addpendantsetings', $addoption) === 0) { ?>
+	window.viewDiamondDetails = function(lot, addoption, settingsid) {
+		var detail = $('#vdiamond_detail');
+		var url = base_url + 'diamonds/diamonddetailsajax/'
+			+ encodeURIComponent(lot) + '/'
+			+ encodeURIComponent(addoption || 'addpendantsetings') + '/'
+			+ encodeURIComponent(settingsid || 'false') + '?inline=1';
+		detail.addClass('pendant-diamond-detail').html('<div class="loading_text">Loading diamond details...</div>');
+		$.ajax({
+			type: 'POST',
+			url: url,
+			success: function(response) { detail.html(response); },
+			error: function() { detail.html('<div class="rgHead">Unable to load diamond details. Please try again.</div>'); }
+		});
+		return false;
+	};
+	<?php } ?>
 });
 </script>
 <style>
 #searchresult tr:hover #ds_details_tip12{display: none !important;}
+<?php if (strcmp('addpendantsetings', $addoption) === 0) { ?>
+#vdiamond_detail.pendant-diamond-detail{min-height:300px;overflow-wrap:anywhere;}
+#vdiamond_detail.pendant-diamond-detail .dbx-popup{width:100%;max-width:100%;padding:10px;overflow:visible;}
+#vdiamond_detail.pendant-diamond-detail .dbx-popup img{max-width:100%;height:auto;}
+<?php } ?>
+<?php if (strcmp('toearring', $addoption) === 0) { ?>
+#vdiamond_detail.earring-pair-detail .dbx-popup{width:100%;max-width:100%;padding:8px;overflow-wrap:anywhere;}
+#vdiamond_detail.earring-pair-detail .dbx-popup .floatl,
+#vdiamond_detail.earring-pair-detail .dbx-popup .column{float:none!important;width:100%!important;}
+#vdiamond_detail.earring-pair-detail .dbx-popup table{width:100%!important;table-layout:auto;font-size:13px;border-collapse:collapse!important;}
+#vdiamond_detail.earring-pair-detail .dbx-popup td{padding:7px 8px;word-break:normal;border-bottom:1px solid #ddd;vertical-align:top;}
+#vdiamond_detail.earring-pair-detail .dbx-popup img{max-width:100%;height:auto;}
+#vdiamond_detail.earring-pair-detail .dbx-popup p{margin:0 0 12px;line-height:1.55;text-align:left;}
+#vdiamond_detail.earring-pair-detail .dbx-popup .newtileheader{font-size:18px;font-weight:600;}
+#vdiamond_detail.earring-pair-detail .blurleft,
+#vdiamond_detail.earring-pair-detail .blueright,
+#vdiamond_detail.earring-pair-detail .brownleft,
+#vdiamond_detail.earring-pair-detail .brownright{display:none!important;}
+#vdiamond_detail.earring-pair-detail .bluemiddle,
+#vdiamond_detail.earring-pair-detail .brownmiddle{display:inline-block!important;width:auto!important;margin:10px 8px 16px 0;padding:9px 15px;background:#17385f!important;}
+#vdiamond_detail.earring-pair-detail .brownmiddle{background:#555!important;}
+#vdiamond_detail.earring-pair-detail .bluemiddle a,
+#vdiamond_detail.earring-pair-detail .brownmiddle a{color:#fff!important;text-decoration:none;}
+#vdiamond_detail.earring-pair-detail .tablaheader{background:#17385f;}
+#vdiamond_detail.earring-pair-detail .tablaheader td{color:#fff;font-weight:600;}
+#defaults_button{display:none;}
+
+@media (min-width: 1300px){
+	.searchBox.row-fluid{width:calc(100vw - 30px);max-width:1500px;display:flex;align-items:flex-start;gap:24px;}
+	.searchBox.row-fluid>.diamondbg_block{width:860px;flex:0 0 860px;}
+	.searchBox.row-fluid>.col-sm-3{width:auto;flex:1;min-width:340px;padding:0 12px;}
+}
+@media (min-width: 992px) and (max-width: 1299px){
+	.searchBox.row-fluid{width:calc(100vw - 30px);display:block;}
+	.searchBox.row-fluid>.diamondbg_block{width:100%;}
+	.searchBox.row-fluid>.col-sm-3{width:100%;padding:20px 12px;}
+}
+<?php } ?>
 </style>
 <?php 
 $shapes = array();
@@ -57,7 +159,7 @@ $this->session->set_userdata('colormax', isset($_COOKIE['colormax'])?$_COOKIE['c
 $this->session->set_userdata('claritymin', isset($_COOKIE['claritymin'])?$_COOKIE['claritymin']:0);
 $this->session->set_userdata('claritymax', isset($_COOKIE['claritymax'])?$_COOKIE['claritymax']:8);
 ?>
-<div>
+<div id="builder-diamond-search-start">
 	<ul class="bread_crumb_list">
 		<li><a href="<?php echo SITE_URL; ?>">Home</a></li> >
 		<li><a href="#">Diamond</a></li>
@@ -135,7 +237,7 @@ $this->session->set_userdata('claritymax', isset($_COOKIE['claritymax'])?$_COOKI
 							?>
 						</ul>
 					</div>
-					<div class="setlabelst"><label>Cut</label> <img src="<?php echo UNITED_IMGSV; ?>quest_mark.jpg" alt="quest_mark"></div>
+					<div style="display:none" aria-hidden="true"><div class="setlabelst"><label>Cut</label> <img src="<?php echo UNITED_IMGSV; ?>quest_mark.jpg" alt="quest_mark"></div>
 					<div class="setSliderBlock">
 						<table id="CutLabels">
 							<tr>
@@ -151,7 +253,7 @@ $this->session->set_userdata('claritymax', isset($_COOKIE['claritymax'])?$_COOKI
 						<li></li>
 						<li></li>
 					</ul>
-					<div id="cutv_slider"></div>
+					<div id="cutv_slider"></div></div>
 				</div>
 				<div class="filterCols col-sm-4">
 					<div class="sliderSetRow">
@@ -581,7 +683,7 @@ $this->session->set_userdata('claritymax', isset($_COOKIE['claritymax'])?$_COOKI
 				</div>
 			</div>
 			<div class="clear"></div>
-			<div id="defaults_button hide_block">
+			<div id="defaults_button" class="hide_block">
 				<div class="quest_icon"><img src="<?php echo config_item('base_url')?>img/page_img/no-info50x50.png" alt="no-info50x50"/></div>
 				<div class="rgHead">Hover over and click diamond details to see further details and shipping information.</div>
 				<div class="clear"></div>

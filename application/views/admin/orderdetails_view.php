@@ -22,6 +22,7 @@
         </ol>
       </div>
     </div>
+    <?php $this->load->view('admin/fraud_hold_panel', array('row_ordt' => $row_ordt)); ?>
     <div class="orderdt_block"><h4>Order Summary:</h4><br>
   	<form name="orderForm" method="post" action="">
         <table class="table" style="width:60%;">

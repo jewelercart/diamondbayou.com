@@ -23,7 +23,7 @@
                         $flash2 = config_item('base_url') . 'flash/90.swf';
                         $flash3 = config_item('base_url') . 'flash/180.swf';
 
-                        if (count($flashfiles) > 0) {
+                        if (is_array($flashfiles) && count($flashfiles) > 0) {
                             if ($flashfiles['image45']) {
                                 $image45 = 'images/rings/icons/45' . $flashfiles['image45'];
                                 $image45 = (file_exists($pth.'/'. $image45)) ? config_item('base_url') . $image45 : config_item('base_url') . 'images/rings/icons/45/45degree.jpg';

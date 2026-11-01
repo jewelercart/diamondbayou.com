@@ -8,13 +8,13 @@ $(function() {
 	<div>
 		<div class="detailHeading">Diamond Detail</div>
 		<div class="diamond_imgview">
-			<a href="<?php echo $detail_pglink; ?>" class="dmshape_view"><img src="<?php echo $view_shapeimage ?>" alt="<?php echo $diamond_shape ?>" width="215" /></a>
+			<a href="<?php echo $detail_pglink; ?>" class="dmshape_view"><img src="<?php echo htmlspecialchars($view_shapeimage, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($diamond_shape, ENT_QUOTES, 'UTF-8'); ?>" width="215" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($view_shapeimage_fallback, ENT_QUOTES, 'UTF-8'); ?>';" /></a>
 		</div>
 	</div>
 	<div class="diamonds_more_detail">
 		<div class="button_bk"> 
 			<a href="#javascript;" onclick="closeDetail()"><img src="<?php echo SITE_URL?>img/david_home/diamond_search/close_details.jpg" alt="Close Detail" /></a>
-			<a href="<?php echo $detail_pglink; ?>"><img src="<?php echo SITE_URL?>img/david_home/diamond_search/more_detail_btn.jpg" alt="More Detail" /></a>
+			<a href="<?php echo $addto_dmlink; ?>"><img src="<?php echo SITE_URL?>img/david_home/diamond_search/more_detail_btn.jpg" alt="More Detail" /></a>
 		</div>
 		<div class="round_cara"><?php echo $row_detail['carat'].' Carat '.$diamond_shape; ?> Diamond</div>
 		<div class="pric_bk"><span>$<?php echo number_format($row_detail['price'],0); ?></span>&nbsp;&nbsp; <a href="<?php echo $addto_dmlink; ?>"><img src="<?php echo SITE_URL?>img/david_home/diamond_search/add_this_diamond.jpg" alt="Add This Diamond" /></a> </div>
@@ -77,7 +77,7 @@ $(function() {
 				<div class="clear"></div>
 			</div>
 			<div class="summr_bk">
-				<div class="dataseting">Order Today for free Loose Diamond Delivery on <?php echo nextDate().' or set in jewelry on '.nextDate(11); ?>.</div><br>
+				<div class="dataseting"><?php echo htmlspecialchars(delivery_window_text(), ENT_QUOTES, 'UTF-8'); ?></div><br>
 				<div class="">
 					<div class="helpLabel">Need Help</div>
 					<div class="dataseting">Your questions or feedback are always welcome at <?php echo get_site_title(); ?>. Join in a conversation with one of our Diamond and Jewelry Consultants to help you make the right decision.</div>
@@ -94,13 +94,13 @@ $(function() {
 			</div>
 			<div class="clear"></div>
 			<div class="">
-				<a href="<?php echo $detail_pglink; ?>" class="dmshape_view"><img src="<?php echo $view_shapeimage ?>" alt="<?php echo $diamond_shape ?>" width="215" /></a><br>
+				<a href="<?php echo $detail_pglink; ?>" class="dmshape_view"><img src="<?php echo htmlspecialchars($view_shapeimage, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($diamond_shape, ENT_QUOTES, 'UTF-8'); ?>" width="215" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($view_shapeimage_fallback, ENT_QUOTES, 'UTF-8'); ?>';" /></a><br>
 				<div class="grading_rptstyle">Diamond Grading Report</div>
 				<div><a href="http://www.gia.edu/cs/Satellite?reportno=<?php echo $row_detail['Cert_n'] ?>&c=Page&childpagename=GIA%2FPage%2FReportCheck&pagename=GIA%2FDispatcher&cid=1355954554547&encryptedString=7CD682F48A4AC0441FEEC95403BDAA3C" target="_blank"><img src="<?php echo SITE_URL?>img/icons/gia_rptic.jpg" alt="GIA Report" /></a></div>
 				<div class="clear"></div>
 				<div class="pric_bk"><span>$<?php echo number_format($row_detail['price'],0); ?></span>&nbsp;&nbsp; <a href="<?php echo $addto_dmlink; ?>"><img src="<?php echo SITE_URL?>img/david_home/diamond_search/add_this_diamond.jpg" alt="Add This Diamond" /></a></div>
 				<div class="clear"></div>
-				<div class="button_bk"> <a href="#javascript;" onclick="closeDetail()"><img src="<?php echo SITE_URL?>img/david_home/diamond_search/close_details.jpg" alt="Close Detail" /></a> <a href="<?php echo $detail_pglink; ?>"><img src="<?php echo SITE_URL?>img/david_home/diamond_search/more_detail_btn.jpg" alt="More Detail" /></a> </div>
+				<div class="button_bk"> <a href="#javascript;" onclick="closeDetail()"><img src="<?php echo SITE_URL?>img/david_home/diamond_search/close_details.jpg" alt="Close Detail" /></a> <a href="<?php echo $addto_dmlink; ?>"><img src="<?php echo SITE_URL?>img/david_home/diamond_search/more_detail_btn.jpg" alt="More Detail" /></a> </div>
 			</div>
 		</div>
 	</div>

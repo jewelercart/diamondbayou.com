@@ -637,8 +637,8 @@ function custom_cate_menu_list() {
 function shipping_option_price($ship_option='') {
 	switch ($ship_option) {
 		case 'usps_ground':
-			$shipping_price = 9.99;
-			$shipping_method = 'USPS Ground Shipping 5-7 business days';
+			$shipping_price = 0.00; // free shipping for now (client decision)
+			$shipping_method = 'USPS Registered Mail to your nearest post office';
 			break;
 		case 'fedx_express':
 			$shipping_price = 18.99;
@@ -653,8 +653,8 @@ function shipping_option_price($ship_option='') {
 			$shipping_method = 'Fed X Overnight 1 Business Day';
 			break;
 		default :
-			$shipping_price = 9.99;
-			$shipping_method = 'USPS Ground Shipping 5-7 business days';
+			$shipping_price = 0.00; // free shipping for now (client decision)
+			$shipping_method = 'USPS Registered Mail to your nearest post office';
 			break;
 	}
 	$returns['ship_price']  = $shipping_price;

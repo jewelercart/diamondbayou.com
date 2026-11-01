@@ -2,10 +2,10 @@
 /**
  * Shared product grid for shop mega-menu listings (rings, chains, …).
  */
-$placeholder = defined('SITE_URL') ? SITE_URL . 'images/no-image.png' : base_url('images/no-image.png');
+$placeholder = base_url('product-image-unavailable.svg');
 $fallback_title = !empty($category_label) ? $category_label : 'Product';
-$base_path = 'shop/' . rawurlencode($category);
-if (!empty($filter_type) && !empty($filter_slug)) {
+$base_path = !empty($listing_path) ? $listing_path : 'shop/' . rawurlencode($category);
+if (empty($listing_path) && !empty($filter_type) && !empty($filter_slug)) {
     $base_path .= '/' . rawurlencode($filter_type) . '/' . rawurlencode($filter_slug);
 }
 $is_urban_bracelets = !empty($is_urban_bracelets);
@@ -15,6 +15,124 @@ $urban_genders_sel = isset($urban_genders_sel) ? $urban_genders_sel : array();
 $urban_filter_options = isset($urban_filter_options) ? $urban_filter_options : array();
 $urban_multi_filters = isset($urban_multi_filters) ? $urban_multi_filters : array();
 $urban_price_buckets_js = isset($urban_price_buckets_js) ? $urban_price_buckets_js : array();
+$listing_query = isset($listing_query) && is_array($listing_query) ? $listing_query : array();
+// Site search: every page link and filter must carry the search words and use the /search URL.
+if (isset($category) && $category === 'search' && !empty($search_term)) {
+    $listing_query['search_field'] = $search_term;
+    $base_path = 'search';
+}
+$site_min_price = isset($site_min_price) ? $site_min_price : $this->input->get('min_price');
+$site_max_price = isset($site_max_price) ? $site_max_price : $this->input->get('max_price');
+if ($site_min_price !== null && $site_min_price !== '') { $listing_query['min_price'] = $site_min_price; }
+if ($site_max_price !== null && $site_max_price !== '') { $listing_query['max_price'] = $site_max_price; }
+$is_lab_catalog = isset($category) && $category === 'lab-jewelry';
+$site_filter_categories = array(
+    'engagement' => 'Engagement', 'rings' => 'Rings', 'wedding-bands' => 'Wedding Bands',
+    'necklaces' => 'Necklaces', 'earrings' => 'Earrings', 'pendants' => 'Pendants',
+    'chains' => 'Chains', 'bracelets' => 'Bracelets', 'lab-jewelry' => 'Lab Jewelry',
+    'urban-jewelry' => 'Urban Jewelry', 'diamonds' => 'Diamonds', 'clearance' => 'Clearance',
+);
+$lab_filter_categories = array(
+    '' => 'All categories', 'rings' => 'Rings', 'bracelets' => 'Bracelets',
+    'pendants' => 'Pendants', 'earrings' => 'Earrings', 'necklaces' => 'Necklaces',
+    'chains' => 'Chains', 'other' => 'Other',
+);
+$lab_selected_category = '';
+if ($is_lab_catalog) {
+    if (isset($filter_type) && $filter_type === 'category') {
+        $lab_selected_category = strtolower((string) $filter_slug);
+    } else {
+        $lab_style_category_map = array(
+            'rings-style' => 'rings', 'bracelets-style' => 'bracelets',
+            'pendants-style' => 'pendants', 'earrings-style' => 'earrings',
+            'necklaces-style' => 'necklaces', 'chains-style' => 'chains',
+            'other-style' => 'other',
+        );
+        if (isset($filter_type, $lab_style_category_map[$filter_type])) {
+            $lab_selected_category = $lab_style_category_map[$filter_type];
+        }
+    }
+}
+$context_filter_categories = array();
+$context_selected_category = '';
+if (isset($category) && $category === 'engagement') {
+    $context_filter_categories = array(
+        '' => array('All categories', site_url('shop/engagement')),
+        'solitaire' => array('Solitaire', site_url('shop/engagement/natural-style/solitaire')),
+        'halo' => array('Halo', site_url('shop/engagement/natural-style/halo')),
+        'vintage' => array('Vintage', site_url('shop/engagement/natural-style/vintage')),
+        'three-stone' => array('Three Stone', site_url('shop/engagement/natural-style/three-stone')),
+        'bezel-set' => array('Bezel Set', site_url('shop/engagement/natural-style/bezel-set')),
+        'eternity' => array('Eternity', site_url('shop/engagement/natural-style/eternity')),
+    );
+    $context_selected_category = isset($filter_type) && $filter_type === 'natural-style' ? (string) $filter_slug : '';
+} elseif (isset($category, $filter_type) && $category === 'our-collections') {
+    if ($filter_type === 'fine' || strpos((string) $filter_type, 'fine-') === 0) {
+        $context_filter_categories = array(
+            '' => array('All categories', site_url('shop/our-collections')),
+            'rings' => array('Rings', site_url('shop/our-collections/fine/rings')),
+            'earrings' => array('Earrings', site_url('shop/our-collections/fine/earrings')),
+            'necklaces' => array('Necklaces', site_url('shop/our-collections/fine/necklaces')),
+            'pendants' => array('Pendants', site_url('shop/our-collections/fine/pendants')),
+            'bracelets' => array('Bracelets', site_url('shop/our-collections/fine/bracelets')),
+            'chains' => array('Chains', site_url('shop/our-collections/fine/chains')),
+        );
+        if ($filter_type === 'fine') {
+            $context_selected_category = (string) $filter_slug;
+        } elseif (preg_match('/^fine-(ring|earring|necklace|pendant|bracelet|chain)-/', (string) $filter_type, $category_match)) {
+            $context_selected_category = $category_match[1] . ($category_match[1] === 'jewelry' ? '' : 's');
+        }
+    } elseif ($filter_type === 'urban') {
+        $context_filter_categories = array(
+            '' => array('All categories', site_url('shop/our-collections')),
+            'religious-pendants' => array('Religious Pendants', site_url('shop/our-collections/urban/religious-pendants')),
+            'jesus-pendants' => array('Jesus Pendants', site_url('shop/our-collections/urban/jesus-pendants')),
+            'cross-pendants' => array('Cross Pendants', site_url('shop/our-collections/urban/cross-pendants')),
+            'cuban-chains' => array('Cuban Chains', site_url('shop/our-collections/urban/cuban-chains')),
+            'diamond-chains' => array('Diamond Chains', site_url('shop/our-collections/urban/diamond-chains')),
+        );
+        $context_selected_category = (string) $filter_slug;
+    } elseif ($filter_type === 'mountings') {
+        $context_filter_categories = array(
+            '' => array('All categories', site_url('shop/our-collections')),
+            'engagement-rings' => array('Engagement Rings', site_url('shop/our-collections/mountings/engagement-rings')),
+            'wedding-bands' => array('Wedding Bands', site_url('shop/our-collections/mountings/wedding-bands')),
+            'complete-bands' => array('Complete Bands', site_url('shop/our-collections/mountings/complete-bands')),
+            'two-stone-jewelry' => array('Two-Stone Jewelry', site_url('shop/our-collections/mountings/two-stone-jewelry')),
+        );
+        $context_selected_category = (string) $filter_slug;
+    }
+}
+
+// Build secondary shop filters from the same canonical mega-menu data used
+// by the header. Each selection points to an existing controller-supported
+// route, so Engagement, Shop by Style, Our Collections and other shop menus
+// stay synchronized without maintaining another hard-coded option list.
+$shop_menu_filter_groups = array();
+if (isset($category) && $category !== '' && empty($manufacturer_slug)) {
+    $this->config->load('mega_menu', true);
+    $shop_menu_config = $this->config->item('mega_menu', 'mega_menu');
+    if (!empty($shop_menu_config[$category]['columns'])) {
+        $current_shop_route = trim('shop/' . $category
+            . (!empty($filter_type) ? '/' . $filter_type : '')
+            . (!empty($filter_slug) ? '/' . $filter_slug : ''), '/');
+        foreach ($shop_menu_config[$category]['columns'] as $group_label => $group_items) {
+            $group_options = array();
+            foreach ((array) $group_items as $group_item) {
+                $item_path = isset($group_item['url']) ? trim((string) $group_item['url'], '/') : '';
+                if ($item_path === '' || strpos($item_path, 'shop/') !== 0) { continue; }
+                $group_options[] = array(
+                    'label' => isset($group_item['label']) ? $group_item['label'] : menu_unslug(basename($item_path)),
+                    'url' => site_url($item_path),
+                    'selected' => $item_path === $current_shop_route,
+                );
+            }
+            if (count($group_options) >= 2) {
+                $shop_menu_filter_groups[] = array('label' => $group_label, 'options' => $group_options);
+            }
+        }
+    }
+}
 
 $urban_facet_labels = array(
     'karat'         => 'Karat / Purity',
@@ -24,8 +142,8 @@ $urban_facet_labels = array(
     'stone_clarity' => 'Stone Clarity',
 );
 
-$page_url = function ($p) use ($base_path, $limit, $show_sql, $q_search, $is_urban_bracelets, $urban_filters, $urban_multi_filters, $urban_genders_sel, $urban_facet_labels) {
-    $qs = array('page' => (int) $p);
+$page_url = function ($p) use ($base_path, $limit, $show_sql, $q_search, $is_urban_bracelets, $urban_filters, $urban_multi_filters, $urban_genders_sel, $urban_facet_labels, $listing_query) {
+    $qs = array_merge($listing_query, array('page' => (int) $p));
     if (!empty($limit) && (int) $limit !== 24) {
         $qs['limit'] = (int) $limit;
     }
@@ -62,13 +180,13 @@ $curr = isset($page) ? (int) $page : 1;
 ?>
 <style>
 .shop-pl-wrap {
-  --ink: #0a2b49;
-  --muted: #6b7280;
-  --line: #e6e8eb;
+  --ink: #0D1627;
+  --muted: rgba(8, 9, 8, 0.62);
+  --line: rgba(13, 22, 39, 0.14);
   --card: #ffffff;
   --pad: clamp(16px, 3vw, 28px);
   padding: 8px 0 48px;
-  background: #f7f8f9;
+  background: #F5EFE8;
 }
 .shop-pl-head { padding: 20px var(--pad) 12px; }
 .shop-pl-head h1 {
@@ -79,6 +197,16 @@ $curr = isset($page) ? (int) $page : 1;
   letter-spacing: -0.02em;
 }
 .shop-pl-head .sub { color: var(--muted); font-size: 14px; margin: 0; }
+.shop-catalog-tabs { display:flex; flex-wrap:wrap; gap:10px; margin:0 var(--pad) 18px; }
+.shop-catalog-tabs a { color:var(--ink); border:1px solid rgba(13, 22, 39, 0.14); border-radius:999px; padding:10px 18px; text-decoration:none; white-space:nowrap; }
+.shop-catalog-tabs a[aria-current="page"] { background:var(--ink); border-color:var(--ink); color:#fff; }
+.shop-site-filters { margin:0 var(--pad) 20px; padding:18px; border:1px solid rgba(13, 22, 39, 0.14); background:#fff; }
+.shop-site-filters h2 { margin:0 0 14px; color:var(--ink); font-size:20px; font-weight:600; }
+.shop-site-filters__fields { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
+.shop-site-filters label { display:grid; gap:5px; color:var(--ink); font-size:12px; font-weight:600; }
+.shop-site-filters input,.shop-site-filters select { min-width:150px; padding:10px 14px; border:1px solid rgba(13, 22, 39, 0.28); border-radius:999px; background:#fff; }
+.shop-site-filters button,.shop-site-filters .reset { padding:11px 18px; border:0; border-radius:999px; background:var(--ink); color:#fff; text-decoration:none; cursor:pointer; font-size:14px; }
+@media (max-width:600px) { .shop-site-filters label,.shop-site-filters input,.shop-site-filters select { width:100%; } }
 
 .shop-sql-debug {
   margin: 0 var(--pad) 20px;
@@ -142,7 +270,7 @@ $curr = isset($page) ? (int) $page : 1;
   position: relative;
 }
 .sr-card:hover {
-  box-shadow: 0 10px 28px rgba(10, 43, 73, 0.1);
+  box-shadow: 0 10px 28px rgba(13, 22, 39, 0.1);
   transform: translateY(-2px);
 }
 
@@ -158,10 +286,10 @@ $curr = isset($page) ? (int) $page : 1;
 }
 .sr-icon-btn {
   width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line);
-  background: #fff; color: #666; display: flex; align-items: center; justify-content: center;
+  background: #fff; color: rgba(8, 9, 8, 0.62); display: flex; align-items: center; justify-content: center;
   cursor: pointer; padding: 0;
 }
-.sr-icon-btn.is-active { color: #c0392b; border-color: #c0392b; }
+.sr-icon-btn.is-active { color: #A97361; border-color: #A97361; }
 .sr-card__overlay {
   display: none;
   position: absolute; inset: 0; z-index: 4;
@@ -174,14 +302,31 @@ $curr = isset($page) ? (int) $page : 1;
   display: block;
 }
 .sr-card__overlay.force-hidden { display: none !important; }
+.sr-card__link { display: block; color: inherit; text-decoration: none; }
+.sr-card__title a { color: inherit; text-decoration: none; }
+/* Phones and tablets: tapping the picture or the name opens the product page straight away.
+   The hover panel (gallery + details) is for a mouse; on touch screens it covered the card and hid the link. */
+@media (hover: none), (pointer: coarse), (max-width: 768px) {
+  .sr-card--hoverable:hover .sr-card__overlay { display: none; }
+  .sr-card__overlay.is-open { display: block; }
+}
 .sr-overlay-close {
   border: none; background: none; cursor: pointer; padding: 0; margin-bottom: 8px;
 }
 .sr-overlay-gallery {
-  display: grid; grid-template-columns: 2fr 1fr; gap: 6px; margin-bottom: 12px;
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(90px, 1fr);
+  grid-template-rows: repeat(3, minmax(72px, 1fr));
+  gap: 6px; margin-bottom: 12px; min-height: 270px;
 }
-.sr-overlay-gallery__main { grid-row: span 2; width: 100%; height: 100%; object-fit: cover; border: 1px solid var(--line); }
-.sr-overlay-gallery__thumb { width: 100%; height: 100%; object-fit: cover; border: 1px solid var(--line); max-height: 90px; }
+.sr-overlay-gallery__main {
+  grid-row: 1 / span 3; width: 100%; height: 100%; min-height: 270px;
+  object-fit: contain; border: 1px solid var(--line); background: #fff;
+}
+iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
+.sr-overlay-gallery__thumb {
+  width: 100%; height: 100%; min-height: 72px; object-fit: contain;
+  border: 1px solid var(--line); background: #fff;
+}
 .sr-overlay-actions { margin-bottom: 10px; }
 .sr-overlay-btn {
   display: block; text-align: center; padding: 10px; font-size: 13px; font-weight: 600;
@@ -193,7 +338,7 @@ $curr = isset($page) ? (int) $page : 1;
 }
 .sr-overlay-contact__item {
   display: flex; align-items: center; justify-content: center; gap: 6px;
-  border: 1px solid var(--line); background: #f7f8f9; padding: 8px 6px;
+  border: 1px solid var(--line); background: #F5EFE8; padding: 8px 6px;
   font-size: 12px; color: var(--ink); text-decoration: none;
 }
 .sr-overlay-details__toggle {
@@ -201,6 +346,8 @@ $curr = isset($page) ? (int) $page : 1;
   border-bottom: 1px solid var(--line); background: none; font-size: 13px; font-weight: 600;
   color: var(--ink); cursor: pointer;
 }
+.sr-overlay-details__toggle::after { content:'▾'; float:right; }
+.sr-overlay-details__toggle[aria-expanded="false"]::after { content:'▸'; }
 .sr-overlay-details__grid {
   display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 10px 0; font-size: 12px;
 }
@@ -235,10 +382,11 @@ $curr = isset($page) ? (int) $page : 1;
 }
 
 .sr-card__title {
+  font-family: var(--font-family);
   margin: 0 0 8px;
   font-size: 15px;
   font-weight: 600;
-  color: #111;
+  color: #080908;
   line-height: 1.35;
   height: 2.7em;
   overflow: hidden;
@@ -255,7 +403,7 @@ $curr = isset($page) ? (int) $page : 1;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.sr-card__sku span { color: #333; }
+.sr-card__sku span { color: #080908; }
 
 .sr-card__meta {
   margin-top: auto;
@@ -266,9 +414,10 @@ $curr = isset($page) ? (int) $page : 1;
 }
 
 .sr-card__price {
+  font-family: var(--font-family);
   font-size: 17px;
   font-weight: 700;
-  color: #111;
+  color: #080908;
   line-height: 1.2;
 }
 .sr-card__price small {
@@ -282,7 +431,7 @@ $curr = isset($page) ? (int) $page : 1;
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: .06em;
-  color: #0b5a7a;
+  color: #104F81;
   font-weight: 600;
   text-align: right;
   max-width: 45%;
@@ -294,14 +443,14 @@ $curr = isset($page) ? (int) $page : 1;
 }
 .shop-pagination a, .shop-pagination span {
   display: inline-block; min-width: 40px; padding: 8px 12px;
-  border: 1px solid #d6d6d6; text-align: center; text-decoration: none;
+  border: 1px solid rgba(13, 22, 39, 0.14); text-align: center; text-decoration: none;
   color: var(--ink); background: #fff; font-size: 14px;
 }
-.shop-pagination a:hover { background: #eef3f7; }
+.shop-pagination a:hover { background: #F5EFE8; }
 .shop-pagination .active {
   background: var(--ink); color: #fff; border-color: var(--ink);
 }
-.shop-pagination .disabled { color: #aaa; pointer-events: none; }
+.shop-pagination .disabled { color: rgba(8, 9, 8, 0.4); pointer-events: none; }
 .shop-empty { padding: 48px var(--pad); color: var(--muted); }
 
 .shop-pl-tools {
@@ -313,7 +462,7 @@ $curr = isset($page) ? (int) $page : 1;
   display: flex; flex: 0 1 320px;
 }
 .shop-pl-search input[type=text] {
-  flex: 1 1 auto; padding: 10px 14px; border: 1px solid #d6d6d6; border-right: none;
+  flex: 1 1 auto; padding: 10px 14px; border: 1px solid rgba(13, 22, 39, 0.14); border-right: none;
   font-size: 14px; color: var(--ink);
 }
 .shop-pl-search button {
@@ -321,7 +470,7 @@ $curr = isset($page) ? (int) $page : 1;
   font-size: 13px; cursor: pointer;
 }
 .shop-pl-more-filters summary {
-  list-style: none; cursor: pointer; padding: 10px 16px; border: 1px solid #d6d6d6;
+  list-style: none; cursor: pointer; padding: 10px 16px; border: 1px solid rgba(13, 22, 39, 0.14);
   font-size: 13px; font-weight: 600; color: var(--ink); user-select: none;
 }
 .shop-pl-more-filters summary::-webkit-details-marker { display: none; }
@@ -340,7 +489,7 @@ $curr = isset($page) ? (int) $page : 1;
   text-transform: uppercase; letter-spacing: .03em; margin-bottom: 4px;
 }
 .shop-pl-filter-panel select {
-  padding: 7px 10px; min-width: 150px; max-width: 210px; border: 1px solid #d6d6d6; font-size: 13px;
+  padding: 7px 10px; min-width: 150px; max-width: 210px; border: 1px solid rgba(13, 22, 39, 0.14); font-size: 13px;
 }
 .shop-pl-filter-panel select[multiple] { min-height: 76px; }
 .shop-pl-filter-panel button {
@@ -355,10 +504,10 @@ $curr = isset($page) ? (int) $page : 1;
 }
 .shop-pl-active .chip {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 4px 10px; background: #eef3f7; border: 1px solid var(--line);
+  padding: 4px 10px; background: #F5EFE8; border: 1px solid var(--line);
   font-size: 12px; color: var(--ink);
 }
-.shop-pl-active .chip a { color: #a33; text-decoration: none; font-weight: 700; }
+.shop-pl-active .chip a { color: #A97361; text-decoration: none; font-weight: 700; }
 
 /* FILTERS offcanvas — self-contained styles (not relying on production-only
    classes like .form-check-custom / .w-40 / .w-45 that aren't defined
@@ -373,10 +522,10 @@ $curr = isset($page) ? (int) $page : 1;
   width: 18px; height: 18px; margin: 0; flex-shrink: 0; cursor: pointer;
 }
 #filterSidebar .form-check-custom .form-check-label {
-  font-size: 13px; color: #222; cursor: pointer; margin: 0;
+  font-size: 13px; color: #080908; cursor: pointer; margin: 0;
 }
-#filterSidebar .form-label.fw-semibold { font-size: 14px; color: #0a2b49; }
-#filterSidebar .form-label.small { font-size: 11px; color: #6b7280; }
+#filterSidebar .form-label.fw-semibold { font-size: 14px; color: #0D1627; }
+#filterSidebar .form-label.small { font-size: 11px; color: rgba(8, 9, 8, 0.62); }
 #filterSidebar #uj-price-slider, #filterSidebar .noUi-target {
   margin: 10px 4px 6px;
 }
@@ -387,6 +536,7 @@ $curr = isset($page) ? (int) $page : 1;
   .shop-pl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 }
 @media (max-width: 520px) {
+  .shop-catalog-tabs { flex-wrap:nowrap; overflow-x:auto; padding-bottom:4px; scrollbar-width:thin; }
   .shop-pl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .sr-card__media img { padding: 10px; }
   .sr-card__body { padding: 12px; min-height: 132px; }
@@ -396,6 +546,87 @@ $curr = isset($page) ? (int) $page : 1;
 </style>
 
 <div class="shop-pl-wrap">
+  <?php if (empty($manufacturer_slug)) { ?>
+  <?php
+    $catalog_tabs = array(
+      '' => array('All types', site_url('affiliate')),
+      'overnight' => array('Diamond Jewelry', site_url('affiliate/manufacturer/diamond-jewelry')),
+      'lab-jewelry' => array('Lab Jewelry', site_url('affiliate/manufacturer/lab-jewelry')),
+      'urban-jewelry' => array('Urban Jewelry', site_url('affiliate/manufacturer/urban-jewelry')),
+      'richard-cannon' => array('Jewelry', site_url('affiliate/manufacturer/jewelry')),
+    );
+    $active_catalog_tab = in_array(isset($category) ? $category : '', array('lab-jewelry', 'urban-jewelry'), true)
+      ? $category
+      : '';
+  ?>
+  <nav class="shop-catalog-tabs" aria-label="Product catalogs">
+    <?php foreach ($catalog_tabs as $tab_slug => $tab) { ?>
+      <a href="<?php echo htmlspecialchars($tab[1], ENT_QUOTES, 'UTF-8'); ?>"<?php echo $active_catalog_tab === $tab_slug ? ' aria-current="page"' : ''; ?>><?php echo htmlspecialchars($tab[0], ENT_QUOTES, 'UTF-8'); ?></a>
+    <?php } ?>
+  </nav>
+  <section class="shop-site-filters" aria-label="Product filters">
+    <h2>Filter <?php echo htmlspecialchars(isset($category_label) ? $category_label : 'Products', ENT_QUOTES, 'UTF-8'); ?></h2>
+    <form method="get" action="<?php echo htmlspecialchars(site_url($base_path), ENT_QUOTES, 'UTF-8'); ?>" id="sitewideShopFilters">
+    <?php if (!empty($listing_query['search_field'])) { ?><input type="hidden" name="search_field" value="<?php echo htmlspecialchars($listing_query['search_field'], ENT_QUOTES, 'UTF-8'); ?>"><?php } ?>
+      <div class="shop-site-filters__fields">
+        <label>Category
+          <select id="sitewideCategory">
+            <?php if ($is_lab_catalog) { foreach ($lab_filter_categories as $slug => $label) {
+                $lab_category_url = $slug === '' ? site_url('shop/lab-jewelry') : site_url('shop/lab-jewelry/category/' . $slug);
+            ?>
+              <option value="<?php echo htmlspecialchars($lab_category_url, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $lab_selected_category === $slug ? ' selected' : ''; ?>><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></option>
+            <?php } } elseif (!empty($context_filter_categories)) { foreach ($context_filter_categories as $slug => $context_option) { ?>
+              <option value="<?php echo htmlspecialchars($context_option[1], ENT_QUOTES, 'UTF-8'); ?>"<?php echo $context_selected_category === $slug ? ' selected' : ''; ?>><?php echo htmlspecialchars($context_option[0], ENT_QUOTES, 'UTF-8'); ?></option>
+            <?php } } else { foreach ($site_filter_categories as $slug => $label) { ?>
+              <option value="<?php echo htmlspecialchars(site_url('shop/' . $slug), ENT_QUOTES, 'UTF-8'); ?>"<?php echo isset($category) && $category === $slug ? ' selected' : ''; ?>><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></option>
+            <?php } } ?>
+          </select>
+        </label>
+        <?php foreach ($shop_menu_filter_groups as $menu_group) { ?>
+          <label><?php echo htmlspecialchars($menu_group['label'], ENT_QUOTES, 'UTF-8'); ?>
+            <select class="shop-context-filter">
+              <option value="">All</option>
+              <?php foreach ($menu_group['options'] as $menu_option) { ?>
+                <option value="<?php echo htmlspecialchars($menu_option['url'], ENT_QUOTES, 'UTF-8'); ?>"<?php echo !empty($menu_option['selected']) ? ' selected' : ''; ?>><?php echo htmlspecialchars($menu_option['label'], ENT_QUOTES, 'UTF-8'); ?></option>
+              <?php } ?>
+            </select>
+          </label>
+        <?php } ?>
+        <label>Min price ($)<input type="number" name="min_price" min="0" step="1" value="<?php echo ($site_min_price !== null && $site_min_price !== '') ? htmlspecialchars((string) $site_min_price, ENT_QUOTES, 'UTF-8') : ''; ?>"></label>
+        <label>Max price ($)<input type="number" name="max_price" min="0" step="1" value="<?php echo ($site_max_price !== null && $site_max_price !== '') ? htmlspecialchars((string) $site_max_price, ENT_QUOTES, 'UTF-8') : ''; ?>"></label>
+        <button type="submit">Apply filters</button>
+        <a class="reset" href="<?php echo htmlspecialchars(site_url($base_path), ENT_QUOTES, 'UTF-8'); ?>">Reset</a>
+      </div>
+    </form>
+  </section>
+  <script>
+  (function(){
+    var form=document.getElementById('sitewideShopFilters');
+    var category=document.getElementById('sitewideCategory');
+    if(!form||!category){return;}
+    var contextFilters=form.querySelectorAll('.shop-context-filter');
+    contextFilters.forEach(function(select){
+      select.addEventListener('change',function(){
+        if(!select.value){return;}
+        form.dataset.contextTarget=select.value;
+        contextFilters.forEach(function(other){if(other!==select){other.selectedIndex=0;}});
+      });
+    });
+    category.addEventListener('change',function(){
+      delete form.dataset.contextTarget;
+      contextFilters.forEach(function(select){select.selectedIndex=0;});
+    });
+    form.addEventListener('submit',function(event){
+      event.preventDefault();
+      var params=new URLSearchParams(new FormData(form));
+      var selectedContext=form.querySelector('.shop-context-filter option:checked:not([value=""])');
+      var target=form.dataset.contextTarget||(selectedContext?selectedContext.value:category.value);
+      var query=params.toString();
+      window.location.href=target+(query?'?'+query:'');
+    });
+  })();
+  </script>
+  <?php } ?>
   <div class="shop-pl-head">
     <h1><?php echo htmlspecialchars(isset($page_title) ? $page_title : $fallback_title, ENT_QUOTES, 'UTF-8'); ?></h1>
     <div class="sub">
@@ -404,7 +635,7 @@ $curr = isset($page) ? (int) $page : 1;
           $bits = array();
           foreach ($source_counts as $src => $cnt) {
               if ((int) $cnt > 0) {
-                  $bits[] = $src . ': ' . number_format((int) $cnt);
+                  $bits[] = shop_source_label($src) . ': ' . number_format((int) $cnt);
               }
           }
           if ($bits) {
@@ -432,10 +663,11 @@ $curr = isset($page) ? (int) $page : 1;
   ?>
   <div class="shop-pl-tools">
     <form class="shop-pl-search" method="get" action="<?php echo htmlspecialchars(site_url($base_path), ENT_QUOTES, 'UTF-8'); ?>">
+    <?php if (!empty($listing_query['search_field'])) { ?><input type="hidden" name="search_field" value="<?php echo htmlspecialchars($listing_query['search_field'], ENT_QUOTES, 'UTF-8'); ?>"><?php } ?>
       <input type="text" name="q" id="shopSearchInput" value="<?php echo htmlspecialchars($q_search, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Search by SKU or name..." />
       <button type="submit">Search</button>
     </form>
-    <button type="button" class="btn" data-bs-toggle="offcanvas" data-bs-target="#filterSidebar" style="border:1px solid #d6d6d6;background:#fff;padding:10px 18px;font-size:13px;cursor:pointer;">FILTERS</button>
+    <button type="button" class="btn" data-bs-toggle="offcanvas" data-bs-target="#filterSidebar" style="border:1px solid rgba(13, 22, 39, 0.14);background:#fff;padding:10px 18px;font-size:13px;cursor:pointer;">FILTERS</button>
   </div>
 
   <?php
@@ -475,7 +707,7 @@ $curr = isset($page) ? (int) $page : 1;
       <button type="button" class="btn" data-bs-dismiss="offcanvas" aria-label="Close">
         <svg width="28" height="26" viewBox="0 0 48 45" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect x="0.5" width="46.5789" height="45" rx="22.5" fill="white"/>
-          <rect x="0.894737" y="0.394737" width="45.7895" height="44.2105" rx="22.1053" stroke="#0C4C7F" stroke-opacity="0.11" stroke-width="0.789474"/>
+          <rect x="0.894737" y="0.394737" width="45.7895" height="44.2105" rx="22.1053" stroke="#104F81" stroke-opacity="0.11" stroke-width="0.789474"/>
           <path d="M33.6587 12.6316L13.9219 32.3684M13.9219 12.6316L33.6587 32.3684" stroke="#080908" stroke-width="2.36842" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </button>
@@ -532,7 +764,7 @@ $curr = isset($page) ? (int) $page : 1;
             <div class="col metal-item">
               <label class="text-center" style="cursor:pointer;">
                 <input type="radio" name="uj_metal_color" value="<?php echo htmlspecialchars($mopt, ENT_QUOTES, 'UTF-8'); ?>" class="d-none" <?php echo $checked ? 'checked' : ''; ?> />
-                <div class="rounded-circle uj-metal-option" style="width:40px;height:40px;background:<?php echo $grad; ?>;<?php echo $checked ? 'outline:2px solid #0a2b49;outline-offset:2px;' : ''; ?>"></div>
+                <div class="rounded-circle uj-metal-option" style="width:40px;height:40px;background:<?php echo $grad; ?>;<?php echo $checked ? 'outline:2px solid #0D1627;outline-offset:2px;' : ''; ?>"></div>
                 <div class="small mt-1"><?php echo htmlspecialchars($mopt, ENT_QUOTES, 'UTF-8'); ?></div>
               </label>
             </div>
@@ -644,7 +876,7 @@ $curr = isset($page) ? (int) $page : 1;
           el.style.outline = '';
         });
         if (this.checked) {
-          this.nextElementSibling.style.outline = '2px solid #0a2b49';
+          this.nextElementSibling.style.outline = '2px solid #0D1627';
           this.nextElementSibling.style.outlineOffset = '2px';
         }
       });
@@ -692,31 +924,59 @@ $curr = isset($page) ? (int) $page : 1;
     <div class="shop-empty">No products matched this filter.</div>
   <?php } ?>
 
-  <?php if ($is_urban_bracelets) { ?>
-    <script>
-    (function () {
-      var grid = document.getElementById('shopPlGrid');
-      if (!grid) { return; }
+  <script>
+  (function () {
+    var grid = document.getElementById('shopPlGrid');
+    if (!grid) { return; }
 
-      // Close button on the hover-detail overlay: force-hides it even
-      // while still hovering, then resets once the mouse leaves the card
-      // (so hover works again next time).
-      grid.addEventListener('click', function (e) {
-        var closeBtn = e.target.closest('.sr-overlay-close');
-        if (!closeBtn) { return; }
-        var overlay = closeBtn.closest('.sr-card__overlay');
-        if (overlay) { overlay.classList.add('force-hidden'); }
-      });
-      grid.addEventListener('mouseleave', function (e) {
-        var card = e.target.closest ? e.target.closest('.sr-card--hoverable') : null;
-        if (card) {
-          var overlay = card.querySelector('.sr-card__overlay');
-          if (overlay) { overlay.classList.remove('force-hidden'); }
+    grid.addEventListener('click', function (e) {
+      var closeBtn = e.target.closest('.sr-overlay-close');
+      if (closeBtn) {
+        var closeOverlay = closeBtn.closest('.sr-card__overlay');
+        if (closeOverlay) { closeOverlay.classList.add('force-hidden'); }
+        return;
+      }
+
+      var detailsBtn = e.target.closest('.sr-overlay-details__toggle');
+      if (detailsBtn) {
+        var details = detailsBtn.closest('.sr-overlay-details');
+        var overlay = detailsBtn.closest('.sr-card__overlay');
+        var body = document.getElementById(detailsBtn.getAttribute('aria-controls'));
+        if (!body) { return; }
+        var opening = body.hidden;
+        body.hidden = !opening;
+        detailsBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        if (opening && details && overlay) {
+          window.requestAnimationFrame(function () {
+            overlay.scrollTo({ top: Math.max(0, details.offsetTop - 8), behavior: 'smooth' });
+          });
         }
-      }, true);
-    })();
-    </script>
-  <?php } ?>
+      }
+    });
+
+    grid.addEventListener('mouseleave', function (e) {
+      var card = e.target.matches && e.target.matches('.sr-card--hoverable') ? e.target : null;
+      if (card) {
+        var overlay = card.querySelector('.sr-card__overlay');
+        if (overlay) {
+          overlay.classList.remove('force-hidden');
+          overlay.scrollTop = 0;
+        }
+        card.querySelectorAll('video').forEach(function (video) { video.pause(); });
+      }
+    }, true);
+
+    grid.addEventListener('mouseover', function (e) {
+      var card = e.target.closest ? e.target.closest('.sr-card--hoverable') : null;
+      if (!card) { return; }
+      var video = card.querySelector('.sr-card__overlay video');
+      if (video) {
+        var play = video.play();
+        if (play && play.catch) { play.catch(function () {}); }
+      }
+    });
+  })();
+  </script>
 
   <?php if ($total_pages > 1) { ?>
   <nav class="shop-pagination" aria-label="Shop pagination">

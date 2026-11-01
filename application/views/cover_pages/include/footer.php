@@ -42,9 +42,9 @@
                         <h5><span>Customer Care</span></h5>
                         <ul class="customer-care">
                             <li><a href="mailto:support@godstonediamonds.com"><span class="icone"><?php include('assets_new_home/img/icone/email.svg');?></span> Email Us </a></li>
-                            <li><a href="tel:14707630598"><span class="icone"><?php include('assets_new_home/img/icone/chat.svg');?></span>Live Chat </a></li>
-                            <li><a href="tel:14707630598"><span class="icone"><?php include('assets_new_home/img/icone/call.svg');?></span>+1 404 442 4876 </a></li>
-                            <li><a href="tel:14707630598"><span class="icone"><?php include('assets_new_home/img/icone/tracking.svg');?></span>Track Your Order </a></li>
+                            <li><a href="tel:+14044424876"><span class="icone"><?php include('assets_new_home/img/icone/chat.svg');?></span>Live Chat </a></li>
+                            <li><a href="tel:+14044424876"><span class="icone"><?php include('assets_new_home/img/icone/call.svg');?></span>+1 404 442 4876 </a></li>
+                            <li><a href="tel:+14044424876"><span class="icone"><?php include('assets_new_home/img/icone/tracking.svg');?></span>Track Your Order </a></li>
                             <li><a href="<?= base_url() ?>return-and-exchanges"><span class="icone"><?php include('assets_new_home/img/icone/sale-return-icon.svg');?></span>Refunds & Returns </a></li>
                             <li><a href="<?= base_url() ?>/contact"><span class="icone"><?php include('assets_new_home/img/icone/express-delivery.svg');?></span>Quick Delivery </a></li>
                             <li><a href="<?= base_url() ?>/faq.html"><span class="icone"><?php include('assets_new_home/img/icone/help.svg');?></span>FAQ </a></li> 
@@ -112,8 +112,8 @@
     integrity="sha512-bPs7Ae6pVvhOSiIcyUClR7/q2OAsRiovw4vAkX+zJbw3ShAeeqezq50RIIcIURq7Oa20rW2n2q+fyXBNcU9lrw=="
     crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="<?=base_url()?>assets_new_home/js/script.js"></script>
-<script src="<?=base_url()?>assets_new_home/js/addtocart.js"></script>
-<script src="<?=base_url()?>assets_new_home/js/custom-slider.js?v=1.1"></script>
+<script src="<?=base_url()?>assets_new_home/js/addtocart.js?v=20261019-1"></script>
+<script src="<?=base_url()?>assets_new_home/js/custom-slider.js?v=1.2"></script>
 
 <script>
     $('.change-country').change(function(){

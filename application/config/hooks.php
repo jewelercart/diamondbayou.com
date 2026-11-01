@@ -1,6 +1,11 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+$hook['post_controller_constructor'][] = array(
+    'class' => 'AffiliateTenantHook', 'function' => 'resolve',
+    'filename' => 'AffiliateTenantHook.php', 'filepath' => 'hooks'
+);
+
 /*
 | -------------------------------------------------------------------------
 | Hooks

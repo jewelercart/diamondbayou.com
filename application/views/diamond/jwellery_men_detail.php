@@ -2,7 +2,7 @@
     $options_list = array('addpendantsetings3stone','tothreestone');
     
     $addring_link = config_item('base_url').'engagement/engagement_ring_settings/'.$rowsring['Skus'].'/addtoring';
-    $priceRetail = $rowsring['Price'];
+    $priceRetail = (float) $rowsring['Price'];
     
     $get_diamond_price      = 0;
     $get_carat_value_d_i    = 0;
@@ -17,19 +17,9 @@
     $get_Stock_n            = '94423274';
     $suport_shape			= 'Support any shape';
     $carat_margin			= '22.22em';
-    $ringtitle = get_site_contact_info('dashboard_title').$rowsring['Description'];
+    $ringtitle = trim((string) get_site_contact_info('dashboard_title')) . ' ' . trim((string) $rowsring['Description']);
     $ringtitle=str_replace("Godstonediamonds","Jewelercart",$ringtitle);
     
-    $metal_value = '';
-
-    $pro_details = explode(',', $rowsring['Product_Detail']); 
-    foreach ($pro_details as $value) { 
-      $parts = explode(':', $value);
-      if (count($parts) === 2 && strtolower(trim($parts[0])) === 'metal') {
-        $metal_value = trim($parts[1]);
-        break;
-      }
-    }
 ?>
 
 <head>
@@ -97,7 +87,7 @@
                             <a href="/" class="text-decoration-none">Home</a>
                         </li>
                         <li class="breadcrumb-item d-inline">
-                            <a href="/engagement-rings/" class="text-decoration-none">Jwellery Men</a>
+                            <a href="<?php echo SITE_URL; ?>diamonds/jwellery_men" class="text-decoration-none">Men's Jewelry</a>
                         </li>
                         <!--<li class="breadcrumb-item d-inline active" aria-current="page">Hidden Halo</li>-->
                     </ol>
@@ -154,24 +144,24 @@
                 </div>
                 
                 <form name="form1" id="form1" method="post" action="<?php echo htmlspecialchars(SITE_URL.'jewelleries/addtoshoppingcart'); ?>" style="display:none;">
-                    <input type="hidden" name="price" value="<?php echo intval(number_format($rowsring['Price'],0,'.',''))?>,normal">
+                    <input type="hidden" name="price" value="<?php echo number_format($priceRetail, 2, '.', ''); ?>,normal">
                 	<input type="hidden" name="item_rsize" id="item_rsize" value="<?php echo $rowsring['Size'] ?>">
                 	<input type="hidden" name="txt_rstyle" id="txt_rstyle" value="">
                 	<input type="hidden" name="3ez_price" value="">
                 	<input type="hidden" name="5ez_price" value="">
-                	<input type="hidden" name="main_price" value="<?php echo intval(number_format($rowsring['Price'],0,'.','')); ?>">
+                	<input type="hidden" name="main_price" value="<?php echo number_format($priceRetail, 2, '.', ''); ?>">
                 	<input type="hidden" name="vender" value="unique">
                 	<input type="hidden" name="url" value="<?php echo $rowsring['img1'] ?>">
                 	<input type="hidden" name="prodname" value="<?php echo $ringtitle ?>">
                 	<input type="hidden" name="prid" value="<?php echo $rowsring['id'];?>">
-                	<input type="hidden" name="item_type" value="jwellery men" />
+                	<input type="hidden" name="item_type" value="Men's Jewelry" />
                 	<input type="hidden" name="txt_addoption" value="addjewelry" />
                 	<input type="hidden" name="vendors_name" value="" />
                 	<input type="hidden" name="vendor_number" value="" />
                 	<input type="hidden" name="table_name" value="jwellery_men" />
                 	<input type="hidden" name="item_title" value="<?php echo $ringtitle ?>" />
                 	<input type="hidden" name="item_url" value="<?php echo $actual_link = (isset($_SERVER['HTTPS']) ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]"; ?>" />
-                	<input type="hidden" name="product_type" value="Jwellery Mens" />
+                	<input type="hidden" name="product_type" value="Men's Jewelry" />
                 </form>
                 
                 <!-- Modal Preview -->
@@ -183,8 +173,7 @@
                 
                 <div class="col-md-4">
                     <div class="row">
-                        <div class="col-md-6 text-start">Jwellery Men</div>
-                        <div class="col-md-6 text-end"><?php include('assets_new_home/img/icone/stars.svg'); ?> 5.0(187)</div>
+                        <div class="col-md-12 text-start">Men's Jewelry</div>
                     </div>
                     <div class="row">
                         <div class="col-md-9 text-start h3">
@@ -194,34 +183,13 @@
                     </div>
                     <div class="row">
                         <div class="col-md-6 d-flex align-items-center text-start">
-                          <p class="h3">$<?= number_format($rowsring['Price'], 0, ',', '.') ?></p>
-                          <span class="muted">(setting price only)</span>
+                          <p class="h3">$<?= number_format($priceRetail, 2, '.', ',') ?></p>
                         </div>
                         <div class="col-md-6 d-flex align-items-center justify-content-end">SKU:  <?php echo $rowsring['Skus']; ?></div>
                     </div>
                 
                     <hr>
                     
-                    <?php
-					$ringsape = '';
-					if(!empty($rowsring['stone_shape']) && $rowsring['stone_shape'] == "Square"){
-						$ringsape = 'Princess';
-					}else{
-						$ringsape = $rowsring['stone_shape'];
-					}
-					?>
-                    
-                    <div class="col-md-12"><b>Shape:</b> <span class="text-muted">ROUND</span></div>
-                    <div class="d-flex flex-row flex-wrap">
-                      <img src="https://www.diamondbayou.com/assets/newone/images/cushions.png" class="img-fluid me-1" style="width: 60px; height: auto;">
-                      <img src="https://www.diamondbayou.com/assets/newone/images/pear-1.png" class="img-fluid me-1" style="width: 60px; height: auto;">
-                      <img src="https://www.diamondbayou.com/assets/newone/images/Marquise.png" class="img-fluid me-1" style="width: 60px; height: auto;">
-                      <img src="https://www.diamondbayou.com/assets/newone/images/heart.png" class="img-fluid me-1" style="width: 60px; height: auto;">
-                      <img src="https://www.diamondbayou.com/assets/newone/images/oval.png" class="img-fluid me-1" style="width: 60px; height: auto;">
-                      <img src="https://www.diamondbayou.com/assets/newone/images/round.png" class="img-fluid me-1" style="width: 60px; height: auto;">
-                      <img src="https://www.diamondbayou.com/assets/newone/images/radiant.png" class="img-fluid me-1" style="width: 60px; height: auto;">
-                      <img src="https://www.diamondbayou.com/assets/newone/images/emerald.png" class="img-fluid" style="width: 60px; height: auto;">
-                    </div>
                     
                     <!--<div class="col-md-12 mt-3"><b>Setting Style:</b> <span class="text-muted"><?= $rowsring['setting_style'] ?></span></div>-->
                     <!--<div class="d-flex gap-3 ms-4 my-4">-->
@@ -232,15 +200,6 @@
                     <!--      <img src="<?=base_url()?>assets_new_home/img/setting-style2.png">-->
                     <!--  </div>-->
                     <!--</div>-->
-                    
-                    <div class="col-md-12 mt-3"><b>Metal Type:</b> <span class="text-muted"><?php echo $metal_value;?></span></div>
-                    <div class="d-flex gap-3 ms-4 my-4">
-                      <div class="rounded-circle" style="width: 40px; height: 40px; background-color: #6c757d;"></div>
-                      <div class="rounded-circle" style="width: 40px; height: 40px; background: linear-gradient(135deg, silver 0%, white 50%, silver 100%);"></div>
-                      <div class="rounded-circle" style="width: 40px; height: 40px; background-color: #d2b48c;"></div>
-                      <div class="rounded-circle" style="width: 40px; height: 40px; background: linear-gradient(135deg, black, white);"></div>
-                      <div class="rounded-circle" style="width: 40px; height: 40px; background-color: #d8a7b1;"></div>
-                    </div>
                     
                     <div class="col-md-12 mt-5 mb-3">Ring Size</div>
                     <!--<select class="form-control col-md-12 mb-4 fs-4" style="height:40px;">-->
@@ -257,7 +216,7 @@
                     <a class="btn btn-dark col-md-12 cart-button" href="#javascript" rel="nofollow" onclick="addcartsubmit('<?php echo $buynow_link; ?>')" id="addtoshopping"><?php include('assets_new_home/img/icone/cart.svg'); ?> <span class="ms-3">Add To Cart</span></a>
                     <div class="col-md-12 mt-4 p-0 m-0 row">
                         <div class="col-md-6 ps-1"><button class="btn btn-secondary col-md-12 text-dark"><i class="iconfont iconfont-mail"></i> Email Us</button></div>
-                        <div class="col-md-6 pe-1"><button class="btn btn-secondary col-md-12 text-dark"><i class="iconfont iconfont-tel3"></i> 1 470 763 0598</button></div>
+                        <div class="col-md-6 pe-1"><button class="btn btn-secondary col-md-12 text-dark"><i class="iconfont iconfont-tel3"></i> +1 404 442 4876</button></div>
                     </div>
                     
                     <div class="col-md-12 my-5">
@@ -284,7 +243,7 @@
                     <div class="p-0 mb-2 mt-5 col-md-12 text-start"
                       onclick="toggleRingDetails()"
                       aria-expanded="false" aria-controls="ringDetailsCollapse">
-                      <span style="font-weight:500;">Details about This Jwellery Men</span>
+                      <span style="font-weight:500;">Details about This Men's Jewelry</span>
                     </div>
 
                     <div class="collapse lh-lg" id="ringDetailsCollapse">

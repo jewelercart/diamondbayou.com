@@ -1,8 +1,8 @@
 <link href="<?php echo SITE_URL; ?>css/steps_bar_section.css" type="text/css" rel="stylesheet" />
 <!-- Datatable CSS -->
 <link href='//cdn.datatables.net/1.10.19/css/jquery.dataTables.min.css' rel='stylesheet' type='text/css'>
-<!-- jQuery Library -->
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<!-- The page header already loads jQuery 1.11.3 plus the site plugins ($.cookies, $.ui, flexigrid).
+     Loading another jQuery here replaced them and broke the workbench sliders. -->
 <!-- Datatable JS -->
 <script src="//cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
 <style>
@@ -49,15 +49,62 @@
 .setColrTable {width: 100%;margin: 19px 0px 19px 0px;}
 #sliders {margin-top: 0px;}
 .steps_img {border: 1px solid #cccccc;width: 45px;height: 45px;}
+/* Keep each filter row independent. Legacy floated columns previously collapsed and
+   caused Price/Cut to overlap Color/Clarity. */
+.chooseblock_left .slideBlock{display:flex;flex-wrap:wrap;align-items:flex-start;gap:28px;clear:both;width:100%;padding:20px 10px 22px;box-sizing:border-box}
+.chooseblock_left .slideBlock .sliderSetRow{float:none;width:calc((100% - 56px)/3);margin:0;box-sizing:border-box;position:relative;min-height:110px}
+.chooseblock_left #dbExtraFilters{padding-top:14px}
+.chooseblock_left #dbExtraFilters .sliderSetRow{width:calc((100% - 56px)/3)}
+.chooseblock_left .sliderSetRow label{display:inline-block;margin:0 0 15px!important}
+.chooseblock_left .optionList,.chooseblock_left .clrTb,.chooseblock_left .setColrTable{width:100%;max-width:none;margin-left:0}
+.chooseblock_left .minPr{float:left;width:auto;margin:0}
+.chooseblock_left .maxCt{float:right;width:auto;margin:0}
+.chooseblock_left .carat_max{width:74px;box-sizing:border-box;padding:4px 5px}
+.chooseblock_left #carat_vslider,.chooseblock_left #colrs_slider1,.chooseblock_left #sliders,
+.chooseblock_left #db_price_slider,.chooseblock_left #db_cut_slider{width:100%;margin:8px 0 0;touch-action:none;pointer-events:auto;cursor:pointer}
+.chooseblock_left .noUi-base,.chooseblock_left .noUi-origin,.chooseblock_left .noUi-handle{pointer-events:auto}
+#main-body-a.choose_dmbody{position:relative;z-index:2147483000;isolation:isolate}
+.main-header:hover{position:relative;z-index:2147483647}
+.chooseblock_left .slideBlock,.chooseblock_left .sliderSetRow{position:relative;z-index:2}
+.chooseblock_left .db-range-base,.chooseblock_left .db-range-handle{-webkit-user-select:none;user-select:none;touch-action:none;pointer-events:auto}
+.db-range-base{position:relative;width:100%;height:8px;background:#d9e0e6;cursor:pointer}
+.db-range-connect{position:absolute;top:0;height:8px;background:#f5a0a3}
+.db-range-handle{position:absolute;top:50%;width:15px;height:15px;transform:translate(-50%,-50%);border:3px solid #075486;border-radius:4px;background:#fff;cursor:ew-resize;z-index:3;touch-action:none}
+.chooseblock_left .cutslider_lines{left:0;width:100%;margin-left:0;padding-left:0;pointer-events:none}
+@media (max-width:767px){
+	.chooseblock_left .slideBlock{display:block;padding-left:15px;padding-right:15px}
+	.chooseblock_left .slideBlock .sliderSetRow,.chooseblock_left #dbExtraFilters .sliderSetRow{width:100%;margin:0 0 28px}
+}
 </style>
-<?php $shape = view_shape_value($img, isset($details['shape'])?$details['shape']:'');?>
+<?php
+$shape = view_shape_value($img, isset($details['shape'])?$details['shape']:'');
+// Exclude invalid supplier outliers from the customer-facing carat filter.
+$ui_carat_min = isset($option) && $option === 'addtoring' ? 0.50 : 0.07;
+$ui_carat_max = 15.00;
+$ui_carat_start = max($ui_carat_min, min($ui_carat_max, (float) $carat_mstart));
+$ui_carat_end = max($ui_carat_start, min($ui_carat_max, (float) $carat_mend));
+?>
 <script>
 $(document).ready(function () {
-	set_input_fields_value('depth_minx', 'depth_maxs');
-	set_input_fields_value('table_mins', 'table_maxs');
+	// These advanced-option inputs are not on every version of this page; a missing one
+	// would throw here and stop the diamond grid below from initialising.
+	if($('#depth_minx').length && $('#depth_maxs').length) set_input_fields_value('depth_minx', 'depth_maxs');
+	if($('#table_mins').length && $('#table_maxs').length) set_input_fields_value('table_mins', 'table_maxs');
+
+	// Legacy header/menu styles can reserve the hidden mega-menu height above this page.
+	// Pull the builder directly below the visible desktop navigation only when that gap exists.
+	function compactBuilderTopGap() {
+		var main = document.getElementById('main-body-a');
+		var nav = document.querySelector('.main-header .nav-col');
+		if (!main || !nav) return;
+		main.style.marginTop = '0px';
+		var gap = main.getBoundingClientRect().top - nav.getBoundingClientRect().bottom;
+		if (gap > 80) main.style.marginTop = '-' + Math.round(gap - 12) + 'px';
+	}
+	compactBuilderTopGap();
+	$(window).on('load resize', compactBuilderTopGap);
 });
 </script>
-<div class="clr"></div>
 <div id="main-body-a" class="choose_dmbody">
 	<div class="diamond_block">
 		<?php if(!empty($setting_ring_id)){ ?>
@@ -71,7 +118,7 @@ $(document).ready(function () {
 								<span class="edit_1"></span>
 								<span class="img_1">
 								<a href="<?php echo $view_link; ?>" id="SettingFunnel_ImageView" beforeprocessfn="JamesAllen.Engagement.DeletePagePosition" container="#WidePane">
-								<img class="steps_img" src="<?php echo $setting_image; ?>" alt="setting_image"></a>
+								<img class="steps_img" src="<?php echo $setting_image; ?>" alt="setting_image" onerror="this.onerror=null;var s=document.querySelector('.setting_bk .leftimg img');this.src=(s&&s.src&&s.src!==this.src)?s.src:'<?php echo SITE_URL; ?>img/page_img/no_image.jpg';"></a>
 								</span>
 								<span class="price_1"><span class="">$<?php echo $setting_price; ?></span></span>
 								<span class="change_1"><span style=""><a id="SettingFunnel_View" class="viewchange" href="<?php echo $view_link; ?>" beforeprocessfn="JamesAllen.Engagement.DeletePagePosition" container="#WidePane">View</a> | <a id="SettingFunnel_Remove" href="<?php echo SITE_URL; ?>engagement/remove_unique_setting" class="viewchange"container="#WidePane">Remove</a></span></span></span>
@@ -110,10 +157,10 @@ $(document).ready(function () {
 								<tr>
 									<td colspan="2">
 										<div class="minPr">
-											<input type="text" value="<?php echo $carat_mstart; ?>" id="caratmin" class="carat_max" onchange="modifyresult('caratmin',this.value)" />
+											<input type="text" value="<?php echo number_format($ui_carat_start, 2, '.', ''); ?>" id="caratmin" class="carat_max" onchange="dbCaratInputChanged()" />
 										</div>
 										<div class="maxCt">
-											<input type="text" value="<?php echo $carat_mend; ?>" id="caratmax" class="carat_max" onchange="modifyresult('caratmax',this.value)">
+											<input type="text" value="<?php echo number_format($ui_carat_end, 2, '.', ''); ?>" id="caratmax" class="carat_max" onchange="dbCaratInputChanged()">
 										</div>
 										<div class="clear"></div>
 									</td>
@@ -189,6 +236,23 @@ $(document).ready(function () {
 							<li></li>
 						</ul>
 						<div id="sliders"></div>
+					</div>
+				</div>
+				<div class="slideBlock" id="dbExtraFilters">
+					<div class="sliderSetRow col-sm-4">
+						<div style="padding-bottom: 20px;"><label>Price</label></div>
+						<div>
+							<table class="optionList">
+								<tr>
+									<td colspan="2">
+										<div class="minPr"><input type="text" id="dbPriceMin" class="carat_max" value="$150" /></div>
+										<div class="maxCt"><input type="text" id="dbPriceMax" class="carat_max" value="$999,999" /></div>
+										<div class="clear"></div>
+									</td>
+								</tr>
+							</table>
+						</div>
+						<div id="db_price_slider"></div>
 					</div>
 				</div>
 				<div class="clear"></div><br><br>
@@ -510,18 +574,6 @@ $(document).ready(function () {
 		<div class="clear"></div>
 		<div class="col-sm-9">
 			<div class="searchBox">
-				<div class="leftBox">
-					<div class="dlHead">AGS and GIA Graded Diamond</div>
-					<div class="clear"></div>
-					<br />
-					<div class="col-md-11 col-mdmy">
-						<td valign="top">
-							<table id="searchresult" style="display:none; width:735px"></table>
-						</td>
-					</div>
-					<div class="clear"></div>
-				</div>
-				<div class="clear"></div>
 				<div class="compare_section leftBox">
 					<div class="dlHead">Diamond Comparison</div>
 					<div class="rmall_st">Remove ALL &nbsp;
@@ -614,7 +666,7 @@ $(document).ready(function () {
 			</div>
 			<div class="clear"></div>
 			<div>
-				<div id="searchresult"></div>
+				<div id="diamond_grid_legacy"></div>
 			</div>
 		</div>
 		<div class="col-sm-3">
@@ -638,21 +690,196 @@ $(document).ready(function () {
 		<input type="hidden" id="hlot" name="hlot" value="<?php echo isset($lot) ? $lot : 0 ;?>"/>
 		<div class="clear"></div>
 	</div>
-	<script src="<?php echo SITE_URL; ?>js/noslider_js_function.js?v=0.4"></script>
-	<script>
-	window.onload = getRangeSliderView2('sliders', 'claritymin', 'claritymax', 0, 18, <?php echo $clarity_start; ?>, <?php echo $clarity_end; ?>);
-	window.onload = getRangeSliderView1('colrs_slider1', 'colormin', 'colormax', 0, 18, <?php echo $color_start; ?>, <?php echo $color_end; ?>);
-	window.onload = getRangeDecimalValue('carat_vslider', 'caratmin', 'caratmax', <?php echo !empty($min_carat)?$min_carat:0.07; ?>, <?php echo $max_carat; ?>, <?php echo $carat_mstart; ?>, <?php echo $carat_mend; ?>);
-	window.onload = getRangeSliderViewFloursence1('floursence_slider1', 'fluro_mins', 'fluro_maxs', 0, 8, 0, 4);
-	window.onload = getRangeSliderViewPolish1('polish_slider1', 'polismin_mins', 'polismax_maxs', 0, 6, 0, 3);
-	window.onload = getRangeSliderViewSymetry1('symtry_slider1', 'symmet_mins', 'symmet_maxs', 0, 6, 0, 3);
-	window.onload = getRangeDecimalValue('depth_vslider', 'depth_minx', 'depth_maxs', <?php echo $min_depth; ?>, <?php echo $max_depth; ?>, <?php echo $min_depth; ?>, <?php echo $max_depth; ?>);
-	window.onload = getRangeDecimalValue('table_vslider', 'table_mins', 'table_maxs', <?php echo !empty($min_table)?$min_table:0; ?>, <?php echo !empty($max_table)?$max_table:83; ?>, <?php echo !empty($min_table)?$min_table:0; ?>, <?php echo !empty($max_table)?$max_table:83; ?>);
-	</script>
-	
+	<script src="<?php echo SITE_URL; ?>js/noslider_js_function.js?v=0.5"></script>
 	<script>
 	
 	
+	// The sliders (noslider_js_function.js) call slidersearchdiamondslist(), which only knows the
+	// legacy flexigrid. This page lists diamonds in a DataTable, so reload that instead.
+	var dbSliderMoved = false, dbReloadTimer = null;
+	var dbColorGrades   = ['L','K','J','I','H','G','F','E','D'];
+	var dbClarityGrades = ['I1','SI3','SI2','SI1','VS2','VS1','VVS2','VVS1','FL','IF'];
+	function dbSliderGrades(sliderId, grades){
+		var el = document.getElementById(sliderId);
+		if(!el || !el.noUiSlider) return '';
+		var v = el.noUiSlider.get(), last = grades.length - 1;
+		var lo = Math.round(parseFloat(v[0]) / 2);
+		var hi = parseFloat(v[1]) >= 17.5 ? last : Math.round(parseFloat(v[1]) / 2) - 1;
+		lo = Math.max(0, Math.min(last, lo));
+		hi = Math.max(lo, Math.min(last, hi));
+		return (lo === 0 && hi === last) ? '' : grades.slice(lo, hi + 1).join(',');
+	}
+	window.slidersearchdiamondslist = function(){
+		if(!dbSliderMoved) return;
+		clearTimeout(dbReloadTimer);
+		dbReloadTimer = setTimeout(function(){
+			if($.fn.DataTable.isDataTable('#diamond_grid')) $('#diamond_grid').DataTable().ajax.reload();
+		}, 300);
+	};
+	// Typing in the carat boxes moves the slider and reloads the diamonds.
+	function dbCaratInputChanged(){
+		var el = document.getElementById('carat_vslider');
+		if(!el || !el.noUiSlider) return;
+		var lo = parseFloat($('#caratmin').val()), hi = parseFloat($('#caratmax').val());
+		var cur = el.noUiSlider.get(), rangeMin = parseFloat(cur[0]), rangeMax = parseFloat(cur[1]);
+		if(isNaN(lo)) lo = rangeMin;
+		if(isNaN(hi)) hi = rangeMax;
+		if(lo > hi){ var tmp = lo; lo = hi; hi = tmp; }
+		el.noUiSlider.set([lo, hi]);
+		dbSliderMoved = true;
+		window.slidersearchdiamondslist();
+	}
+	function dbBindCoreSliders(){
+		['carat_vslider','colrs_slider1','sliders'].forEach(function(id){
+			var el = document.getElementById(id);
+			if(el && el.noUiSlider) el.noUiSlider.on('change', function(){ dbSliderMoved = true; window.slidersearchdiamondslist(); });
+		});
+	}
+
+	// ---- Price and Cut sliders (same filters as the earring / three-stone diamond search) ----
+	var dbPriceMoved = false, dbCutMoved = false;
+	var dbCutNames = ['GOOD', 'VERY GOOD', 'EXCELLENT'];
+	function dbMoney(n){ return '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+	function dbMoneyNumber(v){ return parseFloat(String(v).replace(/[^0-9.]/g, '')); }
+	function dbCreateRange(el, start, min, max, step){
+		if(!el || el.noUiSlider) return;
+		el.innerHTML = '<div class="db-range-base"><div class="db-range-connect"></div><button type="button" class="db-range-handle db-lower" aria-label="Minimum"></button><button type="button" class="db-range-handle db-upper" aria-label="Maximum"></button></div>';
+		var base = el.firstChild, connect = base.children[0], handles = [base.children[1], base.children[2]];
+		var startMin = Number(start[0]), startMax = Number(start[1]);
+		if(!isFinite(startMin)) startMin = min;
+		if(!isFinite(startMax)) startMax = max;
+		var values = [startMin, startMax], events = {update:[], change:[]}, dragging = null;
+		function clamp(v, index){
+			v = Math.max(min, Math.min(max, Number(v)));
+			v = Math.round((v - min) / step) * step + min;
+			if(index === 0) v = Math.min(v, values[1]);
+			if(index === 1) v = Math.max(v, values[0]);
+			return Number(v.toFixed(step < 1 ? 2 : 0));
+		}
+		function percent(v){ return ((v - min) / (max - min)) * 100; }
+		function render(fireChange){
+			var lo = percent(values[0]), hi = percent(values[1]);
+			handles[0].style.left = lo + '%'; handles[1].style.left = hi + '%';
+			connect.style.left = lo + '%'; connect.style.width = (hi - lo) + '%';
+			events.update.forEach(function(fn){ fn([String(values[0]), String(values[1])]); });
+			if(fireChange) events.change.forEach(function(fn){ fn([String(values[0]), String(values[1])]); });
+		}
+		function valueAt(clientX){
+			var rect = base.getBoundingClientRect();
+			return min + Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * (max - min);
+		}
+		function move(clientX){ values[dragging] = clamp(valueAt(clientX), dragging); render(false); }
+		function beginDrag(index, clientX){ dragging = index; move(clientX); }
+		function endDrag(clientX){
+			if(dragging === null) return;
+			if(clientX !== undefined) move(clientX);
+			dragging = null; render(true);
+		}
+		function moveNearest(clientX){
+			var v = valueAt(clientX), index = Math.abs(v-values[0]) <= Math.abs(v-values[1]) ? 0 : 1;
+			values[index] = clamp(v, index); render(true);
+		}
+		if(window.PointerEvent){
+			handles.forEach(function(handle, index){
+				handle.addEventListener('pointerdown', function(e){
+					handle.setPointerCapture(e.pointerId);
+					beginDrag(index, e.clientX);
+					e.preventDefault(); e.stopPropagation();
+				});
+				handle.addEventListener('pointermove', function(e){ if(dragging === index){ move(e.clientX); e.preventDefault(); } });
+				handle.addEventListener('pointerup', function(e){ if(dragging === index){ endDrag(e.clientX); e.preventDefault(); } });
+				handle.addEventListener('pointercancel', function(e){ if(dragging === index) endDrag(); });
+			});
+			base.addEventListener('pointerdown', function(e){
+				if(e.target !== base && e.target !== connect) return;
+				moveNearest(e.clientX); e.preventDefault(); e.stopPropagation();
+			});
+		}else{
+			handles.forEach(function(handle, index){
+				handle.addEventListener('mousedown', function(e){ beginDrag(index, e.clientX); e.preventDefault(); e.stopPropagation(); });
+				handle.addEventListener('touchstart', function(e){ beginDrag(index, e.touches[0].clientX); e.preventDefault(); e.stopPropagation(); }, {passive:false});
+			});
+			document.addEventListener('mousemove', function(e){ if(dragging !== null){ move(e.clientX); e.preventDefault(); } });
+			document.addEventListener('mouseup', function(e){ endDrag(e.clientX); });
+			document.addEventListener('touchmove', function(e){ if(dragging !== null){ move(e.touches[0].clientX); e.preventDefault(); } }, {passive:false});
+			document.addEventListener('touchend', function(e){ endDrag(e.changedTouches.length ? e.changedTouches[0].clientX : undefined); });
+			base.addEventListener('mousedown', function(e){
+				if(e.target !== base && e.target !== connect) return;
+				moveNearest(e.clientX); e.preventDefault(); e.stopPropagation();
+			});
+		}
+		el.noUiSlider = {
+			get:function(){ return [String(values[0]), String(values[1])]; },
+			set:function(pair){
+				if(pair[0] !== null && pair[0] !== undefined) values[0] = clamp(pair[0], 0);
+				if(pair[1] !== null && pair[1] !== undefined) values[1] = clamp(pair[1], 1);
+				render(false);
+			},
+			on:function(name, fn){ events[name].push(fn); if(name === 'update') fn([String(values[0]), String(values[1])]); }
+		};
+		render(false);
+	}
+	function dbInitExtraSliders(){
+		var priceEl = document.getElementById('db_price_slider');
+		if(priceEl && !priceEl.noUiSlider){
+			dbCreateRange(priceEl, [150, 1000000], 150, 1000000, 50);
+			priceEl.noUiSlider.on('update', function(v){
+				$('#dbPriceMin').val(dbMoney(v[0]));
+				$('#dbPriceMax').val(dbMoney(v[1]));
+			});
+			priceEl.noUiSlider.on('change', function(){
+				dbPriceMoved = true; dbSliderMoved = true; window.slidersearchdiamondslist();
+			});
+			$('#dbPriceMin, #dbPriceMax').on('change', function(){
+				var lo = dbMoneyNumber($('#dbPriceMin').val()), hi = dbMoneyNumber($('#dbPriceMax').val());
+				priceEl.noUiSlider.set([isNaN(lo) ? 150 : lo, isNaN(hi) ? 1000000 : hi]);
+				dbPriceMoved = true; dbSliderMoved = true; window.slidersearchdiamondslist();
+			});
+		}
+		var cutEl = document.getElementById('db_cut_slider');
+		if(cutEl && !cutEl.noUiSlider){
+			dbCreateRange(cutEl, [0, 2], 0, 2, 1);
+			cutEl.noUiSlider.on('change', function(){
+				dbCutMoved = true; dbSliderMoved = true; window.slidersearchdiamondslist();
+			});
+		}
+	}
+
+	function dbInitCoreSliders(){
+		var clarityEl = document.getElementById('sliders');
+		if(clarityEl && !clarityEl.noUiSlider){
+			dbCreateRange(clarityEl, [<?php echo $clarity_start; ?>, <?php echo $clarity_end; ?>], 0, 18, 2);
+			clarityEl.noUiSlider.on('update', function(v){ $('#claritymin').val(Math.round(v[0])); $('#claritymax').val(Math.round(v[1])); });
+		}
+		var colorEl = document.getElementById('colrs_slider1');
+		if(colorEl && !colorEl.noUiSlider){
+			dbCreateRange(colorEl, [<?php echo $color_start; ?>, <?php echo $color_end; ?>], 0, 18, 2);
+			colorEl.noUiSlider.on('update', function(v){ $('#colormin').val(Math.round(v[0])); $('#colormax').val(Math.round(v[1])); });
+		}
+		var caratEl = document.getElementById('carat_vslider');
+		if(caratEl && !caratEl.noUiSlider){
+			dbCreateRange(caratEl, [<?php echo $ui_carat_start; ?>, <?php echo $ui_carat_end; ?>], <?php echo $ui_carat_min; ?>, <?php echo $ui_carat_max; ?>, 0.01);
+			caratEl.noUiSlider.on('update', function(v){ $('#caratmin').val(parseFloat(v[0]).toFixed(2)); $('#caratmax').val(parseFloat(v[1]).toFixed(2)); });
+		}
+		dbBindCoreSliders();
+	}
+
+	$(function(){
+		dbInitCoreSliders();
+		dbInitExtraSliders();
+	});
+	function dbCutList(){
+		var el = document.getElementById('db_cut_slider');
+		if(!el || !el.noUiSlider) return dbCutNames.join(',');
+		var v = el.noUiSlider.get(), lo = Math.round(parseFloat(v[0])), hi = Math.round(parseFloat(v[1]));
+		return dbCutNames.slice(lo, hi + 1).join(',');
+	}
+	function dbPriceValue(which){
+		var el = document.getElementById('db_price_slider');
+		if(!dbPriceMoved || !el || !el.noUiSlider) return '';
+		return Math.round(parseFloat(el.noUiSlider.get()[which]));
+	}
+
 	var cut_Excellent    = '';
 	var cut_Very_Good    = '';
 	var cut_Good         = '';
@@ -673,6 +900,10 @@ $( document ).ready(function() {
 			url :"<?php echo SITE_URL; ?>diamonds/diamonds_search_realtime1/",
 			type: "post",
 			'data' : function(data){
+				// Bind every AJAX page to the shape in this builder URL, even if
+				// another tab changes the session's active ring/shape.
+				data.builder_shape = <?php echo json_encode(isset($diashape) ? (string) $diashape : ''); ?>;
+				data.builder_setting = <?php echo json_encode(isset($settingsid) ? (string) $settingsid : ''); ?>;
 				<?php foreach($resultClr as $colr){ ?>console.log('<?php echo $colr['shape']?>');
 				var shape_<?php echo str_replace(' ', '_', $colr['shape']);?>	= '';
 				if ($("#shape_<?php echo str_replace(' ', '_', $colr['shape']);?>").is(":checked")){ shape_<?php echo str_replace(' ', '_', $colr['shape']);?> = $("#shape_<?php echo str_replace(' ', '_', $colr['shape']);?>").val(); }
@@ -744,8 +975,8 @@ $( document ).ready(function() {
 				if ($('#diamond_type_S').is(":checked")){ diamond_type_S = $('#diamond_type_S').val(); }
 				var sort_by         = '';
 				if ($("#sort_by option:selected").val() != ""){ sort_by = $('#sort_by').val(); }
-				var carat_min       = $('#carat_min').val();
-				var carat_max       = $('#carat_max').val();
+				var carat_min       = $('#caratmin').val();
+				var carat_max       = $('#caratmax').val();
 				var amount_min      = $('.amount').val();
 				var amount_max      = $('.amount2').val();
 				var clarity_min     = $('#clarity_min').val();
@@ -756,10 +987,14 @@ $( document ).ready(function() {
 				// Append to data
 				//------------------------------Carat-----------------------------------
 				data.carat_min      = carat_min;
+				data.color_list     = dbSliderMoved ? dbSliderGrades('colrs_slider1', dbColorGrades) : '';
+				data.clarity_list   = dbSliderMoved ? dbSliderGrades('sliders', dbClarityGrades) : '';
 				data.carat_max      = carat_max;
 				//------------------------------Amount-----------------------------------
-				data.amount_min     = amount_min;
-				data.amount_max     = amount_max;
+				data.amount_min     = dbPriceMoved ? dbPriceValue(0) : amount_min;
+				data.amount_max     = dbPriceMoved ? dbPriceValue(1) : amount_max;
+				// Fancy shapes are frequently ungraded for Cut; do not exclude them.
+				data.cut_list       = '';
 				//------------------------------Clarity-----------------------------------
 				data.clarity_min    = clarity_min;
 				data.clarity_max    = clarity_max;

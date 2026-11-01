@@ -50,12 +50,32 @@
 		return isset($result[0]) ? $result[0] : false;
  	}
 	function getSimilarRings($stockno, $ringmetal){
- 	$qry = "SELECT * FROM ".config_item('table_perfix')."jewelries WHERE stock_number != '".$stockno."' AND style = 'Three Stones' AND metal = '".$ringmetal."' ORDER BY price DESC LIMIT 5";
+	$qry = "SELECT * FROM ".config_item('table_perfix')."rings WHERE stock_number != ? AND LOWER(style) = 'three stones' AND metal = ? AND price > 0 ORDER BY price DESC LIMIT 5";
 	
-		$return = 	$this->db->query($qry);
+		$return = 	$this->db->query($qry, array($stockno, $ringmetal));
 		$result = $return->result_array();	
-		return isset($result) ? $result : false;
+		return array_map(array($this, 'normalizeThreeStoneRing'), $result);
  	}
+	function normalizeThreeStoneRing($ring){
+		$defaults = array_fill_keys(array('name', 'small_image', 'big_image', 'length', 'finger_size', 'diamond_count', 'total_carats', 'metal_color', 'ringtype', 'white_gold_price', 'yellow_gold_price', 'platinum_price'), '');
+		$ring = array_merge($defaults, $ring);
+		$ring['small_image'] = !empty($ring['image']) ? $ring['image'] : $ring['small_image'];
+		$ring['name'] = !empty($ring['description']) ? $ring['description'] : 'Three-stone ring setting';
+		foreach (array('white_gold_price', 'yellow_gold_price', 'platinum_price') as $column) {
+			if (!is_numeric($ring[$column]) || (float)$ring[$column] <= 0) $ring[$column] = $ring['price'];
+		}
+		return $ring;
+	}
+	function getThreeStoneByStock($stockno){
+		if (strpos((string) $stockno, 'overnight-') === 0) {
+			$this->load->model('Ringbuildermodel');
+			return $this->Ringbuildermodel->getByOvernightId(
+				(int) substr((string) $stockno, strlen('overnight-'))
+			);
+		}
+		$row = $this->db->get_where(config_item('table_perfix').'rings', array('stock_number' => $stockno, 'style' => 'three stones'))->row_array();
+		return $row && (float)$row['price'] > 0 ? $this->normalizeThreeStoneRing($row) : false;
+	}
 	function getAllByRindID($id){
  		$qry = "SELECT * FROM ".config_item('table_perfix')."us WHERE id = '".$id."'";
 		$return = $this->db->query($qry);
@@ -88,36 +108,51 @@
 	}
 	
 	function getAllThreestoneRing($metal_name='',$sort='DESC'){
-		$priceField = metal_price_cols($metal_name);
-		
+		$this->load->model('Ringbuildermodel');
+		if ($this->Ringbuildermodel->isReady()) {
+			$data = $this->Ringbuildermodel->getMountings(true, 'all', '', 5000, 0, $metal_name);
+			$rows = $data['result'];
+			usort($rows, function($a, $b) use ($sort) {
+				$cmp = (float) $a['price'] <=> (float) $b['price'];
+				return strtoupper($sort) === 'ASC' ? $cmp : -$cmp;
+			});
+			return $rows;
+		}
 		$qry = "SELECT *
-				FROM ".config_item('table_perfix')."jewelries
-				WHERE style = 'Three Stones' AND $priceField >= 999";
+				FROM ".config_item('table_perfix')."rings
+				WHERE LOWER(style) = 'three stones' AND price > 0";
 				
 		if($metal_name && $metal_name != 'false') {
-			$qry .= " AND metal = '".$metal_name."'";
+			$qry .= " AND LOWER(metal) LIKE ".$this->db->escape('%'.strtolower($metal_name).'%');
 		}
-		if($sort != '') {
+		if(in_array(strtoupper($sort), array('ASC', 'DESC'), true)) {
 			$qry .= " ORDER BY price $sort";
 		}
 		$return = 	$this->db->query($qry);
 		$result = $return->result_array();	
-		return isset($result) ? $result : false;
+		return array_map(array($this, 'normalizeThreeStoneRing'), $result);
 	}
 	
 	///// get min and max prices
 	function getMinMaxPrice($metal_name='', $options='min'){
+		$this->load->model('Ringbuildermodel');
+		if ($this->Ringbuildermodel->isReady()) {
+			$data = $this->Ringbuildermodel->getMountings(true, 'all', '', 5000, 0, $metal_name);
+			$prices = array_map(function($row) { return (float) $row['price']; }, $data['result']);
+			if (!$prices) return 0;
+			return $options === 'min' ? min($prices) : max($prices);
+		}
 		
-		$priceField = metal_price_cols($metal_name);
+		$priceField = 'price';
 		
 		$priceValue = ( $options == 'min' ? "MIN($priceField)" : "MAX($priceField)" );
 		
 		$qry = "SELECT $priceValue AS price_amount
-				FROM ".config_item('table_perfix')."jewelries
-				WHERE style = 'Three Stones'
+				FROM ".config_item('table_perfix')."rings
+				WHERE LOWER(style) = 'three stones' AND price > 0
 				";
 		if($metal_name && $metal_name != 'false') {
-			$qry .= " AND metal = '".$metal_name."'";
+			$qry .= " AND LOWER(metal) LIKE ".$this->db->escape('%'.strtolower($metal_name).'%');
 		}
 		$return = 	$this->db->query($qry);
 		$result = $return->result_array();
@@ -130,20 +165,32 @@
 	///// get rings detail accroding to the price slider
 	///// get min and max prices
 	function getPriceSliderRings($metal_name, $sort='DESC'){
+		$this->load->model('Ringbuildermodel');
+		if ($this->Ringbuildermodel->isReady()) {
+			$data = $this->Ringbuildermodel->getMountings(true, 'all', '', 5000, 0, $metal_name);
+			$min = (float) $this->session->userdata('minimm_price');
+			$max = (float) $this->session->userdata('maximm_price');
+			$rows = array_values(array_filter($data['result'], function($row) use ($min, $max) {
+				$p = (float) $row['price'];
+				return (!$min || $p >= $min) && (!$max || $p <= $max);
+			}));
+			usort($rows, function($a, $b) use ($sort) { $c=(float)$a['price']<=>(float)$b['price']; return strtoupper($sort)==='ASC'?$c:-$c; });
+			return $rows;
+		}
 		
-		$priceField = metal_price_cols($metal_name);
+		$priceField = 'price';
 		$minimm_price = $this->session->userdata('minimm_price');
 		$maximm_price = $this->session->userdata('maximm_price');
 				
 		$qry = "SELECT *
-				FROM ".config_item('table_perfix')."jewelries
-				WHERE style = 'Three Stones' AND $priceField >= 10";
+				FROM ".config_item('table_perfix')."rings
+				WHERE LOWER(style) = 'three stones' AND price > 0";
 				
 		if(!empty($minimm_price) && !empty($maximm_price)) {
 			$qry .= " AND $priceField BETWEEN $minimm_price AND $maximm_price";
 		}
 		if($metal_name && $metal_name != 'false' && $metal_name != 'details') {
-			$qry .= " AND metal = '".$metal_name."'";
+			$qry .= " AND LOWER(metal) LIKE ".$this->db->escape('%'.strtolower($metal_name).'%');
 		}
 		
 		if($sort != '') {
@@ -152,7 +199,7 @@
 		//echo $qry;
 		$return = 	$this->db->query($qry);
 		$result = $return->result_array();	
-		return isset($result) ? $result : false;
+		return array_map(array($this, 'normalizeThreeStoneRing'), $result);
 	}
 	
 	////////// manage email subscription

@@ -77,34 +77,27 @@
                 <div class="col-md-8">
                     <div class="row">
                         <?php
-                        $base_images = [];
-                        for ($i = 1; $i <= 2; $i++) {
-                            $img_field = 'image' . $i;
-                            if (!empty($rowsring[$img_field])) {
-                                $base_images[] = str_replace("xlarge", "standard", trim($rowsring[$img_field]));
-                            }
-                        }
-                
                         $initial_images = [];
-                        for ($i = 1; $i <= 6; $i++) {
+                        for ($i = 1; $i <= 4; $i++) {
                             $img_field = 'image' . $i;
                             if (!empty($rowsring[$img_field])) {
                                 $initial_images[] = str_replace("xlarge", "standard", trim($rowsring[$img_field]));
-                            } else {
-                                if ($i >= 3 && count($base_images) > 0) {
-                                    $initial_images[] = $base_images[($i - 3) % count($base_images)];
-                                }
                             }
                         }
-                
-                        $total = count($initial_images);
-                        for ($i = 0; $i < 8; $i++) {
-                            $img_url = $initial_images[$i % count($initial_images)];
+                        if (!empty($rowsring['default_image_url'])) {
+                            $initial_images[] = str_replace('xlarge', 'standard', trim($rowsring['default_image_url']));
+                        }
+                        $initial_images = array_values(array_unique(array_filter($initial_images)));
+                        if (!$initial_images) {
+                            $initial_images[] = SITE_URL . 'images/no-image.png';
+                        }
+                        foreach ($initial_images as $img_url) {
                             ?>
-                            <div class="col-md-6 mb-3 px-2">
-                                <img src="<?= $img_url ?>"
+                            <div class="<?php echo count($initial_images) === 1 ? 'col-md-12' : 'col-md-6'; ?> mb-3 px-2">
+                                <img src="<?= htmlspecialchars($img_url, ENT_QUOTES, 'UTF-8') ?>"
                                      class="col-md-12 zoom-img"
                                      style="height:400px;"
+                                     onerror="this.onerror=null;this.src='<?= htmlspecialchars(SITE_URL . 'images/no-image.png', ENT_QUOTES, 'UTF-8') ?>';"
                                      onclick="openImageModal('<?= $img_url ?>')">
                             </div>
                             <?php
@@ -152,7 +145,7 @@
                         <div class="col-md-3 d-flex align-items-center justify-content-end"><?php include('assets_new_home/img/icone/fiv-heart.svg'); ?></div>
                     </div>
                     <div class="row">
-                        <div class="col-md-6 d-flex align-items-center text-start"><p class="h3">$ <?= $rowsring['CostPrice'] ?></p><span class="muted">(setting price only)</span></div>
+                        <div class="col-md-6 d-flex align-items-center text-start"><p class="h3"><?php echo (float) $rowsring['CostPrice'] > 0 ? '$' . number_format((float) $rowsring['CostPrice'], 2) : 'Price on request'; ?></p><?php if ((float) $rowsring['CostPrice'] > 0) { ?><span class="muted">(setting price only)</span><?php } ?></div>
                         <div class="col-md-6 d-flex align-items-center justify-content-end">SKU: <?= $rowsring['sku']; ?></div>
                     </div>
                 
@@ -201,10 +194,14 @@
                     <!--</select>-->
                     <input class="form-control col-md-12 mb-4 fs-4 bg-white" style="height:40px;" value="<?= !empty($rowsring['Size']) ? $rowsring['FingerSize'] : 4 ?>" readonly="true">
                     
+                    <?php if ((float) $rowsring['CostPrice'] > 0) { ?>
                     <a class="btn btn-dark col-md-12 cart-button" href="#javascript" rel="nofollow" onclick="addcartsubmit('<?php echo $buynow_link; ?>')" id="addtoshopping"><?php include('assets_new_home/img/icone/cart.svg'); ?> <span class="ms-3">Add To Cart</span></a>
+                    <?php } else { ?>
+                    <a class="btn btn-dark col-md-12 cart-button" href="mailto:<?php echo htmlspecialchars(SITE_EMAIL, ENT_QUOTES, 'UTF-8'); ?>?subject=<?php echo rawurlencode('Price request for SKU ' . $rowsring['sku']); ?>">Request Price</a>
+                    <?php } ?>
                     <div class="col-md-12 mt-4 p-0 m-0 row">
                         <div class="col-md-6 ps-1"><button class="btn btn-secondary col-md-12 text-dark"><i class="iconfont iconfont-mail"></i> Email Us</button></div>
-                        <div class="col-md-6 pe-1"><button class="btn btn-secondary col-md-12 text-dark"><i class="iconfont iconfont-tel3"></i> 1 470 763 0598</button></div>
+                        <div class="col-md-6 pe-1"><button class="btn btn-secondary col-md-12 text-dark"><i class="iconfont iconfont-tel3"></i> +1 404 442 4876</button></div>
                     </div>
                     
                     <div class="col-md-12 my-5">
@@ -713,4 +710,3 @@
           }
       });
     </script>
-    

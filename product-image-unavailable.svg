@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title description">
+  <title id="title">Product image unavailable</title>
+  <desc id="description">A simple outline of a ring in place of an unavailable product photograph.</desc>
+  <rect width="480" height="480" fill="#f7f4ef"/>
+  <g fill="none" stroke="#b7a894" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="240" cy="275" r="100"/>
+    <path d="M180 192l27-42h66l27 42-60 62zM207 150l33 104 33-104M180 192h120"/>
+  </g>
+  <text x="240" y="420" fill="#746b60" font-family="Arial, sans-serif" font-size="18" text-anchor="middle">Image unavailable</text>
+</svg>

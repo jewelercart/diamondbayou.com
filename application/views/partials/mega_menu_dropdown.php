@@ -33,6 +33,7 @@ if (!function_exists('mm_render_item')) {
     {
         $label = isset($item['label']) ? $item['label'] : '';
         $note  = isset($item['note']) ? $item['note'] : '';
+        $icon  = isset($item['icon']) ? $item['icon'] : '';
         $text_only = !empty($item['text_only']);
         if ($text_only) {
             echo '            <li style="white-space:normal!important;max-width:340px;line-height:1.45!important;padding:6px 0!important;">'
@@ -58,7 +59,8 @@ if (!function_exists('mm_render_item')) {
             ? ' style="white-space:normal!important;max-width:380px;"'
             : '';
         $a_style = $note !== '' ? ' style="white-space:normal!important;"' : '';
-        echo '            <li' . $li_style . '> <a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '"' . $a_style . '> <span>'
+        $icon_html = $icon !== '' && function_exists('diamond_menu_icon') ? diamond_menu_icon($icon) : '';
+        echo '            <li' . $li_style . '> <a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '"' . $a_style . '> ' . $icon_html . '<span>'
             . htmlspecialchars($label, ENT_QUOTES, 'UTF-8')
             . '</span>' . $note_html . ' </a> </li>' . "\n";
     }
@@ -86,7 +88,8 @@ if (!function_exists('mm_render_section')) {
     }
 }
 ?>
-<li class="drodwon-list mega-menu-<?php echo htmlspecialchars($mm_key, ENT_QUOTES, 'UTF-8'); ?>"> <a href="<?php echo htmlspecialchars($top_url, ENT_QUOTES, 'UTF-8'); ?>"><span class="text"><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?> <i class="bi bi-chevron-down"></i></span></a>
+<?php $mm_no_click = in_array($mm_key, array('shop-by-style', 'diamonds', 'our-collections'), true); ?>
+<li class="drodwon-list mega-menu-<?php echo htmlspecialchars($mm_key, ENT_QUOTES, 'UTF-8'); ?>"> <a href="<?php echo $mm_no_click ? '#' : htmlspecialchars($top_url, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $mm_no_click ? ' onclick="return false;"' : ''; ?>><span class="text"><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?> <i class="bi bi-chevron-down"></i></span></a>
 					<div class="mega-menu">
 
 <?php if ($layout === 'clearance') {
@@ -140,10 +143,21 @@ if (!function_exists('mm_render_section')) {
 <?php foreach ($promo as $p) {
     $img = isset($p['img']) ? $p['img'] : '';
     $cap = isset($p['cap']) ? $p['cap'] : '';
+    $img_src = preg_match('#^(?:https?:)?//#i', $img) ? $img : base_url(ltrim($img, '/'));
+    $promo_url = isset($p['url']) ? $p['url'] : '';
+    if ($promo_url !== '' && !preg_match('#^(?:https?:)?//#i', $promo_url)) {
+        $promo_url = base_url(ltrim($promo_url, '/'));
+    }
 ?>
     <div class="mm-cards">
-          <img src="<?php echo htmlspecialchars($img, ENT_QUOTES, 'UTF-8'); ?>" class="mega-right-thumb" alt="<?php echo htmlspecialchars($cap, ENT_QUOTES, 'UTF-8'); ?>">
+<?php if ($promo_url !== '') { ?>
+      <a href="<?php echo htmlspecialchars($promo_url, ENT_QUOTES, 'UTF-8'); ?>">
+<?php } ?>
+          <img src="<?php echo htmlspecialchars($img_src, ENT_QUOTES, 'UTF-8'); ?>" class="mega-right-thumb" alt="<?php echo htmlspecialchars($cap, ENT_QUOTES, 'UTF-8'); ?>" loading="lazy">
           <p class="fw-semibold small"><?php echo htmlspecialchars($cap, ENT_QUOTES, 'UTF-8'); ?></p>
+<?php if ($promo_url !== '') { ?>
+      </a>
+<?php } ?>
         </div>
 <?php } ?>
   </div>

@@ -37,13 +37,106 @@ if (!function_exists('_mm_links')) {
         // $pairs = array( array('Label', 'shop/...'), ... )
         $out = array();
         foreach ($pairs as $p) {
-            $out[] = array('label' => $p[0], 'url' => $p[1]);
+            $out[] = array(
+                'label' => $p[0],
+                'url' => $p[1],
+                'icon' => isset($p[2]) ? $p[2] : '',
+            );
         }
         return $out;
     }
 }
 
 $config['mega_menu'] = array(
+
+    /* ---------- ENGAGEMENT ----------
+     * The visible menu is legacy markup, but this entry provides canonical
+     * labels for Shop controller routes used by that menu.
+     */
+    'engagement' => array(
+        'label' => 'Engagement Rings',
+        'url'   => 'engagement-ring.html',
+        'columns' => array(
+            'Build Your Own' => _mm_links(array(
+                array('Build Your Own Ring', 'engagement/search'),
+                array('Build Your Own Earring', 'jewelry/build_earings'),
+                array('Build Your Own Three Stone Ring', 'jewelry/buildthree_stonesring'),
+                array('Build Your Own Pendant', 'jewelry/buildiamond_pendant'),
+            )),
+            'Shop by Style' => _mm_items('engagement', 'natural-style', array(
+                'Solitaire', 'Halo', 'Vintage', 'Three Stone', 'Bezel Set', 'Eternity',
+            )),
+            'Shop by Shape' => _mm_items('diamonds', 'shape', array(
+                'Round', 'Oval', 'Emerald', 'Pear', 'Marquise', 'Cushion', 'Radiant', 'Princess',
+            )),
+            'Wedding & Bands' => _mm_links(array(
+                array('Wedding Bands', 'shop/our-collections/mountings/wedding-bands'),
+                array('Complete Bands', 'shop/our-collections/mountings/complete-bands'),
+                array('Anniversary - Lab', 'shop/lab-jewelry/rings-style/anniversary'),
+                array('Eternity - Lab', 'shop/lab-jewelry/rings-style/eternity'),
+                array('Stackable - Lab', 'shop/lab-jewelry/rings-style/stackable'),
+            )),
+        ),
+    ),
+
+    /* ---------- SHOP BY STYLE ---------- */
+    'shop-by-style' => array(
+        'label' => 'Shop by Style',
+        'url'   => 'fine-jewelry.html',
+        'mega_left_3' => true,
+        'cards' => array(
+            array('Rings', 'Earrings'),
+            array('Necklaces', 'Pendants'),
+            array('Bracelets', 'Chains'),
+        ),
+        'promo' => array(
+            array(
+                'img' => 'https://ecommo--ion.bluenile.com/bn-main/BangleBracelets_big.576d2.jpg',
+                'cap' => 'Bangle Bracelets',
+                'url' => 'shop/bracelets/style/bangle',
+            ),
+            array(
+                'img' => 'https://ecommo--ion.bluenile.com/bn-main/MiniTennis_big.db0c2.jpg',
+                'cap' => 'Mini Half Tennis Bracelet',
+                'url' => 'shop/bracelets/style/tennis',
+            ),
+        ),
+        'columns' => array(
+            'Rings' => _mm_links(array(
+                array('Diamond Rings', 'shop/our-collections/fine/rings'),
+                array('Round Rings', 'shop/our-collections/fine-ring-shape/round'),
+                array('Princess Rings', 'shop/our-collections/fine-ring-shape/princess'),
+                array('Prong Set Rings', 'shop/our-collections/fine-ring-setting/prong'),
+                array('Bezel Set Rings', 'shop/our-collections/fine-ring-setting/bezel'),
+            )),
+            'Earrings' => _mm_links(array(
+                array('All Earrings', 'shop/our-collections/fine/earrings'),
+                array('Round Earrings', 'shop/our-collections/fine-earring-shape/round'),
+                array('Oval Earrings', 'shop/our-collections/fine-earring-shape/oval'),
+                array('Hoops', 'shop/our-collections/fine-earring-backing/endless-hoop'),
+                array('Screw Back', 'shop/our-collections/fine-earring-backing/screw-back'),
+            )),
+            'Necklaces' => _mm_links(array(
+                array('All Necklaces', 'shop/our-collections/fine/necklaces'),
+                array('Cable Necklaces', 'shop/our-collections/fine-necklace-chain/cable'),
+                array('Rope Necklaces', 'shop/our-collections/fine-necklace-chain/rope'),
+            )),
+            'Pendants' => _mm_links(array(
+                array('All Pendants', 'shop/our-collections/fine/pendants'),
+                array('Round Pendants', 'shop/our-collections/fine-pendant-shape/round'),
+            )),
+            'Bracelets' => _mm_links(array(
+                array('All Bracelets', 'shop/our-collections/fine/bracelets'),
+                array('Curb Bracelets', 'shop/our-collections/fine-bracelet-chain/curb'),
+                array('Rope Bracelets', 'shop/our-collections/fine-bracelet-chain/rope'),
+            )),
+            'Chains' => _mm_links(array(
+                array('All Chains', 'shop/our-collections/fine/chains'),
+                array('Miami Cuban', 'shop/our-collections/fine-chain-style/miami-cuban'),
+                array('Figaro', 'shop/our-collections/fine-chain-style/figaro'),
+            )),
+        ),
+    ),
 
     /* ---------- RINGS ---------- */
     'rings' => array(
@@ -88,31 +181,30 @@ $config['mega_menu'] = array(
     /* ---------- WEDDING BANDS ---------- */
     'wedding-bands' => array(
         'label' => 'Wedding Bands',
-        // Top-level nav destination per client direction - confirmed this
-        // page exists and works on demo's own domain too, not just prod.
-        'url'   => 'wedding-rings.html',
+        'url'   => 'shop/wedding-bands',
         'two_col' => array('Shop by Style'),
         'cards' => array(
-            array('Shop by Style', 'Shop by Metal'),
-            array('Shop All'),
+            array('Shop by Style', 'Shop Wedding Bands'),
+            array('Shop by Metal', 'Shop All'),
         ),
         'promo' => array(
             array('img' => 'https://www.diamondbayou.com/images/Engagement_big.0e61d.jpg', 'cap' => 'Wedding Bands'),
             array('img' => 'https://www.diamondbayou.com/images/CreativeStudio_big.6130a.jpg', 'cap' => 'Best Selling Bands'),
         ),
         'columns' => array(
-            // Only expose filters backed by catalog products. Unsupported
-            // style/fit labels previously opened empty result pages.
             'Shop by Style' => _mm_items('wedding-bands', 'style', array(
                 'Eternity Bands', 'Anniversary Bands', 'Channel-Set Bands',
             )),
-            'Shop by Metal' => _mm_items('wedding-bands', 'metal', array(
-                '10K / 14K / 18K White, Yellow & Rose Gold', 'Platinum', '925 Sterling Silver',
+            'Shop Wedding Bands' => _mm_links(array(
+                array('Diamond Wedding Bands', 'stuller_new_rings/wedding_bands_diamond'),
+                array('Ladies Wedding Bands', 'stuller_new_rings/wedding_bands_ladies'),
+                array("Men's Wedding Bands", 'stuller_new_rings/wedding_bands_mens'),
             )),
-
+            'Shop by Metal' => _mm_links(array(
+                array('Platinum Wedding Bands', 'stuller_new_rings/wedding_bands_platinum'),
+            )),
             'Shop All' => _mm_links(array(
                 array('All Wedding Bands', 'shop/wedding-bands'),
-                array('Best Selling Bands', 'shop/wedding-bands'),
             )),
         ),
     ),
@@ -323,53 +415,110 @@ $config['mega_menu'] = array(
     ),
 
     /* ---------- LAB JEWELRY ----------
-     * Source: filtered_lab_jewelry_products_fixed. Keep the navigation in
-     * one row of four link columns so every section remains visible.
+     * Source: lab_jewelry_products, shared with Lab Jewelry Admin.
+     * Category + Sub-Type values follow the implementation map.
      */
     'lab-jewelry' => array(
         'label' => 'Lab Jewelry',
         'url'   => 'shop/lab-jewelry',
         'mega_left_4' => true,
-        'two_col' => array('Shop Rings by Style', 'Shop Bracelets by Style', 'Shop Pendants by Style', 'Shop Earrings by Style', 'Shop Chains by Style', 'Shop Other'),
+        'two_col' => array('Lab Bracelets & Necklaces'),
         'cards' => array(
-            array('Shop Rings by Style', 'Shop by Diamond Type'),
-            array('Shop Bracelets by Style', 'Shop by Metal'),
-            array('Shop Pendants by Style', 'Shop Chains by Style'),
-            array('Shop Earrings by Style', 'Shop Other', 'Shop All'),
+            array('Lab Rings'),
+            array('Lab Earrings'),
+            array('Lab Pendants'),
+            array('Lab Bracelets & Necklaces'),
         ),
         'promo' => array(
-            array('img' => 'https://webassests.s3.us-east-1.amazonaws.com/images/zoom/SJR62874OV/SJR62874OV-W-1.jpg', 'cap' => 'Lab Grown Rings'),
+            array('img' => 'https://webassests.s3.us-east-1.amazonaws.com/images/zoom/SJR60347EMPE-W-1.jpg', 'cap' => 'Lab Grown Rings'),
             array('img' => 'https://webassests.s3.us-east-1.amazonaws.com/images/zoom/SJE32206/SJE32206-W-1.jpg', 'cap' => 'Lab Grown Earrings'),
         ),
         'columns' => array(
-            'Shop Rings by Style' => _mm_items('lab-jewelry', 'rings-style', array(
-                'Solitaire', 'Three Stone', 'Hidden Halo', 'Side Stone', 'Fashion', 'High Jewelry',
-                'Channel', 'Halo', 'Prong', 'Fancy Shape', 'Vintage', 'Bezel', 'Fancy', 'Curve',
-                'Eternity', 'Anniversary', 'Stackable', 'Half Bezel', 'Five Stone', 'Seven Stone',
+            'Lab Rings' => array_merge(
+                _mm_links(array(array('All Lab Rings', 'shop/lab-jewelry/category/rings'))),
+                _mm_items('lab-jewelry', 'rings-style', array('Solitaire', 'Three Stone', 'Hidden Halo', 'Side Stone', 'Toi Et Moi'))
+            ),
+            'Lab Earrings' => array_merge(
+                _mm_links(array(array('All Lab Earrings', 'shop/lab-jewelry/category/earrings'))),
+                _mm_items('lab-jewelry', 'earrings-style', array('Solitaire', 'Fancy Shape', 'Hoops', 'Drop', 'Cluster'))
+            ),
+            'Lab Pendants' => array_merge(
+                _mm_links(array(array('All Lab Pendants', 'shop/lab-jewelry/category/pendants'))),
+                _mm_items('lab-jewelry', 'pendants-style', array('Solitaire', 'Cross', 'Fancy Shape', 'Heart'))
+            ),
+            'Lab Bracelets & Necklaces' => array_merge(
+                _mm_links(array(array('All Lab Bracelets', 'shop/lab-jewelry/category/bracelets'))),
+                _mm_items('lab-jewelry', 'bracelets-style', array('Tennis', 'Paper Clip')),
+                _mm_links(array(array('All Lab Necklaces', 'shop/lab-jewelry/category/chains'))),
+                _mm_items('lab-jewelry', 'necklaces-style', array('Tennis', 'Diamond By Yard'))
+            ),
+        ),
+    ),
+
+    /* ---------- OUR COLLECTIONS ----------
+     * Each group is tied to the production source named in the client map.
+     */
+    'our-collections' => array(
+        'label' => 'Our Collections',
+        'url'   => 'wedding-rings.html',
+        'cards' => array(
+            array('Urban Jewelry'),
+            array('Fine Jewelry'),
+            array('Mountings & Settings'),
+        ),
+        'promo' => array(
+            array('img' => 'images/pendents.jpeg', 'cap' => 'New Arrivals', 'url' => 'shop/our-collections'),
+            array('img' => 'images/p2.jpeg', 'cap' => 'Custom Pieces', 'url' => 'custom-jewelry'),
+        ),
+        'columns' => array(
+            'Urban Jewelry' => array_merge(
+                _mm_items('our-collections', 'urban', array(
+                    'Religious Pendants', 'Jesus Pendants', 'Cross Pendants',
+                    'Cuban Chains', 'Diamond Chains',
+                )),
+                _mm_links(array(array("Men's Diamond Rings", 'diamonds/jwellery_men')))
+            ),
+            'Fine Jewelry' => _mm_items('our-collections', 'fine', array(
+                'Rings', 'Earrings', 'Necklaces', 'Pendants', 'Bracelets', 'Chains',
             )),
-            'Shop Bracelets by Style' => _mm_items('lab-jewelry', 'bracelets-style', array(
-                'Tennis', 'Fashion', 'Bezel', 'Chain', 'High Jewelry', 'Fancy Shape', 'Cluster', 'Paper Clip', 'Color Stone', 'Bangle',
+            'Mountings & Settings' => _mm_items('our-collections', 'mountings', array(
+                'Engagement Rings', 'Wedding Bands', 'Complete Bands', 'Two-Stone Jewelry',
             )),
-            'Shop Pendants by Style' => _mm_items('lab-jewelry', 'pendants-style', array(
-                'Bezel', 'Fashion', 'Solitaire', 'Cross', 'Fancy Shape', 'Three Stone', 'Circle', 'Cluster',
-                'High Jewelry', 'Halo', 'Heart', 'Toi et Moi', 'Fancy Color',
+        ),
+    ),
+
+    /* ---------- GIVING BACK ---------- */
+    'giving-back' => array(
+        'label' => 'Giving Back',
+        'url'   => 'giving-back',
+        'cards' => array(
+            array('Giving Back'),
+            array('Our Causes'),
+        ),
+        'promo' => array(
+            array(
+                'img' => 'images/giving-back-menu-1-bling-for-a-cause.jpg',
+                'cap' => 'Bling for a Cause',
+                'url' => 'giving-back',
+            ),
+            array(
+                'img' => 'images/giving-back-menu-2-pick-your-stand.jpg',
+                'cap' => 'Pick Your Stand',
+                'url' => 'giving-back/pick-your-stand',
+            ),
+        ),
+        'columns' => array(
+            'Giving Back' => _mm_links(array(
+                array('Bling for a Cause', 'giving-back'),
+                array('Our Impact', 'giving-back/impact'),
+                array('Pick Your Stand', 'giving-back/pick-your-stand'),
             )),
-            'Shop Earrings by Style' => _mm_items('lab-jewelry', 'earrings-style', array(
-                'Fashion', 'Solitaire', 'Fancy Shape', 'Hoops', 'Long', 'High Jewelry', 'Drop', 'Half Bezel',
-                'Halo', 'Toi et Moi', 'Cluster', 'Bezel', 'Fancy Color',
-            )),
-            'Shop Chains by Style' => _mm_items('lab-jewelry', 'chains-style', array(
-                'Fashion', 'Tennis', 'High Jewelry', 'Choker', 'Layered', 'Diamond by Yard', 'Fancy Color',
-                'Fancy Shape', 'Paper Clip', 'Bezel', 'Drilled Diamond',
-            )),
-            'Shop Other' => _mm_items('lab-jewelry', 'other-style', array(
-                'Eternity', 'Anniversary', 'Toi et Moi', 'Solitaire', 'Mens Jewelry', 'Stackable',
-                'Fashion', 'Curve', 'Five Stone', 'Hidden Halo', 'Side Stone',
-            )),
-            'Shop by Diamond Type' => _mm_items('lab-jewelry', 'diamond-type', array('Lab Grown')),
-            'Shop by Metal' => _mm_items('lab-jewelry', 'metal', array('10K / 14K / 18K White, Yellow & Rose Gold')),
-            'Shop All' => _mm_links(array(
-                array('All Lab Jewelry', 'shop/lab-jewelry'),
+            'Our Causes' => _mm_links(array(
+                array('Clean Water', 'giving-back/pick-your-stand#clean-water'),
+                array('Clean Air', 'giving-back/pick-your-stand#clean-air'),
+                array('Education', 'giving-back/pick-your-stand#education'),
+                array('Poverty', 'giving-back/pick-your-stand#poverty'),
+                array('Hunger', 'giving-back/pick-your-stand#hunger'),
             )),
         ),
     ),
@@ -414,61 +563,87 @@ $config['mega_menu'] = array(
         ),
     ),
 
-    /* ---------- DIAMONDS ----------
-     * Matches production's diamondbayou.com collapsed layout: one "Shop by
-     * Shape" column (10 shapes + 3 plain category links), not the fully
-     * expanded 4-column version. The color/shape sub-filter routes
-     * (shop/diamonds/color, /lab-shape, /lab-color) still work identically
-     * server-side - only the menu presentation changed, to match what's
-     * live on production.
+    /* ---------- LOOSE DIAMONDS ----------
+     * Source buckets and fields match the implementation map exactly.
      */
     'diamonds' => array(
-        'label' => 'Diamonds',
-        // Matches production's top-level nav destination - confirmed this
-        // page exists and works on demo's own domain too, not just prod.
+        'label' => 'Loose Diamonds',
         'url'   => 'loose-diamonds.html',
-        'two_col' => array('Shop by Shape'),
         'cards' => array(
-            array('Shop by Shape'),
-            array('Diamond Essentials', 'Design Your Own', 'Education'),
+            array('Natural Diamonds'),
+            array('Lab Diamonds'),
+            array('Fancy Color Diamonds'),
+            array('Lab Fancy Color'),
         ),
         'promo' => array(
-            array('img' => 'https://www.diamondbayou.com/images/DYOEngagement_big.459d4.jpg', 'cap' => 'Design Your Own'),
-            array('img' => 'https://www.diamondbayou.com/images/GIADiamonds_big.c1294.jpg', 'cap' => 'GIA Diamonds'),
+            array('img' => 'images/DYOEngagement_big.459d4.jpg', 'cap' => 'Design Your Own', 'url' => 'engagement-ring.html'),
+            array('img' => 'images/GIADiamonds_big.c1294.jpg', 'cap' => 'Loose Diamonds', 'url' => 'diamonds/natural-diamonds-search/'),
         ),
         'columns' => array(
-            // Routed to the legacy Diamonds::natural_diamonds_search page
-            // (confirmed live and working on demo's own domain) instead of
-            // the newer Shop::diamonds system, to match production's exact
-            // destination pages - production links to the same URL pattern,
-            // just on its own domain.
-            'Shop by Shape' => array_merge(
-                _mm_links(array_map(function ($shape) {
-                    return array($shape, 'diamonds/natural-diamonds-search/shape-' . _mm_slug($shape));
-                }, array('Round', 'Princess', 'Cushion', 'Oval', 'Emerald', 'Pear', 'Asscher', 'Heart', 'Radiant', 'Marquise'))),
-                _mm_links(array(
-                    array('Colored Diamonds', 'diamonds/natural-diamonds-search/colored-diamonds'),
-                    array('Lab-Grown Diamonds', 'diamonds/natural-diamonds-search/lab-diamonds'),
-                    array('Lab-Grown Colored Diamonds', 'diamonds/natural-diamonds-search/lab-colored-diamonds'),
-                ))
-            ),
-            // Confirmed these builder pages exist and work on demo's own
-            // domain too (engagement/search, jewelry/build_earings, etc.) -
-            // link locally instead of sending visitors to production.
-            'Diamond Essentials' => _mm_links(array(
-                array('Build Your Own Diamond Engagement Ring', 'engagement/search'),
-                array('Build Your Own Diamond Earrings', 'jewelry/build_earings'),
-                array('Build Your Own Diamond Pendant', 'jewelry/buildiamond_pendant'),
-                array('Build Your Own Diamond Three Stone Ring', 'jewelry/buildthree_stonesring'),
+            'Natural Diamonds' => _mm_links(array(
+                array('Round', 'diamonds/natural-diamonds-search/shape-round', 'shape-round'),
+                array('Princess', 'diamonds/natural-diamonds-search/shape-princess', 'shape-princess'),
+                array('Cushion', 'diamonds/natural-diamonds-search/shape-cushion', 'shape-cushion'),
+                array('Emerald', 'diamonds/natural-diamonds-search/shape-emerald', 'shape-emerald'),
+                array('Pear', 'diamonds/natural-diamonds-search/shape-pear', 'shape-pear'),
+                array('Oval', 'diamonds/natural-diamonds-search/shape-oval', 'shape-oval'),
+                array('Radiant', 'diamonds/natural-diamonds-search/shape-radiant', 'shape-radiant'),
+                array('Asscher', 'diamonds/natural-diamonds-search/shape-asscher', 'shape-asscher'),
+                array('Marquise', 'diamonds/natural-diamonds-search/shape-marquise', 'shape-marquise'),
+                array('Heart', 'diamonds/natural-diamonds-search/shape-heart', 'shape-heart'),
             )),
-            'Design Your Own' => _mm_links(array(
-                array('Start With A Diamond', 'shop/diamonds'),
-                array('Start With A Setting', 'shop/diamonds'),
+            'Lab Diamonds' => _mm_links(array(
+                array('Round', 'diamonds/natural-diamonds-search/lab-shape-round', 'shape-round'),
+                array('Princess', 'diamonds/natural-diamonds-search/lab-shape-princess', 'shape-princess'),
+                array('Cushion', 'diamonds/natural-diamonds-search/lab-shape-cushion', 'shape-cushion'),
+                array('Emerald', 'diamonds/natural-diamonds-search/lab-shape-emerald', 'shape-emerald'),
+                array('Pear', 'diamonds/natural-diamonds-search/lab-shape-pear', 'shape-pear'),
+                array('Oval', 'diamonds/natural-diamonds-search/lab-shape-oval', 'shape-oval'),
+                array('Radiant', 'diamonds/natural-diamonds-search/lab-shape-radiant', 'shape-radiant'),
+                array('Asscher', 'diamonds/natural-diamonds-search/lab-shape-asscher', 'shape-asscher'),
+                array('Marquise', 'diamonds/natural-diamonds-search/lab-shape-marquise', 'shape-marquise'),
+                array('Heart', 'diamonds/natural-diamonds-search/lab-shape-heart', 'shape-heart'),
             )),
-            'Education' => _mm_links(array(
-                array('Diamond Guide', 'page/diamond-guide'),
+            'Fancy Color Diamonds' => _mm_links(array(
+                array('Yellow', 'diamonds/natural-diamonds-search/colored-yellow', 'color-yellow'),
+                array('Pink', 'diamonds/natural-diamonds-search/colored-pink', 'color-pink'),
+                array('Purple', 'diamonds/natural-diamonds-search/colored-purple', 'color-purple'),
+                array('Blue', 'diamonds/natural-diamonds-search/colored-blue', 'color-blue'),
+                array('Green', 'diamonds/natural-diamonds-search/colored-green', 'color-green'),
+                array('Orange', 'diamonds/natural-diamonds-search/colored-orange', 'color-orange'),
+                array('Brown', 'diamonds/natural-diamonds-search/colored-brown', 'color-brown'),
+                array('Black', 'diamonds/natural-diamonds-search/colored-black', 'color-black'),
+            )),
+            'Lab Fancy Color' => _mm_links(array(
+                array('Yellow', 'diamonds/natural-diamonds-search/lab-colored-yellow', 'color-yellow'),
+                array('Pink', 'diamonds/natural-diamonds-search/lab-colored-pink', 'color-pink'),
+                array('Purple', 'diamonds/natural-diamonds-search/lab-colored-purple', 'color-purple'),
+                array('Blue', 'diamonds/natural-diamonds-search/lab-colored-blue', 'color-blue'),
+                array('Green', 'diamonds/natural-diamonds-search/lab-colored-green', 'color-green'),
+                array('Orange', 'diamonds/natural-diamonds-search/lab-colored-orange', 'color-orange'),
+                array('Brown', 'diamonds/natural-diamonds-search/lab-colored-brown', 'color-brown'),
+                array('Black', 'diamonds/natural-diamonds-search/lab-colored-black', 'color-black'),
             )),
         ),
     ),
 
 );
+
+// Franco chains and diamond bracelets open the catalog pages that carry their full product list.
+$_mm_redirect_urls = array(
+    'shop/urban-jewelry/chains/franco-diamond-chains' => 'shop/chains/urban/franco-diamond-chains',
+    'shop/urban-jewelry/bracelets/diamond-bracelets'  => 'shop/bracelets/urban/diamond-bracelets',
+);
+foreach ($config['mega_menu'] as $_mm_key => $_mm_menu) {
+    if (empty($_mm_menu['columns']) || !is_array($_mm_menu['columns'])) {
+        continue;
+    }
+    foreach ($_mm_menu['columns'] as $_mm_col => $_mm_items_list) {
+        foreach ((array) $_mm_items_list as $_mm_i => $_mm_item) {
+            if (is_array($_mm_item) && isset($_mm_item['url'], $_mm_redirect_urls[$_mm_item['url']])) {
+                $config['mega_menu'][$_mm_key]['columns'][$_mm_col][$_mm_i]['url'] = $_mm_redirect_urls[$_mm_item['url']];
+            }
+        }
+    }
+}
+unset($_mm_redirect_urls, $_mm_key, $_mm_menu, $_mm_col, $_mm_items_list, $_mm_i, $_mm_item);

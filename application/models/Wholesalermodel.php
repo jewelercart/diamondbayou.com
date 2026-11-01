@@ -224,7 +224,7 @@ class Wholesalermodel extends CI_Model{
 
 				$isinsert = $this->db->insert('dev_retailerlist',$dateFields);
 
-				return 'pass';
+				return $isinsert ? (int) $this->db->insert_id() : 'fail';
 
 			} else {
 

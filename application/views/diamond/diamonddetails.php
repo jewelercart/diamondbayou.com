@@ -43,6 +43,15 @@
 
 ?>
 <style type="text/css">
+    /* The diamond detail window: readable on any page theme (dark text on white, one fixed width) */
+    .dbx-popup{background:#fff;color:#222;font:14px/1.5 Arial,Helvetica,sans-serif;width:830px;max-width:100%;padding:10px 14px;box-sizing:border-box;overflow:hidden;text-align:left}
+    .dbx-popup *{box-sizing:border-box}
+    .dbx-popup p,.dbx-popup div,.dbx-popup span,.dbx-popup td,.dbx-popup th,.dbx-popup li,.dbx-popup strong,.dbx-popup i,.dbx-popup h1,.dbx-popup h2,.dbx-popup h3,.dbx-popup label{color:#222}
+    .dbx-popup a{color:#a51c20}
+    .dbx-popup h1.pageheader{font-size:20px;margin:0 0 14px;font-weight:600}
+    .dbx-popup .floatl{float:left}
+    .dbx-popup .width285{width:285px;margin-left:20px}
+    .dbx-popup img{max-width:100%}
     .diamonddetails{
 	background:url(<?=config_item('base_url');?>/images/tamal/diamond/top_<?=$shape?>.jpg) no-repeat;
 	width:190px;
@@ -62,6 +71,7 @@
   }
 
 </script>
+<div class="dbx-popup">
 <div class="floatl pad05">
     <div style="width:100%;float:left;text-align:left;margin-bottom:30px;">
 	      <a href="#" onclick="show_div('first','loupe','ideal','hearts');" >Detail View</a>
@@ -270,7 +280,7 @@
 						</div>
 						
 						
-					<? } ?>	
+					<?php } ?>	
 						
 						
 						
@@ -308,3 +318,4 @@
 		</div>
 
 <div class="clear"></div>
+</div>

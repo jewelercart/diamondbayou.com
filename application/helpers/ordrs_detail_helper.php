@@ -147,6 +147,7 @@ function view_order_details_content($o_id='', $option='', $manfact = '', $xml_co
 			$xml_item_features = xmlItemFeatures( $row_itdt );
 			// print_r($row_itdt['addoption']);exit;
 
+			$rowChunkStart_ = strlen($itemDetails);
 			switch($row_itdt['addoption']) {
 
 				case 'addunique':
@@ -1133,7 +1134,7 @@ function view_order_details_content($o_id='', $option='', $manfact = '', $xml_co
 										if(isset($row_itdt['vendorname']) && !is_null($row_itdt['vendorname'])){
 											$vendorNameS = $row_itdt['vendorname'];
 										}
-										$vendorNumberS = '470 763 0598';
+										$vendorNumberS = '+1 404 442 4876';
 										if(isset($row_itdt['vendor_number']) && !is_null($row_itdt['vendor_number'])){
 											$vendorNumberS = $row_itdt['vendor_number'];
 										}
@@ -1185,14 +1186,15 @@ function view_order_details_content($o_id='', $option='', $manfact = '', $xml_co
 					}
 
                       $testName = isset($rowrings_test['name'])?$rowrings_test['name']:'';                  
+					$jwPic_ = receipt_line_picture($row_itdt); if ($jwPic_ === '' && isset($dmdetails['image_url'])) { $jwPic_ = $dmdetails['image_url']; }
 
     $itemDetails .= '<tr>
 
                                     <td>'.$r.'</td>
 
                                     <td><div>
-									<a href="'.$row_itdt['item_url'].'">'.$lotdm_shape.'</a>
-									<br><br>'.$lotdm_shape.'
+									<a href="'.$row_itdt['item_url'].'"><img src="'.$jwPic_.'" alt="'.$lotdm_shape.'" width="'.$imgwidth.'" /></a>
+									<br>'.$lotdm_shape.'
 									</div>';
 
     
@@ -1259,6 +1261,34 @@ function view_order_details_content($o_id='', $option='', $manfact = '', $xml_co
 
 					
 
+    case 'wb_diamond':
+
+					
+
+    case 'wb_ladies':
+
+					
+
+    case 'wb_mens':
+
+					
+
+    case 'wb_studs':
+
+					
+
+    case 'wb_hoops':
+
+					
+
+    case 'gemstone':
+
+					
+
+    case 'wb_classic':
+
+					
+
     case 'wb_platinum':
 
         
@@ -1299,7 +1329,8 @@ function view_order_details_content($o_id='', $option='', $manfact = '', $xml_co
 
 					
 
-					$image_url = SITE_URL.$row_itdt['item_picture'];
+					$image_url = !empty($row_itdt['item_picture_url']) ? $row_itdt['item_picture_url'] : (!empty($row_itdt['image_url']) ? $row_itdt['image_url'] : '');
+					if ($image_url !== '' && !preg_match('#^https?://#i', $image_url)) { $image_url = SITE_URL . ltrim($image_url, '/'); }
 
 
 
@@ -2705,6 +2736,7 @@ $itemDetails .= '</td>
 
 				}
 
+			$itemDetails = substr($itemDetails, 0, $rowChunkStart_) . receipt_fix_row_images(substr($itemDetails, $rowChunkStart_), $row_itdt);
 			$r++;
 
 			}
@@ -2729,9 +2761,14 @@ $itemDetails .= '</td>
 
                         
 
-                        $itemOrder      = $CI->Commonmodel->getOrderDetail($o_id, 'processingfee');
+                        // Same as the customer receipt: total the order lines actually listed, then add shipping.
+$itemsSum = 0; foreach ($rowitemdt as $line_) { $linePrice_ = (isset($line_['ezpay']) && $line_['ezpay'] > 0) ? $line_['ezpay'] : $line_['totalprice']; $itemsSum += $line_['quantity'] * $linePrice_; }
+if ($itemsSum > 0) { $totalnet_amount = $itemsSum; }
+$shippingCost = isset($dev_order_data[0]->shiping_price) ? (float) $dev_order_data[0]->shiping_price : 0;
+$itemOrder      = $CI->Commonmodel->getOrderDetail($o_id, 'processingfee');
 
                         $orderamount    = getSalesTaxAmount($totalnet_amount, $itemOrder['salestax_percent']);
+$orderamount['total_amount'] = $orderamount['total_amount'] + $shippingCost;
 
                         
 
@@ -2772,6 +2809,9 @@ $itemDetails .= '</td>
                                             </tr>';
 
                         }
+if ($shippingCost > 0) {
+    $itemDetails .= '<tr><td colspan="5">Shipping</td><td>$'.number_format($shippingCost, 2).'</td></tr>';
+}
 
                         $itemDetails .= '<tr>
 
@@ -2920,3 +2960,60 @@ $itemDetails .= '</td>
        return $item_features;
 
     }
+
+if (!function_exists('receipt_fix_row_images')) {
+	/**
+	 * Receipt emails need full web addresses for pictures. If a product picture is empty, a placeholder or a
+	 * relative path, use the picture saved on the order line and turn the address into a full URL.
+	 */
+	function receipt_fix_row_images($html, $line)
+	{
+		$saved = receipt_line_picture($line);
+		$abs = function ($u) {
+			$u = trim((string) $u);
+			if ($u === '') {
+				return '';
+			}
+			if (strpos($u, '//') === 0) {
+				return 'https:' . $u;
+			}
+			if (preg_match('#^https?://#i', $u)) {
+				return $u;
+			}
+			if (strpos($u, '/') === false) {
+				return rtrim((string) SITE_URL, '/') . '/selection/engagement-rings-detail/' . $u;
+			}
+			return rtrim((string) SITE_URL, '/') . '/' . ltrim($u, '/');
+		};
+		$res = preg_replace_callback('#<img\s([^>]*?)src="([^"]*)"#i', function ($m) use ($saved, $abs) {
+			$src = $m[2];
+			$placeholder = ($src === '' || stripos($src, 'no_image') !== false || stripos($src, 'noimage') !== false
+				|| substr($src, -1) === '/' || preg_match('#/images/?$#i', $src));
+			if ($placeholder && $saved !== '') {
+				$src = $saved;
+			}
+			return '<img ' . $m[1] . 'src="' . $abs($src) . '"';
+		}, $html);
+		return $res === null ? $html : $res;
+	}
+}
+
+if (!function_exists('receipt_line_picture')) {
+	/** The picture that belongs to one order line: its saved picture, else the cart row it came from. */
+	function receipt_line_picture($line)
+	{
+		foreach (array('item_picture_url', 'image_url') as $k) {
+			if (!empty($line[$k]) && $line[$k] !== 'N/A') {
+				return trim((string) $line[$k]);
+			}
+		}
+		if (!empty($line['card_id'])) {
+			$CI = &get_instance();
+			$row = $CI->db->query('SELECT image_url FROM dev_cart WHERE id = ? LIMIT 1', array((int) $line['card_id']))->row_array();
+			if (!empty($row['image_url'])) {
+				return trim((string) $row['image_url']);
+			}
+		}
+		return '';
+	}
+}

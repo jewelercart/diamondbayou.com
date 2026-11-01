@@ -465,9 +465,9 @@
 
                 <div class="d-flex justify-content-between">
 
-                  <span>USPS Ground Shipping</span>
+                  <span>USPS Registered Mail</span>
 
-                  <span style="font-size: 20px;">$9.99</span>
+                  <span style="font-size: 20px;">Free</span>
 
                 </div>
 
@@ -507,19 +507,13 @@
 
                   <span>Total</span>
 
-                  <span class="fw-semibold">$<?= number_format(ceil($subtotal + 9.99), 0, '.', ','); ?></span>
+                  <span class="fw-semibold">$<?= number_format(ceil($subtotal), 0, '.', ','); ?></span>
 
                 </div>
 
             
 
-                <div class="d-flex justify-content-between text-muted mb-3" style="font-size: 13px;">
-
-                  <span class="text-dark-blue">Order by</span>
-
-                  <span class="text-dark-blue">2 pm, Today</span>
-
-                </div>
+                <div class="text-dark-blue mb-3" style="font-size: 13px; line-height: 1.4;"><?= htmlspecialchars(delivery_window_text(), ENT_QUOTES, 'UTF-8'); ?></div>
 
             
 
@@ -574,6 +568,8 @@
   echo  $this->session->userdata('checkout_engraving_notes');} ?></textarea>
 
                   </div>
+
+                  <?php $this->load->view('shoppingbasket/cause_picker', array('cause_subtotal' => $subtotal)); ?>
 
                   <button type="submit" name="checkout" value="1" class="btn btn-primary col-md-12 rounded-0 bg-dark-blue py-2 mt-2 border-0">
 

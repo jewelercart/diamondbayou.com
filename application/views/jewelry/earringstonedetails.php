@@ -1,3 +1,10 @@
+<style type="text/css">
+.dbx-popup{background:#fff;color:#222;font:14px/1.5 Arial,Helvetica,sans-serif;width:830px;max-width:100%;padding:10px 14px;box-sizing:border-box;text-align:left}
+.dbx-popup p,.dbx-popup div,.dbx-popup span,.dbx-popup td,.dbx-popup th,.dbx-popup li,.dbx-popup strong,.dbx-popup h1,.dbx-popup h2,.dbx-popup h3{color:#222}
+.dbx-popup a{color:#a51c20}
+.dbx-popup table{width:100%}
+</style>
+<div class="dbx-popup">
 <?php 
 /*
 			if(sizeof($pairdiamond)>=1){
@@ -137,3 +144,4 @@
 	  	<div class="bodybottom"></div>
 </div>
 <div class="clear"></div>
+</div>

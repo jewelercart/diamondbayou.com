@@ -6,6 +6,14 @@
 		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<!-- Google tag (gtag.js) -->
+		<script async src="https://www.googletagmanager.com/gtag/js?id=G-BVZP6XRWLC"></script>
+		<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag(){dataLayer.push(arguments);}
+		gtag('js', new Date());
+		gtag('config', 'G-BVZP6XRWLC');
+		</script>
 		<?php echo (isset($meta_tags) && !empty($meta_tags)) ? $meta_tags : ''; ?>
 		<meta name="google-site-verification" content="Epnk9IwQR1i8rkAuuRMxoKDTCbTgdl2g8u5nzLr6jqk" />
 		<script data-cfasync="false" type="text/javascript">
@@ -125,8 +133,8 @@
 			<script src="<?php echo SITE_URL; ?>slider/js-image-slider.js" type="text/javascript"></script>
 			<script src="<?php echo SITE_URL; ?>js/facebox.js" type="text/javascript"></script>
 			<script src="<?php echo SITE_URL; ?>js/jquery.corner.js" type="text/javascript"></script>
-			<script src="<?php echo SITE_URL; ?>js/function.js" type="text/javascript"></script>
-			<script src="<?php echo SITE_URL; ?>js/t.js" type="text/javascript"></script>
+			<script src="<?php echo SITE_URL; ?>js/function.js?v=20261020-2" type="text/javascript"></script>
+			<script src="<?php echo SITE_URL; ?>js/t.js?v=20261001-cart-builder" type="text/javascript"></script>
 			<script src="<?php echo SITE_URL; ?>js/r.js" type="text/javascript"></script>
 			<link href="<?php echo SITE_URL; ?>css/jewelercart_css/style.css" rel="stylesheet" type="text/css" media="none" onload="if(media!='all')media='all'" />
 			<link href="<?php echo SITE_URL; ?>css/jewelercart_css/slicebox.css" rel="stylesheet" type="text/css" media="none" onload="if(media!='all')media='all'" >
@@ -285,7 +293,11 @@
         
          gtag('config', 'UA-97234237-1');
         </script>
+		<?php
+		// Keep legacy page-specific assets above, then load the current storefront
+		// theme last so every page using this shared layout gets the same header.
+		$this->load->view('cover_pages/include/head');
+		?>
 	</head>
 	<body id="home" data-container="body" class="cms-home cms-index-index page-layout-1column catalog-category-view categorypath-diamond-engagement-rings-aspx category-diamond-engagement-rings <?php echo $onloadClasses; ?>" aria-busy="false">
-		 <?php // require_once '/application/views/erd/main_header_file.php'; ?>
-		<?php $this->load->view('erd/main_header_file'); ?>
+		<?php $this->load->view('cover_pages/include/header'); ?>

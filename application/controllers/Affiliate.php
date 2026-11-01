@@ -155,6 +155,13 @@ class affiliate extends CI_Controller {
 				$data['account_eror'] = 'This email is already registered here!';
 			} else {
 				$login_verify = $this->wholesale->loginuser($user, $pass);
+				if (is_numeric($user_acount)) {
+					$this->load->model('AffiliateSaasModel', 'affiliateSaas');
+					$tenant = $this->affiliateSaas->ensureTenant((int) $user_acount);
+					if ($tenant) $this->affiliateSaas->trackEvent('account_created', array('tenant_id' => $tenant['id'], 'retailer_id' => $user_acount));
+					redirect('affiliate/subscription/checkout/' . (int) $user_acount);
+					return;
+				}
 			}
 		}
 
@@ -180,6 +187,13 @@ class affiliate extends CI_Controller {
 				$data['account_eror'] = 'This email is already registered here!';
 			} else {
 				$login_verify = $this->wholesale->loginuser($user, $pass);
+				if (is_numeric($user_acount)) {
+					$this->load->model('AffiliateSaasModel', 'affiliateSaas');
+					$tenant = $this->affiliateSaas->ensureTenant((int) $user_acount);
+					if ($tenant) $this->affiliateSaas->trackEvent('account_created', array('tenant_id' => $tenant['id'], 'retailer_id' => $user_acount));
+					redirect('affiliate/subscription/checkout/' . (int) $user_acount);
+					return;
+				}
 			}
 		}
 

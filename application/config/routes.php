@@ -51,6 +51,12 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 */
 
 $route['default_controller']	= "diamonds/index_new_view";
+$route['sitemap\.xml'] = 'sitemapxml/index';
+$route['diamonds/diamonddetailsajax/(:any)/tothreestone/(:any)'] = 'diamondslist/diamonddetailsajax/$1/tothreestone/$2';
+$route['diamonds/diamonddetailsajax/(:any)/addpendantsetings/(:any)'] = 'diamondslist/diamonddetailsajax/$1/addpendantsetings/$2';
+$route['diamonds/tothrestone/(:any)/tothreestone/(:any)'] = 'diamondslist/tothrestone/$1/tothreestone/$2';
+$route['diamonds/getsidestoneresult/(:any)/(:any)/(:any)/tothreestone'] = 'diamondslist/getsidestoneresult/$1/$2/$3/tothreestone';
+$route['diamonds/sidestonedetailsajax/(:any)/(:any)/tothreestone/(:any)/(:any)'] = 'diamondslist/sidestonedetailsajax/$1/$2/tothreestone/$3/$4';
 $route['about'] = "diamonds/about";
 $route['test.html']	= "diamonds/test";
 $route['test.html']	= "diamonds/copy";
@@ -104,7 +110,13 @@ $route['jewelry']						= "content_pages/jewelry";
 $route['find-your-right-size']			= "content_pages/find_your_right_size";
 $route['watches']						= "content_pages/watches";
 $route['payment-billing']				= "content_pages/media_partners";
-$route['giving-back']					= "content_pages/giving_back";
+$route['custom-jewelry']                 = 'custom_quote/landing';
+$route['design-your-dream-piece']        = 'custom_quote/index';
+$route['design-your-dream-piece/submit'] = 'custom_quote/submit';
+$route['giving-back']                 = 'giving_back/page1';
+$route['giving-back/impact']          = 'giving_back/page2';
+$route['giving-back/pick-your-stand'] = 'giving_back/page3';
+$route['bling-for-a-cause']           = 'giving_back/page1';
 $route['history']						= "content_pages/history";
 $route['privacy-cookies']				= "content_pages/privacy_cookies";
 $route['terms-and-conditions']			= "content_pages/terms_and_conditions";
@@ -128,8 +140,10 @@ $route['diamondsandcheese']				= "content_pages/diamondsandcheese";
 $route['blackfriday']					= "content_pages/blackfriday";
 $route['thanksgivingspromotion']		= "content_pages/thanksgivingspromotion";
 $route['subscribe']						= "site/page/newsletter";
-$route['search']						= "diamonds/refine_search";
+$route['search']						= "shop/index/search";
 $route['ref/:any']						= 'Affiliate/affiliatepage';
+$route['admin/affiliate-tracking'] = 'admin/affiliate_tracking';
+$route['admin/affiliate-tracking/(:num)'] = 'admin/affiliate_tracking/$1';
 $route['loose-diamonds.html']			= "Coverpage/loose_diamonds";
 $route['engagement-ring.html']			= "Coverpage/engagement_ring";
 $route['wedding-rings.html']			= "Coverpage/wedding_rings";
@@ -137,6 +151,7 @@ $route['fine-jewelry.html']				= "Coverpage/fine_jewelry";
 $route['learn.html']					= "Coverpage/learn";
 $route['faq.html']						= "Coverpage/faq";
 $route['about-us.html']					= "Coverpage/about_us";
+$route['about']						= "Coverpage/about_us";
 $route['coverpage.html']				= "Coverpage/home_cover";
 $route['home_cover']				    = "Coverpage/home_cover";
 
@@ -174,6 +189,21 @@ $route['testimonials']	= "Testimonials/testimonials";
  * /shop/rings/shape/round
  */
 $route['shop'] = 'shop/index';
+$route['affiliate/manufacturer/(:any)'] = 'shop/manufacturer_catalog/$1';
+$route['affiliate/subscription/webhook'] = 'affiliate_subscription/webhook';
+$route['affiliate/subscription/checkout'] = 'affiliate_subscription/checkout';
+$route['affiliate/subscription/checkout/(:num)'] = 'affiliate_subscription/checkout/$1';
+$route['affiliate/subscription/success'] = 'affiliate_subscription/success';
+$route['affiliate/subscription/portal'] = 'affiliate_subscription/portal';
+$route['affiliate/subscription/domain'] = 'affiliate_subscription/domain';
+$route['affiliate/subscription'] = 'affiliate_subscription/index';
+$route['affiliate/(:num)'] = 'affiliate_store/index/$1';
+$route['affiliate/manufacturer-results'] = 'shop/manufacturer_results';
+$route['lab-grown-diamond-rings'] = 'shop/landing_catalog/lab-grown-diamond-rings';
+$route['bezel-engagement-ring'] = 'shop/landing_catalog/bezel-engagement-ring';
+$route['franco-chains'] = 'shop/landing_catalog/franco-chains';
+$route['diamond-bracelet'] = 'shop/landing_catalog/diamond-bracelet';
+$route['lab-grown-engagement-rings'] = 'shop/landing_catalog/lab-grown-engagement-rings';
 // Must come before the generic 3-segment catch-all below, which would
 // otherwise swallow this as shop/index('product_details', $source, $id).
 $route['shop/product_details/(:any)/(:any)'] = 'shop/product_details/$1/$2';
@@ -182,14 +212,17 @@ $route['shop/product_details/(:any)/(:any)'] = 'shop/product_details/$1/$2';
 // the catch-alls below swallow it as shop/index('urban_jewelry_details', $id),
 // which renders the empty "category not wired yet" debug page.
 $route['shop/urban_jewelry_details/(:any)'] = 'shop/urban_jewelry_details/$1';
-$route['shop/(:any)'] = 'shop/index/$1';
+// Most-specific routes MUST come first. CodeIgniter's (:any) token also
+// consumes slashes, so placing shop/(:any) first swallowed every filtered
+// mega-menu URL into the one-argument route.
+$route['shop/(:any)/(:any)/(:any)'] = 'shop/index/$1/$2/$3';
 // 2-segment form (category/filter_type, no value) - needed for menu links
 // like "Colored Diamonds" that show the whole filter_type bucket unfiltered
 // (e.g. shop/diamonds/color). Without this rule CI's default routing tried
 // to call Shop::diamonds() as a method, which doesn't exist -> 404 -> site
 // fell back to rendering the homepage instead of the category listing.
 $route['shop/(:any)/(:any)'] = 'shop/index/$1/$2';
-$route['shop/(:any)/(:any)/(:any)'] = 'shop/index/$1/$2/$3';
+$route['shop/(:any)'] = 'shop/index/$1';
 
 // FOR TESTIMONIALS
 $route['admin/testimonials/listing']	= "Admin_testimonials/listing";

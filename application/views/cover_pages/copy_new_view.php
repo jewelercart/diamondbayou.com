@@ -1,1414 +1,414 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
-
-
-
 <head>
-
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-
-
-
-    <?php include('include/head.php');?>
-
+  <?php include('include/head.php'); ?>
+  <!-- Meta Pixel Code -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1106864662081347');
+  fbq('track', 'PageView');
+  </script>
+  <!-- End Meta Pixel Code -->
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="<?=base_url()?>assets_new_home/img/approved-hero.webp" fetchpriority="high">
+  <link rel="stylesheet" href="<?=base_url()?>assets_new_home/css/diamond-bayou-2026.css?v=30">
+  <style>
+    .db-topbar { min-height: 54px; height: auto; }
+    .db-topbar-contact { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; line-height: 1.25; }
+    .db-topbar-contact a { color: #fff; text-transform: none; }
+    .db-topbar-contact a:hover { text-decoration: underline; }
+    @media (max-width: 600px) {
+      .db-topbar { padding: 6px 18px; gap: 12px; }
+      .db-topbar-contact { flex: 0 0 auto; font-size: 9px; }
+      .db-topbar .db-topbar-contact a { display: block; }
+    }
+    /* Critical mega-menu layout stays inline so stale CDN/browser CSS cannot
+       expand promotional photography to its full source dimensions. */
+    .db-mega-body.has-promos {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) minmax(340px, 400px) !important;
+      gap: 32px !important;
+      align-items: start !important;
+    }
+    .db-mega-body.has-promos > .db-mega-links { min-width: 0 !important; }
+    .db-mega-promos {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 14px !important;
+      align-items: start !important;
+      min-width: 0 !important;
+    }
+    .db-mega-promo {
+      display: block !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
+    }
+    .db-mega-promo img {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      height: 170px !important;
+      margin: 0 !important;
+      object-fit: cover !important;
+      object-position: center !important;
+      background: #F5EFE8 !important;
+    }
+    .db-mega-promo strong {
+      display: block !important;
+      margin-top: 8px !important;
+      color: #0D1627 !important;
+      font-size: 9px !important;
+      line-height: 1.35 !important;
+      font-weight: 600 !important;
+      letter-spacing: .06em !important;
+      text-transform: uppercase !important;
+    }
+    @media (max-width: 980px) {
+      .db-mega-body.has-promos { display: block !important; }
+      .db-mega-promos { margin: 18px 0 8px !important; }
+      .db-mega-promo img { height: 150px !important; }
+    }
+  </style>
 </head>
-
-
-
-<body>
-
-    <!-- header section -->
-
-    <?php include('include/header.php');?>
-
-    <!-- header section -->
-
-
-
-    <!-- home-slider-section -->
-
-    <main class="mainsection">
-
-        <!-- home-slider-section -->
-
-       <!--<section class="home-slider-section">-->
-
-        <!--    <div class="hs-slider owl-carousel owl-theme">-->
-
-        <!--        <?//php for($i=1; $i<=5; $i++){?>-->
-
-        <!--        <div class="contant" style="--databgcolor:#<?//php switch($i){-->
-
-        // <!--            case 1 :echo 'F8F2E6'; break;-->
-
-        // <!--            case 2 :echo 'EAF3FB'; break;-->
-
-        // <!--            case 3 :echo 'FDF3F0'; break;-->
-
-        // <!--            case 4 :echo 'E4F2E8'; break;-->
-
-        // <!--            case 5 :echo 'ECF6FB'; break;-->
-
-        // <!--        //}?//>; background-image:url('<?=base_url()?>assets_new_home/img/banner.png')">-->
-
-        <!--            <div class="container">-->
-
-        <!--                <div class="text">-->
-
-        <!--                    <h3>say <span> “yes “<small>to eternal</small></span>sparkle & love</h3>-->
-
-        <!--                    <a href="https://diamondbayou.com/diamonds/engagement-rings/halo-style" class="btn-theme">shop engagement ring</a>-->
-
-        <!--                </div>-->
-
-        <!--            </div>-->
-
-        <!--        </div>-->
-
-        <!--        <?//php } ?>-->
-
-        <!--    </div>-->
-
-        <!--</section>-->
-
-          <section class="home-slider-section testst" style="display:none;">
-
-            <div class="hs-slider owl-carousel owl-theme">
-
-                <?php for($i=1; $i<=4; $i++){?>
-
-                <div class="contant <?php switch($i){
-
-                    case 3 :echo ''; break;
-
-                }?>" style="--databgcolor:#<?php switch($i){
-
-                    case 1 :echo 'F8F2E6'; break;
-
-                    case 2 :echo 'EAF3FB'; break;
-
-                    case 3 :echo 'FDF3F0'; break;
-
-                    case 4 :echo 'E4F2E8'; break;
-
-                }?>; <?php switch($i){
-
-                    case 2 :echo 'background-image:url('. base_url() .'assets_new_home/img/banner1.png);'; break;
-
-                    case 3 :echo 'background-image:url('. base_url() .'assets_new_home/img/banner2.png);'; break;
-
-                    case 4 :echo 'background-image:url('. base_url() .'assets_new_home/img/banner3.png);'; break;
-
-                }?>">
-
-                    <?php switch($i){
-
-                    case 1 :echo '<video autoplay muted loop autoplay  id="myVideo">
-
-                        <source src="'. base_url() .'assets_new_home/img/banner-video.mp4" type="video/mp4">
-
-                        </video>'; break;
-
-                }?>
-
-
-
-                    <?php switch($i){
-
-                            case 1 : echo '<div class="container"><div class="text">
-
-                            <h3>say <span> “yes “<small>to eternal</small></span>sparkle & love</h3>
-
-                            <a href="https://diamondbayou.com/diamonds/engagement-rings/halo-style" class="btn-theme">shop engagement ring</a>
-
-                        </div></div>'; break;
-
-                        }?>
-
-                    <?php switch($i){
-
-                            case 2 : echo '<div class="container text-lefts"><div class="text ">
-
-                            <h6>BLING FOR A CAUSE</h6>
-
-                            <h3>Bring the change with every purchase !</h3>
-
-                            <p>We donate a valuable ( % ) of every purchase you made from our store to make someone’s life better </p>
-
-                            <div class="btn-box">
-
-                                <a href="https://diamondbayou.com/diamonds/engagement-rings/halo-style" class="btn-theme1">Shop Engagement  ring</a>
-
-
-
-                            </div>
-
-                        </div></div>'; break;
-
-                        }?>
-
-                    <?php switch($i){
-
-                            case 3 : echo '<div class="container text-center"><div class="text ">
-
-                            <img src="'. base_url() .'assets_new_home/img/icone/title-logo.svg" alt="logo" />
-
-                            <h3>She finally said <b>yes !</b></h3>
-
-                            <p>Cheers to a lifetime togetherness, my dear friends .</p>
-
-                            <div class="btn-box">
-
-                                <a href="https://diamondbayou.com/diamonds/engagement-rings/halo-style" class="btn-theme">Shop wedding ring</a>
-
-                            </div>
-
-                        </div></div>'; break;
-
-                        }?>
-
-                    <?php switch($i){
-
-                            case 4 : echo '<div class="container text-lefts1"><div class="text ">
-
-                            <h5>70 % OFF</h5>
-
-                            <h3>Save big !</h3>
-
-                            <p>Up to 70% Off High Street Prices + <b>Extra 25% Off!*</b></p>
-
-                            <div class="btn-box">
-
-                                <a href="#">Cyber week sale</a>
-
-                            </div>
-
-                        </div></div>'; break;
-
-                        }?>
-
-
-
-
-
-                </div>
-
-                <?php } ?>
-
-                
-
-            </div>
-
-                 <div class="styky-links">
-
-                <ul>
-
-                    <li><a href="https://www.diamondbayou.com/engagement/engagement_ring_settings/0/addtoring#paginat_st"><img src="<?=base_url()?>assets_new_home/img/link1.png" alt=""><span>Ring
-
-                                builder</span></a></li>
-
-                    <li><a href="https://www.diamondbayou.com/loose-diamonds.html"><img src="<?=base_url()?>assets_new_home/img/link2.png" alt=""><span>Diamond
-
-                                finder</span></a></li>
-
-                    <li><a href="https://diamondbayou.com/jewelry/build_earings"><img src="<?=base_url()?>assets_new_home/img/link3.png" alt=""><span>Earring
-
-                                builder</span></a></li>
-
-                    <li><a href="https://www.diamondbayou.com/jewelry/buildiamond_pendant"><img src="<?=base_url()?>assets_new_home/img/link4.png" alt=""><span>Pendant</span></a>
-
-                    </li>
-
-                    <li><a href="https://diamondbayou.com/jewelry/buildthree_stonesring"><img src="<?=base_url()?>assets_new_home/img/link5.png" alt=""><span>3 Stone
-
-                                Builder</span></a></li>
-
-                </ul>
-
-            </div>
-
-        </section>
-
-        <!-- home-slider-section -->
-
-        <!-- forever-section -->
-
-        <section class="main-section forever-section">
-
-            <div class="container">
-
-                <div class="row align-items-center">
-
-                    <div class="col-sm-7">
-
-                        <div class="image myCideoCovrPoster">
-
-                            <video muted="" autoplay playsinline="" loop="" id="myVideo">
-
-                                <source src="<?=base_url()?>assets_new_home/img/video.mp4" type="video/mp4">
-
-                            </video>
-
-                            <img src="<?=base_url()?>assets_new_home//img/forever-starts-here.png" alt="">
-
-                        </div>
-
-                    </div>
-
-                    <div class="col-sm-5">
-
-                        <div class="content text-center">
-
-                            <h3>Forever Starts Here !</h3>
-
-                            <p>Shop exquisite diamond wedding rings today</p>
-
-                            <p>
-
-                                <a href="<?php echo SITE_URL; ?>diamonds/engagement-rings/halo-style" class="btn-theme">shop wedding ring</a>
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-
-<div class="dual-banner">
-  
-  <!-- LEFT ITEM -->
-  <div class="banner-item">
-    <img src="<?php echo SITE_URL; ?>images/PuzzleWeb_SlidersPDP_Step2_DT.webp" alt="Charms">
-    <div class="banner-content">
-      <h2>ADD YOUR FIRST CHARM</h2>
-      <a href="#">SHOP CHARMS</a>
+<body class="db-home">
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1106864662081347&amp;ev=PageView&amp;noscript=1"
+alt="" /></noscript>
+<?php
+$db_menu_ci =& get_instance();
+$db_menu_ci->load->helper('menu');
+$nav = [
+ 'Engagement' => [
+  'Build Your Own' => [
+   ['Build Your Own Ring', base_url('engagement/search')],
+   ['Build Your Own Earring', base_url('jewelry/build_earings')],
+   ['Build Your Own Three Stone Ring', base_url('jewelry/buildthree_stonesring')],
+   ['Build Your Own Pendant', base_url('jewelry/buildiamond_pendant')]
+  ],
+  'Shop by Style' => [
+   ['Solitaire', base_url('shop/engagement/natural-style/solitaire')],
+   ['Halo', base_url('shop/engagement/natural-style/halo')],
+   ['Vintage', base_url('shop/engagement/natural-style/vintage')],
+   ['Three Stone', base_url('shop/engagement/natural-style/three-stone')],
+   ['Bezel Set', base_url('shop/engagement/natural-style/bezel-set')],
+   ['Eternity', base_url('shop/engagement/natural-style/eternity')]
+  ],
+  'Shop by Shape' => [
+   ['Round', base_url('shop/diamonds/shape/round')],
+   ['Oval', base_url('shop/diamonds/shape/oval')],
+   ['Emerald', base_url('shop/diamonds/shape/emerald')],
+   ['Pear', base_url('shop/diamonds/shape/pear')],
+   ['Marquise', base_url('shop/diamonds/shape/marquise')],
+   ['Cushion', base_url('shop/diamonds/shape/cushion')],
+   ['Radiant', base_url('shop/diamonds/shape/radiant')],
+   ['Princess', base_url('shop/diamonds/shape/princess')]
+  ],
+  'Wedding & Bands' => [
+   ['Wedding Bands', base_url('shop/our-collections/mountings/wedding-bands')],
+   ['Complete Bands', base_url('shop/our-collections/mountings/complete-bands')],
+   ['Anniversary - Lab', base_url('shop/lab-jewelry/rings-style/anniversary')],
+   ['Eternity - Lab', base_url('shop/lab-jewelry/rings-style/eternity')],
+   ['Stackable - Lab', base_url('shop/lab-jewelry/rings-style/stackable')]
+  ]
+ ],
+ 'Shop by Style' => [
+  'Rings' => [
+   ['Diamond Rings', base_url('shop/our-collections/fine/rings')],
+   ['Round Rings', base_url('shop/our-collections/fine-ring-shape/round')],
+   ['Princess Rings', base_url('shop/our-collections/fine-ring-shape/princess')],
+   ['Prong Set Rings', base_url('shop/our-collections/fine-ring-setting/prong')],
+   ['Bezel Set Rings', base_url('shop/our-collections/fine-ring-setting/bezel')]
+  ],
+  'Earrings' => [
+   ['All Earrings', base_url('shop/our-collections/fine/earrings')],
+   ['Round Earrings', base_url('shop/our-collections/fine-earring-shape/round')],
+   ['Oval Earrings', base_url('shop/our-collections/fine-earring-shape/oval')],
+   ['Hoops', base_url('shop/our-collections/fine-earring-backing/endless-hoop')],
+   ['Screw Back', base_url('shop/our-collections/fine-earring-backing/screw-back')]
+  ],
+  'Necklaces' => [
+   ['All Necklaces', base_url('shop/our-collections/fine/necklaces')],
+   ['Cable Necklaces', base_url('shop/our-collections/fine-necklace-chain/cable')],
+   ['Rope Necklaces', base_url('shop/our-collections/fine-necklace-chain/rope')]
+  ],
+  'Pendants' => [
+   ['All Pendants', base_url('shop/our-collections/fine/pendants')],
+   ['Round Pendants', base_url('shop/our-collections/fine-pendant-shape/round')]
+  ],
+  'Bracelets' => [
+   ['All Bracelets', base_url('shop/our-collections/fine/bracelets')],
+   ['Curb Bracelets', base_url('shop/our-collections/fine-bracelet-chain/curb')],
+   ['Rope Bracelets', base_url('shop/our-collections/fine-bracelet-chain/rope')]
+  ],
+  'Chains' => [
+   ['All Chains', base_url('shop/our-collections/fine/chains')],
+   ['Miami Cuban', base_url('shop/our-collections/fine-chain-style/miami-cuban')],
+   ['Figaro', base_url('shop/our-collections/fine-chain-style/figaro')]
+  ]
+ ],
+ 'Loose Diamonds' => [
+  'Natural Diamonds' => [
+   ['Round', base_url('diamonds/natural-diamonds-search/shape-round'), 'shape-round'],
+   ['Princess', base_url('diamonds/natural-diamonds-search/shape-princess'), 'shape-princess'],
+   ['Cushion', base_url('diamonds/natural-diamonds-search/shape-cushion'), 'shape-cushion'],
+   ['Emerald', base_url('diamonds/natural-diamonds-search/shape-emerald'), 'shape-emerald'],
+   ['Pear', base_url('diamonds/natural-diamonds-search/shape-pear'), 'shape-pear'],
+   ['Oval', base_url('diamonds/natural-diamonds-search/shape-oval'), 'shape-oval'],
+   ['Radiant', base_url('diamonds/natural-diamonds-search/shape-radiant'), 'shape-radiant'],
+   ['Asscher', base_url('diamonds/natural-diamonds-search/shape-asscher'), 'shape-asscher'],
+   ['Marquise', base_url('diamonds/natural-diamonds-search/shape-marquise'), 'shape-marquise'],
+   ['Heart', base_url('diamonds/natural-diamonds-search/shape-heart'), 'shape-heart']
+  ],
+  'Lab Diamonds' => [
+   ['Round', base_url('diamonds/natural-diamonds-search/lab-shape-round'), 'shape-round'],
+   ['Princess', base_url('diamonds/natural-diamonds-search/lab-shape-princess'), 'shape-princess'],
+   ['Cushion', base_url('diamonds/natural-diamonds-search/lab-shape-cushion'), 'shape-cushion'],
+   ['Emerald', base_url('diamonds/natural-diamonds-search/lab-shape-emerald'), 'shape-emerald'],
+   ['Pear', base_url('diamonds/natural-diamonds-search/lab-shape-pear'), 'shape-pear'],
+   ['Oval', base_url('diamonds/natural-diamonds-search/lab-shape-oval'), 'shape-oval'],
+   ['Radiant', base_url('diamonds/natural-diamonds-search/lab-shape-radiant'), 'shape-radiant'],
+   ['Asscher', base_url('diamonds/natural-diamonds-search/lab-shape-asscher'), 'shape-asscher'],
+   ['Marquise', base_url('diamonds/natural-diamonds-search/lab-shape-marquise'), 'shape-marquise'],
+   ['Heart', base_url('diamonds/natural-diamonds-search/lab-shape-heart'), 'shape-heart']
+  ],
+  'Fancy Color Diamonds' => [
+   ['Yellow', base_url('diamonds/natural-diamonds-search/colored-yellow'), 'color-yellow'],
+   ['Pink', base_url('diamonds/natural-diamonds-search/colored-pink'), 'color-pink'],
+   ['Purple', base_url('diamonds/natural-diamonds-search/colored-purple'), 'color-purple'],
+   ['Blue', base_url('diamonds/natural-diamonds-search/colored-blue'), 'color-blue'],
+   ['Green', base_url('diamonds/natural-diamonds-search/colored-green'), 'color-green'],
+   ['Orange', base_url('diamonds/natural-diamonds-search/colored-orange'), 'color-orange'],
+   ['Brown', base_url('diamonds/natural-diamonds-search/colored-brown'), 'color-brown'],
+   ['Black', base_url('diamonds/natural-diamonds-search/colored-black'), 'color-black']
+  ],
+  'Lab Fancy Color' => [
+   ['Yellow', base_url('diamonds/natural-diamonds-search/lab-colored-yellow'), 'color-yellow'],
+   ['Pink', base_url('diamonds/natural-diamonds-search/lab-colored-pink'), 'color-pink'],
+   ['Purple', base_url('diamonds/natural-diamonds-search/lab-colored-purple'), 'color-purple'],
+   ['Blue', base_url('diamonds/natural-diamonds-search/lab-colored-blue'), 'color-blue'],
+   ['Green', base_url('diamonds/natural-diamonds-search/lab-colored-green'), 'color-green'],
+   ['Orange', base_url('diamonds/natural-diamonds-search/lab-colored-orange'), 'color-orange'],
+   ['Brown', base_url('diamonds/natural-diamonds-search/lab-colored-brown'), 'color-brown'],
+   ['Black', base_url('diamonds/natural-diamonds-search/lab-colored-black'), 'color-black']
+  ]
+ ],
+ 'Lab Jewelry' => [
+  'Lab Rings' => [
+   ['All Lab Rings', base_url('shop/lab-jewelry/category/rings')],
+   ['Solitaire', base_url('shop/lab-jewelry/rings-style/solitaire')],
+   ['Three Stone', base_url('shop/lab-jewelry/rings-style/three-stone')],
+   ['Hidden Halo', base_url('shop/lab-jewelry/rings-style/hidden-halo')],
+   ['Side Stone', base_url('shop/lab-jewelry/rings-style/side-stone')],
+   ['Toi Et Moi', base_url('shop/lab-jewelry/rings-style/toi-et-moi')]
+  ],
+  'Lab Earrings' => [
+   ['All Lab Earrings', base_url('shop/lab-jewelry/category/earrings')],
+   ['Solitaire', base_url('shop/lab-jewelry/earrings-style/solitaire')],
+   ['Fancy Shape', base_url('shop/lab-jewelry/earrings-style/fancy-shape')],
+   ['Hoops', base_url('shop/lab-jewelry/earrings-style/hoops')],
+   ['Drop', base_url('shop/lab-jewelry/earrings-style/drop')],
+   ['Cluster', base_url('shop/lab-jewelry/earrings-style/cluster')]
+  ],
+  'Lab Pendants' => [
+   ['All Lab Pendants', base_url('shop/lab-jewelry/category/pendants')],
+   ['Solitaire', base_url('shop/lab-jewelry/pendants-style/solitaire')],
+   ['Cross', base_url('shop/lab-jewelry/pendants-style/cross')],
+   ['Fancy Shape', base_url('shop/lab-jewelry/pendants-style/fancy-shape')],
+   ['Heart', base_url('shop/lab-jewelry/pendants-style/heart')]
+  ],
+  'Lab Bracelets & Necklaces' => [
+   ['All Lab Bracelets', base_url('shop/lab-jewelry/category/bracelets')],
+   ['Tennis Bracelets', base_url('shop/lab-jewelry/bracelets-style/tennis')],
+   ['Paper Clip Bracelets', base_url('shop/lab-jewelry/bracelets-style/paper-clip')],
+   ['All Lab Necklaces', base_url('shop/lab-jewelry/category/chains')],
+   ['Tennis Necklaces', base_url('shop/lab-jewelry/necklaces-style/tennis')],
+   ['Diamond By Yard', base_url('shop/lab-jewelry/necklaces-style/diamond-by-yard')]
+  ]
+ ],
+ 'Our Collections' => [
+  'Urban Jewelry' => [
+   ['Religious Pendants', base_url('shop/our-collections/urban/religious-pendants')],
+   ['Jesus Pendants', base_url('shop/our-collections/urban/jesus-pendants')],
+   ['Cross Pendants', base_url('shop/our-collections/urban/cross-pendants')],
+   ['Cuban Chains', base_url('shop/our-collections/urban/cuban-chains')],
+   ['Diamond Chains', base_url('shop/our-collections/urban/diamond-chains')],
+   ["Men's Diamond Rings", base_url('diamonds/jwellery_men')]
+  ],
+  'Fine Jewelry' => [
+   ['Rings', base_url('shop/our-collections/fine/rings')],
+   ['Earrings', base_url('shop/our-collections/fine/earrings')],
+   ['Necklaces', base_url('shop/our-collections/fine/necklaces')],
+   ['Pendants', base_url('shop/our-collections/fine/pendants')],
+   ['Bracelets', base_url('shop/our-collections/fine/bracelets')],
+   ['Chains', base_url('shop/our-collections/fine/chains')]
+  ],
+  'Mountings & Settings' => [
+   ['Engagement Rings', base_url('shop/our-collections/mountings/engagement-rings')],
+   ['Wedding Bands', base_url('shop/our-collections/mountings/wedding-bands')],
+   ['Complete Bands', base_url('shop/our-collections/mountings/complete-bands')],
+   ['Two-Stone Jewelry', base_url('shop/our-collections/mountings/two-stone-jewelry')]
+  ]
+ ],
+ /* 'Learn' => base_url('learn.html'), */
+ /* 'FAQ' => base_url('faq.html'), */
+ 'Start Your Design' => base_url('custom-jewelry'),
+ 'Giving Back' => [
+  ['Bling for a Cause', base_url('giving-back')],
+  ['Our Impact', base_url('giving-back/impact')],
+  ['Pick Your Stand', base_url('giving-back/pick-your-stand')]
+ ],
+ 'About' => base_url('about')
+ ];
+$navUrls = [
+ 'Engagement' => base_url('engagement-ring.html'),
+ 'Shop by Style' => base_url('fine-jewelry.html'),
+ 'Loose Diamonds' => base_url('loose-diamonds.html'),
+ 'Lab Jewelry' => base_url('shop/lab-jewelry'),
+ 'Our Collections' => base_url('wedding-rings.html'),
+ 'Giving Back' => base_url('giving-back')
+];
+$navPromos = [
+ 'Engagement' => [
+  [base_url('images/Engagement_big.0e61d.jpg'), 'Top Engagement Rings', base_url('shop/engagement')],
+  [base_url('images/CreativeStudio_big.6130a.jpg'), 'Creative Studio', base_url('custom-jewelry')]
+ ],
+ 'Shop by Style' => [
+  ['https://ecommo--ion.bluenile.com/bn-main/BangleBracelets_big.576d2.jpg', 'Bangle Bracelets', base_url('shop/bracelets/style/bangle')],
+  ['https://ecommo--ion.bluenile.com/bn-main/MiniTennis_big.db0c2.jpg', 'Mini Half Tennis Bracelet', base_url('shop/bracelets/style/tennis')]
+ ],
+ 'Loose Diamonds' => [
+  [base_url('images/DYOEngagement_big.459d4.jpg'), 'Design Your Own', base_url('engagement-ring.html')],
+  [base_url('images/GIADiamonds_big.c1294.jpg'), 'Loose Diamonds', base_url('diamonds/natural-diamonds-search/')]
+ ],
+ 'Lab Jewelry' => [
+  ['https://webassests.s3.us-east-1.amazonaws.com/images/zoom/SJR60347EMPE-W-1.jpg', 'Lab Grown Rings', base_url('shop/lab-jewelry/category/rings')],
+  ['https://webassests.s3.us-east-1.amazonaws.com/images/zoom/SJE32206/SJE32206-W-1.jpg', 'Lab Grown Earrings', base_url('shop/lab-jewelry/category/earrings')]
+ ],
+ 'Our Collections' => [
+  [base_url('images/pendents.jpeg'), 'New Arrivals', base_url('shop/our-collections')],
+  [base_url('images/p2.jpeg'), 'Custom Pieces', base_url('custom-jewelry')]
+ ],
+ 'Giving Back' => [
+  [base_url('images/giving-back-menu-1-bling-for-a-cause.jpg'), 'Bling for a Cause', base_url('giving-back')],
+  [base_url('images/giving-back-menu-2-pick-your-stand.jpg'), 'Pick Your Stand', base_url('giving-back/pick-your-stand')]
+ ]
+];
+?>
+<div class="db-topbar"><span>Complimentary shipping &amp; insured delivery on every order</span><div class="db-topbar-contact"><a href="tel:4044424876">(404) 442-4876</a><a href="mailto:hello@diamondbayou.com">hello@diamondbayou.com</a></div></div>
+<header class="db-header" id="dbHeader">
+  <a class="db-logo" href="<?=base_url()?>"><img src="<?=base_url()?>assets_new_home/img/diamond-bayou-logo.webp" alt="Diamond Bayou — Bling for a Cause" width="165" height="93" fetchpriority="high"></a>
+  <button class="db-menu-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+  <nav class="db-nav" aria-label="Primary navigation">
+    <?php foreach($nav as $label=>$items): ?>
+      <div class="db-nav-item">
+        <?php if(is_string($items)): ?>
+        <a class="db-nav-link" href="<?=htmlspecialchars($items,ENT_QUOTES,'UTF-8')?>"><?=htmlspecialchars($label,ENT_QUOTES,'UTF-8')?></a>
+        <?php else: ?>
+        <?php $noClick = in_array($label, array('Engagement', 'Shop by Style', 'Loose Diamonds', 'Our Collections'), true); ?>
+        <a class="db-nav-link" href="<?=$noClick ? '#' : htmlspecialchars($navUrls[$label],ENT_QUOTES,'UTF-8')?>"<?=$noClick ? ' onclick="return false;"' : ''?>><?=htmlspecialchars($label,ENT_QUOTES,'UTF-8')?></a>
+        <button class="db-nav-toggle" type="button" aria-label="Open <?=htmlspecialchars($label,ENT_QUOTES,'UTF-8')?> menu" aria-expanded="false"><span aria-hidden="true"></span></button>
+        <div class="db-mega"><div class="db-mega-inner">
+          <p class="db-eyebrow"><?=htmlspecialchars($label)?></p>
+          <div class="db-mega-body<?=!empty($navPromos[$label])?' has-promos':''?>">
+          <div class="db-mega-links<?=isset($items[0])?'':' db-mega-groups db-mega-groups-'.count($items)?>">
+          <?php if(isset($items[0])): ?>
+            <?php foreach($items as $item): ?><a href="<?=htmlspecialchars($item[1],ENT_QUOTES,'UTF-8')?>"><?=isset($item[2]) ? diamond_menu_icon($item[2]) : ''?><span class="db-mega-label"><?=htmlspecialchars($item[0],ENT_QUOTES,'UTF-8')?></span><span class="db-mega-arrow">→</span></a><?php endforeach; ?>
+          <?php else: ?>
+            <?php foreach($items as $group_label=>$group_items): ?><div class="db-mega-group"><h3><?=htmlspecialchars($group_label,ENT_QUOTES,'UTF-8')?></h3><?php foreach($group_items as $item): ?><a href="<?=htmlspecialchars($item[1],ENT_QUOTES,'UTF-8')?>"><?=isset($item[2]) ? diamond_menu_icon($item[2]) : ''?><span class="db-mega-label"><?=htmlspecialchars($item[0],ENT_QUOTES,'UTF-8')?></span><span class="db-mega-arrow">→</span></a><?php endforeach; ?></div><?php endforeach; ?>
+          <?php endif; ?>
+          </div>
+          <?php if(!empty($navPromos[$label])): ?>
+          <div class="db-mega-promos">
+            <?php foreach($navPromos[$label] as $promo): ?>
+            <a class="db-mega-promo" href="<?=htmlspecialchars($promo[2],ENT_QUOTES,'UTF-8')?>">
+              <img src="<?=htmlspecialchars($promo[0],ENT_QUOTES,'UTF-8')?>" alt="<?=htmlspecialchars($promo[1],ENT_QUOTES,'UTF-8')?>" loading="lazy">
+              <strong><?=htmlspecialchars($promo[1],ENT_QUOTES,'UTF-8')?></strong>
+            </a>
+            <?php endforeach; ?>
+          </div>
+          <?php endif; ?>
+          </div>
+        </div></div>
+        <?php endif; ?>
+      </div>
+    <?php endforeach; ?>
+  </nav>
+  <div class="db-actions"><a href="<?=base_url('search')?>" aria-label="Search">⌕</a><a href="<?=base_url($this->session->userdata('user') ? 'account' : 'account/membersignin')?>" aria-label="Account" title="Account"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></a><a href="<?=base_url('wishlist')?>" aria-label="Wishlist">♡</a><a href="<?=base_url('addtocart')?>" aria-label="Cart">□</a></div>
+</header>
+<main>
+<section class="db-hero" style="background-image:url('<?=base_url()?>assets_new_home/img/approved-hero.webp')">
+ <div class="db-hero-copy"><p class="db-kicker">Handcrafted to your story</p><h1>Design Your Own<br>Engagement Ring</h1><p>Bring your love to life with a handcrafted design suited to your relationship, your budget, and your style — every detail poured over by hand.</p><a class="db-btn db-btn-light" href="<?=base_url('engagement/engagement_ring_settings/0/addtoring#paginat_st')?>">Start Designing <span>→</span></a><small>DIAMOND BAYOU<br>ATLANTA BASED &bull; SOURCED FROM NEW YORK CITY'S DIAMOND DISTRICT<br><span style="text-transform:none">22 years in the diamond business(we are diamond dealers, jewelry manufactures and diamond jewelry designers)</span><br>Bling for a Cause</small></div>
+</section>
+<section class="db-cause-banner" aria-label="Bling for a Cause" style="background-image:url('<?=base_url()?>assets_new_home/img/cause-clean-hd.webp')"><div><h2>Bling for a Cause</h2><p>Beauty today. A brighter tomorrow.</p></div></section>
+<?php
+$styles=[['Halo Rings','affiliate/manufacturer/diamond-jewelry?category=Rings&facet%5Bring_type%5D=Halo+Collection&facet%5Bstyle%5D=&facet%5Bmetal_type%5D=&facet%5Bmetal_color%5D=&facet%5Bfinish_level%5D=&facet%5Bcenter_shape%5D=&facet%5Bgemstone_type%5D=&facet%5Bring_size%5D=&facet%5Bdiamond_weight%5D=&min_price=&max_price=','style-1.webp'],['Oval Diamond','affiliate/manufacturer/diamond-jewelry?category=Rings&facet%5Bring_type%5D=Engagement+Rings&facet%5Bstyle%5D=&facet%5Bmetal_type%5D=&facet%5Bmetal_color%5D=&facet%5Bfinish_level%5D=&facet%5Bcenter_shape%5D=OVAL&facet%5Bgemstone_type%5D=&facet%5Bring_size%5D=&facet%5Bdiamond_weight%5D=&min_price=&max_price=','style-2.webp'],['Three Stone','jewelry/buildthree_stonesring','style-3.webp'],['Emerald Cut','affiliate/manufacturer/diamond-jewelry?category=Rings&facet%5Bring_type%5D=Engagement+Rings&facet%5Bstyle%5D=&facet%5Bmetal_type%5D=&facet%5Bmetal_color%5D=&facet%5Bfinish_level%5D=&facet%5Bcenter_shape%5D=EMERALD&facet%5Bgemstone_type%5D=&facet%5Bring_size%5D=&facet%5Bdiamond_weight%5D=&min_price=&max_price=','style-4.webp'],['Solitaire','affiliate/manufacturer/diamond-jewelry?category=Rings&facet%5Bring_type%5D=Engagement+Rings&facet%5Bstyle%5D=Solitaires+Plus&facet%5Bmetal_type%5D=&facet%5Bmetal_color%5D=&facet%5Bfinish_level%5D=&facet%5Bcenter_shape%5D=&facet%5Bgemstone_type%5D=&facet%5Bring_size%5D=&facet%5Bdiamond_weight%5D=&min_price=&max_price=','style-5.webp']];
+$diamonds=[['Round','diamond-shape-1.webp'],['Oval','diamond-shape-2.webp'],['Emerald','diamond-shape-3.webp'],['Pear','diamond-shape-4.webp'],['Cushion','diamond-shape-5.webp']];
+?>
+<section class="db-section db-styles"><div class="db-section-head"><div><h2>Shop by Style</h2><p>Every silhouette, from the quietly classic to the boldly extraordinary.</p></div><a href="<?=base_url('affiliate/manufacturer/diamond-jewelry?category=Rings')?>">Explore all styles →</a></div><div class="db-five">
+<?php foreach($styles as $s): ?><a class="db-tile" href="<?=base_url($s[1])?>"><div class="db-product-img"><img src="<?=base_url()?>assets_new_home/img/<?=$s[2]?>?v=2" alt="<?=$s[0]?>" loading="lazy" decoding="async"></div><strong><?=$s[0]?></strong><span>→</span></a><?php endforeach; ?>
+</div></section>
+<section class="db-section db-soft"><div class="db-section-head"><div><h2>Shop Diamonds</h2><p>Explore five sought-after diamond shapes, selected for brilliance and beauty.</p></div><a href="<?=base_url('diamonds/natural-diamonds-search/shape-round')?>">Explore all diamonds →</a></div><div class="db-five db-diamonds">
+<?php foreach($diamonds as $d): ?><a class="db-tile" href="<?=base_url('diamonds/natural-diamonds-search/shape-round')?>"><div class="db-diamond-shape"><img src="<?=base_url()?>assets_new_home/img/<?=$d[1]?>?v=2" alt="<?=$d[0]?> diamond" loading="lazy" decoding="async"></div><strong><?=$d[0]?></strong><span>→</span></a><?php endforeach; ?>
+</div></section>
+<section class="db-section db-lab"><div class="db-section-head"><div><h2>Shop Lab Jewelry</h2><p>Exceptional brilliance. A more sustainable tomorrow.</p></div><a href="<?=base_url('shop/lab-jewelry/category/rings')?>">Explore all lab jewelry →</a></div><div class="db-five">
+<?php $lab=[['Lab Diamond Rings','lab-diamond-ring.webp','shop/lab-jewelry/category/rings'],['Lab Diamond Earrings','lab-2.webp','shop/lab-jewelry/category/earrings'],['Lab Diamond Necklaces','lab-3.webp','shop/lab-jewelry/category/chains'],['Lab Diamond Bracelets','lab-4.webp','shop/lab-jewelry/category/bracelets'],['Lab Diamond Pendants','lab-5.webp','shop/lab-jewelry/category/pendants']]; foreach($lab as $x): ?><a class="db-tile" href="<?=base_url($x[2])?>"><div class="db-product-img"><img src="<?=strpos($x[1],'lab-diamond')===0?base_url().'assets_new_home/img/'.$x[1]:base_url().'assets_new_home/img/'.$x[1]?>" alt="<?=$x[0]?>" loading="lazy" decoding="async"></div><strong><?=$x[0]?></strong><span>→</span></a><?php endforeach; ?>
+</div></section>
+<section class="db-section db-collections"><div class="db-section-head"><div><h2>Our Collections</h2><p>Five trusted sources, curated into one collection — so every piece meets the same standard.</p></div><a href="<?=base_url('fine-jewelry.html')?>">Explore all collections →</a></div><div class="db-four">
+<?php $cols=[['Lab Jewelry','collection-1.webp','shop/lab-jewelry/category/rings'],['Diamond Jewelry','collection-2.webp','affiliate/manufacturer/diamond-jewelry'],['Loose Diamonds','collection-3.webp','diamonds/natural-diamonds-search/shape-round'],['Urban Jewelry','trending-now01.webp','shop/our-collections/urban/jesus-pendants']]; foreach($cols as $c): ?><a class="db-card" href="<?=base_url($c[2])?>"><img src="<?=base_url()?>assets_new_home/img/<?=$c[1]?>" alt="<?=$c[0]?>" loading="lazy" decoding="async"><h3><?=$c[0]?></h3><p>Curated with care, quality and unmistakable Diamond Bayou character.</p><span>Shop <?=$c[0]?> →</span></a><?php endforeach; ?>
+</div></section>
+<section class="db-split"><div class="db-split-img" style="background-image:url('<?=base_url()?>assets_new_home/img/approved-loose-diamond.webp')"></div><div class="db-split-copy"><p class="db-kicker clay">Certified &amp; Curated</p><h2>Loose Diamonds</h2><p>Every stone is independently certified — choose your center diamond first, then bring it to life in a setting from any of our collections.</p><ul><li>Natural, Round to Fancy Shapes <span>IGI &amp; GIA Certified</span></li><li>Lab Grown, Every Clarity <span>Independently Graded</span></li><li>Natural &amp; Lab Fancy Color <span>Rare, By Request</span></li></ul><a class="db-btn" href="<?=base_url('loose-diamonds.html')?>">Browse Loose Diamonds →</a></div></section>
+<section class="db-impact" id="impact" style="background-image:url('<?=base_url()?>assets_new_home/img/impact-clean-hd.webp')"><div><p class="db-kicker">Bling for a Cause</p><h2>Stand for Tomorrow</h2><p>Pick your style. Pick your stand. With every Diamond Bayou piece, you choose the cause your purchase supports.</p><a class="db-btn db-btn-light" href="<?=base_url('giving-back/impact')?>">Our Impact →</a></div><div class="db-stats"><div><b>780M</b><span>people without access to safe water</span></div><div><b>5</b><span>causes to choose from</span></div><div><b>100%</b><span>of your chosen cause allocation directed by you</span></div></div></section>
+<section class="db-services"><div>◇<b>Certified Diamonds</b><span>Every stone independently graded</span></div><div>▱<b>Insured Shipping</b><span>Complimentary on every order</span></div><div>✧<b>Handcrafted With Care</b><span>Every detail finished by hand</span></div><div>♡<b>Giving Back</b><span>Every purchase supports a cause</span></div></section>
+<section class="db-newsletter">
+  <img class="db-newsletter-tree db-newsletter-tree-left" src="<?=base_url()?>assets_new_home/img/newsletter-left-palms.webp" alt="Palm trees at sunset" loading="lazy" decoding="async">
+  <div class="db-newsletter-content">
+    <p class="db-kicker">Be part of a brighter tomorrow</p>
+    <h2>Join the Diamond Bayou Circle</h2>
+    <p>New arrivals, styling notes, and a first look at every collection.</p>
+    <form action="<?=base_url('newsletter/subscribe')?>" method="post"><input type="email" name="email" placeholder="Your email address" required><button>Subscribe →</button></form>
+  </div>
+  <img class="db-newsletter-tree db-newsletter-tree-right" src="<?=base_url()?>assets_new_home/img/newsletter-right-palms.webp" alt="Palm trees at sunset" loading="lazy" decoding="async">
+</section>
+</main>
+<section class="db-testimonials" aria-labelledby="dbTestimonialsTitle">
+  <div class="db-testimonials-head">
+    <p class="db-kicker clay">Diamond Bayou Stories</p>
+    <h2 id="dbTestimonialsTitle">Stories That Shine</h2>
+    <p>Moments made personal, jewelry made to last.</p>
+  </div>
+  <div class="db-testimonial-grid">
+    <article class="db-testimonial-card"><div class="db-stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“The ring felt personal from the first conversation to the moment I opened the box.”</blockquote><p class="db-review-meta">Engagement Ring</p></article>
+    <article class="db-testimonial-card"><div class="db-stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“Beautiful craftsmanship, thoughtful service, and a piece I know I’ll wear for years.”</blockquote><p class="db-review-meta">Lab Diamond Jewelry</p></article>
+    <article class="db-testimonial-card"><div class="db-stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“The custom process was simple, refined, and completely focused on the details that mattered to us.”</blockquote><p class="db-review-meta">Custom Design</p></article>
+  </div>
+  <!-- Replace the sample testimonial copy above with verified customer reviews before production launch. -->
+</section>
+
+<footer class="db-footer">
+  <div class="db-footer-brand">
+    <img src="<?=base_url()?>assets_new_home/img/diamond-bayou-logo.webp" alt="Diamond Bayou" loading="lazy" decoding="async">
+    <p>Fine diamond jewelry sourced with care,<br>set with intention, and given back with purpose.</p>
+    <div class="db-socials" aria-label="Social media">
+      <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+      <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+      <a href="#" aria-label="Pinterest"><i class="bi bi-pinterest"></i></a>
+      <a href="#" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
     </div>
   </div>
-
-  <!-- RIGHT ITEM -->
-  <div class="banner-item">
-    <img src="<?php echo SITE_URL; ?>images/PuzzleWeb_PuzzleCollectionPLP_STL2_DT.webp" alt="Rings">
-    <div class="banner-content">
-      <h2>MIX AND MATCH</h2>
-      <a href="#">SHOP STACKABLE RINGS</a>
-    </div>
-  </div>
-
-</div>
-
-
-    <!-- forever-section -->
-
-    <section class="main-section shop-style" style="display:none;">
-
-        <div class="container">
-
-            <div class="hadding-card">
-
-                <img src="<?=base_url()?>assets_new_home/img/icone/title-logo.svg" alt="">
-
-                <h3>Shop By style</h3>
-
-                <p>Explore our selection of classic styles to wear with everything.</p>
-
-            </div>
-
-            <div class="ss-cards">
-
-                <div class="ssc-slider owl-carousel owl-theme">
-
-                    <?php for($i=1; $i<=4; $i++){?>
-
-                    <div class="ssc-s-times">
-
-                        <?php switch($i){
-
-                                    case 1 : $link ="https://diamondbayou.com/engagement-ring.html"; break;
-
-                                    case 2 : $link ="https://diamondbayou.com/diamonds/jwellery_men"; break;
-
-                                    case 3 : $link ="https://diamondbayou.com/diamonds/engagement-rings/halo-style"; break;
-
-                                    case 4 : $link ="https://diamondbayou.com/diamonds/jwellery_men"; break;
-
-                                    
-
-                                }?>
-
-                        <a href="<?=$link?>">
-
-                            <div class="image">
-
-                                <img src="<?=base_url()?>assets_new_home/img/shop-by-style<?= $i ?>.png" alt="">
-
-                                <span class="icone">
-
-                                    <?php include('assets_new_home/img/icone/right-up.svg');?>
-
-                                </span>
-
-                            </div>
-
-                            <div class="content">
-
-                                <h4><?php switch($i){
-
-                                    case 1 : echo "Colored Engagement Rings"; break;
-
-                                    case 2 : echo "Men’s Rings"; break;
-
-                                    case 3 : echo "Engagement Rings"; break;
-
-                                    case 4 : echo "Men’s Rings"; break;
-
-                                    
-
-                                }?></h4>
-
-                            </div>
-
-                        </a>
-
-                    </div>
-
-                    <?php } ?>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-    <!-- trending-now -->
-
-
-
-    <section class="main-section trending-now">
-
-        <div class="container">
-
-            <div class="hadding-card h-left">
-
-                <div class="hl-left">
-
-                    <h3>Trending now</h3>
-
-                    <p>Our diamond and gemstone fine jewelry collection offers hand-crafted pieces of unforgettable
-
-                        luxury
-
-                        that are perfect for any occasion..</p>
-
-                </div>
-
-                <div class="hl-right">
-
-                    <a href="#!" class="btn-theme-icone">
-
-                        <span>Explore</span>
-
-                        <span class="icone">
-
-                            <?php include('assets_new_home/img/icone/right-up.svg');?>
-
-                        </span>
-
-                    </a>
-
-                </div>
-
-                <div class="h-shadow">Bling for a cause</div>
-
-            </div>
-
-            <div class="grid-cards">
-
-                <?php for($i=1; $i<=5; $i++){?>
-
-                <div class="gridc-card">
-
-                    
-
-                        
-
-                            <?php switch($i){
-
-                                case 1 : echo '<a href="https://diamondbayou.com/diamonds/dev_page" target="_blank">
-
-                                        <div class="gcc-items" style="background-image:url(' . base_url() . 'assets_new_home/img/trending-now0' . $i . '.png);"><div class="gcci-content">
-
-                                                <h4>Custom diamond Pendant & gold diamond chain</h4>
-
-                                                <p>The epitome of luxury with our custom diamond and gold chains.</p>
-
-                                            </div></div>
-
-                                        </a>';
-
-                                break; 
-
-                               case 2:
-
-                                        ob_start();
-
-                                        include(base_url()."assets_new_home/img/icone/express-delivery1.svg");
-
-                                        $iconContent = ob_get_clean();
-
-
-
-                                        echo '<a href="https://diamondbayou.com/diamonds/rc_inventory/">
-
-                                        <div class="gcc-items" style="background-image:url(' . base_url() . 'assets_new_home/img/trending-now0' . $i . '.png);"><div class="gcci-content">
-
-                                                <h5>Get upto </h5>
-
-                                                <h3>25% off</h3>
-
-                                                <h6>' . $iconContent . ' On Quick Delivery</h6>
-
-                                            </div></div>
-
-                                        </a>';
-
-                                        break;
-
-                                case 3 : echo '<a href="https://diamondbayou.com/diamonds/overnight-mounting">
-
-                                        <div class="gcc-items" style="background-image:url(' . base_url() . 'assets_new_home/img/trending-now0' . $i . '.png);"><div class="gcci-content">
-
-                                                <h4>Radiant Reflections Collection</h4>
-
-                                                <p>Experience timeless elegance with stones that sparkle brilliantly from every angle.</p>
-
-                                            </div></div>
-
-                                        </a>';
-
-                                break; 
-
-                                case 4 : echo '<a href="https://www.diamondbayou.com/fine-jewelry.html">
-
-                                        <div class="gcc-items" style="background-image:url(' . base_url() . 'assets_new_home/img/trending-now0' . $i . '.png);"><div class="gcci-content">
-
-                                                <h4>Timeless Treasures Collection</h4>
-
-                                                <p>Cherish every moment with diamonds that symbolize everlasting love and elegance.</p>
-
-                                            </div></div>
-
-                                        </a>';
-
-                                break; 
-
-                                case 5 : echo '<a href="https://diamondbayou.com/diamonds/overnight-mounting">
-
-                                        <div class="gcc-items" style="background-image:url(' . base_url() . 'assets_new_home/img/trending-now0' . $i . '.png);"><div class="gcci-content">
-
-                                                <h4>Eternal Elegance Collection </h4>
-
-                                                <p>Meticulously crafted, every piece in this collection exudes luxury and grace, perfect for those who appreciate enduring beauty.</p>
-
-                                            </div>
-
-                                        </div>
-
-                                        </a>';
-
-                                break; 
-
-                             
-
-                            }?>
-
-                        
-
-                    
-
-                </div>
-
-                <?php } ?>
-
-            </div>
-
-        </div>
-
-    </section>
-
-    <!-- trending-now -->
-
-      <!-- fine-jewelry -->
-
-    <section class="main-section fine-jewelry">
-
-        <div class="container">
-
-            <div class="hadding-card h-left">
-
-                <div class="hl-left">
-
-                    <h3>Fine jewelry</h3>
-
-                </div>
-
-                <div class="hl-right">
-
-                    <a href="#!" class="btn-theme-icone">
-
-                        <span>Shop now</span>
-
-                        <span class="icones">
-
-                            <span class="icone-naves prev-arrow"><i class="bi bi-chevron-left"></i></span>
-
-                            <span class="icone-naves next-arrow"><i class="bi bi-chevron-right"></i></span>
-
-                        </span>
-
-                    </a>
-
-                </div>
-
-            </div>
-
-            <div class="nevtebBar-box">
-
-                <div class="nevtebBar-tebs">
-
-                    <?php for($i=1; $i<=6; $i++){?>
-
-                    
-
-                    <?php switch($i){
-
-                            case 1 : $price = "250"; break;
-
-                            case 2 : $price = "500"; break;
-
-                            case 3 : $price = "1000"; break;
-
-                            case 4 : $price = "2000"; break;
-
-                            case 5 : $price = "2500"; break;
-
-                            case 6 : $price = "5000"; break;
-
-                        }?>
-
-                    <a href="<?=base_url('diamonds/all-jewelry/').$price?>"><div class="tebHendlers <?php switch($i){case 1 : echo "active"; break;}?>"
-
-                        tebdataid="Offerings<?= $i ?>">
-
-                        <h4>under $<?php switch($i){
-
-                            case 1 : echo "250"; break;
-
-                            case 2 : echo "500"; break;
-
-                            case 3 : echo "1000"; break;
-
-                            case 4 : echo "2000"; break;
-
-                            case 5 : echo "2500"; break;
-
-                            case 6 : echo "5000"; break;
-
-                        }?></h4>
-
-                    </div></a>
-
-                    <?php } ?>
-
-                </div>
-
-                <div class="fj-sliders">
-
-                    <div class="fj-cards fj-slider owl-carousel owl-theme">
-
-                        <?php
-                        // label = display text; cat = URL slug; img = fine-jewelry{N}.png
-                        // Engagement / Diamonds reuse Rings image (4); Pendants reuses Chains image (7)
-                        $fj_items = array(
-                            array('label' => 'Engagement',     'cat' => 'Rings',          'img' => 4),
-                            array('label' => 'Diamonds',       'cat' => 'Rings',          'img' => 4),
-                            array('label' => 'Necklaces',      'cat' => 'Necklaces',      'img' => 1),
-                            array('label' => 'Earrings',       'cat' => 'Earrings',       'img' => 2),
-                            array('label' => 'Bracelets',      'cat' => 'Bracelets',      'img' => 3),
-                            array('label' => 'Rings',          'cat' => 'Rings',          'img' => 4),
-                            array('label' => 'Wedding bands',  'cat' => 'Bands',          'img' => 5),
-                            array('label' => 'Pendants',       'cat' => 'Necklaces',      'img' => 7),
-                            array('label' => 'Urban Jewelry',  'cat' => 'Urban Jewelry',  'img' => 6),
-                            array('label' => 'Chains',         'cat' => 'Chains',         'img' => 7),
-                            array('label' => 'Clearance',      'cat' => 'Rings',          'img' => 4),
-                        );
-                        foreach ($fj_items as $fj) {
-                            $fj_label = $fj['label'];
-                            $fj_cat   = $fj['cat'];
-                            $fj_img   = (int) $fj['img'];
-                            // Diamonds → natural diamonds search; Engagement stays on Rings listing
-                            if ($fj_label === 'Diamonds') {
-                                $fj_href = base_url('diamonds/natural-diamonds-search/');
-                            } elseif ($fj_label === 'Engagement') {
-                                $fj_href = base_url('diamonds/all-jewelry/9999/Rings');
-                            } elseif ($fj_label === 'Pendants') {
-                                $fj_href = base_url('diamonds/all-jewelry/9999/Necklaces');
-                            } elseif ($fj_label === 'Clearance') {
-                                $fj_href = base_url('diamonds/all-jewelry/1500/');
-                            } else {
-                                $fj_href = base_url('diamonds/all-jewelry/9999/') . $fj_cat;
-                            }
-                        ?>
-
-                        <div class="fj-times">
-
-                            <a href="<?= htmlspecialchars($fj_href, ENT_QUOTES, 'UTF-8') ?>">
-
-                                <div class="image">
-
-                                    <img src="<?=base_url()?>assets_new_home/img/fine-jewelry<?= $fj_img ?>.png?v-1" alt="<?= htmlspecialchars($fj_label, ENT_QUOTES, 'UTF-8') ?>">
-
-                                    <h3 class="hover"><?= htmlspecialchars($fj_label, ENT_QUOTES, 'UTF-8') ?>
-
-                                </div>
-
-                                <div class="content">
-
-                                    </h3>
-
-                                    <h4><?= htmlspecialchars($fj_label, ENT_QUOTES, 'UTF-8') ?></h4>
-
-                                    <span class="icone">
-
-                                        <?php include('assets_new_home/img/icone/right-up.svg');?>
-
-                                    </span>
-
-                                </div>
-
-                            </a>
-
-                        </div>
-
-                        <?php } ?>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-
-        </div>
-
-    </section>
-
-    <!-- fine-jewelry -->
-
-
-
-    <section class="main-section create-own-ring" style="background-image: url(<?=base_url()?>assets_new_home/img/create-your-own-ring.png);">
-
-        <div class="container">
-
-            <div class="hadding-card h-left">
-
-                <div class="hl-left">
-
-                    <p>25% off on quick delivery</p>
-
-                    <h3>Create Your Own Ring</h3>
-
-                    <p>Bring your love to life with a handcrafted design that perfectly suits your relationship, budget
-
-                        and style. Our expert artisans will pour their passion into every detail of your beautiful
-
-                        custom engagement ring.</p>
-
-                    <div class="btn-box">
-
-                        <a href="https://www.diamondbayou.com/engagement/engagement_ring_settings/0/addtoring#paginat_st" class="btn-theme1">Shop Setting </a>
-
-                        <a href="https://www.diamondbayou.com/loose-diamonds.html" class="btn-theme">shop diamond </a>
-
-                    </div>
-
-                </div>
-
-
-
-            </div>
-
-        </div>
-
-    </section>
-    <!--
-    <section class="main-section stand-for-tomorrow"
-
-        style="background-image: url(<?=base_url()?>assets_new_home/img/stand-for-tomorrow.png);">
-
-        <div class="container">
-
-            <div class="hadding-card ">
-
-                <div class="h-shadow">Bling for a cause</div>
-
-                <h3>Create Your Own Ring</h3>
-
-                <p>We want our customers to have a say in how your purchase creates change. <b>“Pick your style. Pick
-
-                        your stand.”</b> is another way for you to be involved with giving at diamond bayou. When you
-
-                    purchase a diamond bayou product, you can also pick an issue area that you stand for, and your
-
-                    purchase helps direct our giving to the issue area you choose.</p>
-
-            </div>
-
-            <div class="sft-slider-caeds">
-
-                <div class="sfts-slider owl-carousel owl-theme">
-
-                    <?php for($i=1; $i<=6; $i++){?>
-
-                    <div class="sftss-itmes">
-
-                        <div class="sftssi-cards">
-
-                            <a href="#!">
-
-                                <div class="image">
-
-                                    <img src="<?=base_url()?>assets_new_home/img/stand-for-tomorrow-s<?= $i?>.png" alt="">
-
-                                    <div class="content">
-
-                                        <h5><?php switch($i){
-
-                                            case 1 :echo "Bling for stop hunger"; break;
-
-                                            case 2 :echo "Bling for mental health"; break;
-
-                                            case 3 :echo "Bling for stop domestic violence"; break;
-
-                                            case 4 :echo "Bling for College ScholarShips"; break;
-
-                                            case 5 :echo "Bling for clean air"; break;
-
-                                        }?></h5>
-
-                                        <span class="icone">
-
-                                            <?php include('assets_new_home/img/icone/right-up.svg');?>
-
-                                        </span>
-
-                                    </div>
-
-                                </div>
-
-                            </a>
-
-                        </div>
-
-                    </div>
-
-                    <?php } ?>
-
-                </div>
-
-                <div class="nav-bax">
-
-                    <span class="icones">
-
-                        <span class="icone-naves sfts-prev-arrow slick-arrow" style="" aria-disabled="false"><i
-
-                                class="bi bi-chevron-left"></i></span>
-
-                        <span class="icone-naves sfts-next-arrow slick-arrow " style="" aria-disabled="true"><i
-
-                                class="bi bi-chevron-right"></i></span>
-
-                    </span>
-
-                </div>
-
-            </div>
-
-            <div class="sft-pys-sec">
-
-                <div class="sftps-card">
-
-                    <div class="h-hading">Pick your stand</div>
-
-                    <ul class="sftps-lists">
-
-                        <?php for($i=1; $i<=3; $i++){?>
-
-                        <li>
-
-                            <div class="content">
-
-                                <div class="image">
-
-                                    <?php include('assets_new_home/img/pick-your-stand' . $i . '.svg');?>
-
-                                </div>
-
-                                <div class="atext">
-
-                                    <h6><?php switch($i){
-
-                                            case 1 : echo 'Save water'; break;
-
-                                            case 2 : echo 'Justice'; break;
-
-                                            case 3 : echo 'Equality'; break;
-
-                                        }?></h6>
-
-                                    <p><?php switch($i){
-
-                                            case 1 : echo "780 Million people don't have access to safe water."; break;
-
-                                            case 2 : echo 'Promote fairness and justice to build a more equitable future.'; break;
-
-                                            case 3 : echo 'Celebrate differences and champion equal rights for everyone.'; break;
-
-                                        }?></p>
-
-                                </div>
-
-                            </div>
-
-                        </li>
-
-                        <?php } ?>
-
-                    </ul>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </section> -->
-
-       <section class="main-section create-own-ring diamond-revolution"
-
-            style="background-image: url(<?=base_url()?>assets_new_home/img/diamond-revolution.png);">
-
-            <div class="container">
-
-                <div class="hadding-card h-left">
-
-                    <div class="hl-left">
-
-                        <p>Spark your imagination</p>
-
-                        <h3>Diamond revolution</h3>
-
-                        <p>Our collection is responsibly sourced and offers scintillating fire and exceptional quality.
-
-                        </p>
-
-                        <div class="btn-box">
-
-                            <a href="https://www.diamondbayou.com/diamonds/natural-diamonds-search/" class="btn-theme1">Shop Natural diamonds </a>
-
-                            <a href="https://www.diamondbayou.com/diamonds/lab-diamonds-search/" class="btn-theme">Shop lab diamonds </a>
-
-                        </div>
-
-                        <div class="btn-box1">
-
-                            <a href="https://diamondbayou.com/diamonds/color-diamonds-search" class=""><img src="<?=base_url()?>assets_new_home/img/colored diamond icon.png" alt=""> Shop
-
-                                Colored diamonds </a>
-
-                            <a href="https://diamondbayou.com/diamonds/color-labs-diamonds-search" class=""><img src="<?=base_url()?>assets_new_home/img/colored diamond icon1.png" alt="">
-
-                                Shop lab Colored diamonds </a>
-
-                        </div>
-
-                    </div>
-
-
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-
-        <section class="main-section design-dreams-section pb-0">
-
-            <div class="container">
-
-                <div class="row">
-
-                    <div class="col-md-12 col-lg-4">
-
-                        <div class="design-dreams">
-
-                            <div class="main-hadding">
-
-                                <h4>Design</h4>
-
-                                <h2>The Ring</h2>
-
-                                <h4>Of Their Dreams</h4>
-
-                            </div>
-
-                            <p>Create a custom engagement ring, even if you’re not sure what you want.</p>
-
-                            <ul>
-
-                                <li>One-on-one advice from experts</li>
-
-                                <li>Hand-selected diamonds or gems</li>
-
-                                <li>Step-by-step guided design process</li>
-
-                                <li>A unique ring that fits your budget</li>
-
-                            </ul>
-
-                            <a href="https://www.diamondbayou.com/engagement/engagement_ring_settings/0/addtoring#paginat_st" class="btn-theme1">Create my ring</a>
-
-                            <div class="checkd-s"><?php include('./assets_new_home/img/icone/check-mark.svg');?> Your
-
-                                satisfaction is
-
-                                guaranteed</div>
-
-                        </div>
-
-                    </div>
-
-                    <div class="col-md-12 col-lg-8">
-
-                        <div class="image-sul">
-
-                            <ul class="u-list-img">
-
-                                <?php for($i=1; $i<=6; $i++){?>
-
-                                <li><img src="<?=base_url()?>assets_new_home/img/design-ring<?= $i ?>.png" alt=""></li>
-
-                                <?php } ?>
-
-                            </ul>
-
-                        </div>
-
-
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-        <section class="main-section sparkle-happen-section">
-
-            <div class="container">
-
-                <div class="hadding-card">
-
-                    <img src="<?=base_url()?>assets_new_home/img/icone/title-logo.svg" alt="">
-
-                    <h3>SPARKLE OR IT DIDN’T HAPPEN!</h3>
-
-                    <p>View our customers’ engagement moments from around the world.</p>
-
-                    <div class="h-shadow">Bling</div>
-
-                </div>
-
-                <div class="image-sul">
-
-                    <ul class="u-list-img">
-
-
-
-                        <li>
-
-                            <img src="<?=base_url()?>assets_new_home/img/sparkle-happen01.png" alt="">
-
-                            <img src="<?=base_url()?>assets_new_home/img/sparkle-happen02.png" alt="">
-
-                        </li>
-
-                        <li>
-
-                            <img src="<?=base_url()?>assets_new_home/img/sparkle-happen03.png" alt="">
-
-                            <img src="<?=base_url()?>assets_new_home/img/sparkle-happen04.png" alt="">
-
-                        </li>
-
-                        <li>
-
-                            <img src="<?=base_url()?>assets_new_home/img/sparkle-happen05.png" alt="">
-
-                            <img src="<?=base_url()?>assets_new_home/img/sparkle-happen06.png" alt="">
-
-                        </li>
-
-                        <li>
-
-                            <img src="<?=base_url()?>assets_new_home/img/sparkle-happen07.png" alt="">
-
-                            <img src="<?=base_url()?>assets_new_home/img/sparkle-happen08.png" alt="">
-
-                        </li>
-
-
-
-                    </ul>
-
-                </div>
-
-            </div>
-
-        </section>
-
-        <section class="main-section experience-diamond-section">
-
-            <div class="container">
-
-                <div class="hadding-card">
-
-                    <h3>Experience diamond bayou</h3>
-
-                    <p>Diamond Bayou offers personalized service to ensure you find the perfect piece of jewelry.</p>
-
-                </div>
-
-                <div class="edcards">
-
-                    <div class="edcards-body">
-
-                        <div class="edcb-items">
-
-                            <div class="icone">
-
-                                <?php include('assets_new_home/img/icone/express-delivery1.svg');?>
-
-                            </div>
-
-                            <h5>Free Delivery</h5>
-
-                        </div>
-
-                        <div class="edcb-items">
-
-                            <div class="icone">
-
-                                <?php include('assets_new_home/img/icone/life-time-warranty.svg');?>
-
-                            </div>
-
-                            <h5>Life time warranty</h5>
-
-                        </div>
-
-                        <div class="edcb-items">
-
-                            <div class="icone">
-
-                                <?php include('assets_new_home/img/icone/express-delivery-ring.svg');?>
-
-                            </div>
-
-                            <h5>100% correct ring size</h5>
-
-                        </div>
-
-                        <div class="edcb-items">
-
-                            <div class="icone">
-
-                                <?php include('assets_new_home/img/icone/certified.svg');?>
-
-                            </div>
-
-                            <h5>Certified by GIA</h5>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-        <?php /* ?>
-        <section class="main-section new-now-section" >
-
-            <div class="container">
-
-                <div class="hadding-card">
-
-                    <h3>New & Now</h3>
-
-                    <p>Stay up to date on the latest styles & newest additions to the Diamond bayou Collection</p>
-
-                </div>
-
-                <div class="new-now">
-
-                    <div class="new-now-body">
-
-                        <div class="nn-items">
-
-                            <a href="https://diamondbayou.com/diamonds/jwellery_men">
-
-                                <div class="images">
-
-                                    <img src="<?=base_url()?>assets_new_home/img/new-now-2.png" alt="">
-
-                                    <h5>Mens</h5>
-
-                                </div>
-
-                            </a>
-
-                        </div>
-
-                        <div class="nn-items">
-
-                            <a href="https://diamondbayou.com/diamonds/jwellery_women">
-
-                                <div class="images">
-
-                                    <img src="<?=base_url()?>assets_new_home/img/new-now-1.png" alt="">
-
-                                    <h5>Women</h5>
-
-                                </div>
-
-                            </a>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-<?php */ ?>
-          <section class="main-section client-words-section">
-
-            <div class="container">
-
-                <div class="hadding-card h-left">
-
-                    <div class="hl-left">
-
-                        <h3>Client’s Words</h3>
-
-                        <p>Our clients love the unparalleled beauty and craftsmanship of our diamond and gold jewelry.
-
-                        </p>
-
-                    </div>
-
-                    <div class="hl-right">
-
-                        <a href="<?= base_url() ?>testimonials" class="btn-theme-icone">
-
-                            <span>See more</span>
-
-                            <span class="icone">
-
-                                <?php include('./assets_new_home/img/icone/right-up.svg')?>
-
-                            </span>
-
-                        </a>
-
-                    </div>
-
-                </div>
-
-                <div class="cw-cards">
-
-                    <div class="client-words-slider owl-carousel owl-theme">
-
-                        <?php for($i=1; $i<=5; $i++){?>
-
-                        <div class="cwcb-items">
-
-                            <div class="cwc-body">
-
-                                <div class="cwcb-content">
-
-                                    <h4><?= $i ?>absolutely stunning !</h4>
-
-                                    <p>The diamond earrings I bought are absolutely stunning. They're the perfect size
-
-                                        and
-
-                                        sparkle beautifully.</p>
-
-                                </div>
-
-                                <div class="cwcdi-auther">
-
-                                    <div class="name-dis">
-
-                                        <h6>Laura</h6>
-
-                                        <p>United states of america</p>
-
-                                    </div>
-
-                                    <div class="ratingall">
-
-                                        <div class="rating" style="--dataVals: 8<?= $i?>%;">
-
-                                            <span></span>
-
-                                        </div>
-
-                                        <i class="bi bi-patch-check-fill"></i>
-
-                                        <p>28/5/2024</p>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-
-
-                        <?php } ?>
-
-
-
-
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-        </main>
-
-    <!-- footer section -->
-
-    <?php include('include/footer.php');?>
-
-    <!-- footer section -->
-
-    <script>
-
-        $(document).ready(function(){
-
-            setInterval(function () {
-
-                $('.owl-next').trigger('click');
-
-            }, 5000);
-
-        })
-
-        
-
-        
-
-    </script>
-<style>
-
-
-.dual-banner {
-  display: flex;
-  width: 100%;
-}
-
-.banner-item {
-  position: relative;
-  width: 50%;
-  overflow: hidden;
-}
-
-.banner-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* TEXT OVERLAY */
-.banner-content {
-  position: absolute;
-  bottom: 40px;
-  left: 40px;
-  color: #000;
-}
-
-.banner-content h2 {
-  font-size: 28px;
-  letter-spacing: 2px;
-  margin-bottom: 10px;
-}
-
-.banner-content a {
-  font-size: 14px;
-  text-decoration: underline;
-  color: #000;
-}
-
-/* OPTIONAL HOVER EFFECT */
-.banner-item:hover img {
-  transform: scale(1.05);
-  transition: 0.4s ease;
-}
-
-/* RESPONSIVE */
-@media (max-width: 768px) {
-  .dual-banner {
-    flex-direction: column;
-  }
-
-  .banner-item {
-    width: 100%;
-  }
-}
-</style>
-
-
-</body>
-
-
-
-</html>
+  <div><h4>Shop</h4><a href="<?=base_url('engagement-ring.html')?>">Engagement Rings</a><a href="<?=base_url('diamonds/lab-diamonds-search/')?>">Lab Jewelry</a><a href="<?=base_url('loose-diamonds.html')?>">Loose Diamonds</a><a href="<?=base_url('diamonds/jwellery_men')?>">Urban Jewelry</a><a href="<?=base_url('diamonds/all-jewelry/9999/Necklaces')?>">Necklaces</a><a href="<?=base_url('diamonds/all-jewelry/9999/Earrings')?>">Earrings</a><a href="<?=base_url('diamonds/all-jewelry/9999/Pendants')?>">Pendants</a><a href="<?=base_url('diamonds/all-jewelry/9999/Bracelets')?>">Bracelets</a><a href="<?=base_url('diamonds/richard-cannon')?>">Richard Cannon</a></div>
+  <div><h4>Our Company</h4><a href="<?=base_url('about-us')?>">Our Story</a><a href="<?=base_url('fine-jewelry.html')?>">Our Collections</a><a href="<?=base_url('bling-for-a-cause')?>">Giving Back</a><a href="<?=base_url('diamond-education')?>">Diamond Education</a><a href="<?=base_url('diamond-revolution')?>">Diamond Revolution</a><a href="<?=base_url('testimonials')?>">Reviews</a><a href="<?=base_url('blog')?>">News &amp; Blog</a><a href="<?=base_url('contact')?>">Contact Us</a></div>
+  <div><h4>Customer Care</h4><a href="tel:4044424876">(404) 442-4876</a><a href="<?=base_url('shipping-services')?>">Shipping &amp; Delivery</a><a href="<?=base_url('return-and-exchanges')?>">Returns &amp; Exchanges</a><a href="<?=base_url('privacy-cookies')?>">Privacy Policy</a><a href="<?=base_url('terms-and-conditions')?>">Terms and Conditions</a><a href="<?=base_url('engagement/engagement_ring_settings/0/addtoring#paginat_st')?>">Design Your Own</a><a href="<?=base_url('bling-for-a-cause')?>">Bling for a Cause</a><a href="<?=base_url('faq')?>">FAQs</a><a href="<?=base_url('my-account')?>">My Account</a></div>
+  <div class="db-footer-bottom">© <?=date('Y')?> Diamond Bayou. All rights reserved.<span>Atlanta Based &bull; Sourced from New York City's Diamond District</span></div>
+</footer>
+<script src="<?=base_url()?>assets_new_home/js/diamond-bayou-2026.js?v=5"></script>
+</body></html>

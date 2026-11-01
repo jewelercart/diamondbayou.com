@@ -950,7 +950,7 @@ function addwhishlist(did,wishlist) {
 			</div>
 			<div data-qa="galleryFilter_resetButton" class="reset-button--5qpIS"><a class="icon-reset reset-icon2--1yFZl"><span>Reset</span></a></div>
 		</div>
-		<div class="filter-text--3TADO"><span>Setting Price</span></div>
+		<div class="filter-text--3TADO"><span>Price</span></div>
 		<div class="filter-padding">
 			<div>
 				<div class="sliderContainer">

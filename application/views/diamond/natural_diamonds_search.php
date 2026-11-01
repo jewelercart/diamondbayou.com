@@ -131,16 +131,16 @@
    </p>
    <ul class="nav nav-tabs finder-tabs justify-content-center border-0" role="tablist">
      <li class="nav-item" role="presentation">
-       <button class="nav-link active" data-bs-toggle="tab" type="button" role="tab" data-type="natural">Natural</button>
+       <button class="nav-link <?= $finder_type === 'natural' ? 'active' : '' ?>" data-bs-toggle="tab" type="button" role="tab" data-type="natural">Natural</button>
      </li>
      <li class="nav-item" role="presentation">
-       <button class="nav-link" data-bs-toggle="tab" type="button" role="tab" data-type="lab">Lab Diamonds</button>
+       <button class="nav-link <?= $finder_type === 'lab' ? 'active' : '' ?>" data-bs-toggle="tab" type="button" role="tab" data-type="lab">Lab Diamonds</button>
      </li>
      <li class="nav-item" role="presentation">
-       <button class="nav-link" data-bs-toggle="tab" type="button" role="tab" data-type="colored">Colored Diamonds</button>
+       <button class="nav-link <?= $finder_type === 'colored' ? 'active' : '' ?>" data-bs-toggle="tab" type="button" role="tab" data-type="colored">Colored Diamonds</button>
      </li>
      <li class="nav-item" role="presentation">
-       <button class="nav-link" data-bs-toggle="tab" type="button" role="tab" data-type="labcolored">Lab Colored Diamonds</button>
+       <button class="nav-link <?= $finder_type === 'labcolored' ? 'active' : '' ?>" data-bs-toggle="tab" type="button" role="tab" data-type="labcolored">Lab Colored Diamonds</button>
      </li>
    </ul>
 </div>
@@ -320,7 +320,11 @@
           </div>
 
           <div class="fw-medium">
-            <span class="text-dark" style="font-weight:500;"><?= $total; ?></span> <span class="text-muted">Natural Diamonds Found</span>
+            <?php
+              $found_labels = array('natural' => 'Natural Diamonds Found', 'lab' => 'Lab Diamonds Found', 'colored' => 'Colored Diamonds Found', 'labcolored' => 'Lab Colored Diamonds Found');
+              $found_label = isset($found_labels[$finder_type]) ? $found_labels[$finder_type] : 'Diamonds Found';
+            ?>
+            <span class="text-dark js-found-count" style="font-weight:500;"><?= $total; ?></span> <span class="text-muted js-found-label"><?= $found_label; ?></span>
           </div>
         </div>
 
@@ -370,7 +374,7 @@
           </div>
         </div>
     </div>
-    <span class="ms-3" style="font-size:14px;"><b>352,062</b> Natural Diamonds Found</span>
+    <span class="ms-3" style="font-size:14px;"><b class="js-found-count"><?= $total; ?></b> <span class="js-found-label"><?= isset($found_label) ? $found_label : 'Diamonds Found'; ?></span></span>
 </div>
 
 <div class="container py-4">
@@ -945,17 +949,36 @@ let isLastPage = false;
 let totalLoadedDiamonds = 0;
 let lastTestimonialAt = 0;
 let testimonialInserted = false;
-let activeFilters = {};
+const initialFinderType = <?= json_encode(isset($finder_type) ? $finder_type : 'natural') ?>;
+const initialFinderShape = <?= json_encode(isset($finder_shape) ? $finder_shape : '') ?>;
+const initialFinderFancyColor = <?= json_encode(isset($finder_fancy_color) ? $finder_fancy_color : '') ?>;
+let activeFilters = { type: initialFinderType };
+if (initialFinderShape !== '') activeFilters.shape = [initialFinderShape];
+if (initialFinderFancyColor !== '') activeFilters.fancy_color = initialFinderFancyColor;
+
+// Every tab, shape or filter change starts a new "generation". An answer that belongs to an older
+// generation (for example natural diamonds still on their way when the buyer clicks Colored Diamonds)
+// is thrown away instead of being added to the new list.
+let loadGeneration = 0;
+let currentLoadRequest = null;
+window.invalidateDiamondLoads = function () {
+    loadGeneration++;
+    if (currentLoadRequest) { try { currentLoadRequest.abort(); } catch (e) {} currentLoadRequest = null; }
+    isLoading = false;
+    $('#loading-spinner').hide();
+};
 
 function loadDiamonds(page = 1, filters = {}) {
     if (isLoading || isLastPage) return;
     isLoading = true;
+    const myGeneration = loadGeneration;
     $('#loading-spinner').show();
 
-    $.ajax({
+    currentLoadRequest = $.ajax({
         url: "<?= base_url('diamond/fetch_natural_diamonds') ?>",
         data: { page, ...filters },
         success: function (response) {
+            if (myGeneration !== loadGeneration) return;
             const $responseHTML = $('<div>').html(response);
             const itemsLoaded = $responseHTML.find('.infinite-diamond-card').length;
 
@@ -979,10 +1002,12 @@ function loadDiamonds(page = 1, filters = {}) {
             }
         },
         complete: function () {
+            if (myGeneration !== loadGeneration) return;
             isLoading = false;
             $('#loading-spinner').hide();
         },
         error: function (xhr, status, error) {
+            if (status === 'abort') return;
             console.error('AJAX Error:', status, error);
         }
     });
@@ -1022,6 +1047,7 @@ document.getElementById('apply_filters').addEventListener('click', function () {
   if (typeof sliderPolish !== 'undefined') filters.polish = sliderPolish.get();
   if (typeof sliderSymmetry !== 'undefined') filters.symmetry = sliderSymmetry.get();
 
+  window.invalidateDiamondLoads();
   $('#diamond-container').html('');
   currentPage = 1;
   totalLoadedDiamonds = 0;
@@ -1052,7 +1078,35 @@ $(document).on('change', '.filter-input', function() {
 });
 
 $(document).ready(function () {
-  let selectedShapes = new Set();
+  let selectedShapes = new Set(initialFinderShape !== '' ? [initialFinderShape] : []);
+
+  if (initialFinderShape !== '') {
+    $('.shape-item').filter(function () {
+      return String($(this).data('shape')).toUpperCase() === initialFinderShape;
+    }).addClass('active');
+  }
+
+  $('.finder-tabs .nav-link').on('click', function () {
+    const type = String($(this).data('type') || 'natural');
+    $('.finder-tabs .nav-link').removeClass('active');
+    $(this).addClass('active');
+    activeFilters.type = type;
+    // The heading must name the list that is on screen. The exact number is only known for the
+    // list the page opened with, so it is hidden while another list is showing.
+    var foundLabels = { natural: 'Natural Diamonds Found', lab: 'Lab Diamonds Found', colored: 'Colored Diamonds Found', labcolored: 'Lab Colored Diamonds Found' };
+    $('.js-found-label').text(foundLabels[type] || 'Diamonds Found');
+    $('.js-found-count').text(type === initialFinderType ? <?= json_encode((string) $total) ?> : '');
+    if (type === 'natural' || type === 'lab') {
+      delete activeFilters.fancy_color;
+    }
+    window.invalidateDiamondLoads();
+    currentPage = 1;
+    totalLoadedDiamonds = 0;
+    lastTestimonialAt = 0;
+    isLastPage = false;
+    $('#diamond-container').html('');
+    loadDiamonds(currentPage, activeFilters);
+  });
 
   $('.shape-item').on('click', function () {
     const shape = $(this).data('shape');
@@ -1067,16 +1121,9 @@ $(document).ready(function () {
     }
     
     activeFilters.shape = Array.from(selectedShapes);
-    console.log("isi dari active shape di select shape = " + activeFilters.active_shape);
-    if (activeFilters.active_shape !== "") {
-        if (!activeFilters.shape.includes(activeFilters.active_shape)) {
-            activeFilters.shape.push(activeFilters.active_shape);
-        }
-        selectedShape = "";
-    }
-    console.log("isi dari active filter shape" + activeFilters.shape);
     currentPage = 1;
     isLastPage = false;
+    window.invalidateDiamondLoads();
     $('#diamond-container').html('');
     loadDiamonds(currentPage, activeFilters);
   });

@@ -1,0 +1,23 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+/**
+ * Plaid Identity Verification settings.
+ *
+ * To turn the ID check ON: copy this file to plaid_keys.php (same folder, on the server only - it is
+ * git-ignored and must never be committed), fill in the values and set 'enabled' => true.
+ * To turn it OFF: delete plaid_keys.php or set 'enabled' => false. The admin buttons keep working either way.
+ *
+ * Plaid dashboard values:
+ *   client_id    - Developers > Keys > client_id
+ *   secret       - the secret for the SAME environment as 'env' (sandbox secret for 'sandbox', production secret for 'production')
+ *   template_id  - Identity Verification > Templates > your "ID + selfie" template (starts with idvtmp_)
+ *   Webhook URL  - set in the Plaid template / dashboard to:  https://www.diamondbayou.com/plaid_webhook/receive
+ */
+return array(
+    'enabled'     => false,
+    'env'         => 'sandbox',          // 'sandbox' while testing, then 'production'
+    'client_id'   => '',
+    'secret'      => '',
+    'template_id' => '',                 // idvtmp_...
+);

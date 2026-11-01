@@ -45,9 +45,9 @@
 </script>
 
 <style>
-    #everythingContainer{margin-top:5px;padding-top: 50px;background: #E9E9E9 !important;}
+    #everythingContainer{margin-top:5px;padding-top: 30px;background: #fff !important;}
     #containerContent {
-        background: #E9E9E9 !important;
+        background: #fff !important;
     }
     .leftLightestBorder {
         border-left: 0px solid #dcd7d3;
@@ -59,11 +59,11 @@
         background-color: #E9E9E9;
     }
     .nile-button-black {
-        background-color: #000;
+        background-color: #102e4d;
         text-align: center;
         color: #ffffff;
         padding: 13px 0px;
-        width: 70%;
+        width: 100%;
         margin: 10px 0px 20px 0px;
     }
     .detailsTopContainer {
@@ -78,8 +78,28 @@
         border-bottom: 2px solid #DED7D7;
     }
     .productSlide{
-        padding:0px 20px 0px 30px;
+        padding:0 24px 0 0;
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:12px;
     }
+    .productSlide img {
+        display:block;
+        width:100%;
+        height:260px;
+        object-fit:contain;
+        border:1px solid #e6e8eb;
+        background:#fff;
+    }
+    .productSlide img:first-child {
+        grid-column:1 / -1;
+        height:500px;
+    }
+    .detailsTopContainer > .row > .col-sm-6:first-child { width:66.6667%; }
+    .detailsTopContainer > .row > .col-sm-6:last-child { width:33.3333%; }
+    .db-band-contact { display:flex; gap:10px; margin:16px 0 24px; }
+    .db-band-contact a { flex:1; padding:12px 8px; border:1px solid #102e4d; color:#102e4d; text-align:center; text-decoration:none; }
+    .db-band-contact a:first-child { color:#fff; background:#102e4d; }
 @media only screen and (max-width: 768px) {
     #everythingContainer {
         margin-top: 20px;
@@ -87,6 +107,10 @@
     .productSlide {
         padding: 0px 0px 30px 0px;
     }
+    .detailsTopContainer > .row > .col-sm-6:first-child,
+    .detailsTopContainer > .row > .col-sm-6:last-child { width:100%; }
+    .productSlide img:first-child { height:360px; }
+    .productSlide img { height:170px; }
 }
 </style>
 
@@ -266,6 +290,21 @@
                                         <div class="col-sm-6">
                                             <div class="productSlide">
                                                 <img src="<?php echo $product_image; ?>" alt="<?php echo $results['title']; ?>" style="max-width:100%;" />
+                                                <?php
+                                                $extra_images = array();
+                                                foreach ($prod_images as $image_row) {
+                                                    if (empty($image_row['product_image'])) { continue; }
+                                                    $image_path = $image_row['product_image'];
+                                                    if (stripos($image_path, '_small.') !== false) { continue; }
+                                                    $image_url = SITE_URL . 'stuller/' . $stuller_list['folder'] . '/' . $image_path;
+                                                    if ($image_url !== $product_image && !in_array($image_url, $extra_images, true)) {
+                                                        $extra_images[] = $image_url;
+                                                    }
+                                                    if (count($extra_images) >= 2) { break; }
+                                                }
+                                                foreach ($extra_images as $image_url) { ?>
+                                                    <img src="<?php echo htmlspecialchars($image_url, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($results['title'], ENT_QUOTES, 'UTF-8'); ?>" loading="lazy" />
+                                                <?php } ?>
                                             </div>
                                             <div class="clear"></div>
                                         </div>
@@ -561,6 +600,10 @@
                                                                                     <div class="nile-button-black">ADD TO SHOPPING BAG</div>
                                                                                 </a>
                                                                             <br>
+                                                                            </div>
+                                                                            <div class="db-band-contact">
+                                                                                <a href="mailto:<?php echo htmlspecialchars(SITE_EMAIL, ENT_QUOTES, 'UTF-8'); ?>">Email Us</a>
+                                                                                <a href="tel:+14044424876">+1 404 442 4876</a>
                                                                             </div>
                                                                             <div class="clear"></div>
                                                                             
@@ -989,3 +1032,4 @@ if( !empty($page_numbers) && $check_page[0] == 'Page Numbers' ) { ?>
 </div>
 <div class="clear"></div>
 </div>
+<?php $this->load->view('shop/default_detail_sections'); ?>

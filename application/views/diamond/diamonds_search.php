@@ -62,7 +62,7 @@ $sqlClr = "SELECT shape FROM dev_index WHERE fcolor_value = '' AND shape != '' G
 $queryClr = $this->db->query($sqlClr);
 $resultClr = $queryClr->result_array();
 ?>
-<div class="tabs_content_area">
+<div class="tabs_content_area" id="loose-diamond-search-start">
 	<ul class="set_diamond_shapes_list">
 		<?php
 		$shape_list = array(
@@ -96,6 +96,21 @@ $resultClr = $queryClr->result_array();
 		?>                        
 	</ul>
 </div>
+<script>
+(function () {
+    function closeSearchHeaderGap() {
+        var filters = document.getElementById('loose-diamond-search-start');
+        var navigation = document.querySelector('.main-header .nav-col');
+        if (!filters || !navigation) return;
+        filters.style.marginTop = '0px';
+        var gap = filters.getBoundingClientRect().top - navigation.getBoundingClientRect().bottom;
+        if (gap > 72) filters.style.marginTop = '-' + Math.min(Math.round(gap - 24), 500) + 'px';
+    }
+    window.addEventListener('load', closeSearchHeaderGap);
+    window.addEventListener('resize', closeSearchHeaderGap);
+    if (document.readyState === 'complete') closeSearchHeaderGap();
+})();
+</script>
 <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui-touch-punch/0.2.3/jquery.ui.touch-punch.min.js"></script>
 <div class="sliderFilters row-fluid">

@@ -1698,10 +1698,20 @@ class Collection extends CI_Controller {
 		
         $data['rowsring']       = $rowsring;
         $data['randomize_data']       = $randomize_data;
-		$price	=	json_decode($data['rowsring']['finalprice']);
-		$array = (array)$price;
-		//print_r($array);
-		$rowsring['CostPrice']	=	reset($array);
+		$raw_price = isset($rowsring['finalprice']) ? (string) $rowsring['finalprice'] : '';
+		$array = json_decode($raw_price, true);
+		if (!is_array($array)) {
+			$array = json_decode(str_replace("'", '"', $raw_price), true);
+		}
+		$rowsring['CostPrice'] = 0;
+		if (is_array($array)) {
+			foreach ($array as $variant_price) {
+				if (is_numeric($variant_price) && (float) $variant_price > 0) {
+					$rowsring['CostPrice'] = (float) $variant_price;
+					break;
+				}
+			}
+		}
 		$data['rowsring']       = $rowsring;
 		//print_r($rowsring);
         $data['heart_title'] = ''.get_site_contact_info('dashboard_title').' '. $categoryName1 .' '. $categoryName2 .' '.$rowsring['item_title']; 

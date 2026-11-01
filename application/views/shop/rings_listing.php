@@ -1,5 +1,5 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
-$placeholder = defined('SITE_URL') ? SITE_URL . 'images/no-image.png' : base_url('images/no-image.png');
+$placeholder = base_url('product-image-unavailable.svg');
 $base_path = 'shop/' . rawurlencode($category);
 if (!empty($filter_type) && !empty($filter_slug)) {
     $base_path .= '/' . rawurlencode($filter_type) . '/' . rawurlencode($filter_slug);
@@ -102,6 +102,8 @@ $curr = isset($page) ? (int) $page : 1;
   transform: translateY(-2px);
 }
 
+.sr-card__link { display: block; color: inherit; text-decoration: none; }
+.sr-card__title a { color: inherit; text-decoration: none; }
 .sr-card__media {
   position: relative;
   width: 100%;
@@ -222,7 +224,7 @@ $curr = isset($page) ? (int) $page : 1;
           $bits = array();
           foreach ($source_counts as $src => $cnt) {
               if ((int) $cnt > 0) {
-                  $bits[] = $src . ': ' . number_format((int) $cnt);
+                  $bits[] = shop_source_label($src) . ': ' . number_format((int) $cnt);
               }
           }
           if ($bits) {
@@ -254,19 +256,23 @@ $curr = isset($page) ? (int) $page : 1;
     ?>
     <li>
       <article class="sr-card">
+        <?php $card_url = !empty($p['detail_url']) ? (string) $p['detail_url'] : ''; ?>
         <div class="sr-card__media">
+          <?php if ($card_url !== '') { ?><a class="sr-card__link" href="<?php echo htmlspecialchars($card_url, ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>"><?php } ?>
           <img src="<?php echo htmlspecialchars($img, ENT_QUOTES, 'UTF-8'); ?>"
                alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>"
                loading="lazy"
                onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'); ?>';" />
+          <?php if ($card_url !== '') { ?></a><?php } ?>
         </div>
         <div class="sr-card__body">
-          <h2 class="sr-card__title"><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></h2>
+          <h2 class="sr-card__title"><?php if ($card_url !== '') { ?><a href="<?php echo htmlspecialchars($card_url, ENT_QUOTES, 'UTF-8'); ?>"><?php } ?><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?><?php if ($card_url !== '') { ?></a><?php } ?></h2>
           <p class="sr-card__sku"><span>SKU:</span> <?php echo htmlspecialchars($p['sku'], ENT_QUOTES, 'UTF-8'); ?></p>
+          <?php if (!empty($p['note'])) { ?><div class="sr-card__note" style="font-size:12px;color:#8a5a00;margin:4px 0 0;"><?php echo htmlspecialchars($p['note'], ENT_QUOTES, 'UTF-8'); ?></div><?php } ?>
           <div class="sr-card__meta">
             <div class="sr-card__price">
               <?php if ($price_num > 0) { ?>
-                $<?php echo number_format(ceil($price_num), 0, '.', ','); ?>
+                $<?php echo number_format($price_num, 2, '.', ','); ?>
                 <small>Retail Price</small>
               <?php } else { ?>
                 &nbsp;<small>Price on request</small>

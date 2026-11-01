@@ -1,16 +1,41 @@
 
-            <?php/*
-                $images = [];
-                for ($n = 1; $n <= 5; $n++) {
+            <?php
+                $images = array();
+                $diamond_images = isset($product['diamond']) && is_array($product['diamond'])
+                    ? $product['diamond'] : array();
+
+                // Vendor feeds may store one URL per image field or several
+                // URLs separated by semicolons in image1. Normalize both
+                // formats before rendering the shared product carousel.
+                for ($n = 1; $n <= 12; $n++) {
                     $field = 'image' . $n;
-                    if (!empty($product['diamond'][$field])) {
-                        $images[] = $product['diamond'][$field];
+                    if (empty($diamond_images[$field])) {
+                        continue;
+                    }
+                    foreach (preg_split('/\s*;\s*/', (string) $diamond_images[$field]) as $image_url) {
+                        $image_url = trim($image_url);
+                        if ($image_url === '') {
+                            continue;
+                        }
+                        $image_url = preg_replace('#^http://#i', 'https://', $image_url);
+                        $images[$image_url] = $image_url;
                     }
                 }
-                
+                $images = array_values($images);
+
+                // Overnight's legacy gemfind image URLs now return 404. Use
+                // a site-owned product image when the supplier asset has
+                // disappeared instead of leaving a broken image element.
+                $fallback_image = SITE_URL . 'assets_new_home/img/lab-diamond-ring.png';
+                $main_image = !empty($product['view1_shapeimage'])
+                    ? preg_replace('#^http://#i', 'https://', trim((string) $product['view1_shapeimage']))
+                    : (isset($images[0]) ? $images[0] : $fallback_image);
+                if (empty($images) && $main_image !== '') {
+                    $images[] = $main_image;
+                }
+
                 $carousel_id = 'carousel-' . uniqid();
-                $main_image = $product['view1_shapeimage'] ?? ($images[0] ?? '');
-                */
+                $image_alt = !empty($product['ringName']) ? $product['ringName'] : 'Product Image';
             ?>
             
             <div class="product-card rounded-0 pb-5">
@@ -25,10 +50,10 @@
                       <?php foreach ($images as $index => $image_url): ?>
                         <div class="carousel-item <?= $index === 0 ? 'active' : '' ?>">
                           <img 
-                            src="<?= trim($image_url) ?>" 
-                            alt="<?= $product->ringName ?? 'Product Image' ?>" 
+                            src="<?= htmlspecialchars(trim($image_url), ENT_QUOTES, 'UTF-8') ?>"
+                            alt="<?= htmlspecialchars($image_alt, ENT_QUOTES, 'UTF-8') ?>"
                             class="d-block w-100 w-75"
-                            onerror="this.onerror=null;this.src='<?= $main_image ?>';"
+                            onerror="this.onerror=null;this.src='<?= htmlspecialchars($fallback_image, ENT_QUOTES, 'UTF-8') ?>';"
                           >
                         </div>
                       <?php endforeach; ?>
@@ -45,7 +70,7 @@
                 <?php else: ?>
                   <!-- Optional fallback image if gallery is empty -->
                   <div class="product-image">
-                    <img src="<?= $main_image ?>" alt="<?= $product->ringName ?? 'Product Image' ?>">
+                    <img src="<?= htmlspecialchars($main_image, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($image_alt, ENT_QUOTES, 'UTF-8') ?>">
                   </div>
                 <?php endif; ?>
               <div class="product-title text-start mt-4"><?= $product['diamond']['name'] ?></div>
@@ -73,24 +98,24 @@
                       <div class="row g-2 mb-3 mt-2">
                           <div class="col-lg-8 h-100">
                             <img 
-                              src="<?= $product['diamond']['image1'] ?>" 
+                              src="<?= !empty($product['diamond']['image1']) ? htmlspecialchars($product['diamond']['image1'], ENT_QUOTES, 'UTF-8') : htmlspecialchars($fallback_image, ENT_QUOTES, 'UTF-8') ?>"
                               class="img-fluid border rounded" 
                               alt="Thumb 1"
-                              onerror="this.onerror=null;this.src='<?= $product['diamond']['image1'] ?>';"
+                              onerror="this.onerror=null;this.src='<?= htmlspecialchars($fallback_image, ENT_QUOTES, 'UTF-8') ?>';"
                             >
                           </div>
                           <div class="col-lg-4 d-flex flex-column gap-2">
                             <img 
-                              src="<?= $product['diamond']['image2'] ?>" 
+                              src="<?= !empty($product['diamond']['image2']) ? htmlspecialchars($product['diamond']['image2'], ENT_QUOTES, 'UTF-8') : htmlspecialchars($fallback_image, ENT_QUOTES, 'UTF-8') ?>"
                               class="img-fluid border rounded" 
                               alt="Thumb 2"
-                              onerror="this.onerror=null;this.src='<?= $product['diamond']['image1'] ?>';"
+                              onerror="this.onerror=null;this.src='<?= htmlspecialchars($fallback_image, ENT_QUOTES, 'UTF-8') ?>';"
                             >
                             <img 
-                              src="<?= $product['diamond']['image3'] ?>" 
+                              src="<?= !empty($product['diamond']['image3']) ? htmlspecialchars($product['diamond']['image3'], ENT_QUOTES, 'UTF-8') : htmlspecialchars($fallback_image, ENT_QUOTES, 'UTF-8') ?>"
                               class="img-fluid border rounded" 
                               alt="Thumb 3"
-                              onerror="this.onerror=null;this.src='<?= $product['diamond']['image1'] ?>';"
+                              onerror="this.onerror=null;this.src='<?= htmlspecialchars($fallback_image, ENT_QUOTES, 'UTF-8') ?>';"
                             >
                           </div>
                         </div>
@@ -125,11 +150,11 @@
                         </div>
                         <div class="col-6">
                           <div class="border rounded py-2 bg-gray rounded-0">
-                            <a href="tel:6789495349" >
+                            <a href="tel:+14044424876" >
                                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                                   <path d="M7.41607 3.71223L7.01341 2.80625C6.75013 2.21388 6.61849 1.91768 6.42162 1.69101C6.17489 1.40694 5.85328 1.19794 5.49349 1.08785C5.2064 1 4.88227 1 4.23402 1C3.28572 1 2.81157 1 2.41354 1.18229C1.94468 1.39702 1.52125 1.86328 1.35254 2.3506C1.20932 2.76429 1.25035 3.18943 1.33239 4.0397C2.20572 13.0902 7.16763 18.0521 16.2181 18.9254C17.0684 19.0075 17.4936 19.0485 17.9072 18.9053C18.3946 18.7366 18.8608 18.3131 19.0756 17.8443C19.2578 17.4462 19.2578 16.9721 19.2578 16.0238C19.2578 15.3755 19.2578 15.0514 19.17 14.7643C19.0599 14.4045 18.8509 14.0829 18.5668 13.8362C18.3402 13.6393 18.044 13.5077 17.4516 13.2444L16.5456 12.8417C15.9041 12.5566 15.5833 12.4141 15.2574 12.3831C14.9454 12.3534 14.6309 12.3972 14.3389 12.5109C14.0338 12.6297 13.7642 12.8544 13.2248 13.3038C12.688 13.7512 12.4196 13.9749 12.0916 14.0947C11.8008 14.2009 11.4164 14.2403 11.1102 14.1951C10.7647 14.1442 10.5002 14.0029 9.97107 13.7201C8.32507 12.8405 7.41734 11.9328 6.53768 10.2867C6.25495 9.7577 6.11359 9.4931 6.06268 9.1477C6.01755 8.8414 6.05689 8.457 6.16311 8.1663C6.28293 7.83828 6.50662 7.56986 6.954 7.033C7.40343 6.49368 7.62815 6.22402 7.74696 5.91891C7.86066 5.62694 7.90443 5.3124 7.87476 5.00048C7.84375 4.67452 7.70119 4.35376 7.41607 3.71223Z" stroke="#141B34" stroke-width="1.5" stroke-linecap="round"/>
                                 </svg>
-                                678-949-5349
+                                +1 404 442 4876
                             </a>
                           </div>
                         </div>

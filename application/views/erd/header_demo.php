@@ -38,7 +38,7 @@
 					<div class="right-menu-nav ml-auto mb-2 mb-lg-0">
 						<div class="nav-icon">
 							<div class="left-icon">
-								<a id="header-telephone" href="tel:14707630598" data-category="Header" data-action="Click" data-label="Call Us_Other">1 470 763 0598</a>
+								<a id="header-telephone" href="tel:+14044424876" data-category="Header" data-action="Click" data-label="Call Us_Other">+1 404 442 4876</a>
 								<a href="#"><i class="fa fa-comment-o" aria-hidden="true"></i></a>
 								<a href="#"><i class="fa fa-envelope-o" aria-hidden="true"></i></a>
 								<a href="#"><i class="fa fa-television" aria-hidden="true"></i></a>

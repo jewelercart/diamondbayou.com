@@ -4,7 +4,7 @@
   <div class="inner-container">
     <div class="offer-text"><p>Bling for a Cause Luxury that gives back — A portion of every order goes to charity.</p>
       <!--p>Get <span>70% off</span> high street prices On Cyber Week sale </p-->
-      <a href="<?= base_url() ?>diamonds/grab-it-fast" class="btn-thtme-1"> Shop Now</a> </div>
+      <span class="btn-thtme-1" aria-disabled="true">Shop Now</span> </div>
   </div>
 </div>
 <header class="main-header">
@@ -21,7 +21,7 @@
                 </select>
               </li>
               <li>
-                <div class="call-phone"> <a href="tel:14707630598">
+                <div class="call-phone"> <a href="tel:+14044424876">
                   <div class="icone">
                    <?php include('assets_new_home/img/icone/call.svg');?>
                   </div>
