@@ -110,6 +110,8 @@ function setBillingAddress() {
 
     <div>
 
+    	<?php $this->load->view('shoppingbasket/partials/secure_fulfillment_notice'); ?>
+    	<div style="margin:0 0 12px;padding:10px 14px;background:#fff8e1;border:1px solid #f0d98a;font-size:13px;"><strong>Shipping address:</strong> please enter the address of your nearest USPS post office, where you will pick up your order with your photo ID. <a href="https://tools.usps.com/find-location.htm" target="_blank" rel="noopener">Find a post office</a></div>
     	<div class="ship_row row-fluid">
 
         <div id="heading_left" class="mainPageHeading col-sm-5">
@@ -117,6 +119,7 @@ function setBillingAddress() {
       <h2 class="head_seting">Shipping Address</h2>
 
     </div>
+
 
     	<div class="heading_right col-sm-6 pull-right">
 
@@ -919,7 +922,8 @@ function setBillingAddress() {
 
 
 
-        $tringTotal = $tringTotal + $itmWirePrice;
+        // The Subtotal must equal the cart price. The wire-transfer price is only shown as information above.
+        $tringTotal = $tringTotal + $discount_price;
 
         break;
 
@@ -1095,7 +1099,7 @@ function setBillingAddress() {
 
 
 
-        $tearTotal = $tearTotal + $item_final_wireprice;
+        $tearTotal = $tearTotal + $discount_price;
 
 
 
@@ -1867,9 +1871,10 @@ function setBillingAddress() {
 
                                         }                                        
 
-					$uniqueWirePrice = wire_price($unRingPrice + $diamond['price'] + $engr_price);
+					$uniqueFullPrice = $unRingPrice + $diamond['price'] + $engr_price;
+					$uniqueWirePrice = wire_price($uniqueFullPrice);
 
-					$netTotalCartPrice = $uniqueWirePrice;
+					$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
     if( $engr_price > 0)
 
@@ -1961,9 +1966,10 @@ case 'addwatch':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-    $uniqueWirePrice = wire_price($unRingPrice);
+    $uniqueFullPrice = $unRingPrice;
+    $uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
 
 
@@ -2061,9 +2067,10 @@ case 'diamond_bracelet':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-    $uniqueWirePrice = wire_price($unRingPrice);
+    $uniqueFullPrice = $unRingPrice;
+    $uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
 
 
@@ -2185,9 +2192,10 @@ case 'rolex_watch':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-    $uniqueWirePrice = wire_price($unRingPrice);
+    $uniqueFullPrice = $unRingPrice;
+    $uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
 
 
@@ -2317,9 +2325,10 @@ case 'tvjohny_collection_item':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-    $uniqueWirePrice = wire_price($unRingPrice);
+    $uniqueFullPrice = $unRingPrice;
+    $uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
     $tvjohny_fields = getTvJonyTableFields(); /// ringsection helper
 
@@ -2477,9 +2486,10 @@ case 'tvjohny_collection_item':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-	$uniqueWirePrice = wire_price($unRingPrice);
+	$uniqueFullPrice = $unRingPrice;
+	$uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
 
 
@@ -2617,9 +2627,10 @@ case 'qualityrings':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-    $uniqueWirePrice = wire_price($unRingPrice + $engr_price);
+    $uniqueFullPrice = $unRingPrice + $engr_price;
+    $uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
 
 
@@ -2737,9 +2748,10 @@ case 'sterncolectionjewelry':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-    $uniqueWirePrice = wire_price($unRingPrice + $engr_price);
+    $uniqueFullPrice = $unRingPrice + $engr_price;
+    $uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
 
 
@@ -2847,9 +2859,10 @@ case 'sterncollection':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-	$uniqueWirePrice = wire_price($unRingPrice + $engr_price);
+	$uniqueFullPrice = $unRingPrice + $engr_price;
+	$uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
 
 
@@ -2957,9 +2970,10 @@ case 'sterncollection':
 
     $unRingPrice = $item['price'] * $item['quantity'];
 
-    $uniqueWirePrice = wire_price($unRingPrice + $engr_price);
+    $uniqueFullPrice = $unRingPrice + $engr_price;
+    $uniqueWirePrice = wire_price($uniqueFullPrice);
 
-	$netTotalCartPrice = $uniqueWirePrice;
+	$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
 
 

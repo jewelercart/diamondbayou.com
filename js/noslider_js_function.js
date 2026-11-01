@@ -678,7 +678,7 @@ function getRangeSliderView2(slider_getid, minvalue, maxvalue, startval, endval)
             '58.15%':11,
             '69.5%':13,
             '80.5%':15,
-            '92.%':17,
+            '92%':17,
             'max': endval
         }
     });

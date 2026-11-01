@@ -1,8 +1,13 @@
 <!--<link href="<?php echo SITE_URL; ?>css/loose-diamond-search-skinny.css" type="text/css" rel="stylesheet" />-->
+<?php $overnightThreeStone = $addoption === 'tothreestone' && strpos((string) $settingsid, 'overnight-') === 0;
+$fixedCenterRange = $overnightThreeStone && !empty($included_side_diamonds) && $included_side_diamonds['center_min'] !== null && $included_side_diamonds['center_max'] !== null; ?>
 <link href="<?php echo SITE_URL; ?>css/diamond_search_style.css" type="text/css" rel="stylesheet" />
+<script>window.threeStoneBuilderSearch = <?php echo $overnightThreeStone ? 'true' : 'false'; ?>;</script>
+<?php if ($fixedCenterRange): ?><script>window.threeStoneCenterRange = <?php echo json_encode(array('min' => (float)$included_side_diamonds['center_min'], 'max' => (float)$included_side_diamonds['center_max'])); ?>;</script><?php endif; ?>
 
 <style type="text/css">
 .steps_rgarow img{width:39px;height:39px;right:42px;position:absolute;top:2px;z-index:999}
+#carat_vslider[aria-label="Required center diamond weight"]{padding:8px 4px;color:#102e50;font-weight:600;text-align:center}
 <?php
 if(strcmp('toearring', $addoption) === 0) {
 	echo '.cols_box:nth-of-type(2):after{content: url("'.SITE_URL.'img/page_img/side_sticon.png"); width:75px; height:35px;position: absolute;right: 32px;top: 5px;}';
@@ -80,11 +85,111 @@ var seconds = 3000; // time in milliseconds
  $("[name='my-checkbox']").bootstrapSwitch();
  
  setTimeout(get_diamond_shape, 4000);
+
+ // This legacy builder page inherits a large reserved header area. Measure the
+ // real navigation edge and remove only that unused space.
+ function compactThreeStoneSearchTopGap() {
+     var content = document.getElementById('three-stone-diamond-search-start');
+     var nav = document.querySelector('.main-header .nav-col');
+     if (!content || !nav) return;
+     content.style.marginTop = '0px';
+     var gap = content.getBoundingClientRect().top - nav.getBoundingClientRect().bottom;
+     if (gap > 80) content.style.marginTop = '-' + Math.round(gap - 12) + 'px';
+ }
+ compactThreeStoneSearchTopGap();
+ $(window).on('load resize', compactThreeStoneSearchTopGap);
+
+ // Keep diamond details on this page and render them in the existing right
+ // column instead of opening the old Facebox popup.
+ window.viewDiamondDetails = function(lot, addoption, settingsid) {
+     var detail = $('#vdiamond_detail');
+     var url = base_url + 'diamonds/diamonddetailsajax/'
+         + encodeURIComponent(lot) + '/'
+         + encodeURIComponent(addoption || 'tothreestone') + '/'
+         + encodeURIComponent(settingsid || 'false')
+         + '?inline=1';
+
+     detail.addClass('three-stone-detail').html('<div class="loading_text">Loading.....</div>');
+     $.ajax({
+         type: 'POST',
+         url: url,
+         success: function(response) {
+             detail.html(response);
+         },
+         error: function() {
+             detail.html('<div class="rgHead">Unable to load diamond details.</div>');
+         }
+     });
+     return false;
+ };
+ $(document).on('click', '#three-stone-close-detail', function () {
+     $('#vdiamond_detail').removeClass('three-stone-detail').html($('#defaults_button').html());
+ });
  
 });
 </script>
 <style>
    #searchresult tr:hover #ds_details_tip12{display: none !important;}
+   #vdiamond_detail.three-stone-detail{min-height:300px;overflow-wrap:anywhere;}
+   #vdiamond_detail.three-stone-detail .dbx-popup{width:100%;max-width:100%;padding:10px;overflow:visible;}
+   #vdiamond_detail.three-stone-detail .dbx-popup .floatl,
+   #vdiamond_detail.three-stone-detail .dbx-popup .width285,
+   #vdiamond_detail.three-stone-detail .dbx-popup .column{float:none!important;width:100%!important;margin-left:0!important;}
+   #vdiamond_detail.three-stone-detail .dbx-popup table{width:100%!important;table-layout:auto;border-collapse:collapse;}
+   #vdiamond_detail.three-stone-detail .dbx-popup td{width:auto!important;padding:5px;vertical-align:top;word-break:normal;}
+   #vdiamond_detail.three-stone-detail .dbx-popup img{max-width:100%;height:auto;}
+   #vdiamond_detail.three-stone-detail .dbx-popup [style*="margin-left"]{margin-left:0!important;}
+   #vdiamond_detail.three-stone-detail .dbx-popup a[onclick*="facebox.close"]{display:none!important;}
+   #searchresult a[aria-label="View diamond details"]{display:inline-flex;align-items:center;justify-content:center;color:#102e50;min-width:28px;min-height:24px;vertical-align:middle;}
+   #searchresult a[aria-label="View diamond details"]:hover{color:#aa2028;}
+
+   @media (min-width: 992px) {
+       .searchBox.row-fluid{width:calc(100vw - 30px);max-width:1500px;display:flex;align-items:flex-start;gap:24px;}
+       .searchBox.row-fluid>.diamondbg_block{width:900px;flex:0 0 900px;max-width:calc(100% - 324px);}
+       .searchBox.row-fluid>.col-sm-3{width:auto;flex:1;min-width:300px;padding:0 12px;}
+   }
+<?php if ($overnightThreeStone): ?>
+   :is(#pricesv_slder,#carat_vslider,#cutv_slider,#colrs_slider,#sliders,#polish_slider,#symtry_slider,#floursence_slider,#depth_vslider,#table_vslider).three-stone-range {
+       display:block!important;position:relative!important;width:calc(100% - 16px)!important;
+       height:8px!important;margin:14px 8px 24px!important;border:0!important;border-radius:4px!important;
+       background:#d8e0e8!important;box-shadow:none!important;overflow:visible!important;
+   }
+   .three-stone-range-fill {position:absolute;top:0;height:8px;border-radius:4px;background:#bd4650;pointer-events:none;}
+   .three-stone-range-handle,.three-stone-range input[type=range] {
+       position:absolute!important;left:0;top:0;width:100%!important;height:8px!important;margin:0!important;padding:0!important;
+       border:0!important;background:transparent!important;box-shadow:none!important;
+       -webkit-appearance:none;appearance:none;pointer-events:none;cursor:pointer;
+   }
+   .three-stone-range-handle::-webkit-slider-thumb {
+       -webkit-appearance:none;appearance:none;pointer-events:auto;width:18px;height:18px;
+       border:2px solid #fff;border-radius:50%;background:#ae2432;box-shadow:0 1px 4px rgba(0,0,0,.28);
+   }
+   .three-stone-range-handle::-moz-range-thumb {
+       pointer-events:auto;width:14px;height:14px;border:2px solid #fff;border-radius:50%;
+       background:#ae2432;box-shadow:0 1px 4px rgba(0,0,0,.28);
+   }
+   .three-stone-range-handle::-webkit-slider-runnable-track {height:8px;background:transparent;}
+   .three-stone-range-handle::-moz-range-track {height:8px;background:transparent;}
+   #pricesv_slder.three-stone-range,#carat_vslider.three-stone-range {
+       height:28px!important;margin-top:4px!important;margin-bottom:14px!important;
+       background:linear-gradient(to bottom,transparent 10px,#d8e0e8 10px,#d8e0e8 18px,transparent 18px)!important;
+       touch-action:none;user-select:none;-webkit-user-select:none;cursor:ew-resize;
+   }
+   #pricesv_slder .three-stone-range-fill,#carat_vslider .three-stone-range-fill {top:10px;}
+   #pricesv_slder .three-stone-range-handle,#carat_vslider .three-stone-range-handle {top:10px;pointer-events:none;}
+   #pricesv_slder .three-stone-range-handle::-webkit-slider-thumb,#carat_vslider .three-stone-range-handle::-webkit-slider-thumb {pointer-events:none;}
+   #pricesv_slder .three-stone-range-handle::-moz-range-thumb,#carat_vslider .three-stone-range-handle::-moz-range-thumb {pointer-events:none;}
+   .cutslider_lines,.colorslide_lines,.clarityslide_lines {display:none!important;}
+   .priceRange,.carat_max,.minPr input[type=text],.maxCt input[type=text] {
+       width:112px!important;max-width:none!important;height:30px!important;padding:4px 7px!important;
+       border:1px solid #bcc8d3!important;border-radius:4px!important;background:#fff!important;
+       color:#112d48!important;font-size:13px!important;pointer-events:auto!important;position:relative;z-index:3;
+   }
+   .optionList {max-width:none;width:100%;}
+   .optionList .maxCt {width:auto;margin-right:4px;}
+   .optionList .minPr {margin-left:0;}
+   #three-stone-filter-error {display:none;color:#a7192b;padding:4px 0;}
+<?php endif; ?>
 </style>
 <?php 
 	//echo $this->session->userdata('sort_dmid');
@@ -96,6 +201,7 @@ var seconds = 3000; // time in milliseconds
 	$dbmincarat = ($this->session->userdata('dbmincarat')!=null)?($this->session->userdata('dbmincarat')):0;
 	$dbmincarat = ($this->session->userdata('dbmaxcarat')!=null)?($this->session->userdata('dbmaxcarat')):9.99;
 	
+	if (!$overnightThreeStone) {
 	$this->session->set_userdata('caratmin', isset($_COOKIE['caratmin'])?$_COOKIE['caratmin']:0.17);
 	$this->session->set_userdata('caratmax', isset($_COOKIE['caratmax'])?$_COOKIE['caratmax']:9.99);
 	$this->session->set_userdata('cutmin', isset($_COOKIE['cutmin'])?$_COOKIE['cutmin']:0);
@@ -104,11 +210,12 @@ var seconds = 3000; // time in milliseconds
 	$this->session->set_userdata('colormax', isset($_COOKIE['colormax'])?$_COOKIE['colormax']:6);
 	$this->session->set_userdata('claritymin', isset($_COOKIE['claritymin'])?$_COOKIE['claritymin']:0);
 	$this->session->set_userdata('claritymax', isset($_COOKIE['claritymax'])?$_COOKIE['claritymax']:8);
+	}
 	
 	//file_put_contents("somefile.sql.txt",$caratmin . "," . $caratmax . "," . $cutmin . "," . $cutmax . "," . $colormin . "," . $colormax . "," . $claritymin . "," . $claritymax . "," . $shape . "\n",FILE_APPEND);
 	
 	?>
-        <div>
+        <div id="three-stone-diamond-search-start">
             <ul class="bread_crumb_list">
                 <li><a href="<?php echo SITE_URL; ?>">Home</a></li> >
                 <li><a href="#">Diamond</a></li>
@@ -195,7 +302,7 @@ var seconds = 3000; // time in milliseconds
                         ?>
                            </ul>
                     </div>
-                    <div class="setlabelst"><label>Cut</label> <img src="<?php echo UNITED_IMGSV; ?>quest_mark.jpg" alt="quest_mark"></div>
+                    <div style="display:none" aria-hidden="true"><div class="setlabelst"><label>Cut</label> <img src="<?php echo UNITED_IMGSV; ?>quest_mark.jpg" alt="quest_mark"></div>
                        <div class="setSliderBlock">
                             <table id="CutLabels">
                                   <tr>						   	  				
@@ -211,7 +318,7 @@ var seconds = 3000; // time in milliseconds
                         <li></li>
                         <li></li>
                     </ul>
-                       <div id="cutv_slider"></div>
+                       <div id="cutv_slider"></div></div>
                 </div>
                 <div class="filterCols col-sm-4">
                     <div class="sliderSetRow">
@@ -277,7 +384,7 @@ var seconds = 3000; // time in milliseconds
                 </div>
                 <div class="filterCols col-sm-4">
                     <div class="sliderSetRow">
-                    <div><label>Carat</label> <img src="<?php echo UNITED_IMGSV; ?>quest_mark.jpg" alt="quest_mark"></div>
+                    <div><label>Carat<?php echo $fixedCenterRange ? ' (fixed for this setting)' : ''; ?></label> <img src="<?php echo UNITED_IMGSV; ?>quest_mark.jpg" alt="quest_mark"></div>
                     <div>
                         <table class="optionList">
                         <tr>
@@ -285,13 +392,13 @@ var seconds = 3000; // time in milliseconds
 
                             <div class="minPr">
                             <?php
-                            echo '<input type="text" value="0.07" name="caratmin" id="caratmin" class="carat_max" />';
+                            echo '<input type="text" value="'.($overnightThreeStone ? htmlspecialchars((string)$this->session->userdata('caratmin'), ENT_QUOTES, 'UTF-8') : '0.07').'" name="caratmin" id="caratmin" class="carat_max" />';
                             ?>                              
                             </div>
 
                             <div class="maxCt">
                                 <?php
-                                echo '<input type="text" value="15" name="caratmax" id="caratmax" class="carat_max" />';
+                                echo '<input type="text" value="'.($overnightThreeStone ? htmlspecialchars((string)$this->session->userdata('caratmax'), ENT_QUOTES, 'UTF-8') : '15').'" name="caratmax" id="caratmax" class="carat_max" />';
                                 ?>
                             </div>
                             <div class="clear"></div></td>
@@ -564,6 +671,7 @@ var seconds = 3000; // time in milliseconds
   <div class="clear"></div>
   <div class="searchBox row-fluid">
     <div class="col-sm-9 diamondbg_block">
+        <?php if ($overnightThreeStone): ?><div id="three-stone-filter-error" role="alert"></div><?php endif; ?>
         <div class="dlHead" id="total_diamond_count"> DIAMONDS</div>
       <div class="diamond_search">
 <!--          <form name="searchForm" id="searchForm" method="post" action="">-->
@@ -641,7 +749,7 @@ var seconds = 3000; // time in milliseconds
         </div>
       </div>
       <div class="clear"></div>
-      <div id="defaults_button hide_block">
+      <div id="defaults_button" class="hide_block">
       <div class="quest_icon"><img src="<?php echo config_item('base_url')?>img/page_img/no-info50x50.png" alt="no-info"/></div>
         <div class="rgHead">Hover over and click diamond details to see further details and shipping information.</div>
         <div class="clear"></div>
@@ -652,6 +760,9 @@ var seconds = 3000; // time in milliseconds
     <br />
   </div>
   <div class="clear"></div>
+  <?php if ($overnightThreeStone): ?>
+  <script src="<?php echo SITE_URL; ?>js/three_stone_filters.js?v=4"></script>
+  <?php else: ?>
   <script src="<?php echo SITE_URL; ?>js/noslider_js_function123767.js"></script>
   <script>
 //window.onload = getRangecolorSliderView('sliders', 'claritymin', 'claritymax', 0, 16);
@@ -678,6 +789,7 @@ window.onload = getRangeClaritSliderView1('sliders', 'claritymin', 'claritymax',
   window.onload = getRangeDecimalValueTable('table_vslider', 'table_mins', 'table_maxs', <?php echo $min_table; ?>, <?php echo $max_table; ?>);
 
 </script>
+  <?php endif; ?>
 <script src="<?php echo SITE_URL; ?>js/bootstrap-switch.js"></script>
 <?php //echo $signup_form; ?>
 <div class="clear"></div>

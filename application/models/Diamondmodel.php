@@ -1,5 +1,118 @@
 <?php 
 class Diamondmodel extends CI_Model {
+    private $builderFixedSource = null;
+
+    // Cut is optional in the supplier feed. Keep this legacy helper harmless
+    // for all natural, lab, colored and builder listing callers.
+    private function requireCutValue($column = 'cut') {
+        return;
+    }
+
+    private function applyCutRange($minimum, $maximum) {
+        $grades = array('Poor', 'Fair', 'Good', 'Very Good', 'Excellent', 'Ideal');
+        $aliases = array(
+            'Poor' => array('P', 'POOR'),
+            'Fair' => array('F', 'FR', 'FAIR', 'FACETED'),
+            'Good' => array('G', 'GD', 'GOOD'),
+            'Very Good' => array('VG', 'VERY GOOD', 'VERYGOOD'),
+            'Excellent' => array('E', 'EX', 'EXC', 'EXCELL', 'EXCELLENT'),
+            'Ideal' => array('ID', 'IDEAL')
+        );
+        $first = array_search($minimum, $grades, true);
+        $last = array_search($maximum, $grades, true);
+        if ($first === false || $last === false) return;
+        $values = array();
+        foreach (array_slice($grades, min($first, $last), abs($last - $first) + 1) as $grade) {
+            $values = array_merge($values, $aliases[$grade]);
+        }
+        $quoted = array_map(array($this->db, 'escape'), array_unique($values));
+        $this->db->where('UPPER(TRIM(cut)) IN ('.implode(',', $quoted).')', null, false);
+    }
+
+    // Present the approved loose-diamond feed under the legacy field names
+    // consumed by all four builder screens. Never invent a lab grade.
+    private function builderFixedSource(){
+        if ($this->builderFixedSource !== null) return $this->builderFixedSource;
+        $table = 'filtered_diamond_products_fixed';
+        $fields = array();
+        foreach ($this->db->list_fields($table) as $field) $fields[strtolower($field)] = $field;
+        $column = function ($names, $fallback = "''") use ($fields) {
+            foreach ($names as $name) {
+                if (isset($fields[strtolower($name)])) return '`'.str_replace('`', '``', $fields[strtolower($name)]).'`';
+            }
+            return $fallback;
+        };
+        $sku = $column(array('sku', 'default_code', 'stock_number', 'id'));
+        $carat = $column(array('x_carat', 'carat'), '0');
+        // Some imports create retail_price but populate list_price instead.
+        // Choose the first positive amount on each row, not the first column
+        // that happens to exist in the schema.
+        $priceCandidates = array();
+        foreach (array('retail_price', 'list_price', 'price', 'x_price') as $priceField) {
+            $candidate = $column(array($priceField), '');
+            if ($candidate !== '') {
+                $priceCandidates[] = 'NULLIF(CAST(REPLACE(REPLACE('.$candidate.', ",", ""), "$", "") AS DECIMAL(12,2)), 0)';
+            }
+        }
+        $price = $priceCandidates ? 'COALESCE('.implode(', ', $priceCandidates).', 0)' : '0';
+		// The builder list filters/displays `shape`; x_shape can be stale.
+		$shapeRaw = $column(array('shape', 'x_shape'));
+        $shapeCases = array();
+        foreach (array('ROUND'=>'Round', 'PRINCESS'=>'Princess', 'CUSHION'=>'Cushion',
+            'RADIANT'=>'Radiant', 'EMERALD'=>'Emerald', 'PEAR'=>'Pear',
+            'OVAL'=>'Oval', 'ASSCHER'=>'Asscher', 'MARQUISE'=>'Marquise',
+            'HEART'=>'Heart') as $prefix => $label) {
+            $shapeCases[] = 'WHEN UPPER(TRIM('.$shapeRaw.')) LIKE '.$this->db->escape($prefix.'%').
+                ' THEN '.$this->db->escape($label);
+        }
+        $shape = '(CASE '.implode(' ', $shapeCases).' ELSE '.$shapeRaw.' END)';
+        $color = $column(array('x_color_metal', 'color'));
+        $clarity = $column(array('x_clarity', 'clarity'));
+        $cut = $column(array('x_cut', 'cut'));
+        $polish = $column(array('x_polish', 'polish'));
+        $symmetry = $column(array('x_symmetry', 'symmetry'));
+        $fluorescence = $column(array('x_fluorescence', 'fluorescence'));
+        $labCandidates = array();
+        foreach (array('x_lab', 'lab', 'cert', 'certificate_lab', 'grading_lab') as $labField) {
+            $candidate = $column(array($labField), '');
+            if ($candidate !== '') $labCandidates[] = 'NULLIF(TRIM('.$candidate.'), "")';
+        }
+        $lab = $labCandidates ? 'COALESCE('.implode(', ', $labCandidates).', "")' : "''";
+        $length = $column(array('x_length', 'length'), '0');
+        $width = $column(array('x_width', 'width'), '0');
+        $measurements = $column(array('x_measurements', 'x_measurement', 'measurements', 'Meas'));
+        $select = array(
+            $column(array('id'), '0').' AS id', "$sku AS lot", "$sku AS Stock_n",
+            "$shape AS shape", "$carat AS carat", "$color AS color", "$clarity AS clarity",
+            "$price AS price", "$price AS total_price",
+            "($price / NULLIF($carat, 0)) AS pricepercrt", "$cut AS cut",
+            "$polish AS Polish", "$symmetry AS Sym", "$fluorescence AS Flour",
+            "$lab AS Cert", $column(array('x_certificate_no', 'certificate_number', 'Cert_n')).' AS Cert_n',
+            "$length AS length", "$width AS width", "$measurements AS Meas",
+            $column(array('x_depth', 'depth', 'DepthPercent')).' AS Depth',
+            $column(array('x_table', 'table_percent', 'TablePercent')).' AS TablePercent',
+            $column(array('x_ratio', 'ratio'), '0').' AS ratio',
+            $column(array('x_culet', 'culet')).' AS Culet',
+			$column(array('image_url', 'x_image_url', 'Image_URL')).' AS image_url',
+			$column(array('image_url', 'x_image_url', 'Image_URL')).' AS image',
+            $column(array('x_video_url', 'video_url')).' AS video_url',
+            $column(array('x_certificate_url', 'certimage')).' AS certimage',
+            $column(array('x_crown', 'crown')).' AS crown',
+            $column(array('x_crown_angle', 'crown_angle')).' AS crown_angle',
+            $column(array('x_pavilion', 'pavilion')).' AS pavilion',
+            $column(array('x_pavilion_angle', 'pavilion_angle')).' AS pavilion_angle',
+            $column(array('x_girdle', 'girdle')).' AS Girdle',
+            $column(array('x_make', 'Make')).' AS Make',
+            "'' AS owner", "$lab AS lab", "'fixed' AS diamond_type",
+            "0 AS is_lab_diamond"
+        );
+        $category = $column(array('category_name'));
+        // The supplier put many ordinary D-N graded stones in its Color
+        // Diamonds bucket. They are valid builder stones, unlike fancy colors.
+        $where = $category !== "''" ? " WHERE $category IN ('Natural Diamonds', 'Color Diamonds')" : '';
+        $this->builderFixedSource = '(SELECT '.implode(', ', $select).' FROM `'.$table.'`'.$where.')';
+        return $this->builderFixedSource;
+    }
     function __construct(){
         parent::__construct();
         $this->load->helper('ringsection');
@@ -36,6 +149,11 @@ class Diamondmodel extends CI_Model {
     }
 	 
 	function getSearchBomi( $page =1 , $rp = 10 ,$sortname = 'title' ,$sortorder = 'desc' ,$query= '' , $qtype = 'title' , $oid = '', $searchtype = ''){
+		  $threeStoneSearch = $searchtype === 'tothreestone' && strpos((string) $this->session->userdata('ringID'), 'overnight-') === 0;
+		  if ($threeStoneSearch) {
+			  $sortname = 'CAST(dev_index.carat AS DECIMAL(10,3))';
+			  $sortorder = 'asc';
+		  }
 			$results = array('0' => 'N', '1' => 'F', '2' => 'M', '3' => 'S', '4' => 'VS' );
 		  if(strcmp($searchtype,'toearring')===0)
 		  {
@@ -46,11 +164,44 @@ class Diamondmodel extends CI_Model {
 		  {
 			$sort = "ORDER BY $sortname $sortorder";
 		  }	
+		  if ($threeStoneSearch) {
+			// Keep the requested ascending carat order, but show diamonds with
+			// an actual supplier cut grade before ungraded stones of equal weight.
+			$sort = "ORDER BY CAST(dev_index.carat AS DECIMAL(10,3)) ASC, "
+				. "CASE WHEN TRIM(COALESCE(dev_index.cut, '')) IN ('', '0') THEN 1 ELSE 0 END ASC, "
+				. "dev_index.price ASC, dev_index.lot ASC";
+		  }
 			$start = (($page-1) * $rp);
 			
 			$limit = "LIMIT $start, $rp";
 			 
 			$qwhere = "";
+			// stones without a real price (zero / negative values in the supplier file) are not listed
+			$qwhere .= " AND dev_index.price > 0 ";
+			// Missing Cut must not exclude an otherwise matching diamond.
+			if ($threeStoneSearch) {
+				// This builder uses loose diamonds for the center only. The setting
+				// supplies its side stones; its weight and shape lock the result set.
+				$includedSides = $this->session->userdata('three_stone_included_sides');
+				if (!empty($includedSides['center_min']) && !empty($includedSides['center_max'])) {
+					$qwhere .= ' AND CAST(dev_index.carat AS DECIMAL(10,3)) BETWEEN '
+						. (float) $includedSides['center_min'] . ' AND ' . (float) $includedSides['center_max'];
+				}
+				$builderShapeCodes = array('round'=>'B','princess'=>'PR','cushion'=>'C','radiant'=>'R','emerald'=>'E','pear'=>'P','oval'=>'O','asscher'=>'AS','marquise'=>'M','heart'=>'H');
+				$builderShape = isset($includedSides['shape']) ? strtolower(trim((string)$includedSides['shape'])) : '';
+				if (isset($builderShapeCodes[$builderShape])) {
+					// dev_index stores full shape names for most rows, not only UI codes.
+					$qwhere .= " AND UPPER(TRIM(dev_index.shape)) IN ('" . strtoupper($builderShape) . "','" . $builderShapeCodes[$builderShape] . "')";
+				}
+				$qwhere .= " AND UPPER(TRIM(dev_index.Cert)) = 'GIA'";
+				if ($this->session->userdata('three_stone_quality') === 'vs1_vs2') {
+					$qwhere .= " AND UPPER(TRIM(dev_index.color)) IN ('F','G')";
+					$qwhere .= " AND UPPER(TRIM(dev_index.clarity)) IN ('VVS2','VS1','VS2')";
+				} else {
+					$qwhere .= " AND UPPER(TRIM(dev_index.color)) IN ('G','H')";
+					$qwhere .= " AND UPPER(TRIM(dev_index.clarity)) IN ('VS2','SI1')";
+				}
+			}
 			if ($query && !empty($qtype)) $qwhere .= " AND dev_index.$qtype LIKE '%$query%' ";
 			if($oid != '') $qwhere .= " AND dev_index.id = $oid";
 		
@@ -66,6 +217,14 @@ class Diamondmodel extends CI_Model {
 			// Shape codes from the UI map to full names in the DB
 			$shape = '';
 			if(($this->session->userdata('shape'))!=null) $shape = $this->session->userdata('shape');
+			if ($searchtype === 'tothreestone' && strpos((string) $this->session->userdata('ringID'), 'overnight-') === 0) {
+				$includedSides = $this->session->userdata('three_stone_included_sides');
+				$selectedShape = !empty($includedSides['shape'])
+					? strtolower(trim((string)$includedSides['shape']))
+					: strtolower(trim((string) $this->session->userdata('three_stone_selected_shape')));
+				$builderShapes = array('round'=>'B','princess'=>'PR','cushion'=>'C','radiant'=>'R','emerald'=>'E','pear'=>'P','oval'=>'O','asscher'=>'AS','marquise'=>'M','heart'=>'H');
+				if (isset($builderShapes[$selectedShape])) $shape = $builderShapes[$selectedShape];
+			}
 			$shape_map = array(
 				'B'  => 'Round',
 				'PR' => 'Princess',
@@ -78,11 +237,12 @@ class Diamondmodel extends CI_Model {
 				'H'  => 'Heart',
 				'C'  => 'Cushion'
 			);
-			$shapes_raw = array_filter(explode('.', $shape));
+			$shapestr = '';
+			$shapes_raw = array_filter(explode('.', strtoupper((string) $shape)));
 			foreach ($shapes_raw as $val) {
 				if ($val != '') {
 					$mapped = isset($shape_map[$val]) ? $shape_map[$val] : $val;
-					$shapestr .= "'" . $mapped . "',";
+					$shapestr .= "'" . $mapped . "','" . $val . "',";
 				}
 			}
 			$shapestr = rtrim($shapestr, ',');
@@ -93,20 +253,7 @@ class Diamondmodel extends CI_Model {
 
 			// --- CUT FILTER ---
 			// Only filter if user has moved slider away from default full range (0–3)
-			$cutmin = 0;
-			$cutmax = 3;
-			if ($this->session->userdata('cutmin') !== null && $this->session->userdata('cutmin') !== false) $cutmin = round($this->session->userdata('cutmin'));
-			if ($this->session->userdata('cutmax') !== null && $this->session->userdata('cutmax') !== false) $cutmax = round($this->session->userdata('cutmax'));
-			if ($cutmin > 0 || $cutmax < 3) {
-				$cutarray = array(0=>'Fair', 1=>'Good', 2=>'Very Good', 3=>'Excellent', 4=>'Ideal');
-				$cutvals = '';
-				for ($i = $cutmin; $i <= $cutmax; $i++) {
-					if (isset($cutarray[$i])) $cutvals .= "'" . $cutarray[$i] . "',";
-				}
-				$cutvals .= "'Excellent','Excell'"; // include DB typo variant
-				if ($this->session->userdata('ispremium') != null) { $cutvals = "'Excellent','Excell','Ideal'"; }
-				$qwhere .= " AND dev_index.cut in ($cutvals)";
-			}
+			// Cut is not a search restriction; supplier records may have no grade.
 
 			// --- COLOR FILTER ---
 			// DB values: D E F G H I J K L M N O P Q R S T U V W X Y Z
@@ -116,7 +263,7 @@ class Diamondmodel extends CI_Model {
 			if ($this->session->userdata('colormin') !== null && $this->session->userdata('colormin') !== false) $colormin = $this->session->userdata('colormin');
 			if ($this->session->userdata('colormax') !== null && $this->session->userdata('colormax') !== false) $colormax = $this->session->userdata('colormax');
 			if ($colormin > 0 || $colormax < 8) {
-				$colors = array(0=>'D',1=>'E',2=>'F',3=>'G',4=>'H',5=>'I',6=>'J',7=>'K',8=>'L',9=>'M',10=>'N',11=>'O',12=>'P',13=>'Q',14=>'R',15=>'S',16=>'T',17=>'U');
+				$colors = $threeStoneSearch ? array('L','K','J','I','H','G','F','E','D') : array(0=>'D',1=>'E',2=>'F',3=>'G',4=>'H',5=>'I',6=>'J',7=>'K',8=>'L',9=>'M',10=>'N',11=>'O',12=>'P',13=>'Q',14=>'R',15=>'S',16=>'T',17=>'U');
 				$colorvals = '';
 				for ($i = $colormin; $i <= $colormax; $i++) {
 					if (isset($colors[$i])) $colorvals .= "'" . $colors[$i] . "',";
@@ -129,11 +276,11 @@ class Diamondmodel extends CI_Model {
 			// DB values: FL IF VVS1 VVS2 VS1 VS2 SI1 SI2 SI3 I1 I2 I3
 			// Only filter if user has narrowed (default 0–7 = FL through SI2)
 			$claritymin = 0;
-			$claritymax = 7;
+			$claritymax = $threeStoneSearch ? 9 : 7;
 			if ($this->session->userdata('claritymin') !== null && $this->session->userdata('claritymin') !== false) $claritymin = $this->session->userdata('claritymin');
 			if ($this->session->userdata('claritymax') !== null && $this->session->userdata('claritymax') !== false) $claritymax = $this->session->userdata('claritymax');
-			if ($claritymin > 0 || $claritymax < 7) {
-				$claritys = array(0=>'FL',1=>'IF',2=>'VVS1',3=>'VVS2',4=>'VS1',5=>'VS2',6=>'SI1',7=>'SI2',8=>'SI3',9=>'I1',10=>'I2',11=>'I3');
+			if ($claritymin > 0 || $claritymax < ($threeStoneSearch ? 9 : 7)) {
+				$claritys = $threeStoneSearch ? array('I1','SI3','SI2','SI1','VS2','VS1','VVS2','VVS1','FL','IF') : array(0=>'FL',1=>'IF',2=>'VVS1',3=>'VVS2',4=>'VS1',5=>'VS2',6=>'SI1',7=>'SI2',8=>'SI3',9=>'I1',10=>'I2',11=>'I3');
 				$clarityvals = '';
 				for ($i = $claritymin; $i <= $claritymax; $i++) {
 					if (isset($claritys[$i])) $clarityvals .= "'" . $claritys[$i] . "',";
@@ -150,12 +297,16 @@ class Diamondmodel extends CI_Model {
 			if ($this->session->userdata('fluromin') !== null && $this->session->userdata('fluromin') !== false) $fluromin = $this->session->userdata('fluromin');
 			if ($this->session->userdata('fluromax') !== null && $this->session->userdata('fluromax') !== false) $fluromax = $this->session->userdata('fluromax');
 			if ($fluromin > 0 || $fluromax < 4) {
-				$fluroarray = array(0=>'None',1=>'Faint',2=>'Slight',3=>'Medium',4=>'Strong',5=>'Very Strong');
+				$fluroarray = $threeStoneSearch ? array(0=>'Very Strong',1=>'Strong',2=>'Medium',3=>'Faint',4=>'None') : array(0=>'None',1=>'Faint',2=>'Slight',3=>'Medium',4=>'Strong',5=>'Very Strong');
 				$flurovals = '';
 				for ($i = $fluromin; $i <= $fluromax; $i++) {
 					if (isset($fluroarray[$i])) $flurovals .= "'" . $fluroarray[$i] . "',";
 				}
 				$flurovals = rtrim($flurovals, ',');
+				if ($threeStoneSearch) {
+					$fluroCodes = array(0=>'VS',1=>'S',2=>'M',3=>'F',4=>'N');
+					for ($i = $fluromin; $i <= $fluromax; $i++) if (isset($fluroCodes[$i])) $flurovals .= ",'".$fluroCodes[$i]."'";
+				}
 				if ($flurovals != '') $qwhere .= " AND dev_index.Flour in ($flurovals)";
 			}
 
@@ -163,16 +314,20 @@ class Diamondmodel extends CI_Model {
 			// DB values: Very Good, Excellent, Good, G, VG, EX, F, Poor, ID
 			// Only filter if not at default full range (0–4)
 			$polismin = 0;
-			$polismax = 4;
+			$polismax = $threeStoneSearch ? 3 : 4;
 			if ($this->session->userdata('polismin') !== null && $this->session->userdata('polismin') !== false) $polismin = $this->session->userdata('polismin');
 			if ($this->session->userdata('polismax') !== null && $this->session->userdata('polismax') !== false) $polismax = $this->session->userdata('polismax');
-			if ($polismin > 0 || $polismax < 4) {
-				$polisarray = array(0=>'Fair',1=>'Good',2=>'Very Good',3=>'Excellent',4=>'Ideal');
+			if ($polismin > 0 || $polismax < ($threeStoneSearch ? 3 : 4)) {
+				$polisarray = $threeStoneSearch ? array(0=>'Good',1=>'Very Good',2=>'Excellent',3=>'Ideal') : array(0=>'Fair',1=>'Good',2=>'Very Good',3=>'Excellent',4=>'Ideal');
 				$polisvals = '';
 				for ($i = $polismin; $i <= $polismax; $i++) {
 					if (isset($polisarray[$i])) $polisvals .= "'" . $polisarray[$i] . "',";
 				}
 				$polisvals = rtrim($polisvals, ',');
+				if ($threeStoneSearch) {
+					$polishCodes = array(0=>'G',1=>'VG',2=>'EX',3=>'ID');
+					for ($i = $polismin; $i <= $polismax; $i++) if (isset($polishCodes[$i])) $polisvals .= ",'".$polishCodes[$i]."'";
+				}
 				if ($polisvals != '') $qwhere .= " AND dev_index.Polish in ($polisvals)";
 			}
 
@@ -180,16 +335,20 @@ class Diamondmodel extends CI_Model {
 			// DB values: Very Good, Excellent, Good, Fair, VG, F, G, EX, Poor, ID
 			// Only filter if not at default full range (0–4)
 			$symmetmin = 0;
-			$symmetmax = 4;
+			$symmetmax = $threeStoneSearch ? 3 : 4;
 			if ($this->session->userdata('symmetmin') !== null && $this->session->userdata('symmetmin') !== false) $symmetmin = $this->session->userdata('symmetmin');
 			if ($this->session->userdata('symmetmax') !== null && $this->session->userdata('symmetmax') !== false) $symmetmax = $this->session->userdata('symmetmax');
-			if ($symmetmin > 0 || $symmetmax < 4) {
-				$symmetarray = array(0=>'Fair',1=>'Good',2=>'Very Good',3=>'Excellent',4=>'Ideal');
+			if ($symmetmin > 0 || $symmetmax < ($threeStoneSearch ? 3 : 4)) {
+				$symmetarray = $threeStoneSearch ? array(0=>'Good',1=>'Very Good',2=>'Excellent',3=>'Ideal') : array(0=>'Fair',1=>'Good',2=>'Very Good',3=>'Excellent',4=>'Ideal');
 				$symmetvals = '';
 				for ($i = $symmetmin; $i <= $symmetmax; $i++) {
 					if (isset($symmetarray[$i])) $symmetvals .= "'" . $symmetarray[$i] . "',";
 				}
 				$symmetvals = rtrim($symmetvals, ',');
+				if ($threeStoneSearch) {
+					$symmetryCodes = array(0=>'G',1=>'VG',2=>'EX',3=>'ID');
+					for ($i = $symmetmin; $i <= $symmetmax; $i++) if (isset($symmetryCodes[$i])) $symmetvals .= ",'".$symmetryCodes[$i]."'";
+				}
 				if ($symmetvals != '') $qwhere .= " AND dev_index.Sym in ($symmetvals)";
 			}
 			
@@ -198,7 +357,8 @@ class Diamondmodel extends CI_Model {
 			if(($this->session->userdata('pricePerCaratmin'))!=null) $qwhere .= " AND dev_index.pricepercrt >= ". $this->session->userdata('pricePerCaratmin');
 			if(($this->session->userdata('pricePerCaratmax'))!=null) $qwhere .= " AND dev_index.pricepercrt <= ". $this->session->userdata('pricePerCaratmax');
 			
-			$cache_key = 'dm_search_' . md5($qwhere . $sort . $limit . $searchtype);
+			$source = config_item('table_perfix').'index';
+			$cache_key = 'dev_builder_cut_optional_v5_' . md5($qwhere . $sort . $limit . $searchtype);
 			if ($cached_res = $this->cache->get($cache_key)) {
 				return $cached_res;
 			}
@@ -206,18 +366,18 @@ class Diamondmodel extends CI_Model {
 			if (strcmp($searchtype, 'toearring') === 0) {
 				// JOIN based pairing is much faster and allows correct pagination of pairs
 				$sql = "SELECT d1.*, d2.lot as lot2, d2.carat as carat2, d2.color as color2, d2.clarity as clarity2, d2.price as price2, d2.ratio as ratio2, d2.cut as cut2, d2.Depth as Depth2, d2.Polish as Polish2, d2.TablePercent as TablePercent2, d2.Flour as Flour2, d2.Culet as Culet2, d2.Cert as Cert2, d2.Sym as Sym2, d2.pricepercrt as pricepercrt2, d2.certimage as certimage2, d2.length as length2, d2.width as width2 
-						FROM dev_index d1 
-						INNER JOIN dev_index d2 ON d1.shape = d2.shape AND d1.Cert = d2.Cert 
+						FROM $source d1
+						INNER JOIN $source d2 ON d1.shape = d2.shape AND d1.Cert = d2.Cert
 						  AND d2.length BETWEEN d1.length - 0.1 AND d1.length + 0.1 
 						  AND d2.width BETWEEN d1.width - 0.1 AND d1.width + 0.1 
-						  AND d1.lot < d2.lot 
+						  AND d1.lot < d2.lot AND d2.price > 0
 						WHERE 1=1 " . str_replace('dev_index.', 'd1.', $qwhere) . " 
 						ORDER BY d1.price ASC " . $limit;
 				
-				$sql_count = "SELECT COUNT(*) as cnt FROM dev_index d1 WHERE 1=1 " . str_replace('dev_index.', 'd1.', $qwhere);
+				$sql_count = "SELECT COUNT(*) as cnt FROM $source d1 WHERE 1=1 " . str_replace('dev_index.', 'd1.', $qwhere);
 			} else {
-				$sql = 'SELECT lot, shape, carat, color, clarity, price, ratio, cut, Depth, Polish, TablePercent, Flour, Culet, Cert, Sym, pricepercrt, certimage, Meas, length, width FROM '. $this->config->item('table_perfix').'index where 1=1 '. $qwhere . ' ' . $sort . ' '. $limit;
-				$sql_count = 'SELECT COUNT(*) as cnt FROM  '. $this->config->item('table_perfix').'index  where 1=1 '. $qwhere;
+				$sql = 'SELECT lot, shape, carat, color, clarity, price, ratio, cut, Depth, Polish, TablePercent, Flour, Culet, Cert, Sym, pricepercrt, certimage, Meas, length, width FROM '.$source.' dev_index where 1=1 '. $qwhere . ' ' . $sort . ' '. $limit;
+				$sql_count = 'SELECT COUNT(*) as cnt FROM '.$source.' dev_index where 1=1 '. $qwhere;
 			}
 			 
 	 	$result = $this->db->query($sql);
@@ -246,6 +406,92 @@ class Diamondmodel extends CI_Model {
 		$results = $result->result_array();
 		
 		return $results;
+	}
+
+	private function apply_fixed_diamond_filters($where, $shapes, $colors, $clarities)
+	{
+		// This table contains the approved natural-diamond feed only and has no
+		// legacy diamond_type column. Ignore that old UI filter for this source.
+		foreach ($where as $key => $value) {
+			if (stripos((string) $key, 'diamond_type') === 0) unset($where[$key]);
+		}
+		$cutIn = array();
+		if (isset($where['__cut_in'])) { // cut range chosen with the Cut slider
+			$cutIn = (array) $where['__cut_in'];
+			unset($where['__cut_in']);
+		}
+		$this->db->where($where);
+		if (!empty($cutIn)) $this->db->where_in('cut', $cutIn);
+		if (!empty($shapes)) $this->db->where_in('shape', $shapes);
+		if (!empty($colors)) $this->db->where_in('color', $colors);
+		if (!empty($clarities)) $this->db->where_in('clarity', $clarities);
+	}
+
+	function count_fixed_diamond_products($where = array(), $shapes = array(), $colors = array(), $clarities = array())
+	{
+		$this->db->from('filtered_diamond_products_fixed');
+		$this->apply_fixed_diamond_filters($where, $shapes, $colors, $clarities);
+		return (int) $this->db->count_all_results();
+	}
+
+	function get_fixed_diamond_products($where = array(), $shapes = array(), $colors = array(), $clarities = array(), $limit = 21, $offset = 0, $sort = 'retail_price', $sortDirection = 'ASC')
+	{
+		$allowedSorts = array('id', 'sku', 'carat', 'color', 'clarity', 'shape', 'cut', 'retail_price');
+		if (!in_array($sort, $allowedSorts, true)) $sort = 'retail_price';
+		$sortDirection = strtoupper($sortDirection) === 'DESC' ? 'DESC' : 'ASC';
+
+		$this->db->select("id, sku AS lot, sku AS Stock_n, carat, color, clarity, shape, cut,
+			polish AS Polish, symmetry AS Sym, fluorescence AS Flour,
+			certificate_number AS Cert_n, '' AS Cert,
+			retail_price AS price, retail_price AS total_price,
+			(retail_price / NULLIF(carat, 0)) AS pricepercrt,
+			image_url, video_url, 'fixed' AS diamond_type,
+			0 AS ratio, '' AS Depth, '' AS Culet, '' AS TablePercent,
+			'' AS fancy_color, '' AS fancy_color_ot, '' AS fancy_color_intens,
+			'' AS fcolor_value, '' AS certimage", false);
+		$this->db->from('filtered_diamond_products_fixed');
+		$this->apply_fixed_diamond_filters($where, $shapes, $colors, $clarities);
+		$this->db->order_by($sort, $sortDirection);
+		if ($sort === 'carat' && $sortDirection === 'ASC') {
+			$this->db->order_by('retail_price', 'ASC');
+		}
+		$this->db->limit(max(1, (int) $limit), max(0, (int) $offset));
+		return $this->db->get()->result_array();
+	}
+
+	private function get_fixed_diamond_details($lot, $requiredShape = '')
+	{
+		// Resolve against the same unfiltered SKU feed as the builder cards.
+		// The enriched source excludes some categories, which previously caused
+		// a fallback to a different legacy Round diamond with the same numeric SKU.
+		$shapeNames = array('B'=>'ROUND', 'PR'=>'PRINCESS', 'C'=>'CUSHION', 'R'=>'RADIANT',
+			'E'=>'EMERALD', 'P'=>'PEAR', 'O'=>'OVAL', 'AS'=>'ASSCHER', 'M'=>'MARQUISE', 'H'=>'HEART');
+		$shape = strtoupper(trim((string) $requiredShape));
+		$shape = isset($shapeNames[$shape]) ? $shapeNames[$shape] : $shape;
+		$shapes = $shape !== '' ? array($shape) : array();
+		if ($shape === 'CUSHION') $shapes[] = 'CUSHION MODIFIED';
+		if ($shape === 'RADIANT') $shapes[] = 'SQUARE RADIANT';
+		$cardRows = $this->get_fixed_diamond_products(array('sku' => $lot), $shapes, array(), array(), 1, 0);
+		if (empty($cardRows)) {
+			log_message('error', 'Builder diamond SKU missing from fixed inventory: '.(string) $lot);
+			return false;
+		}
+		$details = $this->db->query('SELECT * FROM '.$this->builderFixedSource().' fixed WHERE fixed.lot = ? LIMIT 1', array($lot))->row_array();
+		if ($details && strcasecmp(trim((string) $details['shape']), trim((string) $cardRows[0]['shape'])) !== 0) {
+			$details = false;
+		}
+		if (!$details) {
+			$details = array_fill_keys(array('Meas', 'Make', 'owner', 'Cert', 'Cert_n', 'lab',
+				'crown', 'crown_angle', 'pavilion', 'pavilion_angle', 'Girdle', 'Depth',
+				'TablePercent', 'ratio', 'Culet', 'Flour', 'Polish', 'Sym'), '');
+		}
+		// Builder cards use the canonical fixed-feed columns. Keep the detail
+		// page on that exact SKU/shape instead of a conflicting x_shape alias.
+		foreach ($cardRows[0] as $field => $value) {
+			if ($field === 'Cert' && $value === '' && !empty($details['Cert'])) continue;
+			$details[$field] = $value;
+		}
+		return $details;
 	}
 
     function getDiamondReuslts(){
@@ -1096,41 +1342,27 @@ class Diamondmodel extends CI_Model {
 		$shape = '';
 		$shapearray_dm = array('0' => 'N', '1' => 'F', '2' => 'M', '3' => 'S', '4' => 'VS' );
 		if(isset($_SESSION['rqring_fields'])){
-			$shaped = isset($_SESSION['rqring_fields']['rings_shape'])?ucfirst(strtolower($_SESSION['rqring_fields']['rings_shape'])):$this->session->userdata('shape');
+			$selectedShape = strtoupper(trim((string)$this->session->userdata('shape')));
+			$validSelectedShapes = array('B','PR','C','R','E','P','O','AS','M','H');
+			// The customer's latest shape choice must win over the ring's saved
+			// sample shape (especially for peg-head and multi-shape settings).
+			$shaped = $searchtype === 'addtoring' && in_array($selectedShape, $validSelectedShapes, true)
+				? $selectedShape
+				: (isset($_SESSION['rqring_fields']['rings_shape']) ? $_SESSION['rqring_fields']['rings_shape'] : $this->session->userdata('shape'));
 			$shape = '';
-			if($shaped != 'Support any shape'){
-				$shape    = $shaped;
-				/* if($shaped == 'Round' || $shaped == 'round'){
-					$shape    = 'B';
-				}else if($shaped == 'Princess' || $shaped == 'princess'){
-					$shape    = 'PR';
-				}else if($shaped == 'Cushion' || $shaped == 'cushion'){
-					$shape    = 'C';
-				}else if($shaped == 'Rectangular Cushion' || $shaped == 'rectangular%20cushion' || $shaped == 'Rectangular cushion'){
-					$shape    = 'C';
-				}else if($shaped == 'Square Cushion' || $shaped == 'square%20cushion' || $shaped == 'Square cushion'){
-					$shape    = 'C';
-				}else if($shaped == 'Radiant' || $shaped == 'radiant'){
-					$shape    = 'R';
-				}else if($shaped == 'Rectangular Radiant' || $shaped == 'rectangular%20radiant' || $shaped == 'Rectangular radiant'){
-					$shape    = 'R';
-				}else if($shaped == 'Square Radiant' || $shaped == 'square%20radiant' || $shaped == 'Square radiant'){
-					$shape    = 'R';
-				}else if($shaped == 'Emerald' || $shaped == 'emerald'){
-					$shape    = 'E';
-				}else if($shaped == 'Pear' || $shaped == 'pear'){
-					$shape    = 'P';
-				}else if($shaped == 'Oval' || $shaped == 'oval'){
-					$shape    = 'OV';
-				}else if($shaped == 'Asscher' || $shaped == 'asscher'){
-					$shape    = 'AS';
-				}else if($shaped == 'Marquise' || $shaped == 'marquise'){
-					$shape    = 'M';
-				}else if($shaped == 'Heart' || $shaped == 'heart'){
-					$shape    = 'H';
-				}else{
-					$shape    = $shaped;
-				} */
+			if(strcasecmp(trim((string) $shaped), 'Support any shape') !== 0){
+				$shapeKey = strtoupper(rawurldecode(trim((string) $shaped)));
+				$shapeKey = trim(preg_replace('/\s+/', ' ', str_replace(array('-', '_'), ' ', $shapeKey)));
+				$shapeMap = array(
+					'ROUND' => 'B', 'BRILLIANT' => 'B', 'B' => 'B',
+					'PRINCESS' => 'PR', 'PR' => 'PR',
+					'CUSHION' => 'C', 'RECTANGULAR CUSHION' => 'C', 'SQUARE CUSHION' => 'C', 'C' => 'C',
+					'RADIANT' => 'R', 'RECTANGULAR RADIANT' => 'R', 'SQUARE RADIANT' => 'R', 'R' => 'R',
+					'EMERALD' => 'E', 'E' => 'E', 'PEAR' => 'P', 'P' => 'P',
+					'OVAL' => 'O', 'OV' => 'O', 'O' => 'O', 'ASSCHER' => 'AS', 'AS' => 'AS',
+					'MARQUISE' => 'M', 'M' => 'M', 'HEART' => 'H', 'H' => 'H'
+				);
+				$shape = isset($shapeMap[$shapeKey]) ? $shapeMap[$shapeKey] : $shaped;
 			}
 		}else{
 			if(($this->session->userdata('shape'))!=null) $shape =  $this->session->userdata('shape');
@@ -1140,16 +1372,16 @@ class Diamondmodel extends CI_Model {
 		if(strlen(str_replace(' ', '', $shape))>0) {
 			$shap_dm = explode('.' , $shape);
 			$shapes = array_diff($shap_dm, array("SG"));
-			$ck_value = '';
+			$shapeNames = array('B'=>'ROUND','PR'=>'PRINCESS','C'=>'CUSHION','R'=>'RADIANT','E'=>'EMERALD','P'=>'PEAR','O'=>'OVAL','AS'=>'ASSCHER','M'=>'MARQUISE','H'=>'HEART');
+			$shapeValues = array();
 			foreach ($shapes as $val){
-				if($val == 'SG') {
-					$ck_value = 'SG';
-				}
-				if($val != '') $shapestr .= "'".$val."',"; 
+				$code = strtoupper(trim((string)$val));
+				if (!isset($shapeNames[$code])) continue;
+				$shapeValues[] = "'" . $code . "'";
+				$shapeValues[] = "'" . $shapeNames[$code] . "'";
 			}
-			$ck='';
-			if(count(array_filter($shapes)) > 0) {
-				$qwhere .=  " AND shape in ( " . substr($shapestr  , 0 , (strlen($shapestr) -1)) . ")";
+			if ($shapeValues) {
+				$qwhere .= " AND UPPER(TRIM(shape)) IN (" . implode(',', array_unique($shapeValues)) . ")";
 			} 
 		}else {
 			$qwhere .=  " AND shape in ('PR','AS','E','R','O','M','P','H','B','C','CMB','Princess','Asscher','Emerald','Radiant','Oval','Marquise','Pear','Heart','Baguette','Cushion','Cushion Modified Brilliant')";
@@ -2045,17 +2277,36 @@ class Diamondmodel extends CI_Model {
 	}
 	
 	function getDetailsById($id, $table_name='dev_natural_diamonds'){
+		if ($table_name === 'dev_index') {
+			return $this->db->where('Stock_n', $id)->limit(1)->get('dev_index')->row_array() ?: false;
+		}
 		$sql = "SELECT * FROM ". $table_name ." WHERE id LIKE '{$id}' ORDER BY id DESC LIMIT 1";
 		$query = $this->db->query($sql);
         $results = $query->result_array();
 		return isset($results[0]) ? $results[0] : false;
 	}
 
-	function getDetailsByLot($lot){
-		$sql = "SELECT * FROM ".config_item('table_perfix')."index WHERE 1=1 AND lot LIKE '{$lot}' OR Stock_n LIKE '{$lot}' ORDER BY lot DESC LIMIT 1";
-		$query = $this->db->query($sql);
-        $results = $query->result_array();
-		return isset($results[0]) ? $results[0] : false;
+	function getDetailsByLot($lot, $preferFixed = false, $requiredShape = ''){
+		if ($preferFixed) {
+			// A builder card's SKU belongs to the fixed feed. Never silently
+			// substitute a legacy dev_index row with the same numeric identifier.
+			return $this->get_fixed_diamond_details($lot, $requiredShape);
+		}
+
+		$this->db->from(config_item('table_perfix').'index');
+		$this->db->group_start()->where('lot', $lot)->or_where('Stock_n', $lot)->group_end();
+		$legacy = $this->db->order_by('lot', 'DESC')->limit(1)->get()->row_array();
+		if ($legacy) return $legacy;
+
+		// The affiliate detail page can be opened directly, without the builder
+		// session.  Fall back to the approved fixed inventory by SKU in that case.
+		return $this->get_fixed_diamond_details($lot);
+	}
+
+	function getBuilderDiamondByLot($lot){
+		return $this->db->from(config_item('table_perfix').'index')
+			->group_start()->where('lot', $lot)->or_where('Stock_n', $lot)->group_end()
+			->limit(1)->get()->row_array() ?: false;
 	}
 	
 	function getDetailsByLot1($lot){
@@ -4375,7 +4626,8 @@ rare.<br>
 
 	function getAllSideStonesNew($diamond = '',$start = 0){
 		//echo '<pre>';
-		$results = array('0' => 'N', '1' => 'F', '2' => 'M', '3' => 'S', '4' => 'VS' );
+		$results = array('result' => array(), 'count' => 0);
+		$newTempResults = array('result' => array());
 		$condition =  $this->sidestoneconditionNew($diamond);		
 		/*
 		$qry = "SELECT *
@@ -4444,7 +4696,7 @@ rare.<br>
 
 		$end = $start + 10;
 		if(count($newTempResults['result']) > 0) {
-			for($i=$start; $i<$end;$i++) {
+			for($i=$start; $i<$end && $i<count($newTempResults['result']);$i++) {
 				$results['result'][] = $newTempResults['result'][$i];
 			}
 		}
@@ -4460,39 +4712,101 @@ rare.<br>
 
 	function getThreeStoneSidePairs($diamond, $start = 0){
 		$empty = array('result' => array(), 'count' => 0);
-		if (empty($diamond['shape']) || empty($diamond['carat'])) return $empty;
+		if (empty($diamond['shape']) || empty($diamond['carat']) ||
+			strtoupper(trim((string)$diamond['Cert'])) !== 'GIA') return $empty;
 		$centerCarat = (float)$diamond['carat'];
-		$minimum = max(0.08, $centerCarat * 0.15);
-		$maximum = max($minimum, $centerCarat * 0.40);
-		$candidates = $this->db->where('shape', $diamond['shape'])
-			->where('carat >=', $minimum)->where('carat <=', $maximum)
-			->where('price >', 0)->where('lot !=', $diamond['lot'])
-			->order_by('carat', 'DESC')->limit(200)
-			->get(config_item('table_perfix').'index')->result_array();
-		$clarities = array('I3','I2','I1','SI3','SI2','SI1','VS2','VS1','VVS2','VVS1','IF','FL');
+		$minimum = max(0.01, $centerCarat * 0.10);
+		$maximum = $centerCarat * 0.50;
+		if ($maximum < $minimum) return $empty;
+		$centerShape = strtoupper(trim((string)$diamond['shape']));
+		$shapeCodes = array('ROUND'=>'B','PRINCESS'=>'PR','CUSHION'=>'C','RADIANT'=>'R','EMERALD'=>'E','PEAR'=>'P','OVAL'=>'O','ASSCHER'=>'AS','MARQUISE'=>'M','HEART'=>'H');
+		$shapeChoices = array($centerShape);
+		if (isset($shapeCodes[$centerShape])) $shapeChoices[] = $shapeCodes[$centerShape];
+		$colors = range('D', 'Z');
+		$clarities = array('FL','IF','VVS1','VVS2','VS1','VS2','SI1','SI2','SI3','I1','I2','I3');
+		$colorIndex = array_search(strtoupper(trim((string)$diamond['color'])), $colors, true);
+		$clarityIndex = array_search(strtoupper(trim((string)$diamond['clarity'])), $clarities, true);
+		if ($colorIndex === false || $clarityIndex === false) return $empty;
+		$sideColors = array_slice($colors, max(0, $colorIndex - 1), min(3, count($colors) - max(0, $colorIndex - 1)));
+		$sideClarities = array_slice($clarities, max(0, $clarityIndex - 1), min(3, count($clarities) - max(0, $clarityIndex - 1)));
+		$quoted = function ($values) { return implode(',', array_map(array($this->db, 'escape'), $values)); };
+		$baseSql = 'SELECT * FROM '.config_item('table_perfix').'index builder WHERE %s'
+			.' AND carat BETWEEN ? AND ? AND price > 0 AND lot != ? AND UPPER(TRIM(Cert)) = ?'
+			.' AND UPPER(TRIM(color)) IN ('.$quoted($sideColors).') AND UPPER(TRIM(clarity)) IN ('.$quoted($sideClarities).')'
+			.' ORDER BY ABS(carat - ?) ASC LIMIT 1000';
 		$pairs = array();
-		$seenPairs = array();
-		foreach ($candidates as $i => $first) {
-			foreach (array_slice($candidates, $i + 1) as $second) {
-				if ((string)$first['lot'] === (string)$second['lot']) continue;
-				$pairLots = array((string)$first['lot'], (string)$second['lot']);
-				sort($pairLots, SORT_STRING);
-				$pairKey = implode('|', $pairLots);
-				if (isset($seenPairs[$pairKey])) continue;
-				if (abs((float)$first['carat'] - (float)$second['carat']) > max(0.05, (float)$first['carat'] * 0.12)) continue;
-				if (abs((float)$first['length'] - (float)$second['length']) > 0.20 || abs((float)$first['width'] - (float)$second['width']) > 0.20) continue;
-				if (empty($first['color']) || empty($second['color']) || abs(ord(strtoupper($first['color'])) - ord(strtoupper($second['color']))) > 2) continue;
-				$firstClarity = array_search(strtoupper($first['clarity']), $clarities, true);
-				$secondClarity = array_search(strtoupper($second['clarity']), $clarities, true);
-				if ($firstClarity === false || $secondClarity === false || abs($firstClarity - $secondClarity) > 2) continue;
-				$seenPairs[$pairKey] = true;
-				$pairs[] = $first;
-				$pairs[] = $second;
-				if (count($pairs) >= 40) break 2;
+		$centerShapeCondition = 'UPPER(TRIM(shape)) IN ('.$quoted(array_unique($shapeChoices)).')';
+		// The previous builder could pair a center with a different side shape.
+		// Prefer its own shape, then use matching side stones of another shape.
+		foreach (array($centerShapeCondition, 'UPPER(TRIM(shape)) NOT IN ('.$quoted(array_unique($shapeChoices)).')') as $pass => $shapeCondition) {
+			$sql = sprintf($baseSql, $shapeCondition);
+			$candidates = $this->db->query($sql, array($minimum, $maximum, $diamond['lot'], 'GIA', $centerCarat * 0.275))->result_array();
+			foreach ($candidates as $i => $first) {
+				for ($j = $i + 1, $candidateCount = count($candidates); $j < $candidateCount; $j++) {
+					$second = $candidates[$j];
+					if (!$this->isValidThreeStoneSidePair($diamond, $first, $second, $pass === 1)) continue;
+					$pairs[] = $first;
+					$pairs[] = $second;
+					if (count($pairs) >= 200) break 2;
+				}
 			}
+			if ($pairs) break;
 		}
 		$offset = max(0, (int)$start);
 		return array('result' => array_slice($pairs, $offset, 20), 'count' => count($pairs));
+	}
+
+	function isValidThreeStoneSidePair($center, $first, $second, $allowDifferentSideShape = false){
+		if (empty($center) || empty($first) || empty($second)) return false;
+		if (count(array_unique(array((string)$center['lot'], (string)$first['lot'], (string)$second['lot']))) !== 3) return false;
+		$centerCarat = (float)$center['carat'];
+		$sideCarat = (float)$first['carat'] + (float)$second['carat'];
+		if ($centerCarat <= 0 || $sideCarat + 0.00001 < $centerCarat * 0.50 || $sideCarat - 0.00001 > $centerCarat * 0.60) return false;
+		$shape = strtoupper(trim((string)$center['shape']));
+		$shapeCodes = array('ROUND'=>'B','PRINCESS'=>'PR','CUSHION'=>'C','RADIANT'=>'R','EMERALD'=>'E','PEAR'=>'P','OVAL'=>'O','ASSCHER'=>'AS','MARQUISE'=>'M','HEART'=>'H');
+		if (isset($shapeCodes[$shape])) $shape = $shapeCodes[$shape];
+		$colors = range('D', 'Z');
+		$clarities = array('FL','IF','VVS1','VVS2','VS1','VS2','SI1','SI2','SI3','I1','I2','I3');
+		$centerColor = array_search(strtoupper(trim((string)$center['color'])), $colors, true);
+		$centerClarity = array_search(strtoupper(trim((string)$center['clarity'])), $clarities, true);
+		if ($centerColor === false || $centerClarity === false) return false;
+		$matchedSideShape = null;
+		foreach (array($first, $second) as $side) {
+			$sideShape = strtoupper(trim((string)$side['shape']));
+			if (isset($shapeCodes[$sideShape])) $sideShape = $shapeCodes[$sideShape];
+			if ((!$allowDifferentSideShape && $sideShape !== $shape) ||
+				($matchedSideShape !== null && $sideShape !== $matchedSideShape) ||
+				strtoupper(trim((string)$side['Cert'])) !== 'GIA' ||
+				strtoupper(trim((string)$center['Cert'])) !== 'GIA' || (float)$side['price'] <= 0) return false;
+			$matchedSideShape = $sideShape;
+			$sideColor = array_search(strtoupper(trim((string)$side['color'])), $colors, true);
+			$sideClarity = array_search(strtoupper(trim((string)$side['clarity'])), $clarities, true);
+			if ($sideColor === false || abs($sideColor - $centerColor) > 1 ||
+				$sideClarity === false || abs($sideClarity - $centerClarity) > 1) return false;
+		}
+		$dimensions = array();
+		foreach (array($first, $second) as $side) {
+			$measure = isset($side['Meas']) ? (string)$side['Meas'] : '';
+			if (preg_match_all('/[0-9]+(?:\.[0-9]+)?/', $measure, $matches) >= 3) {
+				$dimensions[] = array((float)$matches[0][0], (float)$matches[0][1], (float)$matches[0][2]);
+			} else {
+				$dimensions[] = array(isset($side['length']) ? (float)$side['length'] : 0,
+					isset($side['width']) ? (float)$side['width'] : 0, 0);
+			}
+			// Supplier records may reverse length and width for the same shape.
+			if ($dimensions[count($dimensions) - 1][0] < $dimensions[count($dimensions) - 1][1]) {
+				$index = count($dimensions) - 1;
+				$tmp = $dimensions[$index][0];
+				$dimensions[$index][0] = $dimensions[$index][1];
+				$dimensions[$index][1] = $tmp;
+			}
+		}
+		if ($dimensions[0][0] <= 0 || $dimensions[0][1] <= 0 || $dimensions[1][0] <= 0 || $dimensions[1][1] <= 0) return false;
+		for ($i = 0; $i < 2; $i++) {
+			if (abs($dimensions[0][$i] - $dimensions[1][$i]) > 0.10001) return false;
+		}
+		if ($dimensions[0][2] > 0 && $dimensions[1][2] > 0 && abs($dimensions[0][2] - $dimensions[1][2]) > 0.10001) return false;
+		return true;
 	}
 
 		function sidestoneconditionNew($diamond, $incFlag = ''){
@@ -5673,6 +5987,7 @@ rare.<br>
     public function get_diamonds($limit, $offset, $filters = [])
     {
         $this->db->from('dev_natural_diamonds');
+		$this->requireCutValue();
     
         if (!empty($filters['shape'])) {
             $this->db->where('shape', $filters['shape']);
@@ -5686,6 +6001,7 @@ rare.<br>
     public function count_all_diamonds($filters = [])
     {
         $this->db->from('dev_natural_diamonds');
+		$this->requireCutValue();
 
         if (!empty($filters['shape'])) {
             $this->db->where('shape', $filters['shape']);
@@ -5695,6 +6011,7 @@ rare.<br>
     }
     
     public function get_diamonds_by_shape($shape, $limit = 12) {
+	  $this->requireCutValue();
       $this->db->where('shape', $shape);
       $this->db->limit($limit);
       $query = $this->db->get('dev_natural_diamonds');
@@ -5703,6 +6020,7 @@ rare.<br>
     
     public function get_diamonds_by_carat_range($min, $max)
     {
+		$this->requireCutValue();
         if ($min !== null && $max !== null) {
             $this->db->where('carat >=', $min);
             $this->db->where('carat <=', $max);
@@ -5715,6 +6033,7 @@ rare.<br>
     
     public function get_diamonds_by_price_range($min, $max)
     {
+		$this->requireCutValue();
         $min = floatval(str_replace(',', '', $min));
         $max = floatval(str_replace(',', '', $max));
 
@@ -5730,6 +6049,7 @@ rare.<br>
     
     public function get_diamonds_by_color_range($min, $max)
     {
+		$this->requireCutValue();
         $colorOrder = ['K','J','I','H','G','F','E','D'];
     
         // Buat subset array dari range warna
@@ -5753,6 +6073,7 @@ rare.<br>
 
     public function get_diamonds_by_clarity_range($min, $max)
     {
+		$this->requireCutValue();
         $clarityOrder = ['SI1', 'SI3', 'SI2', 'VS1', 'VS2', 'VVS2', 'VVS1', 'FL', 'IF'];
     
         $minIndex = array_search($min, $clarityOrder);
@@ -5775,20 +6096,8 @@ rare.<br>
     
     public function get_diamonds_by_cut_range($min, $max)
     {
-        $cutOrder = ['Excellent', 'Very Good', 'Good', 'Ideal', 'Fair'];
-    
-        $minIndex = array_search($min, $cutOrder);
-        $maxIndex = array_search($max, $cutOrder);
-    
-        if ($minIndex === false || $maxIndex === false) {
-            return [];
-        }
-    
-        $range = $minIndex <= $maxIndex
-            ? array_slice($cutOrder, $minIndex, $maxIndex - $minIndex + 1)
-            : array_slice($cutOrder, $maxIndex, $minIndex - $maxIndex + 1);
-    
-        $this->db->where_in('polish', $range);
+		$this->requireCutValue();
+		$this->applyCutRange($min, $max);
         $this->db->limit(12);
         $query = $this->db->get('dev_natural_diamonds');
     
@@ -5797,6 +6106,7 @@ rare.<br>
     
     public function get_diamonds_by_table($table, $min, $max)
     {
+		$this->requireCutValue();
         if ($min !== null && $max !== null) {
             $this->db->where('total_price >=', $min);
             $this->db->where('total_price <=', $max);
@@ -5807,6 +6117,17 @@ rare.<br>
         return $query->result();
     }
     
+    /**
+     * Natural Fancy Color Diamonds are listed only when they carry a color NAME
+     * (yellow, pink, black ...). Rows graded with a D-Z letter, or with no fancy
+     * color at all, are not fancy color diamonds and are kept out of this list.
+     */
+    public function apply_fancy_color_names_only()
+    {
+        $this->db->where("CHAR_LENGTH(TRIM(COALESCE(fancy_color, ''))) > 1", null, false);
+        $this->db->where("(color IS NULL OR TRIM(color) = '' OR CHAR_LENGTH(TRIM(color)) > 1)", null, false);
+    }
+
    public function get_filtered_diamonds_by_table(
     $table,
     $minColor, $maxColor,
@@ -5828,6 +6149,7 @@ rare.<br>
         foreach ($tables as $tbl) {
             $this->db->select('*');
             $this->db->from($tbl);
+			$this->requireCutValue();
             $this->db->group_start()
                      ->where('SerialNumber', $serialNumber)
                      ->or_where('stock_id', $serialNumber)
@@ -5841,15 +6163,11 @@ rare.<br>
 
     // === FILTER ===
     $this->db->select('*')->from($table);
-    
-    if ($table == 'dev_natural_diamonds'){
-        $this->db->group_start();
-        $this->db->where_in('cut', ['EX', 'VG', 'GD', 'FR', 'Faceted']);
-        $this->db->or_where('cut', '');           // kosong string
-        $this->db->or_where('cut IS NULL', null); // NULL
-        $this->db->group_end();
+	$this->requireCutValue();
+    if ($table == 'dev_color_natural_diamonds') {
+        $this->apply_fancy_color_names_only();
     }
-
+    
     if ($minPrice !== null && $maxPrice !== null) {
         $this->db->where('total_price >=', $minPrice);
         $this->db->where('total_price <=', $maxPrice);
@@ -5870,7 +6188,7 @@ rare.<br>
         }
     }
 
-    if (!empty($minColor) && !empty($maxColor)) {
+    if (!empty($minColor) && !empty($maxColor) && $table != 'dev_color_natural_diamonds') {
         $colorOrder = ['M', 'L', 'K', 'J', 'I', 'H', 'G', 'F', 'E', 'D'];
         $start = array_search($minColor, $colorOrder);
         $end = array_search($maxColor, $colorOrder);
@@ -5880,15 +6198,7 @@ rare.<br>
         }
     }
 
-    if (!empty($minCut) && !empty($maxCut)) {
-        $cutOrder = ['Fair', 'Good', 'Very Good', 'Excellent', 'Ideal'];
-        $start = array_search($minCut, $cutOrder);
-        $end = array_search($maxCut, $cutOrder);
-        if ($start !== false && $end !== false) {
-            $range = array_slice($cutOrder, min($start, $end), abs($end - $start) + 1);
-            $this->db->where_in('cut', $range);
-        }
-    }
+    if (!empty($minCut) && !empty($maxCut)) $this->applyCutRange($minCut, $maxCut);
 
     if (!empty($shape)) {
         $this->db->where('shape', $shape);
@@ -6031,6 +6341,7 @@ public function get_filtered_diamonds(
         foreach ($tables as $tbl) {
             $this->db->select('*');
             $this->db->from($tbl);
+			$this->requireCutValue();
             $this->db->where('SerialNumber', $serialNumber);
             $query = $this->db->get();
             $results = array_merge($results, $query->result());
@@ -6039,16 +6350,12 @@ public function get_filtered_diamonds(
     }
 
     $this->db->select('*')->from($table);
-    
-    if ($table == 'dev_natural_diamonds'){
-        $this->db->group_start();
-        $this->db->where_in('cut', ['EX', 'VG', 'GD', 'FR', 'Faceted']);
-        $this->db->or_where('cut', '');           // kosong string
-        $this->db->or_where('cut IS NULL', null); // NULL
-        $this->db->group_end();
+	$this->requireCutValue();
+    if ($table == 'dev_color_natural_diamonds') {
+        $this->apply_fancy_color_names_only();
     }
-
-    if ($minColor && $maxColor) {
+    
+    if ($minColor && $maxColor && $table != 'dev_color_natural_diamonds') {
         $colorOrder = ['K','J','I','H','G','F','E','D'];
         $minIndex = array_search($minColor, $colorOrder);
         $maxIndex = array_search($maxColor, $colorOrder);
@@ -6073,26 +6380,7 @@ public function get_filtered_diamonds(
         $this->db->where('CAST(carat AS DECIMAL) <=', $maxCarat);
     }
 
-    if ($minCut && $maxCut) {
-        $cutOrder = ['Fair', 'Good', 'Very Good', 'Excellent', 'Ideal'];
-        $cutSynonyms = [
-            'Fair' => ['Fair'],
-            'Good' => ['Good'],
-            'Very Good' => ['Very Good'],
-            'Excellent' => ['Excellent', 'Ex'],
-            'Ideal' => ['Ideal']
-        ];
-        $minIndex = array_search($minCut, $cutOrder);
-        $maxIndex = array_search($maxCut, $cutOrder);
-        if ($minIndex !== false && $maxIndex !== false) {
-            $cutRange = array_slice($cutOrder, min($minIndex, $maxIndex), abs($maxIndex - $minIndex) + 1);
-            $dbCuts = [];
-            foreach ($cutRange as $label) {
-                $dbCuts = array_merge($dbCuts, $cutSynonyms[$label] ?? []);
-            }
-            $this->db->where_in('cut', array_unique($dbCuts));
-        }
-    }
+    if ($minCut && $maxCut) $this->applyCutRange($minCut, $maxCut);
 
     if ($minPrice !== null && $maxPrice !== null) {
         $this->db->where('total_price >=', $minPrice);

@@ -42,6 +42,9 @@ class Cron_odoo_csv extends CI_Controller
      */
     private $csv_max_age_seconds = 518400; // 6 days
 
+    /** Workbook-approved family prefixes allowed through blank-carat guard. */
+    private $ring_builder_family_prefixes = array();
+
     /** Vendor key => config */
     private $vendors = array(
         'diamond-jewelry' => array(
@@ -521,6 +524,10 @@ class Cron_odoo_csv extends CI_Controller
             throw new Exception('Cannot read columns for table ' . $table);
         }
 
+        if ($type === 'overnight') {
+            $this->load_ring_builder_family_prefixes();
+        }
+
         $unique_label = ($type === 'overnight')
             ? 'entity_id + GemstoneCaratWeight1'
             : 'sku';
@@ -748,6 +755,10 @@ class Cron_odoo_csv extends CI_Controller
             if (isset($price['list_web_price'])) {
                 $this->set_alias($data, $table_cols, 'price', $price['list_web_price']);
             }
+            // titles from the client's BOM workbook win over the supplier feed (only when filled in)
+            if (isset($price['product_name']) && trim((string) $price['product_name']) !== '') {
+                $this->set_alias($data, $table_cols, 'product_name', trim((string) $price['product_name']));
+            }
         }
         // Retail-facing compatibility fields must contain retail, never supplier cost.
         if ($type === 'overnight' && isset($price['list_web_price'])) {
@@ -892,10 +903,10 @@ class Cron_odoo_csv extends CI_Controller
             $entity = isset($data['entity_id']) ? trim((string) $data['entity_id']) : '';
             $carat  = isset($data['GemstoneCaratWeight1']) ? trim((string) $data['GemstoneCaratWeight1']) : '';
             // Both required — blank carat caused duplicate junk / 65k bloat
-            if ($entity === '' || $carat === '') {
+            if ($entity === '' || ($carat === '' && !$this->is_ring_builder_row($data))) {
                 return '';
             }
-            return $entity . '|' . $carat;
+            return $entity . '|' . ($carat !== '' ? $carat : 'builder|' . $this->row_sku($data));
         }
 
         $sku = '';
@@ -987,7 +998,7 @@ class Cron_odoo_csv extends CI_Controller
             // Must have unique parts
             $entity = isset($data['entity_id']) ? trim($data['entity_id']) : '';
             $carat  = isset($data['GemstoneCaratWeight1']) ? trim($data['GemstoneCaratWeight1']) : '';
-            if ($entity === '' || $carat === '') {
+            if ($entity === '' || ($carat === '' && !$this->is_ring_builder_row($data))) {
                 return null;
             }
         } else {
@@ -1091,6 +1102,7 @@ class Cron_odoo_csv extends CI_Controller
             //   51121-E 8.8 RD               -> 51121-E
             $prefix = preg_replace('/-S\d+(?:\.\d+)?$/i', '', $sku);
             $prefix = preg_replace('/S\d+(?:\.\d+)?$/i', '', $prefix);
+            $prefix = preg_replace('/^(\d+)-\d+(?:\.\d+)?(?:X\d+(?:\.\d+)?){0,2}(?:\s*[A-Z]{1,3})?$/i', '$1', $prefix);
             $prefix = preg_replace(
                 '/(?<=[A-Z])(?:-|\s)?(?:\d+(?:\.\d+)?|\.\d+|(?:\d+)?\d+\/\d+)'
                 . '(?:X\d+(?:\.\d+)?){0,2}(?:\s*[A-Z]{1,3})?$/i',
@@ -1105,6 +1117,41 @@ class Cron_odoo_csv extends CI_Controller
         // excluded: suppliers frequently classify variations of one design in
         // different collections (for example New Bridal vs New Styles).
         return array('prefix' => $prefix, 'key' => sha1($type . '|' . strtolower($prefix)));
+    }
+
+    /** Cache workbook-approved prefixes once per Overnight import. */
+    private function load_ring_builder_family_prefixes()
+    {
+        $this->ring_builder_family_prefixes = array();
+        if (!$this->db->table_exists('ring_builder_mountings')) {
+            return;
+        }
+        $query = $this->db->select('sku_family_prefix')->get('ring_builder_mountings');
+        if (!$query) {
+            return;
+        }
+        foreach ($query->result_array() as $row) {
+            $prefix = strtoupper(trim((string) $row['sku_family_prefix']));
+            if ($prefix !== '') {
+                $this->ring_builder_family_prefixes[$prefix] = true;
+            }
+        }
+        $this->log('INFO', 'Loaded ring-builder approved families: ' . count($this->ring_builder_family_prefixes));
+    }
+
+    /** True only when this vendor row belongs to the approved builder sheet. */
+    private function is_ring_builder_row($data)
+    {
+        if (empty($this->ring_builder_family_prefixes)) {
+            return false;
+        }
+        $sku = strtoupper($this->row_sku($data));
+        if ($sku !== '' && isset($this->ring_builder_family_prefixes[$sku])) {
+            return true;
+        }
+        $family = $this->product_family('overnight', $data);
+        $prefix = strtoupper(trim((string) $family['prefix']));
+        return $prefix !== '' && isset($this->ring_builder_family_prefixes[$prefix]);
     }
 
     private function ensure_import_table($table)
@@ -1501,6 +1548,23 @@ class Cron_odoo_csv extends CI_Controller
     private function normalize_overnight_media_url($url)
     {
         $url = trim((string) $url);
+        // The retired Magento host used generated-size filenames (for
+        // example R28851-W-2_39.jpg); S3 keeps the base file R28851-W.jpg.
+        if (stripos($url, 'connect.overnightmountings.com/media/catalog/product/') !== false) {
+            $path = parse_url($url, PHP_URL_PATH);
+            $filename = $path ? basename($path) : '';
+            if ($filename !== '') {
+                $filename = rawurldecode($filename);
+                $extension = pathinfo($filename, PATHINFO_EXTENSION);
+                $stem = pathinfo($filename, PATHINFO_FILENAME);
+                $stem = preg_replace('/_\d+$/', '', $stem);
+                $stem = preg_replace('/-\d+$/', '', $stem);
+                if ($stem !== '' && $extension !== '') {
+                    return 'https://overnightmountings.s3.amazonaws.com/'
+                        . rawurlencode($stem) . '.' . rawurlencode($extension);
+                }
+            }
+        }
         if (stripos($url, 'connect.overnightmountings.com/gemfind/library/Images_And_Videos/') !== false
             || stripos($url, 'www.overnightmountings.com/gemfind/library/Images_And_Videos/') !== false) {
             $path = parse_url($url, PHP_URL_PATH);

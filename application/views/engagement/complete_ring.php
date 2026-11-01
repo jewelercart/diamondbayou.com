@@ -1,4 +1,7 @@
 <style>
+.ring-builder-page{display:block;padding:28px max(24px,calc((100vw - 1240px)/2)) 55px;background:#fff;color:#0D1627}
+.ring-builder-page #main-body-a{width:100%;max-width:1240px;min-height:0!important;margin:0 auto!important;padding-top:1px!important}
+.ring-builder-page .diamond_block{width:100%;max-width:1240px;margin:0 auto;padding:0}
 div.content a{color:#000!important}
 .txtsmall{color:#000;font-weight:700}
 .search{color:#000;font-weight:700}
@@ -9,6 +12,7 @@ div.content a{color:#000!important}
 ul.funnel-container{border-right:0}
 .norings_found{padding:20px 0 20px 20px;font-size:20px}
 [type=radio]:checked, [type=radio]:not(:checked){position:relative;left:0px;}
+@media(max-width:767px){.ring-builder-page{padding:20px 12px 40px}}
 </style>
 <link type="text/css" href="<?php echo SITE_URL; ?>css/steps_bar_section.css" rel="stylesheet" />
 <?php
@@ -48,7 +52,7 @@ $items_sizes = resetRingSize($item_sizes);
                       <span style="padding-left:0px !important">CHOOSE A</span><br>DIAMOND</a></span>
                       <span class="edit_2"></span>
                       <a id="DiamondFunnel_ImageView" href="<?php echo $diamond_view_link; ?>" beforeprocessfn="JamesAllen.Engagement.DeletePagePosition" container="#WidePane">
-                          <span class="img_2"><img class="steps_img" src="<?php echo $diamond_shapes; ?>" /></span></a>
+                          <span class="img_2"><img class="steps_img" src="<?php echo htmlspecialchars($diamond_shapes, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($dm_shape, ENT_QUOTES, 'UTF-8'); ?> Diamond" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($diamond_shape_fallback, ENT_QUOTES, 'UTF-8'); ?>';" /></span></a>
                           <span class="price_2">$<?php echo $diamond_price; ?></span>
                           <span class="change_2"><span>
                                   <a id="DiamondFunnel_View" class="viewchange" href="<?php echo $diamond_view_link; ?>" beforeprocessfn="JamesAllen.Engagement.DeletePagePosition" container="#WidePane">View</a> |
@@ -145,7 +149,7 @@ $items_sizes = resetRingSize($item_sizes);
         <div class="clear"></div>
         </div>
         	<br>  
-                <div class="basketLink"><a href="#" onclick="addtocart('addtoring','<?php echo $d_id; ?>',false,false,'<?php echo $ring_id; ?>','<?php echo $total_rprice; ?>','0','metal','<?php echo $vring_image ?>')" class="add_to_setting">Add To Cart</a></div><div class="clear"></div> <br> 
+                <div class="basketLink"><a href="#" onclick='addtocart("addtoring", <?= json_encode((string) $d_id) ?>, false, false, <?= json_encode((string) $ring_id) ?>, <?= json_encode((string) $total_rprice) ?>, <?= json_encode((string) $items_sizes) ?>, <?= json_encode((string) $items_metal) ?>, <?= json_encode((string) $vring_image) ?>)' class="add_to_setting">Add To Cart</a></div><div class="clear"></div> <br> 
             <?php } else { echo '<br><br><br><br><div class="workbench_empty">Workbench is Empty</div>'; }?>
         	<!--<div>Workbench is Empty</div>-->        
         </div>

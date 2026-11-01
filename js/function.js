@@ -222,7 +222,7 @@ function submitPostForm(e) {
 function rdLink(e) {
     window.document.location.href = document.getElementById(e).value;
 }
-function viewPendantDiamondDetail(e, t, a, diamond_image, s, i) {
+function viewPendantDiamondDetail(e, t, a, diamond_image, s, i, diamond_shape) {
     // Hilangkan protokol
     diamond_image = diamond_image.replace(/^https?:\/\//, "");
 
@@ -230,7 +230,8 @@ function viewPendantDiamondDetail(e, t, a, diamond_image, s, i) {
 
     // Gunakan query string untuk diamond_image
     const url = base_url + e + "/viewPendantsDiamondDetail/" + t + "/" + a + "/" + s + "/" + i +
-                "?diamond_image=" + encodeURIComponent(diamond_image);
+                "?diamond_image=" + encodeURIComponent(diamond_image) +
+                (diamond_shape ? "&diamond_shape=" + encodeURIComponent(diamond_shape) : "");
 
     $("#defaults_button").css("display", "none");
     $("#vdiamond_detail").html('<div class="loading_text">Loading.....</div>');
@@ -783,10 +784,12 @@ function getringresults(page , rp, orderby){
 		//alert(urllink);
 		//prompt('a',urllink);
                 $.facebox('<center><img src="' + base_url + 'images/loading.gif" border="0" alt="loading"></center>');
+	     var requestedBuilderShape = dshape;
 	     $.ajax({
                  type: "POST",
                  url:urllink,
                  success: function(response) {
+                   if ($('.ring-builder-page').length && $('#ringshape').val() !== requestedBuilderShape) return;
                    $('#searchresult').html(response);
                    $.facebox.close();
                 },

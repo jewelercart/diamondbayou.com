@@ -2,7 +2,7 @@
 /**
  * Shared product grid for shop mega-menu listings (rings, chains, …).
  */
-$placeholder = defined('SITE_URL') ? SITE_URL . 'images/no-image.png' : base_url('images/no-image.png');
+$placeholder = base_url('product-image-unavailable.svg');
 $fallback_title = !empty($category_label) ? $category_label : 'Product';
 $base_path = !empty($listing_path) ? $listing_path : 'shop/' . rawurlencode($category);
 if (empty($listing_path) && !empty($filter_type) && !empty($filter_slug)) {
@@ -16,6 +16,11 @@ $urban_filter_options = isset($urban_filter_options) ? $urban_filter_options : a
 $urban_multi_filters = isset($urban_multi_filters) ? $urban_multi_filters : array();
 $urban_price_buckets_js = isset($urban_price_buckets_js) ? $urban_price_buckets_js : array();
 $listing_query = isset($listing_query) && is_array($listing_query) ? $listing_query : array();
+// Site search: every page link and filter must carry the search words and use the /search URL.
+if (isset($category) && $category === 'search' && !empty($search_term)) {
+    $listing_query['search_field'] = $search_term;
+    $base_path = 'search';
+}
 $site_min_price = isset($site_min_price) ? $site_min_price : $this->input->get('min_price');
 $site_max_price = isset($site_max_price) ? $site_max_price : $this->input->get('max_price');
 if ($site_min_price !== null && $site_min_price !== '') { $listing_query['min_price'] = $site_min_price; }
@@ -175,13 +180,13 @@ $curr = isset($page) ? (int) $page : 1;
 ?>
 <style>
 .shop-pl-wrap {
-  --ink: #0a2b49;
-  --muted: #6b7280;
-  --line: #e6e8eb;
+  --ink: #0D1627;
+  --muted: rgba(8, 9, 8, 0.62);
+  --line: rgba(13, 22, 39, 0.14);
   --card: #ffffff;
   --pad: clamp(16px, 3vw, 28px);
   padding: 8px 0 48px;
-  background: #f7f8f9;
+  background: #F5EFE8;
 }
 .shop-pl-head { padding: 20px var(--pad) 12px; }
 .shop-pl-head h1 {
@@ -193,13 +198,13 @@ $curr = isset($page) ? (int) $page : 1;
 }
 .shop-pl-head .sub { color: var(--muted); font-size: 14px; margin: 0; }
 .shop-catalog-tabs { display:flex; flex-wrap:wrap; gap:10px; margin:0 var(--pad) 18px; }
-.shop-catalog-tabs a { color:var(--ink); border:1px solid #d8e0e8; border-radius:999px; padding:10px 18px; text-decoration:none; white-space:nowrap; }
+.shop-catalog-tabs a { color:var(--ink); border:1px solid rgba(13, 22, 39, 0.14); border-radius:999px; padding:10px 18px; text-decoration:none; white-space:nowrap; }
 .shop-catalog-tabs a[aria-current="page"] { background:var(--ink); border-color:var(--ink); color:#fff; }
-.shop-site-filters { margin:0 var(--pad) 20px; padding:18px; border:1px solid #d8e0e8; background:#fff; }
+.shop-site-filters { margin:0 var(--pad) 20px; padding:18px; border:1px solid rgba(13, 22, 39, 0.14); background:#fff; }
 .shop-site-filters h2 { margin:0 0 14px; color:var(--ink); font-size:20px; font-weight:600; }
 .shop-site-filters__fields { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
 .shop-site-filters label { display:grid; gap:5px; color:var(--ink); font-size:12px; font-weight:600; }
-.shop-site-filters input,.shop-site-filters select { min-width:150px; padding:10px 14px; border:1px solid #aeb8c2; border-radius:999px; background:#fff; }
+.shop-site-filters input,.shop-site-filters select { min-width:150px; padding:10px 14px; border:1px solid rgba(13, 22, 39, 0.28); border-radius:999px; background:#fff; }
 .shop-site-filters button,.shop-site-filters .reset { padding:11px 18px; border:0; border-radius:999px; background:var(--ink); color:#fff; text-decoration:none; cursor:pointer; font-size:14px; }
 @media (max-width:600px) { .shop-site-filters label,.shop-site-filters input,.shop-site-filters select { width:100%; } }
 
@@ -265,7 +270,7 @@ $curr = isset($page) ? (int) $page : 1;
   position: relative;
 }
 .sr-card:hover {
-  box-shadow: 0 10px 28px rgba(10, 43, 73, 0.1);
+  box-shadow: 0 10px 28px rgba(13, 22, 39, 0.1);
   transform: translateY(-2px);
 }
 
@@ -281,10 +286,10 @@ $curr = isset($page) ? (int) $page : 1;
 }
 .sr-icon-btn {
   width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line);
-  background: #fff; color: #666; display: flex; align-items: center; justify-content: center;
+  background: #fff; color: rgba(8, 9, 8, 0.62); display: flex; align-items: center; justify-content: center;
   cursor: pointer; padding: 0;
 }
-.sr-icon-btn.is-active { color: #c0392b; border-color: #c0392b; }
+.sr-icon-btn.is-active { color: #A97361; border-color: #A97361; }
 .sr-card__overlay {
   display: none;
   position: absolute; inset: 0; z-index: 4;
@@ -297,6 +302,14 @@ $curr = isset($page) ? (int) $page : 1;
   display: block;
 }
 .sr-card__overlay.force-hidden { display: none !important; }
+.sr-card__link { display: block; color: inherit; text-decoration: none; }
+.sr-card__title a { color: inherit; text-decoration: none; }
+/* Phones and tablets: tapping the picture or the name opens the product page straight away.
+   The hover panel (gallery + details) is for a mouse; on touch screens it covered the card and hid the link. */
+@media (hover: none), (pointer: coarse), (max-width: 768px) {
+  .sr-card--hoverable:hover .sr-card__overlay { display: none; }
+  .sr-card__overlay.is-open { display: block; }
+}
 .sr-overlay-close {
   border: none; background: none; cursor: pointer; padding: 0; margin-bottom: 8px;
 }
@@ -325,7 +338,7 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
 }
 .sr-overlay-contact__item {
   display: flex; align-items: center; justify-content: center; gap: 6px;
-  border: 1px solid var(--line); background: #f7f8f9; padding: 8px 6px;
+  border: 1px solid var(--line); background: #F5EFE8; padding: 8px 6px;
   font-size: 12px; color: var(--ink); text-decoration: none;
 }
 .sr-overlay-details__toggle {
@@ -369,10 +382,11 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
 }
 
 .sr-card__title {
+  font-family: var(--font-family);
   margin: 0 0 8px;
   font-size: 15px;
   font-weight: 600;
-  color: #111;
+  color: #080908;
   line-height: 1.35;
   height: 2.7em;
   overflow: hidden;
@@ -389,7 +403,7 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.sr-card__sku span { color: #333; }
+.sr-card__sku span { color: #080908; }
 
 .sr-card__meta {
   margin-top: auto;
@@ -400,9 +414,10 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
 }
 
 .sr-card__price {
+  font-family: var(--font-family);
   font-size: 17px;
   font-weight: 700;
-  color: #111;
+  color: #080908;
   line-height: 1.2;
 }
 .sr-card__price small {
@@ -416,7 +431,7 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: .06em;
-  color: #0b5a7a;
+  color: #104F81;
   font-weight: 600;
   text-align: right;
   max-width: 45%;
@@ -428,14 +443,14 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
 }
 .shop-pagination a, .shop-pagination span {
   display: inline-block; min-width: 40px; padding: 8px 12px;
-  border: 1px solid #d6d6d6; text-align: center; text-decoration: none;
+  border: 1px solid rgba(13, 22, 39, 0.14); text-align: center; text-decoration: none;
   color: var(--ink); background: #fff; font-size: 14px;
 }
-.shop-pagination a:hover { background: #eef3f7; }
+.shop-pagination a:hover { background: #F5EFE8; }
 .shop-pagination .active {
   background: var(--ink); color: #fff; border-color: var(--ink);
 }
-.shop-pagination .disabled { color: #aaa; pointer-events: none; }
+.shop-pagination .disabled { color: rgba(8, 9, 8, 0.4); pointer-events: none; }
 .shop-empty { padding: 48px var(--pad); color: var(--muted); }
 
 .shop-pl-tools {
@@ -447,7 +462,7 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
   display: flex; flex: 0 1 320px;
 }
 .shop-pl-search input[type=text] {
-  flex: 1 1 auto; padding: 10px 14px; border: 1px solid #d6d6d6; border-right: none;
+  flex: 1 1 auto; padding: 10px 14px; border: 1px solid rgba(13, 22, 39, 0.14); border-right: none;
   font-size: 14px; color: var(--ink);
 }
 .shop-pl-search button {
@@ -455,7 +470,7 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
   font-size: 13px; cursor: pointer;
 }
 .shop-pl-more-filters summary {
-  list-style: none; cursor: pointer; padding: 10px 16px; border: 1px solid #d6d6d6;
+  list-style: none; cursor: pointer; padding: 10px 16px; border: 1px solid rgba(13, 22, 39, 0.14);
   font-size: 13px; font-weight: 600; color: var(--ink); user-select: none;
 }
 .shop-pl-more-filters summary::-webkit-details-marker { display: none; }
@@ -474,7 +489,7 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
   text-transform: uppercase; letter-spacing: .03em; margin-bottom: 4px;
 }
 .shop-pl-filter-panel select {
-  padding: 7px 10px; min-width: 150px; max-width: 210px; border: 1px solid #d6d6d6; font-size: 13px;
+  padding: 7px 10px; min-width: 150px; max-width: 210px; border: 1px solid rgba(13, 22, 39, 0.14); font-size: 13px;
 }
 .shop-pl-filter-panel select[multiple] { min-height: 76px; }
 .shop-pl-filter-panel button {
@@ -489,10 +504,10 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
 }
 .shop-pl-active .chip {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 4px 10px; background: #eef3f7; border: 1px solid var(--line);
+  padding: 4px 10px; background: #F5EFE8; border: 1px solid var(--line);
   font-size: 12px; color: var(--ink);
 }
-.shop-pl-active .chip a { color: #a33; text-decoration: none; font-weight: 700; }
+.shop-pl-active .chip a { color: #A97361; text-decoration: none; font-weight: 700; }
 
 /* FILTERS offcanvas — self-contained styles (not relying on production-only
    classes like .form-check-custom / .w-40 / .w-45 that aren't defined
@@ -507,10 +522,10 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
   width: 18px; height: 18px; margin: 0; flex-shrink: 0; cursor: pointer;
 }
 #filterSidebar .form-check-custom .form-check-label {
-  font-size: 13px; color: #222; cursor: pointer; margin: 0;
+  font-size: 13px; color: #080908; cursor: pointer; margin: 0;
 }
-#filterSidebar .form-label.fw-semibold { font-size: 14px; color: #0a2b49; }
-#filterSidebar .form-label.small { font-size: 11px; color: #6b7280; }
+#filterSidebar .form-label.fw-semibold { font-size: 14px; color: #0D1627; }
+#filterSidebar .form-label.small { font-size: 11px; color: rgba(8, 9, 8, 0.62); }
 #filterSidebar #uj-price-slider, #filterSidebar .noUi-target {
   margin: 10px 4px 6px;
 }
@@ -535,10 +550,10 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
   <?php
     $catalog_tabs = array(
       '' => array('All types', site_url('affiliate')),
-      'overnight' => array('Diamond Jewelry', site_url('affiliate/manufacturer/overnight')),
+      'overnight' => array('Diamond Jewelry', site_url('affiliate/manufacturer/diamond-jewelry')),
       'lab-jewelry' => array('Lab Jewelry', site_url('affiliate/manufacturer/lab-jewelry')),
       'urban-jewelry' => array('Urban Jewelry', site_url('affiliate/manufacturer/urban-jewelry')),
-      'richard-cannon' => array('Jewelry', site_url('affiliate/manufacturer/richard-cannon')),
+      'richard-cannon' => array('Jewelry', site_url('affiliate/manufacturer/jewelry')),
     );
     $active_catalog_tab = in_array(isset($category) ? $category : '', array('lab-jewelry', 'urban-jewelry'), true)
       ? $category
@@ -552,6 +567,7 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
   <section class="shop-site-filters" aria-label="Product filters">
     <h2>Filter <?php echo htmlspecialchars(isset($category_label) ? $category_label : 'Products', ENT_QUOTES, 'UTF-8'); ?></h2>
     <form method="get" action="<?php echo htmlspecialchars(site_url($base_path), ENT_QUOTES, 'UTF-8'); ?>" id="sitewideShopFilters">
+    <?php if (!empty($listing_query['search_field'])) { ?><input type="hidden" name="search_field" value="<?php echo htmlspecialchars($listing_query['search_field'], ENT_QUOTES, 'UTF-8'); ?>"><?php } ?>
       <div class="shop-site-filters__fields">
         <label>Category
           <select id="sitewideCategory">
@@ -619,7 +635,7 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
           $bits = array();
           foreach ($source_counts as $src => $cnt) {
               if ((int) $cnt > 0) {
-                  $bits[] = $src . ': ' . number_format((int) $cnt);
+                  $bits[] = shop_source_label($src) . ': ' . number_format((int) $cnt);
               }
           }
           if ($bits) {
@@ -647,10 +663,11 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
   ?>
   <div class="shop-pl-tools">
     <form class="shop-pl-search" method="get" action="<?php echo htmlspecialchars(site_url($base_path), ENT_QUOTES, 'UTF-8'); ?>">
+    <?php if (!empty($listing_query['search_field'])) { ?><input type="hidden" name="search_field" value="<?php echo htmlspecialchars($listing_query['search_field'], ENT_QUOTES, 'UTF-8'); ?>"><?php } ?>
       <input type="text" name="q" id="shopSearchInput" value="<?php echo htmlspecialchars($q_search, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Search by SKU or name..." />
       <button type="submit">Search</button>
     </form>
-    <button type="button" class="btn" data-bs-toggle="offcanvas" data-bs-target="#filterSidebar" style="border:1px solid #d6d6d6;background:#fff;padding:10px 18px;font-size:13px;cursor:pointer;">FILTERS</button>
+    <button type="button" class="btn" data-bs-toggle="offcanvas" data-bs-target="#filterSidebar" style="border:1px solid rgba(13, 22, 39, 0.14);background:#fff;padding:10px 18px;font-size:13px;cursor:pointer;">FILTERS</button>
   </div>
 
   <?php
@@ -690,7 +707,7 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
       <button type="button" class="btn" data-bs-dismiss="offcanvas" aria-label="Close">
         <svg width="28" height="26" viewBox="0 0 48 45" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect x="0.5" width="46.5789" height="45" rx="22.5" fill="white"/>
-          <rect x="0.894737" y="0.394737" width="45.7895" height="44.2105" rx="22.1053" stroke="#0C4C7F" stroke-opacity="0.11" stroke-width="0.789474"/>
+          <rect x="0.894737" y="0.394737" width="45.7895" height="44.2105" rx="22.1053" stroke="#104F81" stroke-opacity="0.11" stroke-width="0.789474"/>
           <path d="M33.6587 12.6316L13.9219 32.3684M13.9219 12.6316L33.6587 32.3684" stroke="#080908" stroke-width="2.36842" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </button>
@@ -747,7 +764,7 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
             <div class="col metal-item">
               <label class="text-center" style="cursor:pointer;">
                 <input type="radio" name="uj_metal_color" value="<?php echo htmlspecialchars($mopt, ENT_QUOTES, 'UTF-8'); ?>" class="d-none" <?php echo $checked ? 'checked' : ''; ?> />
-                <div class="rounded-circle uj-metal-option" style="width:40px;height:40px;background:<?php echo $grad; ?>;<?php echo $checked ? 'outline:2px solid #0a2b49;outline-offset:2px;' : ''; ?>"></div>
+                <div class="rounded-circle uj-metal-option" style="width:40px;height:40px;background:<?php echo $grad; ?>;<?php echo $checked ? 'outline:2px solid #0D1627;outline-offset:2px;' : ''; ?>"></div>
                 <div class="small mt-1"><?php echo htmlspecialchars($mopt, ENT_QUOTES, 'UTF-8'); ?></div>
               </label>
             </div>
@@ -859,7 +876,7 @@ iframe.sr-overlay-gallery__main { border: 1px solid var(--line); }
           el.style.outline = '';
         });
         if (this.checked) {
-          this.nextElementSibling.style.outline = '2px solid #0a2b49';
+          this.nextElementSibling.style.outline = '2px solid #0D1627';
           this.nextElementSibling.style.outlineOffset = '2px';
         }
       });

@@ -18,10 +18,13 @@ $site_phone = defined('CONTACT_NO') ? CONTACT_NO : '+1 404 442 4876';
 $site_phone_tel = preg_replace('/[^0-9+]/', '', $site_phone);
 
 foreach ($products as $p) {
-    $img = !empty($p['image']) ? $p['image'] : $placeholder;
+    $has_product_image = !empty($p['image']);
+    $img = $has_product_image ? $p['image'] : '';
+    $image_fallback = !empty($p['image_fallback']) ? $p['image_fallback'] : $placeholder;
     $price_raw = isset($p['price']) ? preg_replace('/[^0-9.]/', '', (string) $p['price']) : '';
     $price_num = ($price_raw !== '' && is_numeric($price_raw)) ? (float) $price_raw : 0;
     $title = $p['name'] !== '' ? $p['name'] : $fallback_title;
+    $card_url = !empty($p['detail_url']) ? (string) $p['detail_url'] : '';
     $acc_id = 'ujDetail-' . preg_replace('/[^a-zA-Z0-9]/', '', (string) (isset($p['id']) ? $p['id'] : uniqid()) . '-' . (isset($p['source']) ? $p['source'] : ''));
 ?>
 <li>
@@ -36,15 +39,20 @@ foreach ($products as $p) {
         </button>
       </div>
 
+    <?php if ($has_product_image) { ?>
     <div class="sr-card__media">
+      <?php if ($card_url !== '') { ?><a class="sr-card__link" href="<?php echo htmlspecialchars($card_url, ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>"><?php } ?>
       <img src="<?php echo htmlspecialchars($img, ENT_QUOTES, 'UTF-8'); ?>"
            alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>"
            loading="lazy"
-           onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'); ?>';" />
+           onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($image_fallback, ENT_QUOTES, 'UTF-8'); ?>';" />
+      <?php if ($card_url !== '') { ?></a><?php } ?>
     </div>
+    <?php } ?>
     <div class="sr-card__body">
-      <h2 class="sr-card__title"><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></h2>
+      <h2 class="sr-card__title"><?php if ($card_url !== '') { ?><a href="<?php echo htmlspecialchars($card_url, ENT_QUOTES, 'UTF-8'); ?>"><?php } ?><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?><?php if ($card_url !== '') { ?></a><?php } ?></h2>
       <p class="sr-card__sku"><span>SKU:</span> <?php echo htmlspecialchars($p['sku'], ENT_QUOTES, 'UTF-8'); ?></p>
+      <?php if (!empty($p['note'])) { ?><div class="sr-card__note" style="font-size:12px;color:#8a5a00;margin:4px 0 0;"><?php echo htmlspecialchars($p['note'], ENT_QUOTES, 'UTF-8'); ?></div><?php } ?>
       <div class="sr-card__meta">
         <div class="sr-card__price">
           <?php if ($price_num > 0) { ?>
@@ -61,7 +69,7 @@ foreach ($products as $p) {
     </div>
 
     <?php
-        $gallery = !empty($p['gallery']) ? array_slice(array_values(array_unique($p['gallery'])), 0, 3) : array($img);
+        $gallery = !empty($p['gallery']) ? array_slice(array_values(array_unique($p['gallery'])), 0, 3) : array();
         $video = !empty($p['video']) ? trim((string) $p['video']) : '';
         $video_is_embed = $video !== '' && preg_match('#(?:youtube\.com|youtu\.be|vimeo\.com)#i', $video);
         $video_embed = $video;
@@ -74,28 +82,30 @@ foreach ($products as $p) {
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="#080908" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
 
+      <?php if ($video !== '' || !empty($gallery)) { ?>
       <div class="sr-overlay-gallery<?php echo $video !== '' ? ' has-video' : ''; ?>">
         <?php if ($video !== '') { ?>
           <?php if ($video_is_embed) { ?>
             <iframe class="sr-overlay-gallery__main" src="<?php echo htmlspecialchars($video_embed, ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?> video" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
           <?php } else { ?>
-            <video class="sr-overlay-gallery__main" controls muted loop playsinline preload="metadata" poster="<?php echo htmlspecialchars($gallery[0], ENT_QUOTES, 'UTF-8'); ?>">
+            <video class="sr-overlay-gallery__main" controls muted loop playsinline preload="metadata" poster="<?php echo htmlspecialchars(isset($gallery[0]) ? $gallery[0] : '', ENT_QUOTES, 'UTF-8'); ?>">
               <source src="<?php echo htmlspecialchars($video, ENT_QUOTES, 'UTF-8'); ?>">
             </video>
           <?php } ?>
           <?php foreach ($gallery as $gurl) { ?>
             <img src="<?php echo htmlspecialchars($gurl, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>" loading="lazy"
                  class="sr-overlay-gallery__thumb"
-                 onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'); ?>';" />
+                 onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($image_fallback, ENT_QUOTES, 'UTF-8'); ?>';" />
           <?php } ?>
         <?php } else { ?>
           <?php foreach ($gallery as $gi => $gurl) { ?>
             <img src="<?php echo htmlspecialchars($gurl, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>" loading="lazy"
                  class="<?php echo $gi === 0 ? 'sr-overlay-gallery__main' : 'sr-overlay-gallery__thumb'; ?>"
-                 onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'); ?>';" />
+                 onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($image_fallback, ENT_QUOTES, 'UTF-8'); ?>';" />
           <?php } ?>
         <?php } ?>
       </div>
+      <?php } ?>
 
       <?php if (!empty($p['detail_url'])) { ?>
       <div class="sr-overlay-actions">

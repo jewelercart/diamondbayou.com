@@ -61,7 +61,7 @@ $img = file_exists($pth.'/'.$details['small_image']) ? config_item('base_url').$
         <div class="pendantHeading"><?php echo $details['description']; ?></div>
         <br>
         <!--<p><?php echo $details['description'];?></p>-->
-        <div class="descLine">Order now for shipment as early as <?php echo $order_ddate; ?>. Need it sooner? <br><?php echo getadmin_contact_info('contact_info'); ?></div>
+        <div class="descLine"><?php echo htmlspecialchars(delivery_window_text(), ENT_QUOTES, 'UTF-8'); ?> Need it sooner? <br><?php echo getadmin_contact_info('contact_info'); ?></div>
         <br>
         <br>
         <div class="pricBlock"><?php echo ucwords($details['metal']); ?> Price : $<?php echo $details['price']?></div>

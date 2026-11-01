@@ -3,7 +3,7 @@
         <div class="offer-text">
             <p>Bling for a Cause Luxury that gives back — A portion of every order goes to charity.</p>
             <!--p>Get <span>70% off</span> high street prices On Cyber Week sale </p-->
-            <a href="<?= base_url() ?>diamonds/grab-it-fast" class="btn-thtme-1"> Shop Now</a>
+            <span class="btn-thtme-1" aria-disabled="true">Shop Now</span>
         </div>
     </div>
 </div>
@@ -73,9 +73,7 @@
                                                         style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">
                                                         Design your own Ring</h3>
                                                 </li>
-                                                <li> <a href="#"> <span>Start With A Setting</span> </a> </li>
-                                                <li> <a href="#"> <span>Start With A Diamond</span> </a> </li>
-                                                <li> <a href="#"> <span>Start With A Gemstone</span> </a> </li>
+                                                <li> <a href="https://www.diamondbayou.com/engagement/search"> <span>Build Your Own Ring</span> </a> </li> <li> <a href="https://www.diamondbayou.com/jewelry/build_earings"> <span>Build Your Own Earring</span> </a> </li> <li> <a href="https://www.diamondbayou.com/jewelry/buildthree_stonesring"> <span>Build Your Own Three Stone Ring</span> </a> </li> <li> <a href="https://www.diamondbayou.com/jewelry/buildiamond_pendant"> <span>Build Your Own Pendant</span> </a> </li>
                                                 <!--li> <a href="#"> <span>Creative Studio</span> </a> </li-->
                                             </ul>
                                             <ul class="list-m">
@@ -510,8 +508,8 @@
                                                         style="font-size:14px;    font-weight:bold;    line-height: 20px;    margin-bottom: 10px;margin-top:10px;    text-transform: uppercase;">
                                                         DESIGN YOUR OWN</h3>
                                                 </li>
-                                                <li> <a href="#"> <span>Start With A Diamond </span> </a> </li>
-                                                <li> <a href="#"> <span>Start With A Setting </span> </a> </li>
+                                                <li> <a href="https://www.diamondbayou.com/diamonds/natural-diamonds-search"> <span>Start With A Diamond</span> </a> </li>
+                                                <li> <a href="https://www.diamondbayou.com/engagement/engagement_ring_settings/0/addtoring"> <span>Start With A Setting</span> </a> </li>
                                             </ul>
                                             <ul class="list-m">
                                                 <li>

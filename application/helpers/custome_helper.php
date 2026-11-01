@@ -574,7 +574,19 @@ function accordian_left_menu($var='', $cateid='') {
 
 		
 
-		switch ($shapes){
+		$shapeKey = strtoupper(trim((string) $shapes));
+		$aliases = array(
+			'ROUND' => 'B', 'ROUND BRILLIANT' => 'B',
+			'PRINCESS' => 'PR', 'PRINCESS CUT' => 'PR', 'SQUARE' => 'PR',
+			'RADIANT' => 'R', 'SQUARE RADIANT' => 'R', 'RECTANGULAR RADIANT' => 'R',
+			'EMERALD' => 'E', 'ASSCHER' => 'AS', 'ASCHER' => 'AS',
+			'OVAL' => 'O', 'MARQUISE' => 'M', 'MARQUISE CUT' => 'M',
+			'PEAR' => 'P', 'PEAR SHAPE' => 'P', 'PEAR SHAPED' => 'P',
+			'HEART' => 'H', 'CUSHION' => 'C', 'CUSHION MODIFIED' => 'C',
+			'CUSHION MODIFIED BRILLIANT' => 'C'
+		);
+		if (isset($aliases[$shapeKey])) $shapeKey = $aliases[$shapeKey];
+		switch ($shapeKey){
 			case 'B':
 				$shape = 'Round';
 				$image_shape = 'round.jpg';
@@ -616,8 +628,8 @@ function accordian_left_menu($var='', $cateid='') {
 				$image_shape = 'cushion.jpg';
 				break;								  	
 			default:
-				$shape = 'Round';
-				$image_shape = 'round.jpg';
+				$shape = $shapeKey !== '' ? ucwords(strtolower(str_replace('_', ' ', $shapeKey))) : 'N/A';
+				$image_shape = '';
 				break;
 		  }
 
@@ -2379,6 +2391,13 @@ function accordian_left_menu($var='', $cateid='') {
 
 		
 
+		if ($field_name === 'contact_info' && defined('CONTACT_NO')) {
+			return CONTACT_NO; // one phone number everywhere (the old admin-profile number was wrong)
+		}
+		if ($field_name === 'email') {
+			return 'orders@diamondbayou.com';
+		}
+
 		return ( !empty($sites_title[$field_name]) ? $sites_title[$field_name] : getadmin_contact_info($field_name) );
 
 	}
@@ -2400,6 +2419,9 @@ function accordian_left_menu($var='', $cateid='') {
 	function getadmin_contact_info($field_name='sites_title') {
 		if ($field_name === 'contact_info' && defined('CONTACT_NO')) {
 			return CONTACT_NO;
+		}
+		if ($field_name === 'email') {
+			return 'orders@diamondbayou.com'; // one store email for every form and "Email us" link
 		}
 
 		$CI = & get_instance();
@@ -2423,6 +2445,9 @@ function accordian_left_menu($var='', $cateid='') {
 	function get_site_contact_info($field_name='company_name') {
 		if ($field_name === 'contact_info' && defined('CONTACT_NO')) {
 			return CONTACT_NO;
+		}
+		if ($field_name === 'email') {
+			return 'orders@diamondbayou.com'; // one store email for every form and "Email us" link
 		}
 
 		$CI = & get_instance();
@@ -2798,7 +2823,7 @@ function accordian_left_menu($var='', $cateid='') {
 
 	function getPaymntMode($id='') {
 
-		$pm = array('payment_card'=>'Paypal','payment_bankwire'=>'Bank Wire','payment_byphone'=>'By Telephone');;
+		$pm = array('payment_card'=>'Credit Card (Stripe)','paypal'=>'PayPal','payment_bankwire'=>'Bank Wire','payment_byphone'=>'By Telephone');
 
 		return ( $id == '' ? $pm : $pm[$id] );
 
@@ -2822,7 +2847,7 @@ function accordian_left_menu($var='', $cateid='') {
 
 	function getPaymntStatus($id='') {
 
-		$paymentSt = array('PD'=>'Paid','NP'=>'Not Paid');
+		$paymentSt = array('PD'=>'Paid','NP'=>'Not Paid','DC'=>'Declined');
 
 		return ( $id == '' ? $paymentSt : $paymentSt[$id] );
 

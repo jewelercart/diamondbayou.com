@@ -320,7 +320,11 @@
           </div>
 
           <div class="fw-medium">
-            <span class="text-dark" style="font-weight:500;"><?= $total; ?></span> <span class="text-muted">Natural Diamonds Found</span>
+            <?php
+              $found_labels = array('natural' => 'Natural Diamonds Found', 'lab' => 'Lab Diamonds Found', 'colored' => 'Colored Diamonds Found', 'labcolored' => 'Lab Colored Diamonds Found');
+              $found_label = isset($found_labels[$finder_type]) ? $found_labels[$finder_type] : 'Diamonds Found';
+            ?>
+            <span class="text-dark js-found-count" style="font-weight:500;"><?= $total; ?></span> <span class="text-muted js-found-label"><?= $found_label; ?></span>
           </div>
         </div>
 
@@ -370,7 +374,7 @@
           </div>
         </div>
     </div>
-    <span class="ms-3" style="font-size:14px;"><b>352,062</b> Natural Diamonds Found</span>
+    <span class="ms-3" style="font-size:14px;"><b class="js-found-count"><?= $total; ?></b> <span class="js-found-label"><?= isset($found_label) ? $found_label : 'Diamonds Found'; ?></span></span>
 </div>
 
 <div class="container py-4">
@@ -952,15 +956,29 @@ let activeFilters = { type: initialFinderType };
 if (initialFinderShape !== '') activeFilters.shape = [initialFinderShape];
 if (initialFinderFancyColor !== '') activeFilters.fancy_color = initialFinderFancyColor;
 
+// Every tab, shape or filter change starts a new "generation". An answer that belongs to an older
+// generation (for example natural diamonds still on their way when the buyer clicks Colored Diamonds)
+// is thrown away instead of being added to the new list.
+let loadGeneration = 0;
+let currentLoadRequest = null;
+window.invalidateDiamondLoads = function () {
+    loadGeneration++;
+    if (currentLoadRequest) { try { currentLoadRequest.abort(); } catch (e) {} currentLoadRequest = null; }
+    isLoading = false;
+    $('#loading-spinner').hide();
+};
+
 function loadDiamonds(page = 1, filters = {}) {
     if (isLoading || isLastPage) return;
     isLoading = true;
+    const myGeneration = loadGeneration;
     $('#loading-spinner').show();
 
-    $.ajax({
+    currentLoadRequest = $.ajax({
         url: "<?= base_url('diamond/fetch_natural_diamonds') ?>",
         data: { page, ...filters },
         success: function (response) {
+            if (myGeneration !== loadGeneration) return;
             const $responseHTML = $('<div>').html(response);
             const itemsLoaded = $responseHTML.find('.infinite-diamond-card').length;
 
@@ -984,10 +1002,12 @@ function loadDiamonds(page = 1, filters = {}) {
             }
         },
         complete: function () {
+            if (myGeneration !== loadGeneration) return;
             isLoading = false;
             $('#loading-spinner').hide();
         },
         error: function (xhr, status, error) {
+            if (status === 'abort') return;
             console.error('AJAX Error:', status, error);
         }
     });
@@ -1027,6 +1047,7 @@ document.getElementById('apply_filters').addEventListener('click', function () {
   if (typeof sliderPolish !== 'undefined') filters.polish = sliderPolish.get();
   if (typeof sliderSymmetry !== 'undefined') filters.symmetry = sliderSymmetry.get();
 
+  window.invalidateDiamondLoads();
   $('#diamond-container').html('');
   currentPage = 1;
   totalLoadedDiamonds = 0;
@@ -1070,9 +1091,15 @@ $(document).ready(function () {
     $('.finder-tabs .nav-link').removeClass('active');
     $(this).addClass('active');
     activeFilters.type = type;
+    // The heading must name the list that is on screen. The exact number is only known for the
+    // list the page opened with, so it is hidden while another list is showing.
+    var foundLabels = { natural: 'Natural Diamonds Found', lab: 'Lab Diamonds Found', colored: 'Colored Diamonds Found', labcolored: 'Lab Colored Diamonds Found' };
+    $('.js-found-label').text(foundLabels[type] || 'Diamonds Found');
+    $('.js-found-count').text(type === initialFinderType ? <?= json_encode((string) $total) ?> : '');
     if (type === 'natural' || type === 'lab') {
       delete activeFilters.fancy_color;
     }
+    window.invalidateDiamondLoads();
     currentPage = 1;
     totalLoadedDiamonds = 0;
     lastTestimonialAt = 0;
@@ -1096,6 +1123,7 @@ $(document).ready(function () {
     activeFilters.shape = Array.from(selectedShapes);
     currentPage = 1;
     isLastPage = false;
+    window.invalidateDiamondLoads();
     $('#diamond-container').html('');
     loadDiamonds(currentPage, activeFilters);
   });

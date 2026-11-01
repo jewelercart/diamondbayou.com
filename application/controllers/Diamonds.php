@@ -268,7 +268,7 @@ class Diamonds extends CI_Controller {
         }else{
 			$data['diamond_page_name'] = $page_name;
         }
-        $data['title'] = "Diamond Engagement & Wedding Rings";
+        $data['title'] = "Men's Jewelry | Diamond Bayou";
         
         
         
@@ -372,6 +372,7 @@ class Diamonds extends CI_Controller {
 		$get_diamond_list =  $this->Diamondmodel->getdata_gemstones2('jwellery', $where_diamonds, $wherein1, $limit, $offset, $sort, $sortby);
 		
 		$nameArr = array();
+        $row2 = array('lot' => '');
         foreach($get_diamond_list as $diamonds){
 			if($diamonds['img1'] != ''){
 				$view_shapeimage = $diamonds['img1'];
@@ -1054,6 +1055,9 @@ class Diamonds extends CI_Controller {
         );
         $finder_table = $finder_tables[$finder_type];
         $this->db->from($finder_table);
+        if ($finder_table === 'dev_color_natural_diamonds') {
+            $this->Diamondmodel->apply_fancy_color_names_only();
+        }
         if ($finder_shape !== '') {
             $this->db->where('UPPER(shape)', $finder_shape);
         }
@@ -1063,6 +1067,9 @@ class Diamonds extends CI_Controller {
         $data['total'] = $this->db->count_all_results();
 
         $this->db->from($finder_table);
+        if ($finder_table === 'dev_color_natural_diamonds') {
+            $this->Diamondmodel->apply_fancy_color_names_only();
+        }
         if ($finder_shape !== '') {
             $this->db->where('UPPER(shape)', $finder_shape);
         }
@@ -1613,6 +1620,8 @@ class Diamonds extends CI_Controller {
 		
 		$nameArr = array();
         foreach($get_diamond_list as $diamonds){
+			// dev_index identifies these cards by Stock_n, not an id column.
+			$detail_url = SITE_URL.'diamonds/diamond_detail/'.rawurlencode((string)$diamonds['Stock_n']).'/false?diamond=dev_index';
 // 			if($diamonds['image_url'] != ''){
 // 				$view_shapeimage = $diamonds['image_url'];
 // 				$diamond_shape      = $diamonds['shape'];
@@ -1655,7 +1664,7 @@ class Diamonds extends CI_Controller {
 			$crts = !empty($diamonds['carat'])?$diamonds['carat']:'0.00';
             $make_html	= '<div class="diamond_result_content">
 				<div class="col-sm-12 hover-jewelery-img-area" id="hover'.$diamonds['uid'].'">
-					<a href="'.SITE_URL.'diamonds/diamond_detail/'.$diamonds['Stock_n'].'/false">
+					<a href="'.$detail_url.'">
 						<img src="'.$view_shapeimage.'" alt="'.$diamonds['lot'].' Diamond" class="detl-img1" />
 						<img src="'.$view_shapeimage.'" alt="'.$diamonds['lot'].' Diamond" class="detl-img2" />
 					</a>
@@ -1672,7 +1681,7 @@ class Diamonds extends CI_Controller {
 				});
 				</script>
 				<div class="col-sm-12" style="padding:0px 10px;text-align:center;">
-					<div style="line-height: 16px;"><a href="'.SITE_URL.'diamonds/diamond_detail/'.$diamonds['Stock_n'].'/false" style="color: #0a2b49;"><b>'. $crts .'-Carat '.$diamonds['shape'].' Diamond</b></a></div>
+					<div style="line-height: 16px;"><a href="'.$detail_url.'" style="color: #0a2b49;"><b>'. $crts .'-Carat '.$diamonds['shape'].' Diamond</b></a></div>
 					<div style="line-height: 16px;">';
 						if($diamonds['cut'] != ''){
 							$nameArr[] = $diamonds['cut'];
@@ -1687,10 +1696,10 @@ class Diamonds extends CI_Controller {
 							$make_html	.= implode(", ",$nameArr);
 						}
 					$make_html	.= '</div>
-					<div style="line-height: 16px;"><b>SKU:</b> <a href="'.SITE_URL.'diamonds/diamond_detail/'.$diamonds['Stock_n'].'/false" style="color: #0a2b49;"> '.$diamonds['lot'].'</a></div>
+					<div style="line-height: 16px;"><b>SKU:</b> <a href="'.$detail_url.'" style="color: #0a2b49;"> '.$diamonds['lot'].'</a></div>
 					<div class="add_tocart_btn">
 						<span class="main_item_price">$'._nf($diamonds['price']).'</span>
-						<span><a href="'.SITE_URL.'diamonds/diamond_detail/'.$diamonds['Stock_n'].'/false" class="addToCartBtn">View Details</a></span>
+						<span><a href="'.$detail_url.'" class="addToCartBtn">View Details</a></span>
 					</div>
 					<div class="clear"></div>
 				</div>
@@ -1725,19 +1734,20 @@ class Diamonds extends CI_Controller {
 			$limit  = 21;
 			$offset = 0;
 		}
-        $where_diamonds =  array('total_price >=' => 0);
+        $fixedDiamondTable = 'filtered_diamond_products_fixed';
+        $where_diamonds = array('retail_price >=' => 0);
         
         //print_r($_POST);
         if($_POST['amount_min']!='' && $_POST['amount_max']!=''){
             
             if($_POST['amount_max'] == '9999'){
-                $where_diamonds = array('total_price >=' => $_POST['amount_min'],'total_price<='=>999999999);
+                $where_diamonds = array('retail_price >=' => $_POST['amount_min'],'retail_price <='=>999999999);
                 
             }else{
-                $where_diamonds = array('total_price >=' => $_POST['amount_min'],'total_price<='=>$_POST['amount_max']);
+                $where_diamonds = array('retail_price >=' => $_POST['amount_min'],'retail_price <='=>$_POST['amount_max']);
             }
         }
-		$sqlClr = "SELECT shape FROM dev_natural_diamonds WHERE shape != '' GROUP BY shape ORDER BY shape";
+		$sqlClr = "SELECT shape FROM `{$fixedDiamondTable}` WHERE shape != '' GROUP BY shape ORDER BY shape";
 		$queryClr = $this->db->query($sqlClr);
 		$resultClr = $queryClr->result_array();
 		$wherein1 = array();
@@ -1763,9 +1773,53 @@ class Diamonds extends CI_Controller {
 				$wherein1[] = str_replace('_', ' ', $_POST['shape_'.$shp]);
 			}
 		}
-		
-		
-		$sqlClr = "SELECT color FROM dev_natural_diamonds WHERE color != '' GROUP BY color ORDER BY color";
+
+		// In the ring-builder flow the selected mounting controls which center
+		// diamond shapes can physically fit. Do not allow posted filters to widen
+		// a shape-specific setting. Universal/interchangeable settings remain open.
+		$selectedRingId = (string) $this->session->userdata('ringID');
+		$postedSetting = isset($_POST['builder_setting']) ? trim((string) $_POST['builder_setting']) : '';
+		$postedShape = isset($_POST['builder_shape']) ? strtoupper(trim((string) $_POST['builder_shape'])) : '';
+		$validBuilderShapes = array('B','PR','C','R','E','P','O','AS','M','H');
+		$postedBuilderShape = $postedSetting !== '' && strpos($postedSetting, 'overnight-') === 0
+			&& in_array($postedShape, $validBuilderShapes, true) ? $postedShape : '';
+		if ($postedBuilderShape !== '') $selectedRingId = $postedSetting;
+		if ($selectedRingId !== '') {
+			$isOvernightRing = strpos($selectedRingId, 'overnight-') === 0;
+			$ringFields = $this->session->userdata('rqring_fields');
+			$builderShape = $postedBuilderShape !== '' ? $postedBuilderShape : ($isOvernightRing
+				? trim((string) $this->session->userdata($page_name === 'tothreestone' ? 'three_stone_selected_shape' : 'shape')) : '');
+			$requiredShape = $builderShape !== '' ? $builderShape : (is_array($ringFields) && !empty($ringFields['rings_shape'])
+				? trim((string) $ringFields['rings_shape'])
+				: ($isOvernightRing ? trim((string) $this->session->userdata('shape')) : ''));
+			$shapeRule = strtolower($requiredShape);
+			$isInterchangeable = strpos($shapeRule, 'universal') !== false
+				|| strpos($shapeRule, 'any shape') !== false
+				|| strpos($shapeRule, 'multi-shape') !== false
+				|| strpos($shapeRule, 'interchange') !== false;
+			if ($requiredShape !== '' && !$isInterchangeable) {
+				$shapeAliases = array(
+					'B' => 'ROUND', 'PR' => 'PRINCESS', 'AS' => 'ASSCHER',
+					'C' => 'CUSHION', 'E' => 'EMERALD', 'M' => 'MARQUISE',
+					'O' => 'OVAL', 'P' => 'PEAR', 'H' => 'HEART', 'R' => 'RADIANT'
+				);
+				$lockedShapes = array();
+				foreach (preg_split('/[.,\/]+/', $requiredShape) as $shapePart) {
+					$shapeKey = strtoupper(trim($shapePart));
+					if ($shapeKey === '' || $shapeKey === 'FALSE') continue;
+					$lockedShapes[] = isset($shapeAliases[$shapeKey]) ? $shapeAliases[$shapeKey] : $shapeKey;
+				}
+				// Supplier names for the same center outline vary by inventory feed.
+				if (in_array('RADIANT', $lockedShapes, true)) {
+					$lockedShapes = array_merge($lockedShapes, array('SQUARE RADIANT', 'SQUARE_RA.DIANT'));
+				}
+				if (in_array('CUSHION', $lockedShapes, true)) {
+					$lockedShapes = array_merge($lockedShapes, array('CUSHION MODIFIED', 'CUSHION_MODIFIED'));
+				}
+				if (!empty($lockedShapes)) $wherein1 = array_values(array_unique($lockedShapes));
+			}
+		}
+		$sqlClr = "SELECT color FROM `{$fixedDiamondTable}` WHERE color != '' GROUP BY color ORDER BY color";
 		$queryClr = $this->db->query($sqlClr);
 		$resultClr = $queryClr->result_array();
 		$wherein2 = array();
@@ -1778,7 +1832,18 @@ class Diamonds extends CI_Controller {
 		
 	
 		
+		$wherein3 = array();
 		$wherein4 = array();
+		// Workbench sliders post the selected color/clarity range as explicit
+		// comma separated grades (the legacy per-grade fields can only hold one).
+		foreach (array('color_list' => 'wherein2', 'clarity_list' => 'wherein3') as $listField => $listVar) {
+			$listValue = isset($_POST[$listField]) ? (string) $_POST[$listField] : '';
+			if ($listValue === '') continue;
+			foreach (explode(',', $listValue) as $grade) {
+				$grade = strtoupper(trim($grade));
+				if ($grade !== '' && preg_match('/^[A-Z0-9]{1,5}$/', $grade)) ${$listVar}[] = $grade;
+			}
+		}
 		
 		if($_POST['diamond_type_V']!=''){
 		    $wherein4[] = 'dbnd';
@@ -1931,14 +1996,14 @@ class Diamonds extends CI_Controller {
           
         //------------------------------Price-----------------------------------
 		if(isset($_POST['amount_min']) && !empty($_POST['amount_min'])){
-			$amount_min	= array('ABS(total_price) >' => $_POST['amount_min']);
+			$amount_min	= array('ABS(retail_price) >' => $_POST['amount_min']);
             $where_diamonds	= array_merge($where_diamonds, $amount_min);
         }
         if(isset($_POST['amount_max']) && !empty($_POST['amount_max'])){
 			if($_POST['amount_max'] == 9999){
-				$amount_max	=  array('ABS(total_price) <' => 999990);
+				$amount_max	=  array('ABS(retail_price) <' => 999990);
 			}else{
-				$amount_max	=  array('ABS(total_price) <' => $_POST['amount_max']);
+				$amount_max	=  array('ABS(retail_price) <' => $_POST['amount_max']);
 			}
             $where_diamonds	= array_merge($where_diamonds, $amount_max);
         }
@@ -1977,21 +2042,48 @@ class Diamonds extends CI_Controller {
             $where_diamonds	= array_merge($where_diamonds, $search);
         }
        
+		// A ring-builder search always begins at 0.50 ct. Keep a higher
+		// customer-selected minimum when the carat slider is moved.
+		$hasBuilderSetting = trim((string) $this->session->userdata('ringID')) !== '';
+		if ($hasBuilderSetting) {
+			$requestedCaratMin = isset($_POST['carat_min']) ? (float) $_POST['carat_min'] : 0;
+			$where_diamonds['ABS(carat) >='] = max(0.50, $requestedCaratMin);
+		}
 		$sort = '';$sortby = '';
 		if(isset($_POST['sort_by']) && !empty($_POST['sort_by'])){
-			$sort = 'total_price';
+			$sort = 'retail_price';
 			$sortby = $_POST['sort_by'];
+        }elseif($hasBuilderSetting){
+            $sort = 'carat';
+            $sortby = 'ASC';
         }elseif(isset($_POST['amount_min']) && $_POST['amount_min'] > 0){
-			$sort = 'total_price';
+			$sort = 'retail_price';
 			$sortby = 'ASC';
 		}else{
 			$sort = 'cut';
 			$sortby = 'DESC';
 		}
-        $get_toal_data =  $this->Diamondmodel->count_gemstones_table1($where_diamonds, $wherein1, $wherein2,$wherein3,$wherein4, 'dev_natural_diamonds');
-       
-// 		$get_diamond_list =  $this->Diamondmodel->getdata_gemstones1('dev_natural_diamonds', $where_diamonds, $wherein1, $wherein2,$wherein3,$wherein4, $limit, $offset, $sort, $sortby);
-        $get_diamond_list = $this->Diamondmodel->get_dev_index_data();
+        // Cut slider on the ring-builder page posts the chosen range as names (GOOD,VERY GOOD,EXCELLENT,IDEAL)
+        if (strpos((string) $this->session->userdata('ringID'), 'overnight-') !== 0 && !empty($_POST['cut_list'])) {
+            $cutCodes = array(
+                'GOOD' => array('G', 'GD', 'Good'),
+                'VERY GOOD' => array('VG', 'Very Good'),
+                'EXCELLENT' => array('EX', 'Excellent', 'Excell')
+            );
+            $cutIn = array();
+            foreach (explode(',', (string) $_POST['cut_list']) as $cutName) {
+                $cutName = strtoupper(trim($cutName));
+                if (isset($cutCodes[$cutName])) $cutIn = array_merge($cutIn, $cutCodes[$cutName]);
+            }
+            if (!empty($cutIn)) $where_diamonds['__cut_in'] = $cutIn;
+        }
+        $get_toal_data = $this->Diamondmodel->count_fixed_diamond_products(
+            $where_diamonds, $wherein1, $wherein2, $wherein3
+        );
+        $get_diamond_list = $this->Diamondmodel->get_fixed_diamond_products(
+            $where_diamonds, $wherein1, $wherein2, $wherein3,
+            $limit, $offset, $sort, $sortby
+        );
 
 //  		echo "<br>";
 //  		echo $this->db->last_query();
@@ -2102,15 +2194,44 @@ class Diamonds extends CI_Controller {
 					$diamond_shape      = '';
 				}
 			}
+            // Stock picture for the stone's shape. The shape comes in any capitalisation (ROUND, Round), and some
+            // supplier pictures do not load - those fall back to this picture instead of a broken icon.
+            $shapeKey = strtolower(str_replace(array(' ', '_', '-'), '', (string) $diamonds['shape']));
+            $shapeKey = array('cushionmodified' => 'cushion', 'squareradiant' => 'radiant', 'square' => 'princess', 'trilliant' => 'pear')[$shapeKey] ?? $shapeKey;
+            $stockShapes = array('round', 'princess', 'cushion', 'radiant', 'emerald', 'pear', 'oval', 'asscher', 'marquise', 'heart');
+            $stockImage = in_array($shapeKey, $stockShapes, true) ? SITE_URL . 'images/shapes_images/' . $shapeKey . '.jpg' : '';
+            if ($stockImage !== '' && trim((string) $diamonds['image_url']) === '') {
+                $view_shapeimage = $stockImage;
+                $diamond_shape = $diamonds['shape'];
+            }
+            $imgOnError = $stockImage !== '' ? ' onerror="this.onerror=null;this.src=&quot;' . $stockImage . '&quot;;"' : '';
             $row['lot'] = $diamonds['lot'];
             $addoption = 'addtoring';
-            $settingsid = '';
+            // Keep the selected builder setting in the AJAX route.  Leaving this
+            // segment empty produced a double slash and shifted the detail URL
+            // parameters on some web-server configurations.
+            $settingsid = (string) $this->session->userdata('ringID');
 			$crts = !empty($diamonds['carat'])?$diamonds['carat']:'0.00';
+			$detailHandler = 'viewPendantDiamondDetail('
+				. json_encode('diamondslist') . ','
+				. json_encode((string) $row['lot']) . ','
+				. json_encode($addoption) . ','
+				. json_encode($view_shapeimage) . ','
+				. json_encode($settingsid) . ','
+				. json_encode(isset($row2['lot']) ? (string) $row2['lot'] : '') . ','
+				. json_encode((string) $diamonds['shape'])
+				. '); return false;';
+			$detailHandlerAttr = htmlspecialchars($detailHandler, ENT_QUOTES, 'UTF-8');
+			$detailPageUrl = SITE_URL . 'diamondslist/diamond_detail/'
+				. rawurlencode((string) $row['lot']) . '/addtoring/' . rawurlencode($settingsid)
+				. '?diamond_shape=' . rawurlencode((string) $diamonds['shape'])
+				. '&diamond_image=' . rawurlencode((string) $view_shapeimage);
+			$detailPageUrlAttr = htmlspecialchars($detailPageUrl, ENT_QUOTES, 'UTF-8');
             $make_html	= '<div class="diamond_result_content">
 				<div class="col-sm-12 hover-jewelery-img-area" id="hover'.$diamonds['id'].'">
-					<a href="'.SITE_URL.'diamonds/diamond_detail/'.$diamonds['id'].'/false">
-						<img src="'.$view_shapeimage.'" alt="'.$diamonds['id'].' Gemstone" class="detl-img1" />
-						<img src="'.$view_shapeimage.'" alt="'.$diamonds['id'].' Gemstone" class="detl-img2" />
+					<a href="#vdiamond_detail" onclick="'.$detailHandlerAttr.'">
+						<img src="'.$view_shapeimage.'" alt="'.$diamonds['id'].' Gemstone" class="detl-img1"'.$imgOnError.' />
+						<img src="'.$view_shapeimage.'" alt="'.$diamonds['id'].' Gemstone" class="detl-img2"'.$imgOnError.' />
 					</a>
 				</div>
 				<script>
@@ -2125,7 +2246,7 @@ class Diamonds extends CI_Controller {
 				});
 				</script>
 				<div class="col-sm-12" style="padding:0px 10px;text-align:center;">
-					<div style="line-height: 16px;"><a href="'.SITE_URL.'diamonds/natural_diamond_detail/'.$diamonds['id'].'/false" style="color: #0a2b49;"><b>'. $crts .'-Carat '.$diamonds['shape'].' Diamond</b></a></div>
+					<div style="line-height: 16px;"><a href="'.$detailPageUrlAttr.'" style="color: #0a2b49;"><b>'. $crts .'-Carat '.$diamonds['shape'].' Diamond</b></a></div>
 					<div style="line-height: 16px;">';
 						if($diamonds['cut'] != ''){
 							$nameArr[] = $diamonds['cut'];
@@ -2140,18 +2261,11 @@ class Diamonds extends CI_Controller {
 							$make_html	.= implode(", ",$nameArr);
 						}
 					$make_html	.= '</div>
-					<div style="line-height: 16px;"><b>SKU:</b> <a href="'.SITE_URL.'diamonds/natural_diamond_detail/'.$diamonds['id'].'/false" style="color: #0a2b49;"> '.$diamonds['id'].'</a></div>
+					<div style="line-height: 16px;"><b>SKU:</b> <a href="'.$detailPageUrlAttr.'" style="color: #0a2b49;"> '.$diamonds['lot'].'</a></div>
 					<div class="add_tocart_btn">
 						<span class="main_item_price">$'._nf($diamonds['price']).'</span>
 						<span>
-                        <a href="#vdiamond_detail" class="addToCartBtn" onclick="viewPendantDiamondDetail(
-                            \'diamondslist\', 
-                            \'' . $row['lot'] . '\', 
-                            \'' . $addoption . '\',
-                            \'' . $view_shapeimage . '\',
-                            \'' . $settingsid . '\', 
-                            \'' . $row2['lot'] . '\'
-                        )">View Details</a>
+						<a href="#vdiamond_detail" class="addToCartBtn" onclick="'.$detailHandlerAttr.'">View Details</a>
                     </span>
 					</div>
 					<div class="clear"></div>
@@ -6194,6 +6308,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
      * rather than assuming exact names, same approach as Lab_jewelry_admin.
      */
     function lab_jewelry($slug = '') {
+        $this->load->helper('lab_jewelry_menu');
         $menu_item = lab_jewelry_menu_item_by_slug($slug);
         $filters = $menu_item ? $menu_item['filters'] : array();
 
@@ -9719,6 +9834,10 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
 
 
 	function diamond_detail($lot, $add_option='', $setting_id='') {
+        if ($lot === '' || $lot === 'false') {
+            redirect(base_url().'diamonds/diamonds-search');
+            return;
+        }
         //$lot		= urldecode($lot);
 
         //$setting_id	= urldecode($setting_id);
@@ -9784,10 +9903,24 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
         
         $data['actual_table'] = $table;
         $row_detail = $this->Diamondmodel->getDetailsById($lot, $table);
+		if (empty($row_detail)) {
+			redirect(base_url().'diamonds/diamonds-search');
+			return;
+		}
         
         $cutValue = trim($row_detail['cut']);
         $caratValue = floatval(trim($row_detail['carat']));
-        $currentId = $row_detail['id'];
+        $identifierColumn = ($table === 'dev_index') ? 'Stock_n' : 'id';
+        $currentId = $row_detail[$identifierColumn];
+        if ($table === 'dev_index') {
+            // The detail template uses id for its cart form and related-card URLs.
+            $row_detail['id'] = $currentId;
+            if (empty($row_detail['image'])) {
+                $row_detail['image'] = !empty($row_detail['image_url'])
+                    ? $row_detail['image_url']
+                    : SITE_URL.'images/shapes_images/'.strtolower($row_detail['shape']).'.jpg';
+            }
+        }
         $currentClarity = strtolower(trim($row_detail['clarity']));
         $currentColor = strtolower(trim($row_detail['color']));
         $currentShape = strtolower(trim($row_detail['shape']));
@@ -9830,7 +9963,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
         }
         
         $this->db->where("ABS(CAST(carat AS DECIMAL(10,2)) - {$caratValue}) <= 0.1", null, false);
-        $this->db->where('id !=', $currentId);
+        $this->db->where($identifierColumn.' !=', $currentId);
         $this->db->where('LOWER(shape)', $currentShape);
         
         if (!empty($clarityOptions)) {
@@ -9857,7 +9990,7 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
             }
         
             $this->db->where("ABS(CAST(carat AS DECIMAL(10,2)) - {$caratValue}) <= 0.1", null, false);
-            $this->db->where('id !=', $currentId);
+            $this->db->where($identifierColumn.' !=', $currentId);
             $this->db->where('LOWER(clarity)', $currentClarity);
             $this->db->where('LOWER(color)', $currentColor);
             $this->db->where('LOWER(shape)', $currentShape);
@@ -9872,6 +10005,17 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
             $data['similar_diamond1'] = null;
             $data['similar_diamond2'] = null;
         } else {
+            if ($table === 'dev_index') {
+                foreach ($similar_diamonds as &$similar_diamond) {
+                    $similar_diamond['id'] = $similar_diamond['Stock_n'];
+                    if (empty($similar_diamond['image'])) {
+                        $similar_diamond['image'] = !empty($similar_diamond['image_url'])
+                            ? $similar_diamond['image_url']
+                            : SITE_URL.'images/shapes_images/'.strtolower($similar_diamond['shape']).'.jpg';
+                    }
+                }
+                unset($similar_diamond);
+            }
             $data['similar_diamond1'] = $similar_diamonds[0];
             $data['similar_diamond2'] = $similar_diamonds[1];
         }
@@ -9889,6 +10033,12 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
         $data['quality_score_raw'] = strtolower($categoryRaw);
 
         $data['row_sdiamond'] = $this->Diamondmodel->getNewSimilarDiamonds($row_detail);
+        if ($table === 'dev_index') {
+            foreach ($data['row_sdiamond'] as &$similar_diamond) {
+                $similar_diamond['id'] = $similar_diamond['Stock_n'];
+            }
+            unset($similar_diamond);
+        }
 
         $data['buynow_link'] = htmlspecialchars(SITE_URL.'jewelleries/addtoshoppingcart/');
 
@@ -10045,6 +10195,12 @@ $resultClr[] = ['fancy_color' => 'CHAMPAGNE'];
         $diamonds = $this->db->get($table);
         
         $data['diamonds'] = $diamonds->result_array();
+        if ($table === 'dev_index') {
+            foreach ($data['diamonds'] as &$diamond) {
+                $diamond['id'] = $diamond['Stock_n'];
+            }
+            unset($diamond);
+        }
         
         // if ($row_detail['id'] == 3249 || $row_detail['id'] == 5 || $row_detail['id'] == 19 || $row_detail['id'] == 40 || $row_detail['id'] == 653 || $row_detail['id'] == 773 || $row_detail['id'] == 764 || $row_detail['id'] == 18 || $row_detail['id'] == 139 || strtolower($row_detail['shape']) == 'princess' ) {
         //     $output = $this->load->view('diamond/shape/round_detail', $data, true);
@@ -18171,9 +18327,10 @@ diamond engagement rings, jewelry stores">
 
             case 'tothreestone' :
 
-                $this->session->set_userdata('caratmin', .5);
-
-                $this->session->set_userdata('caratmax', 3.50);
+				if (strpos((string) $settingsid, 'overnight-') !== 0) {
+                    $this->session->set_userdata('caratmin', .5);
+                    $this->session->set_userdata('caratmax', 3.50);
+				}
 
                 $minprice = (($this->session->userdata('searchminprice')) ? $this->session->userdata('searchminprice') : 250);
 
@@ -18183,9 +18340,9 @@ diamond engagement rings, jewelry stores">
 
                 $caratminmax = array(
 
-                    'min' => 0.5,
+                    'min' => $this->session->userdata('caratmin'),
 
-                    'max' => '3.50');
+                    'max' => $this->session->userdata('caratmax'));
 
                 break;
 
@@ -19086,7 +19243,25 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
         }
 
     }
+	private $papillonGrid = false;
+
+	private function builderLengthWidthRatio($row) {
+		$ratio = isset($row['ratio']) ? trim((string) $row['ratio']) : '';
+		if (is_numeric($ratio) && (float) $ratio > 0) return $ratio;
+
+		$length = isset($row['length']) ? (float) $row['length'] : 0;
+		$width = isset($row['width']) ? (float) $row['width'] : 0;
+		if (($length <= 0 || $width <= 0) && !empty($row['Meas']) &&
+			preg_match('/^\s*(\d+(?:\.\d+)?)\s*[xX×]\s*(\d+(?:\.\d+)?)/u', (string) $row['Meas'], $matches)) {
+			$length = (float) $matches[1];
+			$width = (float) $matches[2];
+		}
+		if ($length <= 0 || $width <= 0) return '';
+		return number_format(max($length, $width) / min($length, $width), 2, '.', '');
+	}
+
 	function getsearchresult($addoption = '', $settingsid = '') {
+		$this->papillonGrid = true; // js/papillon.js grid: columns come in its own order
 		return $this->getsearchresultBomi($addoption, $settingsid);
 	}
 
@@ -19096,12 +19271,9 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
     function getsearchresultBomi($addoption = '', $settingsid = '') {
         $page = isset($_POST ['page']) ? (int)$_POST ['page'] : 1;
         $rp = isset($_POST ['rp']) ? (int)$_POST ['rp'] : 15;
-        $cache_key = 'dm_json_' . md5(json_encode($_POST) . $page . $rp . $addoption . $settingsid);
-        if ($cached_json = $this->cache->get($cache_key)) {
-            header("Content-type: application/json");
-            echo $cached_json;
-            return;
-        }
+        // Formatted JSON is not cached here: the key could not include the session-held
+        // filters, so one visitor's (or an earlier empty) result was served to everyone.
+        // Diamondmodel::getSearchBomi caches the query with the filters in its key.
 
         $sortname = isset($_POST ['sortname']) ? $_POST ['sortname'] : 'price';
         $sortorder = isset($_POST ['sortorder']) ? $_POST ['sortorder'] : 'desc';
@@ -19159,13 +19331,16 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
                 $settingsid = ($settingsid != '') ? $settingsid : 'false';
 
                 $cell = array();
-                $cell[] = '<input type=\'checkbox\' name=\'products[]\' value=\'' . $row['lot'] . '\'><a href="#" onclick="viewDiamondDetails(\'' . $row['lot'] . '\',\'' . $addoption . '\',' . $settingsid . ',\'' . $row2['lot'] . '\')" >View Details</a>';
+                $detailClick = strcmp($addoption, 'toearring') === 0
+                    ? "return viewEarringPairDetails('" . addslashes($row['lot']) . "','" . addslashes($row2['lot']) . "','" . addslashes($settingsid) . "','toearring')"
+                    : "viewDiamondDetails('" . addslashes($row['lot']) . "','" . addslashes($addoption) . "','" . addslashes($settingsid) . "','" . addslashes($row2['lot']) . "'); return false";
+                $cell[] = '<input type=\'checkbox\' name=\'products[]\' value=\'' . $row['lot'] . '\'><a href="#vdiamond_detail" onclick="' . htmlspecialchars($detailClick, ENT_QUOTES, 'UTF-8') . '" >View Details</a>';
                 $cell[] = $shape;
                 $cell[] = ($row['carat'] + $row2['carat']);
                 $cell[] = $row['color'] . '<br>' . $row2['color'];
                 $cell[] = $row['clarity'] . '<br>' . $row2['clarity'];
-                $cell[] = '<span style="color:red;">Call for Pricing</span>';
-                $cell[] = $row['ratio'] . '<br>' . $row2['ratio'];
+                $cell[] = '$' . number_format((float) $row['price'] + (float) $row2['price'], 0); // price of the pair
+                $cell[] = $this->builderLengthWidthRatio($row) . '<br>' . $this->builderLengthWidthRatio($row2);
                 $cell[] = $row['cut'] . '<br>' . $row2['cut'];
                 $cell[] = $row['Depth'] . '<br>' . $row2['Depth'];
                 $cell[] = $row['Polish'] . '<br>' . $row2['Polish'];
@@ -19193,6 +19368,16 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
                 $cell[] = $row['pricepercrt'] . '<br>' . $row2['pricepercrt'];
                 $cell[] = '';
 
+                if ($this->papillonGrid) {
+                    // Lot, Shape, Carat, Color, Clarity, Ratio, Cut, Cert, Polish, Sym, Depth, Table, Fluor, $/crt, Price, View, Stock, Atlas ID
+                    // the checkbox stays in the narrow Lot column; the "View Details" link goes in the View column
+                    $lotParts = preg_split('/(?=<a )/i', (string) $cell[0], 2);
+                    $lotBox = $lotParts[0];
+                    $viewLink = isset($lotParts[1]) ? str_replace('>View Details<', '>View<', $lotParts[1]) : '';
+                    $viewLink = str_replace('>View<', ' aria-label="View diamond pair details"><svg aria-hidden="true" width="18" height="12" viewBox="0 0 24 16" fill="none"><path d="M1 8s4-7 11-7 11 7 11 7-4 7-11 7S1 8 1 8Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="8" r="3" fill="currentColor"/></svg><span class="sr-only">View</span><', $viewLink);
+                    $cell = array($lotBox, $cell[1], $cell[2], $cell[3], $cell[4], $cell[6], $cell[7], $cell[13], $cell[9], $cell[14],
+                        $cell[8], $cell[10], $cell[11], $cell[15], $cell[5], $viewLink, '', '');
+                }
                 $output_json['rows'][] = array(
                     'lot' => $row['lot'],
                     'cell' => $cell
@@ -19218,14 +19403,18 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
                 $settingsid = ($settingsid != '') ? $settingsid : 'false';
 
                 $cell = array();
-                $cell[] = '<input type=\'checkbox\' name=\'products[]\' value=\'' . $row['lot'] . '\'><a href="#" onclick="viewDiamondDetails(\'' . $row['lot'] . '\',\'' . $addoption . '\',' . $settingsid . ')" >View Details</a>';
+                $cell[] = '<input type=\'checkbox\' name=\'products[]\' value=\'' . $row['lot'] . '\'><a href="#vdiamond_detail" onclick="return viewDiamondDetails(\'' . $row['lot'] . '\',\'' . $addoption . '\',\'' . addslashes($settingsid) . '\')" >View Details</a>';
                 $cell[] = $shape;
                 $cell[] = $row['carat'];
                 $cell[] = $row['color'];
                 $cell[] = $row['clarity'];
-                $cell[] = '<span style="color:red;">Call for Pricing</span>';
-                $cell[] = $row['ratio'];
-                $cell[] = $row['cut'];
+                $cell[] = '$' . number_format((float) $row['price'], 0);
+                $cell[] = $this->builderLengthWidthRatio($row);
+                $cutGrade = trim((string)$row['cut']);
+                if (preg_match('/^(?:N\\/A|NA|NONE|NULL|0|-)$/i', $cutGrade)) $cutGrade = '';
+                $cell[] = $cutGrade !== ''
+                    ? htmlspecialchars($cutGrade, ENT_QUOTES, 'UTF-8')
+                    : '<span title="The supplier did not provide a Cut value">N/A</span>';
                 $cell[] = $row['Depth'];
                 $cell[] = $row['Polish'];
                 $cell[] = $row['TablePercent'];
@@ -19244,6 +19433,24 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
                 $cell[] = $row['pricepercrt'];
                 $cell[] = '';
 
+                if ($this->papillonGrid) {
+                    // Lot, Shape, Carat, Color, Clarity, Ratio, Cut, Cert, Polish, Sym, Depth, Table, Fluor, $/crt, Price, View, Stock, Atlas ID
+                    // the checkbox stays in the narrow Lot column; the "View Details" link goes in the View column
+                    $lotParts = preg_split('/(?=<a )/i', (string) $cell[0], 2);
+                    $lotBox = $lotParts[0];
+                    $viewLink = isset($lotParts[1]) ? str_replace('>View Details<', '>View<', $lotParts[1]) : '';
+                    if ($addoption === 'addpendantsetings') {
+                        $viewLink = str_replace('>View<', ' aria-label="View diamond details"><svg aria-hidden="true" width="18" height="12" viewBox="0 0 24 16" fill="none"><path d="M1 8s4-7 11-7 11 7 11 7-4 7-11 7S1 8 1 8Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="8" r="3" fill="currentColor"/></svg><span class="sr-only">View</span><', $viewLink);
+                    }
+                    if ($addoption === 'tothreestone' && strpos((string) $settingsid, 'overnight-') === 0) {
+                        $viewLink = str_replace('>View<', ' aria-label="View diamond details"><svg aria-hidden="true" width="18" height="12" viewBox="0 0 24 16" fill="none"><path d="M1 8s4-7 11-7 11 7 11 7-4 7-11 7S1 8 1 8Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="8" r="3" fill="currentColor"/></svg><span class="sr-only">View</span><', $viewLink);
+                        foreach (array(3, 4, 6, 7, 9, 14, 11) as $specIndex) {
+                            if (trim((string) $cell[$specIndex]) === '') $cell[$specIndex] = '<span title="Not supplied by diamond source">&mdash;</span>';
+                        }
+                    }
+                    $cell = array($lotBox, $cell[1], $cell[2], $cell[3], $cell[4], $cell[6], $cell[7], $cell[13], $cell[9], $cell[14],
+                        $cell[8], $cell[10], $cell[11], $cell[15], $cell[5], $viewLink, '', '');
+                }
                 $output_json['rows'][] = array(
                     'lot' => $row['lot'],
                     'cell' => $cell
@@ -19252,7 +19459,6 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
         }
 
         $final_json = json_encode($output_json);
-        $this->cache->save($cache_key, $final_json, 3600);
         echo $final_json;
     }
 
@@ -19814,6 +20020,28 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
 
 
 	function search($details = false, $shape = '', $option = '', $ispremium = true, $settingsid = '') {
+		$includedSidesForSetting = false;
+		if ($option === 'tothreestone' && strpos((string)$settingsid, 'overnight-') === 0) {
+			$this->load->model('Ringbuildermodel');
+			$selectedSetting = $this->Ringbuildermodel->getByOvernightId((int)substr((string)$settingsid, strlen('overnight-')));
+			$includedSidesForSetting = $selectedSetting ? $this->Ringbuildermodel->includedSideDiamonds($selectedSetting) : false;
+			$this->session->set_userdata('three_stone_included_sides', $includedSidesForSetting ?: array());
+			$this->session->set_userdata('ringID', $settingsid);
+		}
+		// Pendant builders should open the usable diamond finder directly. The
+		// legacy "false" landing view has no results and leaves a large ad gap.
+		if ($option === 'addpendantsetings' && $details === 'false') {
+			$details = 'true';
+		}
+		if ($option === 'tothreestone' && strpos((string) $settingsid, 'overnight-') === 0) {
+			$ringFields = $this->session->userdata('rqring_fields');
+			$selectedShape = $includedSidesForSetting && !empty($includedSidesForSetting['shape'])
+				? $includedSidesForSetting['shape'] : $this->session->userdata('three_stone_selected_shape');
+			if (!$selectedShape && is_array($ringFields) && !empty($ringFields['rings_shape'])) $selectedShape = $ringFields['rings_shape'];
+			$shapeCodes = array('round'=>'B','princess'=>'PR','cushion'=>'C','radiant'=>'R','emerald'=>'E','pear'=>'P','oval'=>'O','asscher'=>'AS','marquise'=>'M','heart'=>'H');
+			$shapeKey = strtolower(trim((string) $selectedShape));
+			if (isset($shapeCodes[$shapeKey])) $shape = $shapeCodes[$shapeKey];
+		}
 
 		$this->session->unset_userdata('diamonds_type');
 
@@ -19909,7 +20137,8 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
 
         $data['max_depth'] = 89;
 
-        $data['min_carat'] = (!empty($caratCol['mins']) ? $caratCol['mins'] : 0.07 ); //45;
+        $data['min_carat'] = ($option === 'tothreestone' && strpos((string) $settingsid, 'overnight-') === 0)
+            ? 1.00 : (!empty($caratCol['mins']) ? $caratCol['mins'] : 0.07 );
 
         $data['max_carat'] = 15; //$caratCol['maxs']; //80;
 
@@ -19932,6 +20161,7 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
         } elseif( $option == 'tothreestone' ) {
 
             $data['carat_mstart'] = ( $ringcarat > 0 ? $ringcarat : 0.36 );
+			if ($includedSidesForSetting && $includedSidesForSetting['center_min'] !== null) $data['carat_mstart'] = $includedSidesForSetting['center_min'];
 
         } elseif(in_array ($option, $adoptionSet) ) {
 
@@ -19943,7 +20173,9 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
 
         }        
 
-        $data['carat_mend']  = ( !empty($carat_max) ? $carat_max : $caratCol['maxs'] );
+        $data['carat_mend']  = $includedSidesForSetting && $includedSidesForSetting['center_max'] !== null
+            ? $includedSidesForSetting['center_max'] : ( !empty($carat_max) ? $carat_max : $caratCol['maxs'] );
+        $data['included_side_diamonds'] = $includedSidesForSetting;
 
         $price_start = ( !empty($mins_price) ? $mins_price : $priceCol['mins'] );
 
@@ -19964,6 +20196,10 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
         $data['price_start'] = 150;
 
         $data['price_end']   = 1000000;
+		if ($option === 'tothreestone' && strpos((string) $settingsid, 'overnight-') === 0) {
+			$data['price_start'] = $mins_price !== false && is_numeric($mins_price) ? max(150, min(1000000, (float) $mins_price)) : 150;
+			$data['price_end'] = $maxs_price !== false && is_numeric($maxs_price) ? max($data['price_start'], min(1000000, (float) $maxs_price)) : 1000000;
+		}
 
         $data['cut_start']   = ( !empty($cuts_min) ? $cuts_min : 0 );
 
@@ -20071,7 +20307,7 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
 
 		$dmin_price = ( !empty($dmax_price) ? $dmax_price : 3.5 );
 
-        if($details == false) {
+        if($details == false && $option !== 'tothreestone') {
 
             $this->session->unset_userdata('shape');
 
@@ -20135,9 +20371,12 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
 
             case 'tothreestone' :
 
-                $this->session->set_userdata('caratmin', .5);
-
-                $this->session->set_userdata('caratmax', 3.50);
+                $threeStoneMinimum = $includedSidesForSetting && $includedSidesForSetting['center_min'] !== null
+                    ? $includedSidesForSetting['center_min'] : .5;
+                $this->session->set_userdata('caratmin', $threeStoneMinimum);
+				$threeStoneMaximum = $includedSidesForSetting && $includedSidesForSetting['center_max'] !== null
+					? $includedSidesForSetting['center_max'] : 15;
+                $this->session->set_userdata('caratmax', $threeStoneMaximum);
 
                 $minprice = (($this->session->userdata('searchminprice')) ? $this->session->userdata('searchminprice') : 250);
 
@@ -20149,9 +20388,9 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
 
                 $caratminmax = array(
 
-                    'min' => 0.5,
+                    'min' => $threeStoneMinimum,
 
-                    'max' => '3.50');
+                    'max' => $threeStoneMaximum);
 
                 break;
 
@@ -22048,6 +22287,11 @@ diamond anniversary band, diamond bridal sets, diamond solitaire pendant, blue d
 	}
 	
     function grab_it_fast($page_name='') {
+        // This legacy storefront has been retired. Keep old search-engine and
+        // bookmarked URLs useful without exposing its ordering experience.
+        redirect('fine-jewelry.html', 'location', 301);
+        return;
+
         $data['diamond_page_name'] = 'engagement-rings';
         $data['title'] = "Grab It Fast!";
 		

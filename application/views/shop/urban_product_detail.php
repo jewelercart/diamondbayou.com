@@ -4,7 +4,7 @@
  * customers on-site (see Shop::urban_jewelry_details()).
  */
 $p = isset($product) ? $product : array();
-$placeholder = defined('SITE_URL') ? SITE_URL . 'images/no-image.png' : base_url('images/no-image.png');
+$placeholder = base_url('product-image-unavailable.svg');
 $title = !empty($p['name']) ? $p['name'] : 'Diamond Bayou Originals';
 $gallery = !empty($p['gallery']) ? $p['gallery'] : array();
 $main_img = !empty($p['image']) ? $p['image'] : (!empty($gallery) ? $gallery[0] : $placeholder);
@@ -21,6 +21,14 @@ $price_variations = !empty($p['price_variations']) && is_array($p['price_variati
 $site_email = defined('SITE_EMAIL') ? SITE_EMAIL : 'orders@godstonediamonds.com';
 $site_phone = defined('CONTACT_NO') ? CONTACT_NO : '+1 404 442 4876';
 $site_phone_tel = preg_replace('/[^0-9+]/', '', $site_phone);
+$store_tz = new DateTimeZone('America/New_York');
+$delivery_start = new DateTime('today', $store_tz);
+$delivery_end = new DateTime('today', $store_tz);
+$delivery_start->modify('+21 days');
+$delivery_end->modify('+28 days');
+$delivery_range = $delivery_start->format('F') === $delivery_end->format('F')
+    ? $delivery_start->format('F j') . '-' . $delivery_end->format('j')
+    : $delivery_start->format('F j') . '-' . $delivery_end->format('F j');
 
 $specs = array();
 if (!empty($p['sku']))            { $specs['SKU'] = $p['sku']; }
@@ -60,6 +68,7 @@ if (!empty($p['dimensions']))     { $specs['Dimensions'] = $p['dimensions']; }
 .upd-sku { color:var(--muted); font-size:13px; margin:0 0 18px; }
 .upd-price { font-size:28px; font-weight:700; color:var(--ink); margin-bottom: 20px; }
 .upd-price small { display:block; font-size:12px; font-weight:500; color:var(--muted); }
+.upd-shipping { margin:-8px 0 20px; padding:10px 12px; border-left:3px solid var(--ink); background:#f7f9fb; color:var(--ink); font-size:13px; }
 .upd-option-label { display:block; margin:0 0 7px; color:var(--ink); font-size:12px; font-weight:700; text-transform:uppercase; }
 .upd-option-select { width:100%; margin:0 0 20px; padding:12px 38px 12px 12px; border:1px solid #aeb8c2; background:#fff; color:var(--ink); font-size:14px; }
 .upd-specs { border-top:1px solid var(--line); margin-top: 10px; }
@@ -184,6 +193,8 @@ if (!empty($p['dimensions']))     { $specs['Dimensions'] = $p['dimensions']; }
         <?php } ?>
       </div>
 
+      <div class="upd-shipping"><strong>Order by 5 PM EST Today for Estimated Delivery <?php echo htmlspecialchars($delivery_range, ENT_QUOTES, 'UTF-8'); ?>.</strong><br>Each piece is exclusively made to order.</div>
+
       <?php $this->load->view('shop/family_variants', array('family_variants' => isset($family_variants) ? $family_variants : array())); ?>
 
       <h2 id="product-details" style="font-size:18px;margin:24px 0 8px;">Product Details</h2>
@@ -213,4 +224,5 @@ if (!empty($p['dimensions']))     { $specs['Dimensions'] = $p['dimensions']; }
     <img id="updModalImg" src="" alt="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>" />
   </div>
 </div>
+<?php $this->load->view('shop/related_products', array('related_products' => isset($related_products) ? $related_products : array())); ?>
 <?php $this->load->view('shop/default_detail_sections'); ?>

@@ -265,8 +265,8 @@
 					<div class="main_header">
 						<div class="logo_section">
 							<?php
-							$logoImageUrl = SITE_URL.'assets/images/new-african-diamonds.jpeg';
-							$headerLogo = '<a href="'.SITE_URL.'Affiliate"><img src="'.$logoImageUrl.'" width="150" height="150" style="object-fit:cover;border-radius:50%" alt="New African Diamonds &amp; Co." /></a>';
+							$logoImageUrl = SITE_URL.'assets/site_images/diamond-bayou-logo.png';
+							$headerLogo = '<a href="'.SITE_URL.'"><img src="'.$logoImageUrl.'" width="200" alt="Diamond Bayou" /></a>';
 							echo $headerLogo;
 							?>
 						</div>

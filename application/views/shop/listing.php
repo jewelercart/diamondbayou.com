@@ -44,7 +44,7 @@
   <?php if (!empty($source_counts)) { ?>
     <div style="margin-top:10px;">
       <?php foreach ($source_counts as $src => $cnt) { ?>
-        <span class="chip"><?php echo htmlspecialchars($src, ENT_QUOTES, 'UTF-8'); ?>: <b><?php echo (int) $cnt; ?></b></span>
+        <span class="chip"><?php echo htmlspecialchars(shop_source_label($src), ENT_QUOTES, 'UTF-8'); ?>: <b><?php echo (int) $cnt; ?></b></span>
       <?php } ?>
     </div>
   <?php } ?>

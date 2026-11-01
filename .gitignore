@@ -1,5 +1,9 @@
 # Large Media Folders
 images/
+!images/
+images/*
+!images/giving-back-menu-1-bling-for-a-cause.jpg
+!images/giving-back-menu-2-pick-your-stand.jpg
 scrapper/
 diamonds/
 scrapping/
@@ -10,8 +14,27 @@ stuller/
 rudracomputech/
 backup/
 assets_new_home/
+!assets_new_home/
+assets_new_home/*
+!assets_new_home/css/
+assets_new_home/css/*
+!assets_new_home/css/custom-slider.css
+!assets_new_home/css/custom.css
+!assets_new_home/css/custom-style.css
+!assets_new_home/css/diamond-bayou-2026.css
+!assets_new_home/css/about-page.css
 img/
+!assets_new_home/img/
+assets_new_home/img/*
+!assets_new_home/img/about/
+!assets_new_home/img/about/**
 assets/
+!assets/
+assets/*
+!assets/giving_back/
+!assets/giving_back/**
+!assets/custom_design/
+!assets/custom_design/**
 jewelry_blog/
 uploads/
 ci_sessions/
@@ -24,12 +47,16 @@ cdev.jbetadev.com/
 
 # Zip, SQL, and Archive files
 *.sql
+!scripts/add_order_cause_columns.sql
+!scripts/affiliate_tracking.sql
+!scripts/rollback_affiliate_tracking.sql
 *.zip
 *.rar
 *.gz
 *.tar
 *.xls
 *.csv
+!import/ring-builder-mountings.csv
 !import/pricing/lab-jewelry-prices.csv
 !import/pricing/overnight-prices.csv
 !import/pricing/urban-jewelry-prices.csv
@@ -68,3 +95,22 @@ Thumbs.db
 !README.md
 
 application/config/development/
+application/config/stripe_test_keys.php
+application/config/plaid_keys.php
+.env.local
+
+# Local browser profiles, test output, and generated analysis
+.chrome-slider-test/
+.tmp/
+tmp/
+output/
+archive/
+graphify-out/
+application/controllers/graphify-out/
+scripts/__pycache__/
+shape-fix-upload/
+*-preview.png
+*-preview-crop.png
+local-preview*.png
+image-source-contact-sheet.jpg
+ring-candidates*.jpg

@@ -18,7 +18,7 @@
   <nav class="reseller-manufacturer__nav" aria-label="Manufacturers">
     <a href="<?= htmlspecialchars(site_url('affiliate'), ENT_QUOTES, 'UTF-8') ?>">All types</a>
     <?php foreach (array('overnight' => 'Diamond Jewelry', 'lab-jewelry' => 'Lab Jewelry', 'urban-jewelry' => 'Urban Jewelry', 'richard-cannon' => 'Jewelry') as $slug => $name) { ?>
-      <a href="<?= htmlspecialchars(site_url('affiliate/manufacturer/' . $slug), ENT_QUOTES, 'UTF-8') ?>"<?= $manufacturer_slug === $slug ? ' aria-current="page"' : '' ?>><?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?></a>
+      <a href="<?= htmlspecialchars(site_url('affiliate/manufacturer/' . ($slug === 'overnight' ? 'diamond-jewelry' : ($slug === 'richard-cannon' ? 'jewelry' : $slug))), ENT_QUOTES, 'UTF-8') ?>"<?= $manufacturer_slug === $slug ? ' aria-current="page"' : '' ?>><?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?></a>
     <?php } ?>
   </nav>
   <div class="reseller-manufacturer__layout">

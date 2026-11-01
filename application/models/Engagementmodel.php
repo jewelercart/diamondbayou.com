@@ -135,7 +135,11 @@ class Engagementmodel extends CI_Model {
 	///// get generice products list
 	function getGenericProducts($sid='', $signate_shape, $ringsshape, $other_design, $shape = 'all', $start = 0, $rp = 15) {
 		
-		$sqlcate = "SELECT * FROM dev_us_catagories WHERE pid = '".$sid."' AND pid <> 0 ORDER BY catname ASC";
+		$sqlcate = "SELECT * FROM dev_us_catagories WHERE pid = '".$sid."' AND pid <> 0 "
+			. "ORDER BY CASE "
+			. "WHEN LOWER(catname) LIKE '%round%' THEN 0 "
+			. "WHEN LOWER(catname) LIKE '%princess%' THEN 1 "
+			. "ELSE 2 END, catname ASC";
 		$rscate = $this->db->query($sqlcate);
 		$ckcate = $rscate->num_rows();
 		

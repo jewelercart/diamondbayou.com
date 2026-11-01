@@ -41,7 +41,7 @@
           <a href="#javascript" onclick="pagPrint()"><img src="http://yadegardiamonds.com/img/page_img/printx_ic.jpg" alt="Print Page" width=""></a>&nbsp;
           <a href="#" class="letter_imglink"><img src="http://yadegardiamonds.com/img/page_img/leter_ic.jpg" width=""></a>
           </div><br>
-          <div class="ordernwRow">Order now for free delivery on Thursday, March 19.</div><br>
+          <div class="ordernwRow"><?php echo htmlspecialchars(delivery_window_text(), ENT_QUOTES, 'UTF-8'); ?></div><br>
           <!--<div class="available_itemst">This item will ship in time for Valentine's Day.</div><br>-->
           <div class="chain_block">
           	<div class="chain_mainhead">SELECT Length</div>

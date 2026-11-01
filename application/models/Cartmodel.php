@@ -277,14 +277,16 @@ class Cartmodel extends CI_Model {
         $qry = "SELECT * FROM {$table} WHERE sessionid = ? AND buy_status = ?";
         $params = [$sessionid, $item_status];
 
-        // Wholesale (affiliate) items are explicitly tagged order_type = 'W'.
-        // Builder/retail items leave order_type NULL. Keep the two carts apart
-        // for the same guest/user session instead of merging them.
-        if ($order_type === 'W') {
-            $qry .= " AND order_type = ?";
-            $params[] = 'W';
-        } else {
-            $qry .= " AND (order_type IS NULL OR order_type != 'W')";
+        // Some production databases predate the optional order_type column.
+        // Only apply the retail/wholesale split when the schema supports it;
+        // otherwise the session filter above remains the safe legacy behavior.
+        if ($this->db->field_exists('order_type', $table)) {
+            if ($order_type === 'W') {
+                $qry .= " AND order_type = ?";
+                $params[] = 'W';
+            } else {
+                $qry .= " AND (order_type IS NULL OR order_type != 'W')";
+            }
         }
 
         $qry .= " ORDER BY id ASC LIMIT 100";
@@ -329,9 +331,17 @@ class Cartmodel extends CI_Model {
  	}
 
  	function deletcartitembyid($id){
-		$qry = "DELETE FROM ".$this->config->item('table_perfix')."cart WHERE id = ".$id;
-		$result = $this->db->query($qry);
-		return $result;
+		$id = (int) $id;
+		if ($id <= 0) return false;
+
+		$sessionid = (string) $this->session->session_data['session_id'];
+
+		$this->db->where('id', $id);
+		// The cart page itself is session-scoped, including after login. Delete
+		// only a row visible in this browser's current cart.
+		$this->db->where('sessionid', $sessionid);
+		$this->db->delete($this->config->item('table_perfix').'cart');
+		return $this->db->affected_rows() > 0;
  	}
 
 	function addwatch($stockno,$addoption,$price,$dsize){
@@ -408,9 +418,25 @@ class Cartmodel extends CI_Model {
             return $r ? $r : array();
         };
 
-        $lot     = isset($item['lot']) ? $item['lot'] : '';
-        $diamond = $lot !== '' ? $get('dev_index', 'lot', $lot) : array();
-        $out     = array('name' => '', 'sku' => '', 'image' => '', 'url' => '', 'lines' => array(), 'diamond' => $diamond);
+        $lot = isset($item['lot']) ? trim((string) $item['lot']) : '';
+
+        // Builder selections use the same approved inventory as builder search.
+        $this->load->model('Diamondmodel');
+        $diamond = $lot !== '' ? $this->Diamondmodel->getBuilderDiamondByLot($lot) : array();
+
+        // Normalize the fixed inventory column names to the legacy names used
+        // by the builder/cart templates.
+        if ($diamond) {
+            if (empty($diamond['lot']) && !empty($diamond['sku'])) $diamond['lot'] = $diamond['sku'];
+            if (empty($diamond['price']) && isset($diamond['retail_price'])) $diamond['price'] = $diamond['retail_price'];
+            if (empty($diamond['Cert_n']) && !empty($diamond['certificate_number'])) $diamond['Cert_n'] = $diamond['certificate_number'];
+        }
+
+        $out = array(
+            'name' => '', 'sku' => '', 'image' => '', 'url' => '',
+            'lines' => array(), 'diamond' => $diamond,
+            'setting' => array(), 'diamond_component' => array(), 'side_components' => array(), 'included_sides' => false
+        );
         $carat   = !empty($diamond['carat']) ? rtrim(rtrim(number_format((float) $diamond['carat'], 2), '0'), '.') . '-Carat ' : '';
         $shape   = !empty($diamond['shape']) ? strtoupper($diamond['shape']) . ' ' : '';
 
@@ -429,25 +455,143 @@ class Cartmodel extends CI_Model {
             $out['name'] = trim($carat . $shape . 'Diamond Earrings');
             $pair = array_values(array_unique(array_filter(array($lot, isset($item['sidestone1']) ? $item['sidestone1'] : '', isset($item['sidestone2']) ? $item['sidestone2'] : ''))));
             $out['sku']  = 'Earring ' . $item['earringsetting'] . ' / Lots ' . implode(' & ', $pair);
-            $out['image'] = !empty($set['small_image']) ? base_url($set['small_image']) : '';
+            $setImage = !empty($set['small_image']) ? trim((string)$set['small_image']) : '';
+            $out['image'] = preg_match('#^https?://#i', $setImage) ? $setImage
+                : ($setImage !== '' ? base_url(ltrim($setImage, '/')) : '');
+            $out['pair_components'] = array();
+            foreach (array_slice($pair, 0, 2) as $pairLot) {
+                $pairStone = $this->Diamondmodel->getBuilderDiamondByLot($pairLot);
+                $out['pair_components'][] = array(
+                    'lot' => $pairLot,
+                    'shape' => !empty($pairStone['shape']) ? $pairStone['shape'] : (!empty($diamond['shape']) ? $diamond['shape'] : ''),
+                    'image' => !empty($pairStone['image_url']) ? $pairStone['image_url']
+                        : (!empty($pairStone['actual_image']) ? $pairStone['actual_image'] : (!empty($pairStone['image']) ? $pairStone['image'] : ''))
+                );
+            }
             $out['lines']['Style'] = isset($set['style']) ? ucfirst($set['style']) : '';
             $out['lines']['Metal'] = isset($set['metal']) ? ucfirst($set['metal']) : '';
         } elseif (!empty($item['ringsetting'])) {
-            if (isset($item['addoption']) && $item['addoption'] === 'tothreestone') {
+            $set = array();
+            if (strpos((string) $item['ringsetting'], 'overnight-') === 0) {
+                $overnightId = (int) substr((string) $item['ringsetting'], strlen('overnight-'));
+                $set = $get('overnight_mounting_api', 'id', $overnightId);
+                if ($set) {
+                    $set['name'] = !empty($set['name']) ? $set['name'] : 'Overnight ring setting';
+                    $set['item_number'] = !empty($set['sku']) ? $set['sku'] : $item['ringsetting'];
+                }
+            } elseif (isset($item['addoption']) && $item['addoption'] === 'tothreestone') {
                 $set = $get('dev_rings', 'stock_number', $item['ringsetting']);
             } elseif (is_numeric($item['ringsetting'])) {
-                $set = $get('dev_engagement_rings', 'id', $item['ringsetting']);
+                // Unique settings are stored in dev_us; dev_engagement_rings
+                // contains mapped Costar/Overnight products. Check both.
+                $set = $get('dev_us', 'id', $item['ringsetting']);
+                if (!$set) $set = $get('dev_engagement_rings', 'id', $item['ringsetting']);
+                if (!$set) $set = $get('dev_engagement_rings', 'dev_us_id', $item['ringsetting']);
             } else {
-                // The ring builder saves the ring's first image filename (often cut off) instead of its id.
-                $q   = $this->db->from('dev_engagement_rings')->like('image', $item['ringsetting'], 'after')->limit(1)->get();
-                $set = $q ? $q->row_array() : array();
-                $set = $set ? $set : array();
+                // Some historical rows contain the public item number instead
+                // of the database id. Never expose a URL fragment as a ring id.
+                if (!preg_match('#^https?:?$#i', (string) $item['ringsetting'])) {
+                    $set = $get('dev_us', 'name', $item['ringsetting']);
+                    if (!$set) $set = $get('dev_engagement_rings', 'item_number', $item['ringsetting']);
+                }
             }
-            $three = !empty($item['sidestone1']) || !empty($item['sidestone2']);
+            $ringFields = $this->session->userdata('rqring_fields');
+            $ringFields = is_array($ringFields) ? $ringFields : array();
+            if (!$set) {
+                $sessionRingId = trim((string) $this->session->userdata('ringID'));
+                if ($sessionRingId !== '' && !preg_match('#^https?:?#i', $sessionRingId)) {
+                    if (strpos($sessionRingId, 'overnight-') === 0) {
+                        $set = $get('overnight_mounting_api', 'id', (int) substr($sessionRingId, strlen('overnight-')));
+                    } elseif (is_numeric($sessionRingId)) {
+                        $set = $get('dev_us', 'id', $sessionRingId);
+                        if (!$set) $set = $get('dev_engagement_rings', 'id', $sessionRingId);
+                    }
+                }
+            }
+            if (!$set && !empty($ringFields['lot_id'])) {
+                $set = $get('dev_us', 'id', $ringFields['lot_id']);
+                if (!$set) $set = $get('dev_us', 'style_group', $ringFields['lot_id']);
+                if (!$set) $set = $get('dev_us', 'name', $ringFields['lot_id']);
+                if (!$set) $set = $get('dev_engagement_rings', 'id', $ringFields['lot_id']);
+                if (!$set) $set = $get('dev_engagement_rings', 'dev_us_id', $ringFields['lot_id']);
+                if (!$set) $set = $get('dev_engagement_rings', 'item_number', $ringFields['lot_id']);
+            }
+            if (!$set) {
+                // Last-resort recovery for historical cart rows whose setting
+                // id was replaced by an image URL. Match only the image's base
+                // filename so host/protocol differences do not matter.
+                $settingImages = array(
+                    isset($item['image_url']) ? $item['image_url'] : '',
+                    isset($ringFields['image_vurl']) ? $ringFields['image_vurl'] : '',
+                    isset($item['ringsetting']) ? $item['ringsetting'] : ''
+                );
+                foreach ($settingImages as $settingImage) {
+                    $imagePath = parse_url(urldecode((string) $settingImage), PHP_URL_PATH);
+                    $imageName = basename((string) $imagePath);
+                    if ($imageName === '' || $imageName === '.' || strlen($imageName) < 4) continue;
+
+                    foreach (array(array('dev_engagement_rings', 'image'), array('dev_engagement_rings', 'image_path'), array('dev_us', 'image')) as $imageSource) {
+                        $q = $this->db->from($imageSource[0])->like($imageSource[1], $imageName)->limit(1)->get();
+                        $set = $q ? $q->row_array() : array();
+                        if ($set) break 2;
+                    }
+                }
+            }
+            $three = !empty($item['sidestone1']) || !empty($item['sidestone2'])
+                || (isset($item['addoption']) && $item['addoption'] === 'tothreestone');
+            if ($three && strpos((string) $item['ringsetting'], 'overnight-') === 0) {
+                $this->load->model('Ringbuildermodel');
+                $out['included_sides'] = $this->Ringbuildermodel->includedSideDiamonds($set);
+            }
             $base  = !empty($set['name']) ? $set['name'] : (!empty($set['description']) ? $set['description'] : 'Ring');
-            $out['name'] = trim($base . ($three ? ' - Three Stone' : '') . ($carat !== '' ? ' with ' . trim($carat, '- ') . ' ' . trim($shape) . ' Diamond' : ''));
-            $out['sku']  = (!empty($set['item_number']) ? $set['item_number'] : 'Ring ' . $item['ringsetting']) . ' / Lot ' . $lot;
-            $out['image'] = (!empty($item['image_url']) && preg_match('#^https?://#', $item['image_url'])) ? $item['image_url'] : '';
+            $out['name'] = $three ? 'Three-Stone Diamond Ring' : 'Diamond Engagement Ring';
+            $settingId = '';
+            foreach (array('item_number', 'sku', 'item_sku', 'name', 'style_group', 'id') as $settingIdField) {
+                if (!empty($set[$settingIdField])) {
+                    $settingId = trim((string) $set[$settingIdField]);
+                    break;
+                }
+            }
+            if ($settingId === '' && !empty($ringFields['lot_id']) && !preg_match('#^https?:?#i', (string) $ringFields['lot_id'])) {
+                $settingId = trim((string) $ringFields['lot_id']);
+            }
+            if ($settingId === '') {
+                $sessionRingId = trim((string) $this->session->userdata('ringID'));
+                if ($sessionRingId !== '' && !preg_match('#^https?:?#i', $sessionRingId)) $settingId = $sessionRingId;
+            }
+            if ($settingId === '' && !preg_match('#^https?:?#i', (string) $item['ringsetting'])) {
+                $settingId = $item['ringsetting'];
+            }
+            $out['sku'] = ($settingId !== '' ? 'Ring ' . $settingId . ' / ' : '') . 'Lot ' . $lot;
+
+            $storedImage = !empty($item['image_url']) ? trim((string) $item['image_url']) : '';
+            if (!preg_match('#^https?://.+#i', $storedImage) && !empty($ringFields['image_vurl'])) {
+                $storedImage = trim((string) $ringFields['image_vurl']);
+            }
+            $out['image'] = preg_match('#^https?://.+#i', $storedImage) ? $storedImage : '';
+            // Some builder paths store the center diamond's photo on the cart row.
+            // Never show it as the ring setting's photo.
+            $diamondOwnImage = !empty($diamond['image_url']) ? trim((string) $diamond['image_url']) : '';
+            $storedIsDiamondImage = $out['image'] !== '' && $diamondOwnImage !== '' && $out['image'] === $diamondOwnImage;
+            if ($storedIsDiamondImage) {
+                $storedDiamondImage = $out['image'];
+                $out['image'] = '';
+            }
+            if ($out['image'] === '') {
+                foreach (array('image_url', 'small_image', 'big_image', 'image', 'image_path') as $imageField) {
+                    if (empty($set[$imageField])) continue;
+                    $candidate = trim(explode(';', (string) $set[$imageField])[0]);
+                    if ($candidate === '') continue;
+                    if (preg_match('#^https?://#i', $candidate)) {
+                        $out['image'] = $candidate;
+                    } elseif (strpos($candidate, '/') !== false) {
+                        $out['image'] = base_url(ltrim($candidate, '/'));
+                    } else {
+                        $out['image'] = base_url('selection/engagement-rings-detail/' . $candidate);
+                    }
+                    break;
+                }
+            }
             if (isset($item['addoption']) && $item['addoption'] === 'tothreestone') {
                 $ringImage = !empty($set['big_image']) ? $set['big_image'] : (!empty($set['image']) ? $set['image'] : '');
                 $ringPath = 'images/rings/' . ltrim($ringImage, '/');
@@ -457,9 +601,75 @@ class Cartmodel extends CI_Model {
                     $out['image'] = base_url('img/threstone/rw2_noimg.jpg');
                 }
             }
-            $out['lines']['Metal'] = !empty($item['item_metal']) && $item['item_metal'] !== 'undefined' ? $item['item_metal'] : (!empty($set['metal']) ? $set['metal'] : '');
+            $out['lines']['Metal'] = !empty($item['item_metal']) && $item['item_metal'] !== 'undefined' && $item['item_metal'] !== 'metal'
+                ? $item['item_metal']
+                : (!empty($ringFields['metal_type']) ? str_replace('_', ' ', $ringFields['metal_type']) : (!empty($set['metal']) ? $set['metal'] : ''));
+            $ringSize = !empty($item['dsize']) && $item['dsize'] !== 'undefined' && $item['dsize'] !== '0'
+                ? $item['dsize']
+                : (!empty($ringFields['ring_size']) ? $ringFields['ring_size'] : '');
+            if ($ringSize !== '') {
+                $out['lines']['Size'] = $ringSize;
+            }
             if ($three) {
-                $out['lines']['Side stones'] = trim($item['sidestone1'] . ' ' . $item['sidestone2']);
+                if ($out['included_sides']) {
+                    $out['lines']['Side stones'] = (int)$out['included_sides']['display_count'] . ' included in setting'
+                        . ($out['included_sides']['total'] > 0 ? ' (' . $out['included_sides']['total_label'] . ' ct total)' : '');
+                } else {
+                    $out['lines']['Side stones'] = trim($item['sidestone1'] . ' ' . $item['sidestone2']);
+                }
+            }
+
+            $settingPrice = isset($item['setting_price']) ? (float) $item['setting_price'] : 0;
+            if ($settingPrice <= 0 && isset($ringFields['ring_price'])) {
+                $settingPrice = (float) $ringFields['ring_price'];
+            }
+            $diamondPrice = isset($diamond['price']) ? (float) $diamond['price'] : 0;
+            if ($diamondPrice <= 0 && isset($item['price'])) {
+                $diamondPrice = max(0, (float) $item['price'] - $settingPrice);
+            }
+            $out['setting'] = array(
+                'id' => $settingId !== '' ? $settingId : 'Not available',
+                'name' => $base,
+                'image' => $out['image'],
+                'price' => $settingPrice,
+                'metal' => isset($out['lines']['Metal']) ? $out['lines']['Metal'] : '',
+                'size' => isset($out['lines']['Size']) ? $out['lines']['Size'] : ''
+            );
+            $diamondImage = !empty($diamond['image_url']) ? $diamond['image_url'] : (!empty($diamond['image']) ? $diamond['image'] : '');
+            // Fall back to the photo saved on the cart row when it is not the setting's photo.
+            if ($diamondImage === '' && $storedImage !== '' && preg_match('#^https?://.+#i', $storedImage) && $storedImage !== $out['image']) {
+                $diamondImage = $storedImage;
+            }
+            $out['diamond_component'] = array(
+                'lot' => !empty($diamond['lot']) ? $diamond['lot'] : $lot,
+                'image' => $diamondImage,
+                'price' => $diamondPrice,
+                'shape' => isset($diamond['shape']) ? $diamond['shape'] : '',
+                'carat' => isset($diamond['carat']) ? $diamond['carat'] : '',
+                'color' => isset($diamond['color']) ? $diamond['color'] : '',
+                'clarity' => isset($diamond['clarity']) ? $diamond['clarity'] : '',
+                'cut' => isset($diamond['cut']) ? $diamond['cut'] : '',
+                'certificate' => isset($diamond['Cert_n']) ? $diamond['Cert_n'] : ''
+            );
+            if ($three) {
+                foreach (array('sidestone1', 'sidestone2') as $sideField) {
+                    $sideLot = !empty($item[$sideField]) ? trim((string) $item[$sideField]) : '';
+                    if ($sideLot === '') continue;
+                    $side = $this->Diamondmodel->getBuilderDiamondByLot($sideLot);
+                    $out['side_components'][] = array(
+                        'lot' => $sideLot,
+                        'image' => !empty($side['image_url']) ? $side['image_url'] : (!empty($side['image']) ? $side['image'] : ''),
+                        'price' => isset($side['price']) ? (float) $side['price'] : null,
+                        'shape' => !empty($side['shape']) ? $side['shape'] : (isset($diamond['shape']) ? $diamond['shape'] : ''),
+                        'carat' => isset($side['carat']) ? $side['carat'] : '',
+                        'color' => isset($side['color']) ? $side['color'] : '',
+                        'clarity' => isset($side['clarity']) ? $side['clarity'] : '',
+                        'cut' => isset($side['cut']) ? $side['cut'] : '',
+                        'certificate' => !empty($side['Cert_n']) ? $side['Cert_n'] : (isset($side['certificate_number']) ? $side['certificate_number'] : ''),
+                        'report' => isset($side['Cert']) ? $side['Cert'] : '',
+                        'measurements' => isset($side['Meas']) ? $side['Meas'] : ''
+                    );
+                }
             }
         } elseif (isset($item['addoption']) && $item['addoption'] === 'addloosediamond') {
             $out['name'] = trim($carat . $shape . 'Loose Diamond');

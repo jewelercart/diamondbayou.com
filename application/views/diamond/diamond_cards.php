@@ -84,21 +84,30 @@ $( document ).ready(function() {
         $cutKey = strtoupper($diamond->cut);
         $cutLabel = $cutLabels[$cutKey] ?? $diamond->cut;
     
-        if (empty($cutLabel)) {
-            $cutLabel = 'Excellent';
+        if (in_array(strtoupper(trim((string)$cutLabel)), array('', '0', 'N/A', 'NA', 'NONE', 'NULL', '-'), true)) {
+            $cutLabel = 'N/A';
         } else if (strtolower($cutLabel) == 'faceted'){
             $cutLabel = 'Fair';
         }
+
+        $detailUrl = base_url('diamonds/diamond-detail/' . $diamond->id)
+            . '?diamond=' . $diamond->table_source
+            . '?qs=' . $diamond->quality_score;
     ?>
     <div class="col-md-6 col-lg-3 infinite-diamond-card">
       <div class="diamond-card position-relative p-0 border-0 px-3">
           <!--<span class="collection-badge"><?= $diamond->collection ?? 'Essential Shine (1/4)' ?></span>-->
-        <img 
-          src="<?= !empty($diamond->image) ? $diamond->image : base_url('images/shapes_images/' . strtolower($diamond->shape) . '.jpg') ?>" 
-          onerror="this.onerror=null; this.src='<?= base_url('images/shapes_images/' . strtolower($diamond->shape) . '.jpg') ?>';"
-          alt="Diamond" 
-          class="diamond-image mx-auto d-block">
-        <div class="row mt-3 mb-1">
+        <a href="<?= $detailUrl ?>" class="diamond-image-link" style="display: contents;" aria-label="View <?= ucfirst($diamond->shape) ?> diamond details">
+          <img
+            src="<?= !empty($diamond->image) ? $diamond->image : base_url('images/shapes_images/' . strtolower($diamond->shape) . '.jpg') ?>"
+            onerror="this.onerror=null; this.src='<?= base_url('images/shapes_images/' . strtolower($diamond->shape) . '.jpg') ?>';"
+            alt="<?= ucfirst($diamond->shape) ?> diamond"
+            class="diamond-image mx-auto d-block">
+        </a>
+        <a href="<?= $detailUrl ?>" class="btn explore-btn mt-3">
+          Explore This Sparkle
+        </a>
+        <div class="row mt-2 mb-1">
           <h6 class="col-md-9"><?= ucfirst($diamond->shape) ?> Diamond (<?= $diamond->carat ?> Carat)</h6>
           <div class="col-md-3 d-flex align-items-center justify-content-end">
             <img src="<?= base_url('assets_new_home/img/icone/fiv-heart.svg') ?>" alt="Fav">
@@ -118,9 +127,6 @@ $( document ).ready(function() {
         <div class="specs mt-2 text-muted">
           <small>Cut: <strong><?= $cutLabel ?></strong> &nbsp; Clarity: <strong><?= $diamond->clarity ?></strong> &nbsp; Color: <strong><?= !empty($diamond->color) ? $diamond->color : $diamond->fancy_color ?></strong> &nbsp; Cert: <strong><?= $diamond->lab ?></strong></small>
         </div>
-        <a href="<?= base_url('diamonds/diamond-detail/' . $diamond->id) ?>?diamond=<?= $diamond->table_source ?>?qs=<?= $diamond->quality_score ?>" class="btn explore-btn mt-3">
-          Explore This Sparkle
-        </a>
       </div>
     </div>
 

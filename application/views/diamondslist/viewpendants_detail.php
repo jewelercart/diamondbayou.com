@@ -63,7 +63,7 @@
   <div class="clear"></div>
 </div>-->
 <div class="summr_bk">
-	<div class="dataseting">Order Today for free Loose Diamond Delivery on <?php echo nextDate().' or set in jewelry on '.nextDate(11); ?>.</div><br>
+	<div class="dataseting"><?php echo htmlspecialchars(delivery_window_text(), ENT_QUOTES, 'UTF-8'); ?></div><br>
     <div class="">
     <div class="helpLabel">Need Help</div>
     <div class="dataseting">Your questions or feedback are always welcome at <?php echo get_site_title(); ?>. Join in a conversation with one of our Diamond and Jewelry Consultants to help you make the right decision.</div>

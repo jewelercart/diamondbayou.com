@@ -37,7 +37,11 @@ if (!function_exists('_mm_links')) {
         // $pairs = array( array('Label', 'shop/...'), ... )
         $out = array();
         foreach ($pairs as $p) {
-            $out[] = array('label' => $p[0], 'url' => $p[1]);
+            $out[] = array(
+                'label' => $p[0],
+                'url' => $p[1],
+                'icon' => isset($p[2]) ? $p[2] : '',
+            );
         }
         return $out;
     }
@@ -51,7 +55,7 @@ $config['mega_menu'] = array(
      */
     'engagement' => array(
         'label' => 'Engagement Rings',
-        'url'   => 'shop/engagement',
+        'url'   => 'engagement-ring.html',
         'columns' => array(
             'Build Your Own' => _mm_links(array(
                 array('Build Your Own Ring', 'engagement/search'),
@@ -71,6 +75,65 @@ $config['mega_menu'] = array(
                 array('Anniversary - Lab', 'shop/lab-jewelry/rings-style/anniversary'),
                 array('Eternity - Lab', 'shop/lab-jewelry/rings-style/eternity'),
                 array('Stackable - Lab', 'shop/lab-jewelry/rings-style/stackable'),
+            )),
+        ),
+    ),
+
+    /* ---------- SHOP BY STYLE ---------- */
+    'shop-by-style' => array(
+        'label' => 'Shop by Style',
+        'url'   => 'fine-jewelry.html',
+        'mega_left_3' => true,
+        'cards' => array(
+            array('Rings', 'Earrings'),
+            array('Necklaces', 'Pendants'),
+            array('Bracelets', 'Chains'),
+        ),
+        'promo' => array(
+            array(
+                'img' => 'https://ecommo--ion.bluenile.com/bn-main/BangleBracelets_big.576d2.jpg',
+                'cap' => 'Bangle Bracelets',
+                'url' => 'shop/bracelets/style/bangle',
+            ),
+            array(
+                'img' => 'https://ecommo--ion.bluenile.com/bn-main/MiniTennis_big.db0c2.jpg',
+                'cap' => 'Mini Half Tennis Bracelet',
+                'url' => 'shop/bracelets/style/tennis',
+            ),
+        ),
+        'columns' => array(
+            'Rings' => _mm_links(array(
+                array('Diamond Rings', 'shop/our-collections/fine/rings'),
+                array('Round Rings', 'shop/our-collections/fine-ring-shape/round'),
+                array('Princess Rings', 'shop/our-collections/fine-ring-shape/princess'),
+                array('Prong Set Rings', 'shop/our-collections/fine-ring-setting/prong'),
+                array('Bezel Set Rings', 'shop/our-collections/fine-ring-setting/bezel'),
+            )),
+            'Earrings' => _mm_links(array(
+                array('All Earrings', 'shop/our-collections/fine/earrings'),
+                array('Round Earrings', 'shop/our-collections/fine-earring-shape/round'),
+                array('Oval Earrings', 'shop/our-collections/fine-earring-shape/oval'),
+                array('Hoops', 'shop/our-collections/fine-earring-backing/endless-hoop'),
+                array('Screw Back', 'shop/our-collections/fine-earring-backing/screw-back'),
+            )),
+            'Necklaces' => _mm_links(array(
+                array('All Necklaces', 'shop/our-collections/fine/necklaces'),
+                array('Cable Necklaces', 'shop/our-collections/fine-necklace-chain/cable'),
+                array('Rope Necklaces', 'shop/our-collections/fine-necklace-chain/rope'),
+            )),
+            'Pendants' => _mm_links(array(
+                array('All Pendants', 'shop/our-collections/fine/pendants'),
+                array('Round Pendants', 'shop/our-collections/fine-pendant-shape/round'),
+            )),
+            'Bracelets' => _mm_links(array(
+                array('All Bracelets', 'shop/our-collections/fine/bracelets'),
+                array('Curb Bracelets', 'shop/our-collections/fine-bracelet-chain/curb'),
+                array('Rope Bracelets', 'shop/our-collections/fine-bracelet-chain/rope'),
+            )),
+            'Chains' => _mm_links(array(
+                array('All Chains', 'shop/our-collections/fine/chains'),
+                array('Miami Cuban', 'shop/our-collections/fine-chain-style/miami-cuban'),
+                array('Figaro', 'shop/our-collections/fine-chain-style/figaro'),
             )),
         ),
     ),
@@ -367,7 +430,7 @@ $config['mega_menu'] = array(
             array('Lab Bracelets & Necklaces'),
         ),
         'promo' => array(
-            array('img' => 'https://webassests.s3.us-east-1.amazonaws.com/images/zoom/SJR62874OV/SJR62874OV-W-1.jpg', 'cap' => 'Lab Grown Rings'),
+            array('img' => 'https://webassests.s3.us-east-1.amazonaws.com/images/zoom/SJR60347EMPE-W-1.jpg', 'cap' => 'Lab Grown Rings'),
             array('img' => 'https://webassests.s3.us-east-1.amazonaws.com/images/zoom/SJE32206/SJE32206-W-1.jpg', 'cap' => 'Lab Grown Earrings'),
         ),
         'columns' => array(
@@ -397,22 +460,65 @@ $config['mega_menu'] = array(
      */
     'our-collections' => array(
         'label' => 'Our Collections',
-        'url'   => 'shop/our-collections',
+        'url'   => 'wedding-rings.html',
         'cards' => array(
             array('Urban Jewelry'),
             array('Fine Jewelry'),
             array('Mountings & Settings'),
         ),
+        'promo' => array(
+            array('img' => 'images/pendents.jpeg', 'cap' => 'New Arrivals', 'url' => 'shop/our-collections'),
+            array('img' => 'images/p2.jpeg', 'cap' => 'Custom Pieces', 'url' => 'custom-jewelry'),
+        ),
         'columns' => array(
-            'Urban Jewelry' => _mm_items('our-collections', 'urban', array(
-                'Religious Pendants', 'Jesus Pendants', 'Cross Pendants',
-                'Cuban Chains', 'Diamond Chains',
-            )),
+            'Urban Jewelry' => array_merge(
+                _mm_items('our-collections', 'urban', array(
+                    'Religious Pendants', 'Jesus Pendants', 'Cross Pendants',
+                    'Cuban Chains', 'Diamond Chains',
+                )),
+                _mm_links(array(array("Men's Diamond Rings", 'diamonds/jwellery_men')))
+            ),
             'Fine Jewelry' => _mm_items('our-collections', 'fine', array(
                 'Rings', 'Earrings', 'Necklaces', 'Pendants', 'Bracelets', 'Chains',
             )),
             'Mountings & Settings' => _mm_items('our-collections', 'mountings', array(
                 'Engagement Rings', 'Wedding Bands', 'Complete Bands', 'Two-Stone Jewelry',
+            )),
+        ),
+    ),
+
+    /* ---------- GIVING BACK ---------- */
+    'giving-back' => array(
+        'label' => 'Giving Back',
+        'url'   => 'giving-back',
+        'cards' => array(
+            array('Giving Back'),
+            array('Our Causes'),
+        ),
+        'promo' => array(
+            array(
+                'img' => 'images/giving-back-menu-1-bling-for-a-cause.jpg',
+                'cap' => 'Bling for a Cause',
+                'url' => 'giving-back',
+            ),
+            array(
+                'img' => 'images/giving-back-menu-2-pick-your-stand.jpg',
+                'cap' => 'Pick Your Stand',
+                'url' => 'giving-back/pick-your-stand',
+            ),
+        ),
+        'columns' => array(
+            'Giving Back' => _mm_links(array(
+                array('Bling for a Cause', 'giving-back'),
+                array('Our Impact', 'giving-back/impact'),
+                array('Pick Your Stand', 'giving-back/pick-your-stand'),
+            )),
+            'Our Causes' => _mm_links(array(
+                array('Clean Water', 'giving-back/pick-your-stand#clean-water'),
+                array('Clean Air', 'giving-back/pick-your-stand#clean-air'),
+                array('Education', 'giving-back/pick-your-stand#education'),
+                array('Poverty', 'giving-back/pick-your-stand#poverty'),
+                array('Hunger', 'giving-back/pick-your-stand#hunger'),
             )),
         ),
     ),
@@ -462,41 +568,82 @@ $config['mega_menu'] = array(
      */
     'diamonds' => array(
         'label' => 'Loose Diamonds',
-        'url'   => 'diamonds/natural-diamonds-search/',
+        'url'   => 'loose-diamonds.html',
         'cards' => array(
             array('Natural Diamonds'),
             array('Lab Diamonds'),
             array('Fancy Color Diamonds'),
             array('Lab Fancy Color'),
         ),
+        'promo' => array(
+            array('img' => 'images/DYOEngagement_big.459d4.jpg', 'cap' => 'Design Your Own', 'url' => 'engagement-ring.html'),
+            array('img' => 'images/GIADiamonds_big.c1294.jpg', 'cap' => 'Loose Diamonds', 'url' => 'diamonds/natural-diamonds-search/'),
+        ),
         'columns' => array(
             'Natural Diamonds' => _mm_links(array(
-                array('Round', 'diamonds/natural-diamonds-search/shape-round'),
-                array('Oval', 'diamonds/natural-diamonds-search/shape-oval'),
-                array('Emerald', 'diamonds/natural-diamonds-search/shape-emerald'),
-                array('Pear', 'diamonds/natural-diamonds-search/shape-pear'),
+                array('Round', 'diamonds/natural-diamonds-search/shape-round', 'shape-round'),
+                array('Princess', 'diamonds/natural-diamonds-search/shape-princess', 'shape-princess'),
+                array('Cushion', 'diamonds/natural-diamonds-search/shape-cushion', 'shape-cushion'),
+                array('Emerald', 'diamonds/natural-diamonds-search/shape-emerald', 'shape-emerald'),
+                array('Pear', 'diamonds/natural-diamonds-search/shape-pear', 'shape-pear'),
+                array('Oval', 'diamonds/natural-diamonds-search/shape-oval', 'shape-oval'),
+                array('Radiant', 'diamonds/natural-diamonds-search/shape-radiant', 'shape-radiant'),
+                array('Asscher', 'diamonds/natural-diamonds-search/shape-asscher', 'shape-asscher'),
+                array('Marquise', 'diamonds/natural-diamonds-search/shape-marquise', 'shape-marquise'),
+                array('Heart', 'diamonds/natural-diamonds-search/shape-heart', 'shape-heart'),
             )),
             'Lab Diamonds' => _mm_links(array(
-                array('Round', 'diamonds/natural-diamonds-search/lab-shape-round'),
-                array('Oval', 'diamonds/natural-diamonds-search/lab-shape-oval'),
-                array('Radiant', 'diamonds/natural-diamonds-search/lab-shape-radiant'),
-                array('Emerald', 'diamonds/natural-diamonds-search/lab-shape-emerald'),
+                array('Round', 'diamonds/natural-diamonds-search/lab-shape-round', 'shape-round'),
+                array('Princess', 'diamonds/natural-diamonds-search/lab-shape-princess', 'shape-princess'),
+                array('Cushion', 'diamonds/natural-diamonds-search/lab-shape-cushion', 'shape-cushion'),
+                array('Emerald', 'diamonds/natural-diamonds-search/lab-shape-emerald', 'shape-emerald'),
+                array('Pear', 'diamonds/natural-diamonds-search/lab-shape-pear', 'shape-pear'),
+                array('Oval', 'diamonds/natural-diamonds-search/lab-shape-oval', 'shape-oval'),
+                array('Radiant', 'diamonds/natural-diamonds-search/lab-shape-radiant', 'shape-radiant'),
+                array('Asscher', 'diamonds/natural-diamonds-search/lab-shape-asscher', 'shape-asscher'),
+                array('Marquise', 'diamonds/natural-diamonds-search/lab-shape-marquise', 'shape-marquise'),
+                array('Heart', 'diamonds/natural-diamonds-search/lab-shape-heart', 'shape-heart'),
             )),
             'Fancy Color Diamonds' => _mm_links(array(
-                array('Yellow', 'diamonds/natural-diamonds-search/colored-yellow'),
-                array('Pink', 'diamonds/natural-diamonds-search/colored-pink'),
-                array('Blue', 'diamonds/natural-diamonds-search/colored-blue'),
-                array('Green', 'diamonds/natural-diamonds-search/colored-green'),
-                array('Black', 'diamonds/natural-diamonds-search/colored-black'),
+                array('Yellow', 'diamonds/natural-diamonds-search/colored-yellow', 'color-yellow'),
+                array('Pink', 'diamonds/natural-diamonds-search/colored-pink', 'color-pink'),
+                array('Purple', 'diamonds/natural-diamonds-search/colored-purple', 'color-purple'),
+                array('Blue', 'diamonds/natural-diamonds-search/colored-blue', 'color-blue'),
+                array('Green', 'diamonds/natural-diamonds-search/colored-green', 'color-green'),
+                array('Orange', 'diamonds/natural-diamonds-search/colored-orange', 'color-orange'),
+                array('Brown', 'diamonds/natural-diamonds-search/colored-brown', 'color-brown'),
+                array('Black', 'diamonds/natural-diamonds-search/colored-black', 'color-black'),
             )),
             'Lab Fancy Color' => _mm_links(array(
-                array('Yellow', 'diamonds/natural-diamonds-search/lab-colored-yellow'),
-                array('Pink', 'diamonds/natural-diamonds-search/lab-colored-pink'),
-                array('Blue', 'diamonds/natural-diamonds-search/lab-colored-blue'),
-                array('Brown', 'diamonds/natural-diamonds-search/lab-colored-brown'),
-                array('Green', 'diamonds/natural-diamonds-search/lab-colored-green'),
+                array('Yellow', 'diamonds/natural-diamonds-search/lab-colored-yellow', 'color-yellow'),
+                array('Pink', 'diamonds/natural-diamonds-search/lab-colored-pink', 'color-pink'),
+                array('Purple', 'diamonds/natural-diamonds-search/lab-colored-purple', 'color-purple'),
+                array('Blue', 'diamonds/natural-diamonds-search/lab-colored-blue', 'color-blue'),
+                array('Green', 'diamonds/natural-diamonds-search/lab-colored-green', 'color-green'),
+                array('Orange', 'diamonds/natural-diamonds-search/lab-colored-orange', 'color-orange'),
+                array('Brown', 'diamonds/natural-diamonds-search/lab-colored-brown', 'color-brown'),
+                array('Black', 'diamonds/natural-diamonds-search/lab-colored-black', 'color-black'),
             )),
         ),
     ),
 
 );
+
+// Franco chains and diamond bracelets open the catalog pages that carry their full product list.
+$_mm_redirect_urls = array(
+    'shop/urban-jewelry/chains/franco-diamond-chains' => 'shop/chains/urban/franco-diamond-chains',
+    'shop/urban-jewelry/bracelets/diamond-bracelets'  => 'shop/bracelets/urban/diamond-bracelets',
+);
+foreach ($config['mega_menu'] as $_mm_key => $_mm_menu) {
+    if (empty($_mm_menu['columns']) || !is_array($_mm_menu['columns'])) {
+        continue;
+    }
+    foreach ($_mm_menu['columns'] as $_mm_col => $_mm_items_list) {
+        foreach ((array) $_mm_items_list as $_mm_i => $_mm_item) {
+            if (is_array($_mm_item) && isset($_mm_item['url'], $_mm_redirect_urls[$_mm_item['url']])) {
+                $config['mega_menu'][$_mm_key]['columns'][$_mm_col][$_mm_i]['url'] = $_mm_redirect_urls[$_mm_item['url']];
+            }
+        }
+    }
+}
+unset($_mm_redirect_urls, $_mm_key, $_mm_menu, $_mm_col, $_mm_items_list, $_mm_i, $_mm_item);

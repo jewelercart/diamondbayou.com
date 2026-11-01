@@ -1,0 +1,10 @@
+<?php
+// Copy this file to stripe_test_keys.php (same folder) ON THE SERVER ONLY and fill it in.
+// While the file exists, ONLY the customer accounts listed in 'emails' pay with Stripe TEST keys
+// (no real card is charged and the payment shows in the Stripe sandbox). Everyone else keeps paying with the live keys.
+// To switch test mode off, delete or rename stripe_test_keys.php.
+return array(
+    'publishable' => 'pk_test_PASTE_HERE',
+    'secret'      => 'sk_test_PASTE_HERE',
+    'emails'      => array('your-test-customer@example.com'),
+);

@@ -112,8 +112,8 @@
     integrity="sha512-bPs7Ae6pVvhOSiIcyUClR7/q2OAsRiovw4vAkX+zJbw3ShAeeqezq50RIIcIURq7Oa20rW2n2q+fyXBNcU9lrw=="
     crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="<?=base_url()?>assets_new_home/js/script.js"></script>
-<script src="<?=base_url()?>assets_new_home/js/addtocart.js"></script>
-<script src="<?=base_url()?>assets_new_home/js/custom-slider.js?v=1.1"></script>
+<script src="<?=base_url()?>assets_new_home/js/addtocart.js?v=20261019-1"></script>
+<script src="<?=base_url()?>assets_new_home/js/custom-slider.js?v=1.2"></script>
 
 <script>
     $('.change-country').change(function(){

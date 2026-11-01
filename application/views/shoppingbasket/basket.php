@@ -112,6 +112,56 @@
 
     }
 
+    .builder-components {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .builder-component {
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid #d9dee6;
+      background: #fff;
+      min-width: 0;
+    }
+    .builder-component > div {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .builder-component img {
+      width: 72px;
+      height: 72px;
+      flex: 0 0 72px;
+      object-fit: contain;
+      background: #fff;
+    }
+
+    .builder-component-title {
+      color: #0C4C7F;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+    }
+
+    .builder-component-price {
+      margin-top: 4px;
+      color: #111;
+      font-weight: 700;
+    }
+    .basket-earring-pair{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:100%;}
+    .basket-earring-pair img{width:calc(50% - 3px);height:100%;object-fit:contain;}
+
+    @media (max-width: 767px) {
+      .builder-components { grid-template-columns: 1fr; }
+    }
+
     
 
     
@@ -151,33 +201,18 @@
 
                       $builder = null;
                       if (empty($item['table_name'])) {
-                          $builder_name = 'Diamond Jewelry';
-                          $builder_sku = !empty($item['lot']) ? 'Lot ' . $item['lot'] : 'Custom Item';
-                          $builder_lines = array();
-                          if (!empty($item['pendantsetting'])) {
-                              $builder_name = 'Diamond Pendant';
-                              $builder_sku = 'Pendant ' . $item['pendantsetting'] . (!empty($item['lot']) ? ' / Lot ' . $item['lot'] : '');
-                          } elseif (!empty($item['earringsetting'])) {
-                              $builder_name = 'Diamond Earrings';
-                              $lots = array_filter(array($item['lot'], $item['sidestone1'], $item['sidestone2']));
-                              $builder_sku = 'Earring ' . $item['earringsetting'] . ($lots ? ' / Lots ' . implode(' & ', array_unique($lots)) : '');
-                          } elseif (!empty($item['ringsetting'])) {
-                              $builder_name = (!empty($item['sidestone1']) || !empty($item['sidestone2'])) ? 'Three-Stone Diamond Ring' : 'Diamond Engagement Ring';
-                              $builder_sku = 'Ring ' . $item['ringsetting'] . (!empty($item['lot']) ? ' / Lot ' . $item['lot'] : '');
+                          $builder = !empty($item['builder_details']) ? $item['builder_details'] : null;
+                          if (!$builder) {
+                              $builder = array(
+                                  'name' => 'Diamond Jewelry',
+                                  'sku' => !empty($item['lot']) ? 'Lot ' . $item['lot'] : 'Custom Item',
+                                  'image' => !empty($item['image_url']) ? $item['image_url'] : '',
+                                  'lines' => array(),
+                                  'diamond' => array(),
+                                  'setting' => array(),
+                                  'diamond_component' => array(),
+                              );
                           }
-                          if (!empty($item['item_metal']) && $item['item_metal'] !== 'undefined' && $item['item_metal'] !== 'NA') {
-                              $builder_lines['Metal'] = $item['item_metal'];
-                          }
-                          if (!empty($item['dsize']) && $item['dsize'] !== 'undefined') {
-                              $builder_lines['Size'] = $item['dsize'];
-                          }
-                          $builder = array(
-                              'name' => $builder_name,
-                              'sku' => $builder_sku,
-                              'image' => !empty($item['image_url']) ? $item['image_url'] : '',
-                              'lines' => $builder_lines,
-                              'diamond' => array(),
-                          );
                       }
                       $isStuller = strpos($item['table_name'], 'filtered_stuller_products_fixed') !== false;
                       $details = array_fill_keys(array(
@@ -226,14 +261,18 @@
 
                     
 
-                      if (strpos($item['image_url'], 'http://') === 0 || strpos($item['image_url'], 'https://') === 0) {
-
-                          $imageSrc = $item['image_url'];
-
+                      $savedImage = trim((string)(isset($item['image_url']) ? $item['image_url'] : ''));
+                      $missingImage = base_url('product-image-unavailable.svg');
+                      if (preg_match('#^https?://#i', $savedImage)) {
+                          $imageSrc = $savedImage;
+                      } elseif (strpos($savedImage, '//') === 0) {
+                          $imageSrc = 'https:' . $savedImage;
+                      } elseif ($savedImage === '') {
+                          $imageSrc = $missingImage;
+                      } elseif (strpos($savedImage, '/') !== false) {
+                          $imageSrc = base_url(ltrim($savedImage, '/'));
                       } else {
-
-                          $imageSrc = base_url('/selection/engagement-rings-detail/' . $item['image_url']);
-
+                          $imageSrc = base_url('selection/engagement-rings-detail/' . $savedImage);
                       }
 
                       
@@ -317,7 +356,12 @@
                           $sku = $builder['sku'];
                           if ($builder['image'] !== '') { $imageSrc = $builder['image']; }
                       }
-                      $roundedPrice = number_format(ceil($price), 0, '.', ',');
+                      $shapeKey = strtolower(preg_replace('/[^a-z0-9]/i', '', isset($details['shape']) ? $details['shape'] : ''));
+                      $shapeFiles = array('b'=>'round','pr'=>'princess','as'=>'asscher','r'=>'radiant','e'=>'emerald','c'=>'cushion','o'=>'oval','p'=>'pear','m'=>'marquise','h'=>'heart');
+                      $shapeName = isset($shapeFiles[$shapeKey]) ? $shapeFiles[$shapeKey] : $shapeKey;
+                      $mainFallback = in_array($shapeName, array('round','princess','asscher','radiant','emerald','cushion','oval','pear','marquise','heart'), true)
+                          ? base_url('img/david_home/' . $shapeName . '_sh.jpg') : $missingImage;
+                      $roundedPrice = number_format($price, 2, '.', ',');
 
                       $subtotal += $price;
 
@@ -325,17 +369,32 @@
 
                     <div class="ratio ratio-1x1">
 
-                      <img 
+                      <?php if ($builder && !empty($builder['pair_components'])) { ?>
+                      <div class="basket-earring-pair">
+                        <?php foreach ($builder['pair_components'] as $pairStone) {
+                          $pairShapeKey = strtolower(preg_replace('/[^a-z0-9]/i', '', isset($pairStone['shape']) ? $pairStone['shape'] : ''));
+                          $pairShape = isset($shapeFiles[$pairShapeKey]) ? $shapeFiles[$pairShapeKey] : $pairShapeKey;
+                          if (!in_array($pairShape, array('round','princess','asscher','radiant','emerald','cushion','oval','pear','marquise','heart'), true)) $pairShape = 'round';
+                          $pairFallback = base_url('img/david_home/' . $pairShape . '_sh.jpg');
+                          $pairImage = trim((string)$pairStone['image']);
+                          if (strpos($pairImage, '//') === 0) $pairImage = 'https:' . $pairImage;
+                          elseif ($pairImage !== '' && !preg_match('#^https?://#i', $pairImage)) $pairImage = base_url(ltrim($pairImage, '/'));
+                          if ($pairImage === '') $pairImage = $pairFallback;
+                        ?>
+                        <img src="<?= htmlspecialchars($pairImage, ENT_QUOTES, 'UTF-8') ?>" alt="Diamond <?= htmlspecialchars($pairStone['lot'], ENT_QUOTES, 'UTF-8') ?>" onerror="this.onerror=null;this.src='<?= htmlspecialchars($pairFallback, ENT_QUOTES, 'UTF-8') ?>';">
+                        <?php } ?>
+                      </div>
+                      <?php } else { ?><img 
 
-                        src="<?= $imageSrc ?>" 
+                        src="<?= htmlspecialchars($imageSrc, ENT_QUOTES, 'UTF-8') ?>" 
 
                         alt="Ring Image" 
 
                         class="img-fluid" 
 
-                        onerror="this.onerror=null; this.src='<?= base_url('images/shapes_images/' . strtolower($details['shape']) . '.jpg') ?>';"
+                        onerror="this.onerror=null; this.src='<?= htmlspecialchars($mainFallback, ENT_QUOTES, 'UTF-8') ?>';"
 
-                        style="object-fit: contain;">
+                        style="object-fit: contain;"><?php } ?>
 
                     </div>
 
@@ -355,7 +414,7 @@
 
                     <!-- Detail -->
 
-                    <div class="pe-md-3 flex-grow-1">
+                    <div class="pe-md-3 flex-grow-1" style="min-width:0;">
 
                       <span class="mb-1" style="font-size: 20px; font-weight: 500;"><?= $builder ? $builder['name'] : $item['name'] ?></span>
 
@@ -365,7 +424,82 @@
 
                         <div class="lh-base" style="font-size: 14px;">
 
-                            <?php if($builder) { ?>
+                            <?php if($builder && !empty($builder['setting']) && !empty($builder['diamond_component'])) {
+                                $settingComponent = $builder['setting'];
+                                $diamondComponent = $builder['diamond_component'];
+                                $missingImage = base_url('product-image-unavailable.svg');
+                                $diamondShapeKey = strtolower(preg_replace('/[^a-z0-9]/i', '', isset($diamondComponent['shape']) ? $diamondComponent['shape'] : ''));
+                                $diamondShapeFiles = array(
+                                  'b' => 'round.jpg', 'round' => 'round.jpg', 'roundbrilliant' => 'round.jpg',
+                                  'pr' => 'princess.jpg', 'princess' => 'princess.jpg',
+                                  'c' => 'cushion.jpg', 'cushion' => 'cushion.jpg', 'cushionmodified' => 'cushion.jpg',
+                                  'r' => 'radiant.jpg', 'radiant' => 'radiant.jpg',
+                                  'e' => 'emerald.jpg', 'emerald' => 'emerald.jpg',
+                                  'as' => 'asscher.jpg', 'asscher' => 'asscher.jpg', 'ascher' => 'asscher.jpg',
+                                  'o' => 'oval.jpg', 'oval' => 'oval.jpg',
+                                  'm' => 'marquise.jpg', 'marquise' => 'marquise.jpg',
+                                  'p' => 'pear.jpg', 'pear' => 'pear.jpg', 'pearshape' => 'pear.jpg',
+                                  'h' => 'heart.jpg', 'heart' => 'heart.jpg'
+                                );
+                                $diamondShapeImage = isset($diamondShapeFiles[$diamondShapeKey]) ? $diamondShapeFiles[$diamondShapeKey] : 'round.jpg';
+                                $diamondFallback = base_url('img/david_home/' . pathinfo($diamondShapeImage, PATHINFO_FILENAME) . '_sh.jpg');
+                            ?>
+                                <div class="builder-components">
+                                  <div class="builder-component">
+                                    <img src="<?= htmlspecialchars($settingComponent['image'] ?: $missingImage, ENT_QUOTES, 'UTF-8') ?>" alt="Selected ring setting" onerror="this.onerror=null;this.src='<?= $missingImage ?>';">
+                                    <div>
+                                      <div class="builder-component-title">Ring Setting</div>
+                                      <div><strong>Ring #:</strong> <?= htmlspecialchars($settingComponent['id'], ENT_QUOTES, 'UTF-8') ?></div>
+                                      <?php if ($settingComponent['metal'] !== '') { ?><div><strong>Metal:</strong> <?= htmlspecialchars($settingComponent['metal'], ENT_QUOTES, 'UTF-8') ?></div><?php } ?>
+                                      <?php if ($settingComponent['size'] !== '') { ?><div><strong>Size:</strong> <?= htmlspecialchars($settingComponent['size'], ENT_QUOTES, 'UTF-8') ?></div><?php } ?>
+                                      <div class="builder-component-price">$<?= number_format((float) $settingComponent['price'], 2) ?></div>
+                                    </div>
+                                  </div>
+                                  <div class="builder-component">
+                                    <img src="<?= htmlspecialchars($diamondComponent['image'] ?: $diamondFallback, ENT_QUOTES, 'UTF-8') ?>" alt="Selected center diamond" onerror="this.onerror=null;this.src='<?= htmlspecialchars($diamondFallback, ENT_QUOTES, 'UTF-8') ?>';">
+                                    <div>
+                                      <div class="builder-component-title">Center Diamond</div>
+                                      <div><strong>Lot #:</strong> <?= htmlspecialchars($diamondComponent['lot'], ENT_QUOTES, 'UTF-8') ?></div>
+                                      <?php if ($diamondComponent['shape'] !== '') { ?><div><strong>Shape:</strong> <?= htmlspecialchars(ucwords(strtolower($diamondComponent['shape'])), ENT_QUOTES, 'UTF-8') ?></div><?php } ?>
+                                      <?php if ($diamondComponent['carat'] !== '') { ?><div><strong>Carat:</strong> <?= htmlspecialchars($diamondComponent['carat'], ENT_QUOTES, 'UTF-8') ?></div><?php } ?>
+                                      <?php if ($diamondComponent['color'] !== '') { ?><div><strong>Color:</strong> <?= htmlspecialchars($diamondComponent['color'], ENT_QUOTES, 'UTF-8') ?></div><?php } ?>
+                                      <?php if ($diamondComponent['clarity'] !== '') { ?><div><strong>Clarity:</strong> <?= htmlspecialchars($diamondComponent['clarity'], ENT_QUOTES, 'UTF-8') ?></div><?php } ?>
+                                      <?php if ($diamondComponent['cut'] !== '') { ?><div><strong>Cut:</strong> <?= htmlspecialchars($diamondComponent['cut'], ENT_QUOTES, 'UTF-8') ?></div><?php } ?>
+                                      <?php if ($diamondComponent['certificate'] !== '') { ?><div><strong>Certificate:</strong> <?= htmlspecialchars($diamondComponent['certificate'], ENT_QUOTES, 'UTF-8') ?></div><?php } ?>
+                                      <div class="builder-component-price">$<?= number_format((float) $diamondComponent['price'], 2) ?></div>
+                                    </div>
+                                  </div>
+                                  <?php if (!empty($builder['side_components'])) { foreach ($builder['side_components'] as $sideIndex => $sideComponent) {
+                                      $sideShapeKey = strtolower(preg_replace('/[^a-z0-9]/i', '', isset($sideComponent['shape']) ? $sideComponent['shape'] : ''));
+                                      $sideShapeImage = isset($diamondShapeFiles[$sideShapeKey]) ? $diamondShapeFiles[$sideShapeKey] : 'round.jpg';
+                                      $sideFallback = base_url('img/david_home/' . pathinfo($sideShapeImage, PATHINFO_FILENAME) . '_sh.jpg');
+                                  ?>
+                                  <div class="builder-component">
+                                    <img src="<?= htmlspecialchars($sideComponent['image'] ?: $sideFallback, ENT_QUOTES, 'UTF-8') ?>" alt="Side diamond <?= $sideIndex + 1 ?>" onerror="this.onerror=null;this.src='<?= htmlspecialchars($sideFallback, ENT_QUOTES, 'UTF-8') ?>';">
+                                    <div>
+                                      <div class="builder-component-title">Side Diamond <?= $sideIndex + 1 ?></div>
+                                      <div><strong>Lot #:</strong> <?= htmlspecialchars($sideComponent['lot'], ENT_QUOTES, 'UTF-8') ?></div>
+                                      <?php foreach (array('shape' => 'Shape', 'carat' => 'Carat', 'color' => 'Color', 'clarity' => 'Clarity', 'cut' => 'Cut', 'report' => 'Report', 'certificate' => 'Certificate', 'measurements' => 'Measurements') as $sideKey => $sideLabel) {
+                                          if (isset($sideComponent[$sideKey]) && trim((string) $sideComponent[$sideKey]) !== '') { ?>
+                                          <div><strong><?= $sideLabel ?>:</strong> <?= htmlspecialchars((string) $sideComponent[$sideKey], ENT_QUOTES, 'UTF-8') ?></div>
+                                      <?php } } ?>
+                                      <?php if ($sideComponent['price'] !== null && $sideComponent['price'] > 0) { ?><div class="builder-component-price">$<?= number_format((float) $sideComponent['price'], 2) ?></div><?php } ?>
+                                    </div>
+                                  </div>
+                                  <?php } } ?>
+                                  <?php if (!empty($builder['included_sides'])) { ?>
+                                  <div class="builder-component">
+                                    <img src="<?= htmlspecialchars($settingComponent['image'] ?: $diamondFallback, ENT_QUOTES, 'UTF-8') ?>" alt="Side diamonds included in setting" onerror="this.onerror=null;this.src='<?= htmlspecialchars($diamondFallback, ENT_QUOTES, 'UTF-8') ?>';">
+                                    <div>
+                                      <div class="builder-component-title"><?= (int)$builder['included_sides']['count'] ?> Side Diamonds Included</div>
+                                      <?php if ($builder['included_sides']['total'] > 0) { ?><div><strong>Total weight:</strong> <?= number_format((float) $builder['included_sides']['total'], 3) ?> ct</div><?php } ?>
+                                      <?php if ($builder['included_sides']['each'] !== null) { ?><div><strong>Each side:</strong> approximately <?= number_format((float) $builder['included_sides']['each'], 3) ?> ct</div><?php } ?>
+                                      <div>Included in the setting price</div>
+                                    </div>
+                                  </div>
+                                  <?php } ?>
+                                </div>
+                            <?php } else if($builder) { ?>
                                 <?php $first_line = true; foreach ($builder['lines'] as $bl_label => $bl_value) { ?>
                                     <div<?= $first_line ? ' class="mt-3"' : '' ?>><span><?= htmlspecialchars($bl_label) ?>: </span> <span class="text-dark"><?= htmlspecialchars($bl_value) ?></span></div>
                                 <?php $first_line = false; } ?>
@@ -607,9 +741,9 @@
 
                 <div class="d-flex justify-content-between">
 
-                  <span>USPS Ground Shipping</span>
+                  <span>USPS Registered Mail</span>
 
-                  <span style="font-size: 20px;">$9.99</span>
+                  <span style="font-size: 20px;">Free</span>
 
                 </div>
 
@@ -649,19 +783,13 @@
 
                   <span>Total</span>
 
-                  <span class="fw-semibold">$<?= number_format(ceil($subtotal + 9.99), 0, '.', ','); ?></span>
+                  <span class="fw-semibold">$<?= number_format(ceil($subtotal), 0, '.', ','); ?></span>
 
                 </div>
 
             
 
-                <div class="d-flex justify-content-between text-muted mb-3" style="font-size: 13px;">
-
-                  <span class="text-dark-blue">Order by</span>
-
-                  <span class="text-dark-blue"><?= date('g a') . ', Today'; ?></span>
-
-                </div>
+                <div class="text-dark-blue mb-3" style="font-size: 13px; line-height: 1.4;"><?= htmlspecialchars(delivery_window_text(), ENT_QUOTES, 'UTF-8'); ?></div>
 
             
 
@@ -717,6 +845,9 @@
 
                   </div>
 
+                  <?php $this->load->view('shoppingbasket/cause_picker', array('cause_subtotal' => $subtotal)); ?>
+
+                  <?php $this->load->view('shoppingbasket/partials/secure_fulfillment_notice'); ?>
                   <button type="submit" name="checkout" value="1" class="btn btn-primary col-md-12 rounded-0 bg-dark-blue py-2 mt-2 border-0">
 
                     Checkout
@@ -741,15 +872,7 @@
 
             
 
-                <div class="text-muted" style="font-size: 13px;">Shipment Expected to deliver</div>
-
-                <div class="mb-2 d-flex justify-content-between p-1" style="background: #8BC4F21C;">
-
-                    <span class="fw-semibold text-dark-blue">Received by</span>
-
-                    <span class="text-dark-blue"><?= (new DateTime())->modify('+10 days')->format('l, F d'); ?></span>
-
-                </div>
+                <div class="mb-2 p-2 text-dark-blue" style="background: #8BC4F21C; font-size: 13px;"><strong>Shipping:</strong> We will mail your order via USPS Registered Mail to your nearest USPS post office, where you pick it up with your photo ID.</div>
 
             
 

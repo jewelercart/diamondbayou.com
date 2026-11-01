@@ -225,7 +225,7 @@ foreach ($mycartitems as $myCartIndex => $item){
 				<div class="clear"></div><br>
 				<div class="botom_line"></div><br>
 			</div>';
-			$tearTotal = $tearTotal + $item_final_wireprice;
+			$tearTotal = $tearTotal + $discount_price;
 		break;
 
 		case 'addpendantsetings':
@@ -437,7 +437,7 @@ foreach ($mycartitems as $myCartIndex => $item){
 			// $itemName = loose_diamond_title($details);
 			$itemName = $item['name'];
 			$jewelryTotalPrice = $item['price']*$item['quantity'];
-			$wirePrice = $item_details['price'] ?: $item_details['total_price'];
+			$wirePrice = $item['totalprice'] ?: $item['price']; // price saved on the cart row when the item was added (the lot lookup returns an unrelated diamond)
 			if((strpos($item['image_url'], config_item('base_url')) !== false)){
 				$imgUrljw = config_item('base_url').str_replace(config_item('base_url'),"",$item['image_url']);
 			}elseif((strpos($item['image_url'], 'http://') !== false) || (strpos($item['image_url'], 'https://') !== false)){
@@ -464,7 +464,7 @@ foreach ($mycartitems as $myCartIndex => $item){
 						</div>
 						<div class="shiping_row">
 							<span>Lot : '.$item['lot'].'</span>
-							<span>$'._nf($details['price']).'</span>
+							<span>$'._nf($item['totalprice'] ?: $item['price']).'</span>
 						</div>';
 						$adjewelryView .= '<div class="shiping_row">
 							<span>Wire Price: </span>
@@ -570,8 +570,9 @@ foreach ($mycartitems as $myCartIndex => $item){
 								<span>'._nf($diamond['price'], 2).'</span>
 							</div>';
 						}
-						$uniqueWirePrice = wire_price($unRingPrice + $diamond['price'] + $engr_price);
-						$netTotalCartPrice = $uniqueWirePrice;
+						$uniqueFullPrice = $unRingPrice + $diamond['price'] + $engr_price;
+						$uniqueWirePrice = wire_price($uniqueFullPrice);
+						$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 						if( $engr_price > 0){
 							$addUniqueView .= '<div class="shiping_row">
 								<span>Engraved Price: </span>
@@ -617,8 +618,9 @@ foreach ($mycartitems as $myCartIndex => $item){
 			$itemName = $details['productName'].' '.getWatchIdType($details['id_type']).' '.$details['case_diameter'];
 
 			$unRingPrice = $item['price'] * $item['quantity'];
-			$uniqueWirePrice = wire_price($unRingPrice);
-			$netTotalCartPrice = $uniqueWirePrice;
+			$uniqueFullPrice = $unRingPrice;
+			$uniqueWirePrice = wire_price($uniqueFullPrice);
+			$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
 			$addUniqueView .= '<div class="row-fluid">';
 				$addUniqueView .= '<div class="imgleft_cols col-sm-2">
@@ -668,8 +670,9 @@ foreach ($mycartitems as $myCartIndex => $item){
 			$itemName = $details['title'];
 
 			$unRingPrice = $item['price'] * $item['quantity'];
-			$uniqueWirePrice = wire_price($unRingPrice);
-			$netTotalCartPrice = $uniqueWirePrice;
+			$uniqueFullPrice = $unRingPrice;
+			$uniqueWirePrice = wire_price($uniqueFullPrice);
+			$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
 			$addUniqueView .= '<div class="row-fluid">';
 				$addUniqueView .= '<div class="imgleft_cols col-sm-2">
@@ -735,8 +738,9 @@ foreach ($mycartitems as $myCartIndex => $item){
 			$itemName = $item['name'];
 
 			$unRingPrice = $item['price'] * $item['quantity'];
-			$uniqueWirePrice = wire_price($unRingPrice);
-			$netTotalCartPrice = $uniqueWirePrice;
+			$uniqueFullPrice = $unRingPrice;
+			$uniqueWirePrice = wire_price($uniqueFullPrice);
+			$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 			$tvjohny_fields = getTvJonyTableFields(); /// ringsection helper
 
 			$addUniqueView .= '<div class="row-fluid">';
@@ -805,8 +809,9 @@ foreach ($mycartitems as $myCartIndex => $item){
 			$itemName = $item['name'];
 
 			$unRingPrice = $item['price'] * $item['quantity'];
-			$uniqueWirePrice = wire_price($unRingPrice);
-			$netTotalCartPrice = $uniqueWirePrice;
+			$uniqueFullPrice = $unRingPrice;
+			$uniqueWirePrice = wire_price($uniqueFullPrice);
+			$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
 			$addUniqueView .= '<div class="row-fluid">';
 				$addUniqueView .= '<div class="imgleft_cols col-sm-2">
@@ -877,8 +882,9 @@ foreach ($mycartitems as $myCartIndex => $item){
 			$itemName = $details['title'];
 
 			$unRingPrice = $item['price'] * $item['quantity'];
-			$uniqueWirePrice = wire_price($unRingPrice);
-			$netTotalCartPrice = $uniqueWirePrice;
+			$uniqueFullPrice = $unRingPrice;
+			$uniqueWirePrice = wire_price($uniqueFullPrice);
+			$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
 			$addUniqueView .= '<div class="row-fluid">';
 				$addUniqueView .= '<div class="imgleft_cols col-sm-2">
@@ -948,8 +954,9 @@ foreach ($mycartitems as $myCartIndex => $item){
 
 			$engr_price = ( !empty($item['engraved_text']) ? 30 : 0 );
 			$unRingPrice = $item['price'] * $item['quantity'];
-			$uniqueWirePrice = wire_price($unRingPrice + $engr_price);
-			$netTotalCartPrice = $uniqueWirePrice;
+			$uniqueFullPrice = $unRingPrice + $engr_price;
+			$uniqueWirePrice = wire_price($uniqueFullPrice);
+			$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
 			$addUniqueView .= '<div class="row-fluid">';
 				$addUniqueView .= '<div class="imgleft_cols col-sm-2">
@@ -1007,8 +1014,9 @@ foreach ($mycartitems as $myCartIndex => $item){
 
 			$engr_price = ( !empty($item['engraved_text']) ? 30 : 0 );
 			$unRingPrice = $item['price'] * $item['quantity'];
-			$uniqueWirePrice = wire_price($unRingPrice + $engr_price);
-			$netTotalCartPrice = $uniqueWirePrice;
+			$uniqueFullPrice = $unRingPrice + $engr_price;
+			$uniqueWirePrice = wire_price($uniqueFullPrice);
+			$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
 			$addUniqueView .= '<div class="row-fluid">';
 				$addUniqueView .= '<div class="imgleft_cols col-sm-2">
@@ -1063,8 +1071,9 @@ foreach ($mycartitems as $myCartIndex => $item){
 
 			$engr_price = ( !empty($item['engraved_text']) ? 30 : 0 );
 			$unRingPrice = $item['price'] * $item['quantity'];
-			$uniqueWirePrice = wire_price($unRingPrice + $engr_price);
-			$netTotalCartPrice = $uniqueWirePrice;
+			$uniqueFullPrice = $unRingPrice + $engr_price;
+			$uniqueWirePrice = wire_price($uniqueFullPrice);
+			$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
 			$addUniqueView .= '<div class="row-fluid">';
 				$addUniqueView .= '<div class="imgleft_cols col-sm-2">
@@ -1118,8 +1127,9 @@ foreach ($mycartitems as $myCartIndex => $item){
 
 			$engr_price = ( !empty($item['engraved_text']) ? 30 : 0 );
 			$unRingPrice = $item['price'] * $item['quantity'];
-			$uniqueWirePrice = wire_price($unRingPrice + $engr_price);
-			$netTotalCartPrice = $uniqueWirePrice;
+			$uniqueFullPrice = $unRingPrice + $engr_price;
+			$uniqueWirePrice = wire_price($uniqueFullPrice);
+			$netTotalCartPrice = $uniqueFullPrice; // full cart price: the wire price is shown for information only
 
 			$addUniqueView .= '<div class="row-fluid">';
 				$addUniqueView .= '<div class="imgleft_cols col-sm-2">

@@ -6,8 +6,16 @@ class Shoppingbasket extends CI_Controller
         parent::__construct();
         // Guests can review their session cart before signing in; checkout and
         // other basket actions still require sign-in.
-        if (!in_array($this->router->fetch_method(), array('mybasket', 'mybasket2'), true)) {
+        if (!in_array($this->router->fetch_method(), array('mybasket', 'mybasket2', 'delete_item'), true)) {
             check_ulogin();
+        }
+        // The cart and checkout pages look these models up by lower-case name for each
+        // product type in the cart. Without them a cart holding, for example, a Stuller
+        // wedding band crashes the checkout page (blank styling, no header).
+        foreach (array('stulleringsmodel', 'braceletmodel', 'davidsternmodel', 'findingsmodel', 'jewelrymodel', 'qualitymodel', 'tvjohny_watchesmodel', 'cartmodel', 'catemodel') as $legacyModel) {
+            if (!isset($this->{$legacyModel}) && is_file(APPPATH . 'models/' . ucfirst($legacyModel) . '.php')) {
+                $this->load->model($legacyModel);
+            }
         }
         $this->load->helper('stullering');
         $this->load->helper('security');
@@ -82,6 +90,13 @@ class Shoppingbasket extends CI_Controller
         $data = $this->getCommonData();
         
         $allitems = $this->Cartmodel->getitemsbysessionid();
+        if (!empty($allitems)) {
+            foreach ($allitems as $index => $cartItem) {
+                if (empty($cartItem['table_name'])) {
+                    $allitems[$index]['builder_details'] = $this->Cartmodel->describeBuilderItem($cartItem);
+                }
+            }
+        }
         $data['mycartitems'] = $allitems;
         $data['contr_name'] = $this->router->fetch_class();
     
@@ -101,6 +116,7 @@ class Shoppingbasket extends CI_Controller
     
         // Cek apakah user menekan tombol checkout
         if (isset($_POST['checkout'])) {
+            $this->capture_checkout_cause($_POST);
             $this->orderinformation($_POST);
             // Add Gift Notes
             if(isset($_POST['gift_notes']) && !is_null($_POST['gift_notes'])){
@@ -142,6 +158,13 @@ class Shoppingbasket extends CI_Controller
         $data = $this->getCommonData();
         
         $allitems = $this->Cartmodel->getitemsbysessionid();
+        if (!empty($allitems)) {
+            foreach ($allitems as $index => $cartItem) {
+                if (empty($cartItem['table_name'])) {
+                    $allitems[$index]['builder_details'] = $this->Cartmodel->describeBuilderItem($cartItem);
+                }
+            }
+        }
         $data['mycartitems'] = $allitems;
         $data['contr_name'] = $this->router->fetch_class();
     
@@ -162,6 +185,7 @@ class Shoppingbasket extends CI_Controller
     
         // Cek apakah user menekan tombol checkout
         if (isset($_POST['checkout'])) {
+            $this->capture_checkout_cause($_POST);
             $this->orderinformation($_POST);
             // Add Gift Notes
             if(isset($_POST['gift_notes']) && !is_null($_POST['gift_notes'])){
@@ -251,6 +275,9 @@ class Shoppingbasket extends CI_Controller
     }
     function orderinformation($bilview = '')
     {
+        if (!empty($_POST)) {
+            $this->capture_checkout_cause($_POST);
+        }
         $data = $this->getCommonData();
         $data['title'] = 'Order Information';
         $data['totalprice'] = isset($_POST['totalprice']) ? $_POST['totalprice'] : 0;
@@ -373,6 +400,24 @@ class Shoppingbasket extends CI_Controller
         } else {
             header('location:' . config_item('base_url') . 'diamonds');
         }
+    }
+
+    /**
+     * Keep Giving Back metadata isolated from prices and payment totals.
+     * The displayed donation is informational and never changes checkout.
+     */
+    private function capture_checkout_cause($post)
+    {
+        $allowed = array('clean-water', 'clean-air', 'education', 'poverty', 'hunger');
+        $cause = isset($post['cause']) ? strtolower(trim((string) $post['cause'])) : '';
+        if (!in_array($cause, $allowed, true)) {
+            $cause = 'clean-water';
+        }
+        $amount = isset($post['cause_amount']) && is_numeric($post['cause_amount'])
+            ? max(0, round((float) $post['cause_amount'], 2))
+            : 0;
+        $this->session->set_userdata('checkout_cause', $cause);
+        $this->session->set_userdata('checkout_cause_amount', $amount);
     }
 
     function orderinformation2($bilview = '')
@@ -718,94 +763,8 @@ class Shoppingbasket extends CI_Controller
         $data['procesing_fees'] = ($data['payment_mthod'] == 'payment_bankwire' ? PROCESSING_FEE : 0);
         
         $output = $this->load->view('shoppingbasket/orderconfirm_view', $data, TRUE);
-        if (isset($_POST['stripeToken']) && $data['payment_mthod'] === 'payment_card') {
-            require_once APPPATH . "third_party/stripe/init.php";
-    
-            // $stripe = array(
-            //     "SecretKey" => "sk_test_51QdaC9GEd16LjISvzaKYAlxYEZPziHjSMkz5NkdsvyZSeJ8mOHP7QOsYIGYrYvzSY6esKwyOa2wnvQTp59k4uMYr006Ka1eYu6",
-            //     "PublishableKey" => "pk_test_51QdaC9GEd16LjISvvP3kk9rkHqHkDxRPgOHo2ujemv9sowiN5rvBsNBlua1dRlPKzdKlxJ4LlgwMYNnoffg5WmB400zVASh463"
-            // );
-
-            $stripe = array(
-                "SecretKey" => STRIPE_SECRET_KEY,
-                "PublishableKey" => STRIPE_PUBLISH_KEY
-            );
-    
-            $email = $data['cust_info']->email;
-            $token = $_POST['stripeToken'];
-            $name = $data['full_name'];
-            // $orderTotalPrice = $data['mycartitems'][0]['netorder_price'];
-            $orderTotalPrice = $_POST['payableAmount'];
-            $orderItemTitle = $data['mycartitems'][0]['item_title'];
-            $description = "#order " . $data['orderid'] . " " . $orderItemTitle;
-    
-            \Stripe\Stripe::setApiKey($stripe['SecretKey']);
-
-            
-    
-            try {
-                $customer = \Stripe\Customer::create([
-                    'email' => $email,
-                    'source' => $token,
-                    'name' => $name,
-                    'description' => $description,
-                    'address' => [
-                        'line1'       => $data['cust_info']->postcode . ' ' . $data['cust_info']->city . ' ' . $province . $data['cust_info']->country,
-                        'line2'       => NULL,
-                        'city'        => $data['cust_info']->city,
-                        'state'       => $province,
-                        'postal_code' => $data['cust_info']->postcode,
-                        'country'     => 'US'
-                    ],
-                ]);
-
-                // print_r($customer);exit;
-    
-                try {
-                    $charge = \Stripe\Charge::create([
-                        'customer' => $customer->id,
-                        'amount' => $orderTotalPrice * 100,
-                        'currency' => 'usd',
-                        'description' => $orderItemTitle,
-                        'metadata' => [
-                            'order_id' => $data['orderid']
-                        ]
-                    ]);
-
-                    $chargeJson = $charge->jsonSerialize();
-    
-                    if ($chargeJson['status'] === "succeeded") {
-                        $orderid = $this->session->userdata('svar_orderid');
-                        $this->orderconfirmation($orderid);
-                        $data['cart_message'] = $confirm;
-                        $data['order_pkid'] = $this->Shoppingbasketmodel->get_order_pk_id($orderid);
-                        $data['api_success'] = true;
-                        $data['api_message'] = "Your payment is processing.";
-                        log_message('error', 'STRIPE_PAYMENT_SUCCESS: Order ID ' . $orderid);
-                        $this->Cartmodel->clearCartBySession();
-                        unset($_SESSION['checkout_gift_notes']);
-                        unset($_SESSION['checkout_engraving_notes']);
-                        $output = $this->load->view('shoppingbasket/orderconfirmation2', $data, TRUE);
-                    } else {
-                        $data['api_success'] = false;
-                        $data['api_message'] = "Payment failed. Please try again.";
-                        log_message('error', 'STRIPE_PAYMENT_ERROR: Order ID ' . $data['orderid'] . ' - ' . $data['api_message']);
-                        $output = $this->load->view('shoppingbasket/orderconfirm_view2', $data, TRUE);
-                    }
-    
-                } catch (\Exception $e) {
-                    $data['api_success'] = false;
-                    $data['api_message'] = "Stripe Error: " . $e->getMessage();
-                    log_message('error', 'STRIPE_EXCEPTION: Order ID ' . $data['orderid'] . ' - ' . $e->getMessage());
-                    $output = $this->load->view('shoppingbasket/orderconfirm_view2', $data, true);
-                }
-    
-            } catch (\Exception $e) {
-                log_message('error', 'STRIPE_CUSTOMER_ERROR: Order ID ' . $data['orderid'] . ' - ' . $e->getMessage());
-                $data['api_success'] = false;
-                $data['api_message'] = "Stripe Error: " . $e->getMessage();
-                    $output = $this->load->view('shoppingbasket/orderconfirm_view2', $data, true);
-            }
+        if ((isset($_POST['paymentIntentId']) || isset($_POST['stripeToken'])) && $data['payment_mthod'] === 'payment_card') {
+            $output = $this->finish_card_payment($data, $confirm, 'orderconfirmation');
         }
         else if($data['payment_mthod'] === 'payment_byphone'){
             // print_r($data);exit;
@@ -834,6 +793,247 @@ class Shoppingbasket extends CI_Controller
         $this->output($output, $data);
     }
 
+    /**
+     * AJAX: create (or refresh) the Stripe payment for the current order. The amount is checked against
+     * the order saved on the server, so changing the price in the browser cannot lower what is charged.
+     * Orders at or above FRAUD_3DS_MIN_USD make the bank confirm the purchase (3D Secure); orders at or
+     * above FRAUD_HOLD_MIN_USD are authorized only and wait for our ID check before the card is charged.
+     */
+    public function stripe_create_intent()
+    {
+        $reply = function ($arr) {
+            $this->output->set_content_type('application/json')->set_output(json_encode($arr));
+        };
+        $orderid = $this->session->userdata('svar_orderid');
+        if (!$orderid || $this->session->userdata('payment_method') !== 'payment_card') {
+            return $reply(array('ok' => false, 'message' => 'Your session expired. Please go back to your cart and check out again.'));
+        }
+        $expected = $this->Shoppingbasketmodel->expectedCardTotal($orderid);
+        $posted = (float) $this->input->post('payableAmount');
+        if ($expected <= 0 || abs($posted - $expected) > 1.50) {
+            log_message('error', 'STRIPE_AMOUNT_MISMATCH: Order ID ' . $orderid . ' posted=' . $posted . ' expected=' . $expected);
+            return $reply(array('ok' => false, 'message' => 'Your cart total changed. Please go back to your cart and check out again.'));
+        }
+        $cents = (int) round($posted * 100);
+        $hold = fraud_hold_required($posted);
+
+        require_once APPPATH . 'third_party/stripe/init.php';
+        $keys = stripe_keys();
+        \Stripe\Stripe::setApiKey($keys['secret']);
+
+        $cust = $this->User->getCustomerInfo();
+        $name = trim($cust->fname . ' ' . $cust->lname);
+        $items = $this->Cartmodel->getitemsbysessionid();
+        $title = !empty($items[0]['item_title']) ? $items[0]['item_title'] : 'Jewelry order';
+        $params = array(
+            'amount' => $cents,
+            'currency' => 'usd',
+            'payment_method_types' => array('card'),
+            'capture_method' => $hold ? 'manual' : 'automatic',
+            'description' => 'Diamond Bayou order #' . $orderid . ' - ' . $title,
+            'metadata' => array(
+                'order_id' => (string) $orderid,
+                'customer_id' => (string) $this->session->userdata('userid'),
+                'customer_email' => (string) $cust->email,
+                'id_check_hold' => $hold ? 'yes' : 'no',
+            ),
+            'payment_method_options' => array('card' => array(
+                'request_three_d_secure' => ($posted >= FRAUD_3DS_MIN_USD) ? 'any' : 'automatic',
+            )),
+        );
+        if ($name !== '' && trim((string) $cust->address) !== '') {
+            $params['shipping'] = array(
+                'name' => $name,
+                'address' => array(
+                    'line1' => (string) $cust->address,
+                    'city' => (string) $cust->city,
+                    'postal_code' => (string) $cust->postcode,
+                    'country' => 'US',
+                ),
+            );
+        }
+
+        try {
+            $pi = null;
+            $existing = (string) $this->session->userdata('stripe_pi_' . $orderid);
+            if ($existing !== '') {
+                try {
+                    $old = \Stripe\PaymentIntent::retrieve($existing);
+                    if (in_array($old->status, array('succeeded', 'requires_capture', 'processing'), true)) {
+                        return $reply(array('ok' => false, 'message' => 'This order was already paid. Please check your email for the confirmation.'));
+                    }
+                    if ($old->status === 'requires_payment_method') {
+                        $update = $params;
+                        unset($update['payment_method_types'], $update['currency']);
+                        $pi = \Stripe\PaymentIntent::update($old->id, $update);
+                    } else {
+                        $old->cancel();
+                    }
+                } catch (\Exception $e) {
+                    $pi = null;
+                }
+            }
+            if ($pi === null) {
+                $pi = \Stripe\PaymentIntent::create($params);
+            }
+        } catch (\Exception $e) {
+            log_message('error', 'STRIPE_INTENT_ERROR: Order ID ' . $orderid . ' - ' . $e->getMessage());
+            return $reply(array('ok' => false, 'message' => 'We could not start the payment. Please try again in a moment.'));
+        }
+        $this->session->set_userdata('stripe_pi_' . $orderid, $pi->id);
+        $this->Shoppingbasketmodel->attachPaymentIntent($orderid, $pi->id, $keys['test'] ? 'test' : 'live');
+        return $reply(array('ok' => true, 'client_secret' => $pi->client_secret, 'id' => $pi->id));
+    }
+
+    /**
+     * Called by the checkout page when Stripe reports a declined card (or a failed 3D Secure check).
+     * The reason is read from Stripe itself, never from the browser. The order is marked Declined and the
+     * store is emailed, so a declined attempt never disappears silently.
+     */
+    public function stripe_payment_failed()
+    {
+        $reply = function ($arr) {
+            $this->output->set_content_type('application/json')->set_output(json_encode($arr));
+        };
+        $orderid = $this->session->userdata('svar_orderid');
+        $piId = $orderid ? (string) $this->session->userdata('stripe_pi_' . $orderid) : '';
+        if (!$orderid || $piId === '') {
+            return $reply(array('ok' => false));
+        }
+        $sent = (int) $this->session->userdata('decline_mails_' . $orderid);
+        if ($sent >= 5) {
+            return $reply(array('ok' => true, 'skipped' => 'limit'));
+        }
+        require_once APPPATH . 'third_party/stripe/init.php';
+        $keys = stripe_keys();
+        \Stripe\Stripe::setApiKey($keys['secret']);
+        try {
+            $pi = \Stripe\PaymentIntent::retrieve($piId);
+        } catch (\Exception $e) {
+            return $reply(array('ok' => false));
+        }
+        if (in_array($pi->status, array('succeeded', 'requires_capture', 'processing'), true) || empty($pi->last_payment_error)) {
+            return $reply(array('ok' => true, 'skipped' => 'not declined'));
+        }
+        $err = $pi->last_payment_error;
+        $code = !empty($err->decline_code) ? $err->decline_code : (!empty($err->code) ? $err->code : 'declined');
+        $reason = trim($code . ' - ' . (isset($err->message) ? $err->message : ''), ' -');
+        $this->Shoppingbasketmodel->markOrderDeclined($orderid, $reason . ' (Stripe ' . $pi->id . ')');
+        $this->session->set_userdata('decline_mails_' . $orderid, $sent + 1);
+
+        $cust = $this->User->getCustomerInfo();
+        $items = $this->Cartmodel->getitemsbysessionid();
+        $titles = array();
+        foreach ((array) $items as $it) {
+            if (!empty($it['item_title'])) { $titles[] = $it['item_title']; }
+        }
+        $pk = $this->Shoppingbasketmodel->get_order_pk_id($orderid);
+        $h = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
+        $body = '<h2 style="color:#b00020;">ORDER DECLINED #' . (int) $orderid . '</h2>'
+            . '<p>The card was <strong>declined</strong>. Nothing was charged. The order is saved in admin with status <strong>Declined</strong>.</p>'
+            . '<table cellpadding="6" style="border-collapse:collapse;">'
+            . '<tr><td><strong>Amount</strong></td><td>$' . number_format($pi->amount / 100, 2) . '</td></tr>'
+            . '<tr><td><strong>Reason</strong></td><td>' . $h($reason) . '</td></tr>'
+            . '<tr><td><strong>Customer</strong></td><td>' . $h(trim($cust->fname . ' ' . $cust->lname)) . ' &lt;' . $h($cust->email) . '&gt; ' . $h($cust->phone) . '</td></tr>'
+            . '<tr><td><strong>Items</strong></td><td>' . $h(implode('; ', $titles)) . '</td></tr>'
+            . '<tr><td><strong>Attempt</strong></td><td>' . (int) ($sent + 1) . '</td></tr>'
+            . '</table>'
+            . '<p><a href="' . $h(SITE_URL . 'admin/getorderdetail_view/' . (int) $pk) . '">Open the order in admin</a></p>';
+        foreach (array('orders@diamondbayou.com', 'jewelercart@gmail.com') as $to) {
+            fraud_send_mail($to, 'ORDER DECLINED #' . (int) $orderid . ' - card declined', $body);
+        }
+        return $reply(array('ok' => true));
+    }
+
+    /**
+     * Last step of a card payment: the browser has confirmed the payment with Stripe (and the bank, for
+     * 3D Secure). Check everything again on the server, then record the order as paid, or as waiting
+     * for the ID check when the card was only authorized.
+     * Returns the page to show.
+     */
+    private function finish_card_payment($data, $confirm, $confirmFn)
+    {
+        $orderid = $this->session->userdata('svar_orderid');
+        $showError = function ($message) use (&$data, $orderid) {
+            $data['api_success'] = false;
+            $data['api_message'] = $message;
+            log_message('error', 'STRIPE_PAYMENT_ERROR: Order ID ' . $orderid . ' - ' . $message);
+            return $this->load->view('shoppingbasket/orderconfirm_view2', $data, true);
+        };
+
+        $intentId = trim((string) $this->input->post('paymentIntentId'));
+        if ($intentId === '') {
+            return $showError('Please enter your card details again and press Pay Now.');
+        }
+        require_once APPPATH . 'third_party/stripe/init.php';
+        $keys = stripe_keys();
+        \Stripe\Stripe::setApiKey($keys['secret']);
+
+        try {
+            $pi = \Stripe\PaymentIntent::retrieve($intentId);
+        } catch (\Exception $e) {
+            return $showError('We could not confirm your payment. You have not been charged twice; please contact us if this continues.');
+        }
+        $amount = $pi->amount / 100;
+        $expected = $this->Shoppingbasketmodel->expectedCardTotal($orderid);
+        if ((string) $pi->metadata['order_id'] !== (string) $orderid
+            || (string) $this->session->userdata('stripe_pi_' . $orderid) !== (string) $pi->id
+            || abs($amount - $expected) > 1.50) {
+            log_message('error', 'STRIPE_INTENT_CHECK_FAILED: Order ID ' . $orderid . ' intent=' . $pi->id . ' amount=' . $amount . ' expected=' . $expected);
+            return $showError('We could not verify this payment. Please contact us before trying again.');
+        }
+
+        $existingOrder = $this->Shoppingbasketmodel->getFraudOrder($orderid);
+        $alreadyRecorded = $existingOrder && (string) $existingOrder['txn_id'] === substr((string) $pi->id, 0, 50)
+            && ($existingOrder['payment_status'] === 'PD' || (int) $existingOrder['fraud_hold'] === 1);
+
+        $onHold = false;
+        if ($pi->status === 'succeeded') {
+            if (!$alreadyRecorded) {
+                $this->Shoppingbasketmodel->markOrderPaid($orderid, $amount, $pi->id);
+            }
+        } elseif ($pi->status === 'requires_capture') {
+            if (fraud_hold_required($amount)) {
+                $onHold = true;
+                if (!$alreadyRecorded) {
+                    $this->Shoppingbasketmodel->markOrderOnHold($orderid, $amount, $pi->id, $keys['test'] ? 'test' : 'live');
+                }
+            } else {
+                try {
+                    $pi = $pi->capture();
+                } catch (\Exception $e) {
+                    return $showError('We could not complete the payment. Please contact us.');
+                }
+                if (!$alreadyRecorded) {
+                    $this->Shoppingbasketmodel->markOrderPaid($orderid, $amount, $pi->id);
+                }
+            }
+        } else {
+            return $showError('Payment was not completed. Please try again.');
+        }
+
+        if (!$alreadyRecorded) {
+            $this->{$confirmFn}($orderid);
+        }
+        if ($onHold && !$alreadyRecorded) {
+            try {
+                $this->Shoppingbasketmodel->startIdCheck($orderid); // no-op until Plaid is switched on
+            } catch (\Exception $e) {
+                log_message('error', 'START_ID_CHECK_FAILED: Order ID ' . $orderid . ' - ' . $e->getMessage());
+            }
+        }
+        $data['cart_message'] = $confirm;
+        $data['order_pkid'] = $this->Shoppingbasketmodel->get_order_pk_id($orderid);
+        $data['api_success'] = true;
+        $data['fraud_hold'] = $onHold;
+        $data['api_message'] = $onHold ? 'Your order is received and waiting for ID verification.' : 'Your payment is processing.';
+        log_message('error', ($onHold ? 'STRIPE_PAYMENT_HELD: Order ID ' : 'STRIPE_PAYMENT_SUCCESS: Order ID ') . $orderid);
+        $this->Cartmodel->clearCartBySession();
+        unset($_SESSION['checkout_gift_notes']);
+        unset($_SESSION['checkout_engraving_notes']);
+        return $this->load->view('shoppingbasket/orderconfirmation2', $data, true);
+    }
+
     function order_confirmation2($confirm = false)
     {
         $data = $this->getCommonData();
@@ -859,97 +1059,8 @@ class Shoppingbasket extends CI_Controller
         $data['procesing_fees'] = ($data['payment_mthod'] == 'payment_bankwire' ? PROCESSING_FEE : 0);
         
         $output = $this->load->view('shoppingbasket/orderconfirm_view2', $data, TRUE);
-        if (isset($_POST['stripeToken']) && $data['payment_mthod'] === 'payment_card') {
-            require_once APPPATH . "third_party/stripe/init.php";
-    
-            // $stripe = array(
-            //     "SecretKey" => "sk_test_51QdaC9GEd16LjISvzaKYAlxYEZPziHjSMkz5NkdsvyZSeJ8mOHP7QOsYIGYrYvzSY6esKwyOa2wnvQTp59k4uMYr006Ka1eYu6",
-            //     "PublishableKey" => "pk_test_51QdaC9GEd16LjISvvP3kk9rkHqHkDxRPgOHo2ujemv9sowiN5rvBsNBlua1dRlPKzdKlxJ4LlgwMYNnoffg5WmB400zVASh463"
-            // );
-
-            $stripe = array(
-                "SecretKey" => STRIPE_SECRET_KEY,
-                "PublishableKey" => STRIPE_PUBLISH_KEY
-            );
-
-            
-    
-            $email = $data['cust_info']->email;
-            $token = $_POST['stripeToken'];
-            $name = $data['full_name'];
-            // $orderTotalPrice = $data['mycartitems'][0]['netorder_price'];
-            $orderTotalPrice = 1;
-            $orderItemTitle = $data['mycartitems'][0]['item_title'];
-            $description = "#order " . $data['orderid'] . " " . $orderItemTitle;
-    
-            \Stripe\Stripe::setApiKey($stripe['SecretKey']);
-
-            // print_r($data['mycartitems']);exit;
-    
-            try {
-                $customer = \Stripe\Customer::create([
-                    'email' => $email,
-                    'source' => $token,
-                    'name' => $name,
-                    'description' => $description,
-                    'address' => [
-                        'line1'       => $data['cust_info']->postcode . ' ' . $data['cust_info']->city . ' ' . $province . $data['cust_info']->country,
-                        'line2'       => NULL,
-                        'city'        => $data['cust_info']->city,
-                        'state'       => $province,
-                        'postal_code' => $data['cust_info']->postcode,
-                        'country'     => $data['cust_info']->country, // e.g. 'US'
-                    ],
-                ]);
-    
-                try {
-                    $charge = \Stripe\Charge::create([
-                        'customer' => $customer->id,
-                        'amount' => $orderTotalPrice * 100,
-                        'currency' => 'usd',
-                        'description' => $orderItemTitle,
-                        'metadata' => [
-                            'order_id' => $data['orderid']
-                        ]
-                    ]);
-
-                    
-    
-                    $chargeJson = $charge->jsonSerialize();
-
-    
-                    if ($chargeJson['status'] === "succeeded") {
-                        $orderid = $this->session->userdata('svar_orderid');
-                        $this->orderconfirmation2($orderid);
-                        $data['cart_message'] = $confirm;
-                        $data['order_pkid'] = $this->Shoppingbasketmodel->get_order_pk_id($orderid);
-                        $data['api_success'] = true;
-                        $data['api_message'] = "Your payment is processing.";
-                        log_message('error', 'STRIPE_PAYMENT_SUCCESS: Order ID ' . $orderid);
-                        $this->Cartmodel->clearCartBySession();
-                        unset($_SESSION['checkout_gift_notes']);
-                        unset($_SESSION['checkout_engraving_notes']);
-                        $output = $this->load->view('shoppingbasket/orderconfirmation2', $data, TRUE);
-                    } else {
-                        $data['api_success'] = false;
-                        $data['api_message'] = "Payment failed. Please try again.";
-                        log_message('error', 'STRIPE_PAYMENT_ERROR: Order ID ' . $data['orderid'] . ' - ' . $data['api_message']);
-                        $output = $this->load->view('shoppingbasket/orderconfirm_view2', $data, TRUE);
-                    }
-    
-                } catch (\Exception $e) {
-                    $data['api_success'] = false;
-                    $data['api_message'] = "Stripe Error: " . $e->getMessage();
-                    log_message('error', 'STRIPE_EXCEPTION: Order ID ' . $data['orderid'] . ' - ' . $e->getMessage());
-                    $output = $this->load->view('shoppingbasket/orderconfirm_view2', $data, true);
-                }
-    
-            } catch (\Exception $e) {
-                log_message('error', 'STRIPE_CUSTOMER_ERROR: Order ID ' . $data['orderid'] . ' - ' . $e->getMessage());
-                $data['api_success'] = false;
-                $data['api_message'] = "Stripe Error: " . $e->getMessage();
-                    $output = $this->load->view('shoppingbasket/orderconfirm_view2', $data, true);
-            }
+        if ((isset($_POST['paymentIntentId']) || isset($_POST['stripeToken'])) && $data['payment_mthod'] === 'payment_card') {
+            $output = $this->finish_card_payment($data, $confirm, 'orderconfirmation2');
         }
         else if($data['payment_mthod'] === 'payment_byphone'){
             // print_r($data);exit;
@@ -1256,6 +1367,8 @@ class Shoppingbasket extends CI_Controller
         $customerid = $this->session->userdata('userid');
         $data['customerid'] = $customerid;
         $this->Shoppingbasketmodel->confirmOrder($orderid, true);
+        // Save the shipping method and price on the order BEFORE the receipt emails are built, so they include shipping.
+        $this->Shoppingbasketmodel->get_order_pk_id($orderid);
         $mode = $this->Shoppingbasketmodel->Transactionmode();
         $data = $this->security->xss_clean($data);
         $customerid = $this->session->userdata('userid');
@@ -1264,36 +1377,7 @@ class Shoppingbasket extends CI_Controller
         $emailstyle = "";
         $mailsub = $this->orderConfirmedEmail($orderid, $row_cust, $customr_name, $customerid);
         $customermesage = $this->orderConfirmedEmailCustomer($orderid, $row_cust, $customr_name, $customerid, 'customer');
-        $toEmail = getadmin_contact_info('email');
-        
-    
-        $customeremail = $_SESSION['useremail'];
-        $headers = "Reply-To: " . getadmin_contact_info() . " <" . $toEmail . ">\r\n";
-        $headers .= "Return-Path: " . getadmin_contact_info() . " <" . $toEmail . ">\r\n";
-        $headers .= "From: " . getadmin_contact_info() . " <" . $toEmail . ">\r\n";
-        $headers .= "Organization: " . getadmin_contact_info() . "\r\n";
-        $headers .= "MIME-Version: 1.0\r\n";
-        $headers .= "Content-type: text/html; charset=iso-8859-1\r\n";
-        $headers .= "X-Priority: 3\r\n";
-        $headers .= "X-Mailer: PHP" . phpversion() . "\r\n";
-        
-        
-        
-    
-    
-    
-    
-        $headers2 = $headers;
-        $mailSubject = 'New Order Information';
-        
- 
-        
-        //mail('rakshitpatel50@gmail.com',$mailSubject,$customermesage,$headers);
-        //mail('rkwebsolution2017@gmail.com',$mailSubject,$mailsub,$headers2);
-        @mail($customeremail, $mailSubject, $customermesage, $headers);
-      //  @mail($toEmail, $mailSubject, $mailsub, $headers2);
-         @mail("jewelercart@gmail.com", $mailSubject, $mailsub, $headers2);
-        $this->Commonmodel->managedEmails($customerid, $orderid, 'orders', $mailSubject, $mailsub);
+        $this->sendOrderReceiptEmails($orderid, $customerid, $row_cust, $customermesage, $mailsub);
     }
 
     function orderconfirmation2($orderid = '', $mail = '')
@@ -1309,6 +1393,8 @@ class Shoppingbasket extends CI_Controller
         $customerid = $this->session->userdata('userid');
         $data['customerid'] = $customerid;
         $this->Shoppingbasketmodel->confirmOrder($orderid, true);
+        // Save the shipping method and price on the order BEFORE the receipt emails are built, so they include shipping.
+        $this->Shoppingbasketmodel->get_order_pk_id($orderid);
         $mode = $this->Shoppingbasketmodel->Transactionmode();
         $data = $this->security->xss_clean($data);
         $customerid = $this->session->userdata('userid');
@@ -1318,36 +1404,106 @@ class Shoppingbasket extends CI_Controller
         $mailsub = $this->orderConfirmedEmail($orderid, $row_cust, $customr_name, $customerid);
         // print_r($mailsub);exit;
         $customermesage = $this->orderConfirmedEmailCustomer($orderid, $row_cust, $customr_name, $customerid, 'customer');
-        $toEmail = getadmin_contact_info('email');
-        
-    
-        $customeremail = $_SESSION['useremail'];
-        $headers = "Reply-To: " . getadmin_contact_info() . " <" . $toEmail . ">\r\n";
-        $headers .= "Return-Path: " . getadmin_contact_info() . " <" . $toEmail . ">\r\n";
-        $headers .= "From: " . getadmin_contact_info() . " <" . $toEmail . ">\r\n";
-        $headers .= "Organization: " . getadmin_contact_info() . "\r\n";
+        $this->sendOrderReceiptEmails($orderid, $customerid, $row_cust, $customermesage, $mailsub);
+    }
+
+    /**
+     * Send and audit the customer receipt and internal order notification.
+     * Mail failures are logged but never turn a successful payment into an error.
+     */
+    private function sendOrderReceiptEmails($orderid, $customerid, $row_cust, $customerMessage, $adminMessage)
+    {
+        $customerEmail = '';
+        if (is_object($row_cust) && !empty($row_cust->email)) {
+            $customerEmail = trim($row_cust->email);
+        } elseif ($this->session->userdata('useremail')) {
+            $customerEmail = trim((string) $this->session->userdata('useremail'));
+        } elseif (!empty($_SESSION['useremail'])) {
+            $customerEmail = trim((string) $_SESSION['useremail']);
+        }
+
+        // Use an address on the sending domain for both the visible From and
+        // SMTP envelope sender so SPF/DMARC alignment is preserved.
+        $fromEmail = 'orders@diamondbayou.com';
+        $subject = 'Diamond Bayou Order Confirmation #' . $orderid;
+        $headers = "Reply-To: Diamond Bayou <" . $fromEmail . ">\r\n";
+        $headers .= "From: Diamond Bayou <" . $fromEmail . ">\r\n";
+        $headers .= "Return-Path: <" . $fromEmail . ">\r\n";
         $headers .= "MIME-Version: 1.0\r\n";
-        $headers .= "Content-type: text/html; charset=iso-8859-1\r\n";
-        $headers .= "X-Priority: 3\r\n";
-        $headers .= "X-Mailer: PHP" . phpversion() . "\r\n";
-        
-        
-        
-    
-    
-    
-    
-        $headers2 = $headers;
-        $mailSubject = 'New Order Information';
-        
- 
-        
-        //mail('rakshitpatel50@gmail.com',$mailSubject,$customermesage,$headers);
-        //mail('rkwebsolution2017@gmail.com',$mailSubject,$mailsub,$headers2);
-        @mail($customeremail, $mailSubject, $customermesage, $headers);
-      //  @mail($toEmail, $mailSubject, $mailsub, $headers2);
-         @mail("jewelercart@gmail.com", $mailSubject, $mailsub, $headers2);
-        $this->Commonmodel->managedEmails($customerid, $orderid, 'orders', $mailSubject, $mailsub);
+        $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
+        $headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
+
+        $causeLabels = array(
+            'clean-water' => 'Clean Water',
+            'clean-air' => 'Clean Air',
+            'education' => 'Education',
+            'poverty' => 'Poverty',
+            'hunger' => 'Hunger',
+        );
+        $cause = (string) $this->session->userdata('checkout_cause');
+        if (isset($causeLabels[$cause])) {
+            $amount = number_format(max(0, (float) $this->session->userdata('checkout_cause_amount')), 2);
+            $givingBack = '<div style="margin:20px 0;padding:15px;background:#f3f7fa;border-left:4px solid #0C4C7F;">'
+                . '<strong>Giving Back selection:</strong> ' . htmlspecialchars($causeLabels[$cause], ENT_QUOTES, 'UTF-8')
+                . ' &mdash; Diamond Bayou contribution: $' . $amount . '</div>';
+            $customerMessage = str_replace('</body>', $givingBack . '</body>', $customerMessage);
+            $adminMessage = str_replace('</body>', $givingBack . '</body>', $adminMessage);
+        }
+
+        // High-value card orders are authorized only; tell the buyer (and staff) that an ID check comes first.
+        $holdRow = $this->Shoppingbasketmodel->getFraudOrder($orderid);
+        if ($holdRow && (int) $holdRow['fraud_hold'] === 1) {
+            $customerHold = '<div style="margin:20px 0;padding:15px;background:#fff8e1;border-left:4px solid #e0a800;">'
+                . '<strong>Your order is on a short security hold.</strong> Your card has been authorized but <strong>not charged yet</strong>. '
+                . 'Because this order is over $' . number_format(FRAUD_HOLD_MIN_USD) . ', we verify your identity before charging your card. Our team will contact you shortly. '
+                . 'If the check is not completed within 7 days, the hold on your card is released and the order is cancelled.<br><br>'
+                . 'Your order will ship via USPS Registered Mail to your nearest post office. Please bring a government photo ID that matches the name on this order.</div>';
+            $staffHold = '<div style="margin:20px 0;padding:15px;background:#fdecea;border-left:4px solid #dc3545;">'
+                . '<strong>ID CHECK REQUIRED - card authorized, NOT charged.</strong> Verify the buyer, then use Verify &amp; Capture in the admin order page: '
+                . htmlspecialchars(SITE_URL . 'admin/getorderdetail_view/' . (int) $holdRow['id'], ENT_QUOTES, 'UTF-8') . '</div>';
+            $customerMessage = (strpos($customerMessage, '</body>') !== false) ? str_replace('</body>', $customerHold . '</body>', $customerMessage) : $customerMessage . $customerHold;
+            $adminMessage = (strpos($adminMessage, '</body>') !== false) ? str_replace('</body>', $staffHold . '</body>', $adminMessage) : $adminMessage . $staffHold;
+        }
+
+        // Local testing only: save the receipts as files because XAMPP cannot send mail.
+        if (strpos((string) SITE_URL, '.local') !== false) { // only on a computer using diamondbayou.local, never on the live site
+            $outbox = APPPATH . 'logs/outbox/';
+            if (!is_dir($outbox)) {
+                @mkdir($outbox, 0777, true);
+            }
+            @file_put_contents($outbox . 'order-' . (int) $orderid . '-customer.html', '<!-- To: ' . $customerEmail . ' | Subject: ' . $subject . ' -->' . "
+" . $customerMessage);
+            @file_put_contents($outbox . 'order-' . (int) $orderid . '-admin.html', '<!-- To: admin | Subject: ' . $subject . ' -->' . "
+" . $adminMessage);
+        }
+
+        $customerSent = false;
+        if (filter_var($customerEmail, FILTER_VALIDATE_EMAIL)) {
+            $customerSent = @mail($customerEmail, $subject, $customerMessage, $headers, '-f' . $fromEmail);
+        } else {
+            log_message('error', 'ORDER_RECEIPT_INVALID_CUSTOMER_EMAIL: Order ID ' . $orderid);
+        }
+
+        $adminRecipients = array_unique(array_filter(array(
+            filter_var($fromEmail, FILTER_VALIDATE_EMAIL) ? $fromEmail : '',
+            'jewelercart@gmail.com',
+        )));
+        $adminSent = true;
+        foreach ($adminRecipients as $adminEmail) {
+            if (!@mail($adminEmail, $subject, $adminMessage, $headers, '-f' . $fromEmail)) {
+                $adminSent = false;
+                log_message('error', 'ORDER_RECEIPT_ADMIN_SEND_FAILED: Order ID ' . $orderid . ' recipient=' . $adminEmail);
+            }
+        }
+
+        $logLevel = ($customerSent && $adminSent) ? 'info' : 'error';
+        log_message($logLevel, 'ORDER_RECEIPT_SEND: Order ID ' . $orderid
+            . ' customer=' . ($customerSent ? 'accepted' : 'failed')
+            . ' admin=' . ($adminSent ? 'accepted' : 'failed'));
+
+        // Keep an auditable copy even if the hosting mail transport rejects delivery.
+        $this->Commonmodel->managedEmails($customerid, $orderid, 'orders', $subject, $customerMessage);
+        return $customerSent && $adminSent;
     }
 
     /* Sent an email to customer and admin when order is confirmed */
@@ -1487,6 +1643,52 @@ class Shoppingbasket extends CI_Controller
     }
     function estimateShipping($service = '', $country = '', $zipcode = '', $state = '', $city = '', $street_address = '')
     {
+        // EasyPost replaces the retired FedEx SOAP rate service below. Keep the
+        // response format (message~amount) for the legacy checkout JavaScript.
+        $this->load->library('Easypost_service');
+        if (!$this->easypost_service->isConfigured()) {
+            log_message('error', 'EasyPost rate request skipped: EASYPOST_API_KEY is not configured.');
+            echo '<b><font color="red">Shipping rates are temporarily unavailable.</font></b>~0';
+            return;
+        }
+
+        try {
+            $address = array(
+                'street1' => rawurldecode($street_address),
+                'city' => rawurldecode($city),
+                'state' => strtoupper(rawurldecode($state)),
+                'zip' => rawurldecode($zipcode),
+                'country' => strtoupper(rawurldecode($country ?: 'US')),
+            );
+            $result = $this->easypost_service->getRates($address);
+            $rates = $result['rates'];
+            $selected = null;
+            $requestedService = strtoupper(str_replace(array('-', ' '), '_', rawurldecode($service)));
+
+            foreach ($rates as $rate) {
+                $rateService = isset($rate['service']) ? strtoupper(str_replace(array('-', ' '), '_', $rate['service'])) : '';
+                if ($requestedService !== '' && $rateService === $requestedService) {
+                    $selected = $rate;
+                    break;
+                }
+            }
+            if ($selected === null && !empty($rates)) {
+                $selected = $rates[0];
+            }
+            if ($selected === null || !isset($selected['rate'])) {
+                throw new RuntimeException('No shipping services are available for this address.');
+            }
+
+            $amount = number_format((float) $selected['rate'], 2, '.', '');
+            $carrier = isset($selected['carrier']) ? $selected['carrier'] : 'Carrier';
+            $serviceName = isset($selected['service']) ? $selected['service'] : 'shipping';
+            echo '<b><font color="red">Estimated ' . html_escape($carrier . ' ' . $serviceName) . ' shipping cost is $' . $amount . '.</font></b>~' . $amount;
+        } catch (Exception $exception) {
+            log_message('error', 'EasyPost rate request failed: ' . $exception->getMessage());
+            echo '<b><font color="red">We could not calculate shipping for this address. Please verify it and try again.</font></b>~0';
+        }
+        return;
+
         require_once(config_item('base_path') . 'system/application/libraries/library/fedex-common.php5');
         $newline = "<br />";
         $path_to_wsdl = config_item('base_path') . 'system/application/libraries/wsdl/RateService_v7.wsdl';
@@ -1773,16 +1975,17 @@ Please Wait One Moment While We process your card.<br>
     
     public function delete_item()
     {
-        $id = $this->input->post('id');
+        $this->output->set_content_type('application/json');
+        $id = (int) $this->input->post('id');
 
-        if (!$id) {
-            echo json_encode(['success' => false, 'message' => 'Invalid ID']);
+        if ($id <= 0) {
+            $this->output->set_status_header(400)->set_output(json_encode(array('success' => false, 'message' => 'Invalid ID')));
             return;
         }
     
         $this->load->model('cartmodel');
         $deleted = $this->cartmodel->deletcartitembyid($id);
     
-        echo json_encode(['success' => $deleted]);
+        $this->output->set_output(json_encode(array('success' => (bool) $deleted)));
     }
 } 

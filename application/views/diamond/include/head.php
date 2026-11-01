@@ -14,8 +14,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css"
     integrity="sha512-tS3S5qG0BlhnQROyJXvNjeEM4UpMXHrQfTGmbQ1gKmelCxlSEBUaxhRBj/EFTzpbP4RVSrpEikbmdJobCvhE3g=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
-<link rel="stylesheet" href="<?=base_url()?>/assets_new_home/css/custom-style.css">
-<link rel="stylesheet" href="<?=base_url()?>/assets_new_home/css/custom.css">
+<link rel="stylesheet" href="<?=base_url()?>/assets_new_home/css/custom-style.css?v=20260928-2">
+<link rel="stylesheet" href="<?= base_url('assets_new_home/css/custom.css') ?>?v=<?= filemtime(FCPATH . 'assets_new_home/css/custom.css') ?>">
 
 <link href="https://cdn.jsdelivr.net/npm/nouislider@15.7.1/dist/nouislider.min.css" rel="stylesheet">
 <link rel="stylesheet" href="<?=base_url()?>/assets_new_home/css/custom-slider.css">

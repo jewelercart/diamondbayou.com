@@ -20,13 +20,15 @@
 		#main-menu{color: #fff;}
 		.tophheadr_bk{background: #000000;}
 		.header_top_logo{padding: 15px 0px 10px 0px;}
+		.distributor-signup-btn{display:inline-block;background:#ffd51e;color:#111!important;padding:13px 24px;font-size:20px;font-weight:700;text-transform:uppercase;text-decoration:none;border:1px solid #d7b000;line-height:1.2;}
+		.distributor-signup-btn:hover{background:#ffe052;color:#111!important;text-decoration:none;}
 		</style>
 	</head>
 	<body>
 		<div class="main_wraper">
 			<div class="tophheadr_bk">
 				<div class="header_top_logo">
-					<a href="<?php echo SITE_URL; ?>affiliate"><img src="<?php echo SITE_URL; ?>assets/images/new-african-diamonds.jpeg?v=20260922-2" alt="New African Diamonds &amp; Co." style="width:150px;height:150px;object-fit:cover;border-radius:50%" /></a>
+					<a href="<?php echo SITE_URL; ?>"><img src="<?php echo SITE_URL; ?>assets/site_images/diamond-bayou-logo.png" alt="Diamond Bayou" style="width:200px;height:auto" /></a>
 				</div>
 				<br>
 				<div id="main-menu">
@@ -39,7 +41,7 @@
 											<li><a href="<?php echo SITE_URL; ?>affiliate?manufacturer=overnight">Diamond Jewelry</a></li>
 											<li><a href="<?php echo SITE_URL; ?>affiliate?manufacturer=lab-jewelry">Lab Jewelry</a></li>
 											<li><a href="<?php echo SITE_URL; ?>affiliate?manufacturer=urban-jewelry">Urban Jewelry</a></li>
-											<li><a href="<?php echo SITE_URL; ?>affiliate?manufacturer=richard-cannon">Affordable Jewelry</a></li>
+											<li><a href="<?php echo SITE_URL; ?>affiliate?manufacturer=richard-cannon">Jewelry</a></li>
 										</ul>
 									</div>
 								</div>
@@ -59,6 +61,20 @@
 								</div>
 							</div>
 						</li>
+						<li class="margin_none"> <a href="#javascrip;">Build Your Own</a>
+							<div>
+								<div class="main-nav-column">
+									<div class="devide">
+										<ul>
+											<li><a href="<?php echo SITE_URL; ?>engagement/search">Build Your Own Ring</a></li>
+											<li><a href="<?php echo SITE_URL; ?>jewelry/build_earings">Build Your Own Earring</a></li>
+											<li><a href="<?php echo SITE_URL; ?>jewelry/buildthree_stonesring">Build Your Own Three Stone Ring</a></li>
+											<li><a href="<?php echo SITE_URL; ?>jewelry/buildiamond_pendant">Build Your Own Pendant</a></li>
+										</ul>
+									</div>
+								</div>
+							</div>
+						</li>
 						<li>
 							<form autocomplete="on" action="<?php echo SITE_URL?>affiliate" class="search_formbk" name="f_search" method="get">
 								<span class="setsearch_field"><input type="text" value="<?php echo (isset($searchField) && !empty($searchField))?$searchField:'search';?>" class="" onblur="if (this.value==''){this.value='search'}" onfocus="this.value=''" name="search_field" /></span>
@@ -73,8 +89,7 @@
 					<div><img src="<?php echo SITE_URL.'images/dealers.jpg?v=0.1'; ?>" alt="Authorize Reseller" /></div>
 					<br><br><br><br><br>
 					<div class="clear"></div><br><br><br>
-					<div style="text-align: center;"><a href="<?php echo SITE_URL; ?>affiliate/account_login"><img src="<?php echo WHSITE_IMGURL; ?>sign_inbtn.jpg" alt="Sign In" /></a></div>
-					<div style="text-align: center;"><a href="<?php echo SITE_URL; ?>affiliate/account_login"><img src="<?php echo WHSITE_IMGURL; ?>create_acbtn.jpg" alt="Create Account" /></a></div>
+					<div style="text-align: center;"><a class="distributor-signup-btn" href="<?php echo SITE_URL; ?>affiliate/account_signup">Become our Distributor Today!</a></div>
 				</div>
 				<div class="clear"></div>
 			</div>
@@ -251,7 +266,7 @@
 												</div>
 												<div class="form-check">
 													<input type="checkbox" class="form-check__input manufacturer_type" id="manufacturer_richard" value="richard-cannon" />
-													<label class="form-check__label" for="manufacturer_richard"><span class="form-check__name">Affordable Jewelry</span></label>
+													<label class="form-check__label" for="manufacturer_richard"><span class="form-check__name">Jewelry</span></label>
 												</div>
 												<div class="form-check">
 													<input type="checkbox" class="form-check__input manufacturer_type" id="manufacturer_stuller" value="stuller" />

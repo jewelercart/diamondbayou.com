@@ -1,0 +1,155 @@
+.custom-input::placeholder {
+    font-size: 1.5rem;
+}
+          
+.review-container {
+    position: relative;
+    padding: 80px;
+    margin: 40px auto;
+    box-sizing: border-box;
+}
+            
+.corner {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.corner.top-right {
+    top: 0;
+    right: 0;
+    transform: scaleX(-1);
+}
+
+.corner.bottom-left {
+    bottom: 0;
+    left: 0;
+    transform: scaleY(-1);
+}
+            
+.corner.top-right::before, .corner.top-right::after, .corner.top-right .line,
+.corner.bottom-left::before, .corner.bottom-left::after, .corner.bottom-left .line {
+    content: '';
+    position: absolute;
+    background: rgba(169, 115, 97, 0.55);
+}
+            
+.corner.top-right::before,
+.corner.bottom-left::before {
+    left: 8px;
+    top: 0;
+    width: 2px;
+    height: 60px;
+    background: rgba(169, 115, 97, 0.55);
+}
+            
+.corner.top-right::after,
+.corner.bottom-left::after {
+    left: 16px;
+    top: 0;
+    width: 2px;
+    height: 70px;
+    background: #A97361;
+}
+            
+.corner.top-right .line.horizontal1,
+.corner.bottom-left .line.horizontal1 {
+    top: 16px;
+    left: 0;
+    width: 60px;
+    height: 2px;
+    background: rgba(169, 115, 97, 0.55);
+}
+
+.corner.top-right .line.horizontal2,
+.corner.bottom-left .line.horizontal2 {
+    top: 24px;
+    left: 5px;
+    width: 65px;
+    height: 2px;
+    background: #A97361;
+}
+            
+.corner .line {
+    position: absolute;
+    display: block;
+}
+            
+.profile-image{
+    width:106px;
+    height:104px;
+    border-radius:50%;
+    background:#F5EFE8;
+}
+            
+.profile-image img {
+    filter: brightness(0) saturate(100%) invert(11%) sepia(100%) saturate(7499%) hue-rotate(240deg) brightness(100%) contrast(100%);
+}
+            
+.profile-circle {	
+    width:56px;
+    height:56px;
+    margin:23px;
+}
+            
+.cart-button svg path{
+    fill: #fff !important;
+}
+
+.bg-light-gray{
+    background:#F5EFE8;
+}
+
+
+
+.shape-item.selected {
+  border: 2px solid #104F81 !important;
+  border-radius:15%;
+  background: #F5EFE8;
+}
+
+.shape-item:hover {
+  border: 2px solid rgba(16, 79, 129, 0.45) !important;
+  border-radius:15%;
+}
+
+.col-1-5 {
+  width: 20%;
+  flex: 0 0 auto;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .col-1-5 {
+    width: 33.3333%;
+  }
+}
+
+@media (max-width: 576px) {
+  .col-1-5 {
+    width: 50%;
+  }
+}
+
+.form-check-input:checked {
+  background-color: #080908;
+  border-color: #080908;
+}
+
+.no-hover:hover,
+.no-hover:focus {
+  background-color: transparent !important;
+  color: inherit !important;
+  border-color: inherit !important;
+  box-shadow: none !important;
+}
+/* Faceted shape and fancy-color markers retained from the original diamond menu. */
+.diamond-menu-icon{display:inline-block!important;flex:0 0 23px;width:23px!important;height:23px!important;margin:0 9px 0 0!important;overflow:visible;vertical-align:middle}
+.main-header .mega-menu .list-m li a>.diamond-menu-icon{width:23px!important;height:23px!important;object-fit:initial}
+.db-mega-group a>.diamond-menu-icon{width:22px!important;height:22px!important;margin-right:9px!important}
+.db-mega-group a>.db-mega-label{margin:0 auto 0 0!important}
+.db-mega-group a>.db-mega-arrow{margin-left:12px!important}
+@media(max-width:980px){.diamond-menu-icon{width:21px!important;height:21px!important;flex-basis:21px}}

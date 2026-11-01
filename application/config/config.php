@@ -24,11 +24,13 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 |
 */
 ini_set('memory_limit', '-1');
-$config['base_url'] = 'https://www.diamondbayou.com/';
+$is_localhost = isset($_SERVER['HTTP_HOST'])
+	&& in_array(strtolower($_SERVER['HTTP_HOST']), array('localhost:8080', '127.0.0.1:8080'), true);
+$config['base_url'] = $is_localhost ? 'http://' . $_SERVER['HTTP_HOST'] . '/' : 'https://www.diamondbayou.com/';
 $config['template'] = 'erd/';
 $config['table_perfix']='dev_';
 $config['site_name']= 'Welcome to The Godstone Diamond and E-store';
-$config['site_email']='orders@godstonediamonds.com';
+$config['site_email']='orders@diamondbayou.com';
 $config['wwwroot']='/home/goddev/';
 $config['www']='https://www.diamondbayou.com/';
 $config['base_path']='/home/diabayou/public_html/';
@@ -114,7 +116,7 @@ $config['charset'] = 'UTF-8';
 | setting this variable to TRUE (boolean).  See the user guide for details.
 |
 */
-$config['enable_hooks'] = FALSE;
+$config['enable_hooks'] = TRUE;
 
 /*
 |--------------------------------------------------------------------------
@@ -536,3 +538,9 @@ $config['rewrite_short_tags'] = FALSE;
 | Array:		array('10.0.1.200', '192.168.5.0/24')
 */
 $config['proxy_ips'] = '';
+
+// Custom jewelry design requests.
+$config['custom_quote_to'] = 'customorders@diamondbayou.com';
+$config['custom_quote_from'] = 'orders@diamondbayou.com';
+// Diamond page buttons (Request More Info, Ask an Expert, Drop a Hint, Schedule Viewing, Email a Friend) are emailed here.
+$config['diamond_inquiry_email'] = 'diamonds@diamondbayou.com';

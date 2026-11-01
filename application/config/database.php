@@ -95,3 +95,13 @@ $db['default'] = array(
 	'failover' => array(),
 	'save_queries' => TRUE
 );
+
+$db_is_localhost = isset($_SERVER['HTTP_HOST'])
+	&& in_array(strtolower($_SERVER['HTTP_HOST']), array('localhost:8080', '127.0.0.1:8080'), true);
+
+if ($db_is_localhost) {
+	$db['default']['hostname'] = '127.0.0.1';
+	$db['default']['username'] = 'root';
+	$db['default']['password'] = '';
+	$db['default']['database'] = 'diabayou_diamonds';
+}

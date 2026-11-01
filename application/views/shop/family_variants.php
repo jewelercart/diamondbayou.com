@@ -6,7 +6,7 @@ if (!empty($family_items)) { ?>
   <p class="family-variants-intro"><?php echo count($family_items); ?> options belong to this product family. Select one to view its exact image, specifications and price.</p>
   <div class="family-variants-grid">
     <?php foreach ($family_items as $variant) {
-      $variant_image = !empty($variant['image']) ? $variant['image'] : (defined('SITE_URL') ? SITE_URL . 'images/no-image.png' : base_url('images/no-image.png'));
+      $variant_image = !empty($variant['image']) ? $variant['image'] : base_url('product-image-unavailable.svg');
       $variant_price = isset($variant['price']) ? (float) preg_replace('/[^0-9.]/', '', (string) $variant['price']) : 0;
       $variant_label = !empty($variant['variant_label']) ? $variant['variant_label'] : (!empty($variant['sku']) ? $variant['sku'] : 'View option');
     ?>

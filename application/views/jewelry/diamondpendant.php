@@ -1,4 +1,31 @@
 <style type="text/css">
+.dmPendantSection { max-width: 1280px; margin: 0 auto 64px; padding: 0 20px; box-sizing: border-box; }
+.dmPendantSection *, .dmPendantSection *::before, .dmPendantSection *::after { box-sizing: border-box; }
+.dmPendantSection .right_sublock { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; width: 100%; margin: 0; }
+.dmPendantSection .right_sublock > h3 { grid-column: 1 / -1; margin: 8px 0 0; font-size: 24px; font-weight: 500; color: #0d1627; }
+.dmPendantSection .rgleft_sblock, .dmPendantSection .rgright_sblock { float: none; width: auto; max-width: none; min-width: 0; padding: 0; margin: 0; }
+.dmPendantSection .leftblock_box { width: 100%; max-width: none; min-height: 0; padding: 20px; margin-bottom: 18px; background: #f7f4ef; border: 1px solid #e2ded8; color: #182a3f; }
+.dmPendantSection .leftblock_box h4 { color: #182a3f; font-size: 17px; margin: 0; }
+.dmPendantSection .leftblock_box a, .dmPendantSection .leftblock_box .grLabel, .dmPendantSection .leftblock_box .yLabel, .dmPendantSection .leftblock_box label { color: #182a3f !important; }
+.dmPendantSection .leftblock_box a.btnLinkStyle { background: #fff; border: 1px solid #cfd5dc; border-radius: 3px; padding: 7px 10px; margin: 5px 5px 0 0; }
+.dmPendantSection .leftblock_box a.btnLinkStyle:hover { background: #0d1627; color: #fff !important; }
+.dmPendantSection .leftblock_box input[type="checkbox"] { margin: 0 5px 0 0; vertical-align: middle; }
+.dmPendantSection .leftblock_box select { width: 100%; max-width: 100%; padding: 8px; border: 1px solid #cfd5dc; background: #fff; }
+.dmPendantSection .pendantLabel { float: none; width: auto; background: none; color: #0d1627 !important; text-align: left; padding: 0; font-size: 22px; font-weight: 500; }
+.dmPendantSection .clickLabel { background: none; color: #596574 !important; padding: 6px 0 12px; font-size: 13px; }
+.dmPendantSection #pendantresules, .dmPendantSection #pendantresules > div { width: 100%; min-width: 0; }
+.dmPendantSection #pendantresules > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.dmPendantSection #pendantresules .engagement-product { float: none; width: 100% !important; height: auto; min-height: 0; margin: 0; padding: 12px; background: #fff; border: 1px solid #e1e4e7; text-align: left; }
+.dmPendantSection #pendantresules .image-engagement { width: 100%; height: auto; aspect-ratio: 1 / 1; margin: 0; display: flex; align-items: center; justify-content: center; background: #faf9f7; }
+.dmPendantSection #pendantresules .image-engagement a { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; }
+.dmPendantSection #pendantresules .image-engagement img { width: 100% !important; height: 100% !important; max-width: 240px; max-height: 240px; object-fit: contain; }
+.dmPendantSection #pendantresules .prodDescLabel { color: #0d1627 !important; text-align: left; font-size: 14px; line-height: 1.45; margin: 12px 0 0; overflow-wrap: anywhere; }
+.dmPendantSection #pendantresules .prodDescLabel span { color: #0d1627 !important; font-weight: 600; margin-top: 5px; }
+.dmPendantSection #pendantresules .prodDescLabel a { display: inline-block; color: #104f81 !important; margin-top: 5px; text-decoration: underline; }
+.dmPendantSection #pendantresules .clear { display: none; }
+@media (max-width: 900px) { .dmPendantSection .right_sublock { grid-template-columns: 210px minmax(0, 1fr); gap: 18px; } .dmPendantSection #pendantresules > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 650px) { .dmPendantSection { padding: 0 14px; } .dmPendantSection .right_sublock { display: block; } .dmPendantSection .rgleft_sblock { margin: 16px 0; } .dmPendantSection #pendantresules > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .dmPendantSection #pendantresules .engagement-product { padding: 8px; } }
+@media (max-width: 380px) { .dmPendantSection #pendantresules > div { grid-template-columns: 1fr; } }
 .commonheader{
 background: none repeat scroll 0 0 #282a29 !important;
 color: #fff;
@@ -90,7 +117,7 @@ function submitform(){
 
 				<div class="yLabel">By Email</div>
                 <div><strong>Customer Sales &amp; Service</strong><br>
-                <a href="mailto:leefredricksonmo@gmail.com">leefredricksonmo@gmail.com</a>
+                <a href="mailto:orders@diamondbayou.com">orders@diamondbayou.com</a>
                 </div><br>
 				<div class="yLabel">Service Hours</div>
                 <div>9am - 5pm Monday - Friday</div>

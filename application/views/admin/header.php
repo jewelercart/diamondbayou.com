@@ -279,10 +279,12 @@
 								</li>
 								<li><a href="<?=SITE_URL?>admin/loosediamondsii"><i class="fa fa-cogs nav_icon"></i>Market Place II</a></li>
 								<li>
-									<a href="#" onclick="showDropDownMenuAdmin('e-commerce-submenu')"><i class="fa fa-cogs nav_icon"></i>E - Commerce <span class="nav-badge">4</span> <span class="fa arrow"></span></a>
+									<a href="#" onclick="showDropDownMenuAdmin('e-commerce-submenu')"><i class="fa fa-cogs nav_icon"></i>E - Commerce <span class="nav-badge">6</span> <span class="fa arrow"></span></a>
 									<ul class="nav nav-second-level" id="e-commerce-submenu" <?php checkActiveParentPage('ec'); ?>>
 										<li> <a <?php checkActivePage('ec', 'ec1'); ?> href="<?=SITE_URL?>admin/ideximport?pc=ec&cp=ec1"><span class="glyphicon glyphicon-import"></span> Upload Diamonds</a> </li>
 										<li> <a <?php checkActivePage('ec', 'ec2'); ?> href="<?=SITE_URL?>admin/customers?pc=ec&cp=ec2"><span class="glyphicon glyphicon-import"></span> Manage Customers</a> </li>
+										<li> <a <?php checkActivePage('ec', 'ec7'); ?> href="<?=SITE_URL?>admin/affiliate_customers?pc=ec&cp=ec7"><span class="glyphicon glyphicon-user"></span> Affiliate Customers</a> </li>
+										<li> <a <?php checkActivePage('ec', 'ec8'); ?> href="<?=SITE_URL?>admin/affiliate-tracking?pc=ec&cp=ec8"><span class="glyphicon glyphicon-stats"></span> Affiliate Tracking</a> </li>
 										<li> <a <?php checkActivePage('ec', 'ec3'); ?> href="<?=SITE_URL?>admin/testimonial?pc=ec&cp=ec3"><span class="glyphicon glyphicon-import"></span> Testimonials</a> </li>
 										<li> <a <?php checkActivePage('ec', 'ec4'); ?> href="<?=SITE_URL?>admin/coupon?pc=ec&cp=ec4"><span class="glyphicon glyphicon-import"></span> Coupon Manager</a> </li>
 										<li> <a <?php checkActivePage('ec', 'ec5'); ?> href="<?=SITE_URL?>admin/feedbacks?pc=ec&cp=ec5"><span class="glyphicon glyphicon-import"></span> Feedback Manager</a> </li>

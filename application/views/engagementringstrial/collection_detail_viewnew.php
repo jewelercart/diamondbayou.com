@@ -468,7 +468,7 @@ Jewelry Consultants to help you make the right decision.</div>
                <br><div id="center_diamond_list"></div><br>                   
                     <div class="clear"></div>
                     <div class="learn_about">
-                        <div class="dataseting">Order Today for free Engagement Ring Delivery on <?php echo nextDate().' or set in jewelry on '.nextDate(11); ?>.</div>
+                        <div class="dataseting"><?php echo htmlspecialchars(delivery_window_text(), ENT_QUOTES, 'UTF-8'); ?></div>
                     </div><br>
                     <div class="">
                         <a href="<?php echo SITE_URL.'account/account_wishlist/'.$rowsring['stock_number']; ?>" class="button_link">Save this design</a>

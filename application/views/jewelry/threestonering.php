@@ -44,17 +44,62 @@ function set3StoneRings(metalvalue, view_type) {
 }
 </script>
 <style>
-.product_column{height: 305px;}
-.steps_rgarow img {
-width: 39px;
-height: 39px;
-right: 42px;
-position: absolute;
-top: 2px;
-z-index: 999;
+.three-stone-builder .steps_rowst {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: calc(100% - 12px);
+  box-sizing: border-box;
+}
+.three-stone-builder .steps_rowst .cols_box {
+  float: none;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  box-sizing: border-box;
+  border-right: 1px solid #ddd;
+}
+.three-stone-builder .steps_rowst .cols_box:nth-of-type(4) { border-right: 0; }
+.three-stone-builder .steps_rowst .cols_box h3 { margin: 0; }
+.three-stone-builder .steps_rowst .cols_box > div { float: none; }
+.three-stone-builder .steps_rowst .clear { display: none; }
+.three-stone-builder .steps_rgarow img {
+  width: 39px;
+  height: 39px;
+  right: 42px;
+  position: absolute;
+  top: 2px;
+  z-index: 1;
+}
+.three-stone-builder .product_block {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 12px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+.three-stone-builder .product_block .product_column {
+  float: none;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  box-sizing: border-box;
+}
+.three-stone-builder .product_block .product_imgcols { height: 213px; }
+.three-stone-builder .product_block .product_imgcols img { max-width: 100%; height: auto; }
+.three-stone-builder .product_block > .clear { display: none; }
+@media (max-width: 767px) {
+  .three-stone-builder .steps_rowst { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .three-stone-builder .steps_rowst .cols_box:nth-of-type(2) { border-right: 0; }
+  .three-stone-builder .product_block { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .three-stone-builder .steps_rowst { grid-template-columns: 1fr; }
+  .three-stone-builder .steps_rowst .cols_box { border-right: 0; border-bottom: 1px solid #ddd; }
+  .three-stone-builder .steps_rowst .cols_box:nth-of-type(4) { border-bottom: 0; }
 }
 </style>
-<div class="">
+<div class="three-stone-builder">
 	<div class="bread-crumb">
 		<div class="breakcrum_bk">
 			<ul>

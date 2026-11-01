@@ -33,6 +33,29 @@ class Jewelry extends CI_Controller {
 	{
 		$this->load->model('user');
 		$data['loginlink'] = $this->user->loginhtml();
+		// Show the current site header and footer (same chrome as the rest of the site) unless the
+		// page supplies its own complete HTML document.
+		if (is_string($layout) && stripos($layout, '<html') === false) {
+			$assets  = '<link rel="stylesheet" href="' . SITE_URL . 'css/site-body.css" />';
+			$assets .= '<link rel="stylesheet" href="' . SITE_URL . 'css/site-page.css" />';
+			$assets .= '<link rel="stylesheet" href="' . SITE_URL . 'css/site-style.css" />';
+			$assets .= '<link rel="stylesheet" href="' . SITE_URL . 'css/tamal.css" />';
+			$assets .= '<link rel="stylesheet" href="' . SITE_URL . 'css/jquery.popup.css" />';
+			$assets .= '<link rel="stylesheet" href="' . SITE_URL . 'css/heart_diamond.css" />';
+			$assets .= '<script src="' . SITE_URL . 'assets_new_home/js/jquery.min.js"></script>';
+			$assets .= '<script>var $=jQuery;var base_url=' . json_encode(SITE_URL) . ';var BASE_URL=base_url;var base_link=base_url;</script>';
+			$assets .= '<script src="' . SITE_URL . 'js/facebox.js"></script>';
+			$assets .= '<script src="' . SITE_URL . 'js/function.js"></script>';
+			$page  = $this->load->view('cover_pages/include/head', $data, true);
+			$page .= $assets;
+			$page .= $this->load->view('cover_pages/include/header', $data, true);
+			$page .= '<main class="ring-builder-page">' . $layout . '</main>';
+			$footer = $this->load->view('cover_pages/include/footer', $data, true);
+			$page .= str_replace('<script src="' . base_url() . 'assets_new_home/js/jquery.min.js"></script>', '', $footer);
+			$this->output->cache(0);
+			$this->output->set_output($page);
+			return;
+		}
 		$output = $this->load->view($this->config->item('template').'header' , $data , true);
 	  /*  	if($left!=1)
 		{
@@ -543,7 +566,7 @@ class Jewelry extends CI_Controller {
 		$data['item_id'] = $id;		
 		$data['details'] = $this->jewelrymodel->getPendentSettingsById($id); 
 		$row_metals = $this->jewelrymodel->getPendtantsMetals($style);
-		$data['order_ddate'] = date("l, F d",strtotime("+10 days")); 
+		$data['order_ddate'] = delivery_window_range(); 
  
 		$data['title'] = "Build Diamond Pendant|Build Your Own Diamond Pendant|Buy Diamond Pendant Online";
 		$data['onloadextraheader'] = "getpendantsettingsresult(0);";
@@ -625,7 +648,7 @@ class Jewelry extends CI_Controller {
         <meta name="revisit-after" content="7 days">
         <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">';
 
-        $data['order_ddate'] = date("l, F d",strtotime("+10 days"));
+        $data['order_ddate'] = delivery_window_range();
 
         $build_3stone = $this->session->userdata('build_3stone');
 
@@ -768,7 +791,7 @@ class Jewelry extends CI_Controller {
 	<meta name="revisit-after" content="7 days">
 	<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">';
 	
-	$data['order_ddate'] = date("l, F d",strtotime("+10 days"));
+	$data['order_ddate'] = delivery_window_range();
 	
 	$build_3stone = $this->session->userdata('build_3stone');
 	
@@ -906,6 +929,12 @@ class Jewelry extends CI_Controller {
 
 	
 		$data = $this->getCommonData();
+		// The three-stone builder always begins with its shape-selection screen.
+		// "false" is also used by older metal-filter links, so treat it as the
+		// canonical shape landing category (56).
+		if ($details === false || $details === '' || $details === 'false') {
+			$details = '56';
+		}
 		$this->load->model('diamondmodel'); 
 		$data['title'] = 'Build Your Own Three-Stone Ring';
 		$data['tabhtml'] = $this->commonmodel->getThreeStoneTab('diamonds');		 
@@ -928,9 +957,34 @@ class Jewelry extends CI_Controller {
 			$data['totaldiamond'] = $this->diamondmodel->getCountDiamond($minprice,$maxprice);
 			$data['totaldiamond'] = '<div class="norec_found">no rings found</div>';
                   
-			$cateview_list = $this->unique_cate_list( $details );
-                         
-			if( is_numeric($details) ) {
+			if (strpos((string) $details, 'shape-') === 0) {
+				$shape = substr((string) $details, 6);
+				$this->session->set_userdata('three_stone_selected_shape', strtolower($shape));
+				$this->load->model('Ringbuildermodel');
+				if ($this->Ringbuildermodel->isReady()) {
+					$shape_rows = $this->Ringbuildermodel->getMountings(true, $shape, '', 5000, 0, $metal);
+					$shape_list = $this->threed_rings_list($shape_rows['result'], $metal, $shape);
+					$cateview_list = $shape_list['product_lists'];
+					$unique_price_list = $shape_list['price_lists'];
+				} else {
+					// Development databases may not have the imported mapping yet.
+					// Preserve the original category flow as a safe fallback.
+					$legacy_shape = $shape === 'combination' ? 'Combination' : ucfirst($shape);
+					$legacy_category = $this->db->select('id')->from('dev_us_catagories')
+						->where('pid', 56)->like('catname', $legacy_shape)->limit(1)->get()->row_array();
+					$legacy_list = !empty($legacy_category['id'])
+						? $this->unique_section_products((int) $legacy_category['id'])
+						: array('product_list' => '', 'price_list' => array());
+					$cateview_list = $legacy_list['product_list'];
+					$unique_price_list = $legacy_list['price_list'];
+				}
+			} else {
+				$cateview_list = $this->unique_cate_list($details);
+			}
+
+			// Category 56 is the shape landing page itself. Do not replace its
+			// Round/Princess/Combination/Emerald cards with a product list.
+			if (is_numeric($details) && (int) $details !== 56) {
 				$uniqu_section = $this->unique_section_products( $details );
                                 if( !empty($uniqu_section['product_list']) ) {
                                     $cateview_list = $uniqu_section['product_list'];
@@ -1022,6 +1076,38 @@ class Jewelry extends CI_Controller {
 			
        // $results_subcate = $this->catemodel->getSubCategory($cate_id);
 	   $results_subcate =  $result->result_array();
+
+		// The three-stone builder must lead with the two primary shape choices.
+		// Keep any additional categories after the four designed landing cards.
+		if ((int) $cateid === 56) {
+			$shape_order = array(
+				'round' => 0,
+				'princess' => 1,
+				'combination' => 2,
+				'emerald' => 3,
+			);
+			usort($results_subcate, function ($left, $right) use ($shape_order) {
+				$left_name = strtolower(trim($left['catname']));
+				$right_name = strtolower(trim($right['catname']));
+				$left_rank = 100;
+				$right_rank = 100;
+
+				foreach ($shape_order as $shape => $rank) {
+					if (strpos($left_name, $shape) !== false) {
+						$left_rank = $rank;
+					}
+					if (strpos($right_name, $shape) !== false) {
+						$right_rank = $rank;
+					}
+				}
+
+				if ($left_rank === $right_rank) {
+					return strcmp($left_name, $right_name);
+				}
+
+				return $left_rank < $right_rank ? -1 : 1;
+			});
+		}
   
         $cateview_list = '';       
 
@@ -1032,6 +1118,19 @@ class Jewelry extends CI_Controller {
 				
                 $cateImgLink = RINGS_IMAGE.'crone/'.$rowcate['image'];
                 $catedt_link = SITE_URL . 'jewelry/build_three_stone_ring/'.$rowcate['id'];
+				if ((int) $cateid === 56) {
+					$name = strtolower(trim($rowcate['catname']));
+					$shape_slug = '';
+					foreach (array('round', 'princess', 'combination', 'emerald') as $candidate) {
+						if (strpos($name, $candidate) !== false) {
+							$shape_slug = $candidate;
+							break;
+						}
+					}
+					if ($shape_slug !== '') {
+						$catedt_link = SITE_URL . 'jewelry/build_three_stone_ring/shape-' . $shape_slug;
+					}
+				}
 
                 $cateview_list .= '<div class="product_column col-sm-3">
                             <div class="product_imgcols">
@@ -1080,7 +1179,7 @@ class Jewelry extends CI_Controller {
             return $return;
     }   
         
-        function threed_rings_list($threestonerings=array(), $metals_option='') {
+        function threed_rings_list($threestonerings=array(), $metals_option='', $builder_shape='') {
             $product_lists = '';
             $price_list = array();
             $i = 1;
@@ -1091,7 +1190,9 @@ class Jewelry extends CI_Controller {
                if( trim(strip_tags($threestone['description'])) != 'test' ) {
                $price_cols = metal_price_cols($metals_option);
 
-                   if( trim($threestone['small_image'])!='' &&  file_exists('images/rings/'.$threestone['small_image']) ) {
+                   if (!empty($threestone['builder_url'])) {
+                       $ring_image = $threestone['small_image'];
+                   } elseif( trim($threestone['small_image'])!='' &&  file_exists('images/rings/'.$threestone['small_image']) ) {
                        $ring_image = SITE_URL . 'images/rings/'.$threestone['small_image'];
                    } else {
                        $ring_image = SITE_URL . 'images/rings/noimage.jpg';
@@ -1100,7 +1201,7 @@ class Jewelry extends CI_Controller {
                    
                 $product_lists .= '<div class="product_column col-sm-3">
                     <div class="product_imgcols">
-                    <a href="'.SITE_URL.'jewelry/tothree_stonedetail/'.$threestone['stock_number'].'">
+                    <a href="'.(!empty($threestone['builder_url']) ? $threestone['builder_url'].'?builder=three&amp;builder_shape='.rawurlencode($builder_shape) : SITE_URL.'jewelry/tothree_stonedetail/'.$threestone['stock_number']).'">
                     <img src="'.$ring_image.'" alt="Ring Title" /></a></div>
                     <div class="desc_seting">
                     <div>'.substr($threestone['description'],0,45).'</div>

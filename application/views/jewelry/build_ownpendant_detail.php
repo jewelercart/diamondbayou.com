@@ -44,7 +44,7 @@ $img = file_exists($pth.'/'.$details['small_image']) ? config_item('base_url').$
       	<div class="pendant_reviewbk col-sm-7 pull-right">
         <div class="image_icons"> <a href="#javascript" onclick="pagPrint()"><img src="<?php echo config_item('base_url');?>img/page_img/printx_ic.jpg" alt="Print Page" width=""></a>&nbsp; <a href="#" class="letter_imglink"><img src="<?php echo config_item('base_url');?>img/page_img/leter_ic.jpg" width=""></a> </div>
         <br>
-        <div class="ordernwRow">Order now for free delivery on <?php echo $order_ddate; ?>.</div>
+        <div class="ordernwRow"><?php echo htmlspecialchars(delivery_window_text(), ENT_QUOTES, 'UTF-8'); ?></div>
         <br>
         <!--<div class="available_itemst">This item will ship in time for Valentine's Day.</div><br>-->
         <div class="chain_block">

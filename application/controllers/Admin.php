@@ -5016,6 +5016,44 @@ class Admin extends CI_Controller {
 
 	/* manage affiliation page */
 
+	function affiliate_tracking($tenantId = 0) {
+		$data = $this->getCommonData();
+		$data['name'] = $this->getAdminDetails();
+		if (!$this->isadminlogin()) {
+			$output = $this->load->view('admin/login', $data, true);
+			$this->output($output, $data);
+			return;
+		}
+
+		$this->load->model('AffiliateSaasModel', 'affiliateSaas');
+		$data['tracking_ready'] = $this->affiliateSaas->ready()
+			&& $this->db->table_exists('dev_affiliate_events')
+			&& $this->db->table_exists('dev_affiliate_payouts');
+		$data['message'] = $this->session->flashdata('affiliate_tracking_message');
+		$data['message_type'] = $this->session->flashdata('affiliate_tracking_message_type');
+
+		if ($data['tracking_ready'] && $this->input->post('record_payout')) {
+			list($ok, $message) = $this->affiliateSaas->payApprovedBalance(
+				(int) $tenantId,
+				$this->input->post('payout_reference', true),
+				$this->input->post('payout_note', true),
+				(int) $this->session->userdata('users_id')
+			);
+			$this->session->set_flashdata('affiliate_tracking_message', $message);
+			$this->session->set_flashdata('affiliate_tracking_message_type', $ok ? 'success' : 'error');
+			redirect('admin/affiliate_tracking/' . (int) $tenantId);
+			return;
+		}
+
+		$data['affiliates'] = $data['tracking_ready'] ? $this->affiliateSaas->adminOverview() : array();
+		$data['affiliate'] = ($data['tracking_ready'] && (int) $tenantId > 0)
+			? $this->affiliateSaas->adminDetail((int) $tenantId) : null;
+		$data['leftmenus'] = $this->Adminmodel->adminmenuhtml('Affiliate Tracking');
+		$data['title'] = 'Affiliate Tracking | Diamond Bayou Admin';
+		$output = $this->load->view('admin/affiliate_tracking', $data, true);
+		$this->output($output, $data);
+	}
+
 	function affiliate_mgmt($page_action='add', $id='') {
 
 		$this->load->helper(array('form', 'url'));
@@ -7130,6 +7168,59 @@ What does Jewelercart.com 5.0 Software do?<br><br>
 
 	/////////////// get order detail list
 
+	/**
+	 * Staff actions on an order that is waiting for the ID check (card authorized, not charged yet).
+	 *   verify  - ID checked and matches: charge the card and release the order for shipping
+	 *   release - ID failed / buyer unreachable: cancel the authorization (nothing is charged)
+	 *   note    - add an internal note
+	 */
+	function fraud_hold_action($id = 0)
+	{
+		$back = SITE_URL . 'admin/getorderdetail_view/' . (int) $id;
+		if (!$this->isadminlogin() || $_SERVER['REQUEST_METHOD'] !== 'POST') {
+			redirect(SITE_URL . 'admin');
+			return;
+		}
+		$this->load->model('Shoppingbasketmodel');
+		$table = $this->config->item('table_perfix') . 'order';
+		$order = $this->db->get_where($table, array('id' => (int) $id), 1)->row_array();
+		if (!$order || !$this->Shoppingbasketmodel->fraudColumnsReady()) {
+			$this->session->set_flashdata('fraud_msg', 'Order not found, or the fraud-protection database columns have not been added yet.');
+			redirect($back);
+			return;
+		}
+		$orderNo = $order['orders_id'];
+		$who = (string) ($this->session->userdata('username') ?: $this->session->userdata('useremail') ?: 'admin');
+		$action = (string) $this->input->post('action');
+
+		if ($action === 'note') {
+			$note = trim((string) $this->input->post('note'));
+			if ($note !== '') {
+				$this->Shoppingbasketmodel->addFraudNote($orderNo, $who . ': ' . substr($note, 0, 500));
+				$this->session->set_flashdata('fraud_msg', 'Note added.');
+			}
+			redirect($back);
+			return;
+		}
+
+		if (empty($order['stripe_payment_intent_id'])) {
+			$this->session->set_flashdata('fraud_msg', 'This order has no Stripe payment to act on.');
+			redirect($back);
+			return;
+		}
+		if ($action === 'verify') {
+			list($ok, $msg) = $this->Shoppingbasketmodel->captureHeldOrder($order, $who);
+		} elseif ($action === 'release') {
+			list($ok, $msg) = $this->Shoppingbasketmodel->cancelHeldOrder($order, $who, 'FAILED', 'Cancelled - ID check not passed', 'HOLD RELEASED / ORDER CANCELLED by ' . $who . '.');
+		} elseif ($action === 'send_link') {
+			list($ok, $msg) = $this->Shoppingbasketmodel->startIdCheck($orderNo);
+		} else {
+			$msg = 'Unknown action.';
+		}
+		$this->session->set_flashdata('fraud_msg', $msg);
+		redirect($back);
+	}
+
 	function getorderdetail_view($id)
 
 	{
@@ -7216,6 +7307,170 @@ What does Jewelercart.com 5.0 Software do?<br><br>
 
 		$this->output($output, $data);
 
+	}
+
+	/** Create rates and explicitly buy an EasyPost label from an authenticated order. */
+	function easypost_order_action($id = 0)
+	{
+		$back = SITE_URL . 'admin/getorderdetail_view/' . (int) $id;
+		if (!$this->isadminlogin() || $_SERVER['REQUEST_METHOD'] !== 'POST') {
+			redirect(SITE_URL . 'admin');
+			return;
+		}
+
+		$this->load->library('Easypost_service');
+		if (!$this->easypost_service->isConfigured()) {
+			$this->session->set_flashdata('easypost_msg', 'EasyPost is not configured.');
+			redirect($back);
+			return;
+		}
+		$isTestMode = $this->easypost_service->isTestMode();
+		$modeLabel = $isTestMode ? 'TEST' : 'PRODUCTION';
+
+		$order = $this->db->get_where($this->config->item('table_perfix') . 'order', array('id' => (int) $id), 1)->row_array();
+		if (!$order) {
+			$this->session->set_flashdata('easypost_msg', 'Order not found.');
+			redirect($back);
+			return;
+		}
+		$shipping = $this->db->get_where($this->config->item('table_perfix') . 'shippinginfo', array('orderid' => $order['orders_id']), 1)->row_array();
+		if (!$shipping) {
+			$this->session->set_flashdata('easypost_msg', 'This order has no saved shipping address.');
+			redirect($back);
+			return;
+		}
+
+		$sessionKey = 'easypost_order_' . (int) $id . '_' . strtolower($modeLabel);
+		$action = (string) $this->input->post('easypost_action');
+		try {
+			if (!$isTestMode) {
+				$paymentStatus = isset($order['payment_status']) ? strtolower(trim((string) $order['payment_status'])) : '';
+				$idStatus = isset($order['id_verification_status']) ? strtoupper(trim((string) $order['id_verification_status'])) : '';
+				$fraudHold = isset($order['fraud_hold']) ? (int) $order['fraud_hold'] : 1;
+				$stripeMode = isset($order['stripe_mode']) ? strtolower(trim((string) $order['stripe_mode'])) : '';
+				if ($paymentStatus !== 'paid' || $idStatus !== 'PASSED' || $fraudHold !== 0 || $stripeMode === 'test') {
+					throw new RuntimeException('Production postage requires a real Payment Status Paid order, ID check PASSED, no fraud hold, and non-test payment mode.');
+				}
+			}
+			if ($action === 'rates') {
+				$customer = $this->db->get_where($this->config->item('table_perfix') . 'customerinfo', array('id' => $order['customerid']), 1)->row_array();
+				$city = trim((string) $this->input->post('destination_city'));
+				$stateCode = trim((string) $this->input->post('destination_state'));
+				$postalCode = trim((string) $this->input->post('destination_zip'));
+				$country = strtoupper(trim((string) $this->input->post('destination_country')));
+				// Some legacy checkout rows shifted USA into the city column and left
+				// country blank. The admin form supplies confirmed values first; these
+				// fallbacks exist only for correctly stored newer orders.
+				if ($city === '' || in_array(strtoupper($city), array('US', 'USA', 'UNITED STATES', 'UNITED STATES OF AMERICA'), true)) {
+					$city = trim($shipping['tocity']);
+				}
+				if ($stateCode === '') {
+					$stateCode = trim($shipping['tostate']);
+				}
+				if ($postalCode === '') {
+					$postalCode = trim($shipping['topostcode']);
+				}
+				if ($country === '') {
+					$country = strtoupper(trim($shipping['tocountry']));
+				}
+				if ($country === 'USA' || $country === 'UNITED STATES' || $country === 'UNITED STATES OF AMERICA' || $country === '') {
+					$country = 'US';
+				}
+				if ($city === '' || in_array(strtoupper($city), array('US', 'USA', 'UNITED STATES', 'UNITED STATES OF AMERICA'), true) || $stateCode === '' || !preg_match('/^[A-Z]{2}$/i', $stateCode) || !preg_match('/^\d{5}(?:-\d{4})?$/', $postalCode)) {
+					throw new RuntimeException('Enter and confirm a valid city, two-letter state code, and ZIP before loading rates.');
+				}
+				$declaredValue = round((float) (isset($order['amount_paid']) && (float) $order['amount_paid'] > 0 ? $order['amount_paid'] : $order['totalprice']), 2);
+				$declaredValue = min($declaredValue, 50000);
+				$options = array(
+					'registered_mail' => true,
+					'registered_mail_amount' => number_format($declaredValue, 2, '.', ''),
+					'return_receipt' => true,
+					'delivery_confirmation' => 'SIGNATURE_RESTRICTED',
+					'print_custom_1' => 'Order ' . $order['orders_id'],
+				);
+				$result = $this->easypost_service->getRates(array(
+					'name' => trim($shipping['billfname'] . ' ' . $shipping['billlname']),
+					'company' => $shipping['tocompany'],
+					'street1' => $shipping['toaddress'],
+					'city' => $city,
+					'state' => $stateCode,
+					'zip' => $postalCode,
+					'country' => $country,
+					'phone' => $shipping['tophone'],
+				), array(), $options);
+				$state = array(
+					'shipment_id' => $result['shipment']['id'],
+					'rates' => array(),
+					'to_address' => trim($shipping['toaddress']) . ', ' . $city . ', ' . $stateCode . ' ' . $postalCode . ', ' . $country,
+					'registered_mail' => true,
+					'declared_value' => $declaredValue,
+				);
+				foreach ($result['rates'] as $rate) {
+					$carrier = isset($rate['carrier']) ? $rate['carrier'] : '';
+					if (!$isTestMode && strtoupper($carrier) !== 'USPS') {
+						continue;
+					}
+					$state['rates'][] = array(
+						'id' => $rate['id'],
+						'carrier' => $carrier,
+						'service' => isset($rate['service']) ? $rate['service'] : '',
+						'rate' => isset($rate['rate']) ? $rate['rate'] : '',
+						'delivery_days' => isset($rate['delivery_days']) ? $rate['delivery_days'] : '',
+					);
+					if (count($state['rates']) >= 10) {
+						break;
+					}
+				}
+				if (empty($state['rates'])) {
+					throw new RuntimeException('No eligible USPS Registered Mail rates were returned for this address.');
+				}
+				$this->session->set_userdata($sessionKey, $state);
+				$this->session->set_flashdata('easypost_msg', count($state['rates']) . ' EasyPost ' . $modeLabel . ' rates loaded. No label has been purchased.');
+			} elseif ($action === 'buy') {
+				$state = $this->session->userdata($sessionKey);
+				if (!is_array($state) || empty($state['shipment_id']) || empty($state['rates'])) {
+					throw new RuntimeException('Load fresh ' . $modeLabel . ' rates before buying a label.');
+				}
+				if (!empty($state['purchased'])) {
+					throw new RuntimeException('A ' . $modeLabel . ' label has already been purchased for this order session.');
+				}
+				if (!$isTestMode && !empty($order['internal_fraud_notes']) && stripos($order['internal_fraud_notes'], 'EasyPost PRODUCTION label created.') !== false) {
+					throw new RuntimeException('A production label is already recorded for this order.');
+				}
+				$rateId = (string) $this->input->post('rate_id');
+				$allowedRate = null;
+				foreach ($state['rates'] as $rate) {
+					if ($rate['id'] === $rateId) {
+						$allowedRate = $rate;
+						break;
+					}
+				}
+				if ($allowedRate === null) {
+					throw new RuntimeException('The selected rate is invalid or expired.');
+				}
+				if (!$isTestMode && (strtoupper($allowedRate['carrier']) !== 'USPS' || empty($state['registered_mail']))) {
+					throw new RuntimeException('Production labels must use a fresh USPS Registered Mail rate.');
+				}
+				$purchased = $this->easypost_service->buyShipment($state['shipment_id'], $rateId);
+				$state['purchased'] = array(
+					'tracking_code' => isset($purchased['tracking_code']) ? $purchased['tracking_code'] : '',
+					'label_url' => isset($purchased['postage_label']['label_url']) ? $purchased['postage_label']['label_url'] : '',
+					'carrier' => $allowedRate['carrier'],
+					'service' => $allowedRate['service'],
+					'rate' => $allowedRate['rate'],
+				);
+				$this->session->set_userdata($sessionKey, $state);
+				$this->load->model('Shoppingbasketmodel');
+				$this->Shoppingbasketmodel->addFraudNote($order['orders_id'], 'EasyPost ' . $modeLabel . ' label created. Tracking: ' . $state['purchased']['tracking_code']);
+				$this->session->set_flashdata('easypost_msg', 'EasyPost ' . $modeLabel . ' label created successfully.');
+			} else {
+				throw new RuntimeException('Unknown EasyPost action.');
+			}
+		} catch (Exception $exception) {
+			log_message('error', 'EasyPost admin order action failed: ' . $exception->getMessage());
+			$this->session->set_flashdata('easypost_msg', 'EasyPost: ' . $exception->getMessage());
+		}
+		redirect($back);
 	}
 
 	

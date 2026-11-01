@@ -67,6 +67,12 @@
 		return $ring;
 	}
 	function getThreeStoneByStock($stockno){
+		if (strpos((string) $stockno, 'overnight-') === 0) {
+			$this->load->model('Ringbuildermodel');
+			return $this->Ringbuildermodel->getByOvernightId(
+				(int) substr((string) $stockno, strlen('overnight-'))
+			);
+		}
 		$row = $this->db->get_where(config_item('table_perfix').'rings', array('stock_number' => $stockno, 'style' => 'three stones'))->row_array();
 		return $row && (float)$row['price'] > 0 ? $this->normalizeThreeStoneRing($row) : false;
 	}
@@ -102,6 +108,16 @@
 	}
 	
 	function getAllThreestoneRing($metal_name='',$sort='DESC'){
+		$this->load->model('Ringbuildermodel');
+		if ($this->Ringbuildermodel->isReady()) {
+			$data = $this->Ringbuildermodel->getMountings(true, 'all', '', 5000, 0, $metal_name);
+			$rows = $data['result'];
+			usort($rows, function($a, $b) use ($sort) {
+				$cmp = (float) $a['price'] <=> (float) $b['price'];
+				return strtoupper($sort) === 'ASC' ? $cmp : -$cmp;
+			});
+			return $rows;
+		}
 		$qry = "SELECT *
 				FROM ".config_item('table_perfix')."rings
 				WHERE LOWER(style) = 'three stones' AND price > 0";
@@ -119,6 +135,13 @@
 	
 	///// get min and max prices
 	function getMinMaxPrice($metal_name='', $options='min'){
+		$this->load->model('Ringbuildermodel');
+		if ($this->Ringbuildermodel->isReady()) {
+			$data = $this->Ringbuildermodel->getMountings(true, 'all', '', 5000, 0, $metal_name);
+			$prices = array_map(function($row) { return (float) $row['price']; }, $data['result']);
+			if (!$prices) return 0;
+			return $options === 'min' ? min($prices) : max($prices);
+		}
 		
 		$priceField = 'price';
 		
@@ -142,6 +165,18 @@
 	///// get rings detail accroding to the price slider
 	///// get min and max prices
 	function getPriceSliderRings($metal_name, $sort='DESC'){
+		$this->load->model('Ringbuildermodel');
+		if ($this->Ringbuildermodel->isReady()) {
+			$data = $this->Ringbuildermodel->getMountings(true, 'all', '', 5000, 0, $metal_name);
+			$min = (float) $this->session->userdata('minimm_price');
+			$max = (float) $this->session->userdata('maximm_price');
+			$rows = array_values(array_filter($data['result'], function($row) use ($min, $max) {
+				$p = (float) $row['price'];
+				return (!$min || $p >= $min) && (!$max || $p <= $max);
+			}));
+			usort($rows, function($a, $b) use ($sort) { $c=(float)$a['price']<=>(float)$b['price']; return strtoupper($sort)==='ASC'?$c:-$c; });
+			return $rows;
+		}
 		
 		$priceField = 'price';
 		$minimm_price = $this->session->userdata('minimm_price');

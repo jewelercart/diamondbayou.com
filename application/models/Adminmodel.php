@@ -60,6 +60,14 @@ class Adminmodel extends CI_Model {
             $usermenu .= ( $page == 'Customers') ? 'class="active">' : '>';
             $usermenu .= 'Customers</a>';
 
+			$usermenu .= '<a href="' . config_item('base_url') . 'admin/affiliate_customers"';
+			$usermenu .= ( $page == 'Affiliate Customers') ? 'class="active">' : '>';
+			$usermenu .= 'Affiliate Customers</a>';
+
+			$usermenu .= '<a href="' . config_item('base_url') . 'admin/affiliate_tracking"';
+			$usermenu .= ( $page == 'Affiliate Tracking') ? 'class="active">' : '>';
+			$usermenu .= 'Affiliate Tracking</a>';
+
             $usermenu .= '<a href="' . config_item('base_url') . 'admin/order"';
             $usermenu .= ( $page == 'Order') ? 'class="active">' : '>';
             $usermenu .= 'Website Orders</a>';

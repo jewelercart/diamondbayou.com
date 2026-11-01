@@ -144,24 +144,24 @@
 						<td>'.date('d-m-Y', strtotime($details->request_date)).'</td>
 					  </tr>';
 				
-				if(getimagesize($cs_design1) )
+				if(!empty($details->design_img1) && is_file(FCPATH.'uploads/'.$details->design_img1))
 				{	  
 					$viewListDetail .= '<tr>
 							<td>Design 1:</td>
 							<td><div><a href="'.$cs_design1.'" target="_blank"><img src="'.$cs_design1.'" width="100" alt="Custom Design1" /></a><br></div></td>
 						  </tr>';
 				}
-				if(getimagesize($cs_design2) )
+				if(!empty($details->design_img2) && is_file(FCPATH.'uploads/'.$details->design_img2))
 				{	  
 					$viewListDetail .= '<tr>
-							<td>Design 1:</td>
+							<td>Design 2:</td>
 							<td><div><a href="'.$cs_design2.'" target="_blank"><img src="'.$cs_design2.'" width="100" alt="Custom Design2" /></a><br></div></td>
 						  </tr>';
 				}
-				if(getimagesize($cs_design3) )
+				if(!empty($details->design_img3) && is_file(FCPATH.'uploads/'.$details->design_img3))
 				{	  
 					$viewListDetail .= '<tr>
-							<td>Design 1:</td>
+							<td>Design 3:</td>
 							<td><div><a href="'.$cs_design3.'" target="_blank"><img src="'.$cs_design3.'" width="100" alt="Custom Design3" /></a></div></td>
 						  </tr>';
 				}

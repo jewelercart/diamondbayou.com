@@ -124,13 +124,28 @@ function getsidestoneresult(start){
 		var chsize_value,ch_size,redirect_link;		
 		ch_size = $('#chain_field').val();
 		chsize_value = ( chsize == '' ? chsize : ch_size );
-		
-		redirect_link = base_url+'cart/addtocart/'+addoption+'/'+lot+'/'+sidestone1+'/'+sidestone2+'/'+settingsid+'/'+price+'/'+dsize+'/'+rgmetal+'/'+imgurl+'/'+chsize_value;
+		// Send values as POST fields instead of URL segments. A setting image is
+		// a full URL; putting it in the route split its slashes into extra
+		// parameters and could save "https:" as the selected ring id.
+		redirect_link = base_url+'cart/addtocart';
+		var cartData = {
+			addoption: addoption,
+			lot: lot,
+			sidestone1: sidestone1,
+			sidestone2: sidestone2,
+			settingsid: settingsid,
+			price: price,
+			dsize: dsize,
+			rgmetal: rgmetal,
+			imgurl: imgurl,
+			chsize: chsize_value
+		};
 		//alert(redirect_link);
 		
 			$.ajax({
                  type: "POST",
                  url:redirect_link,
+				 data:cartData,
 				
                  success: function(response) { 
 				 	if(addoption === 'toearring' || addoption === 'addpendantsetings') {
@@ -140,7 +155,12 @@ function getsidestoneresult(start){
                                                  window.location.href = base_url+'shoppingbasket/mybasket';
 					}
                 },
-				error: function(){alert('Error ');}
+				error: function(xhr){
+					var message = xhr && xhr.status === 400 && xhr.responseText
+						? xhr.responseText.replace(/<[^>]*>/g, '').trim()
+						: 'Could not add this ring to the cart. Please try again.';
+					alert(message);
+				}
              }) 	
 	}
 	

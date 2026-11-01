@@ -40,7 +40,21 @@ class Cart extends CI_Controller {
 	}	
 	
 	function addtocart($addoption = '', $lot= '', $sidestone1 = '', $sidestone2 = '', $stockno = '',$price = '',$dsize = '',$rgmetal='',$imageurl='',$chain_size=''){
-		
+		// Modern cart requests use POST so image URLs and product identifiers
+		// cannot be split into route parameters. Keep the method arguments for
+		// older links that still use the legacy URL format.
+		if ($this->input->method(true) === 'POST' && $this->input->post('addoption') !== null) {
+			$addoption = $this->input->post('addoption', true);
+			$lot = $this->input->post('lot', true);
+			$sidestone1 = $this->input->post('sidestone1', true);
+			$sidestone2 = $this->input->post('sidestone2', true);
+			$stockno = $this->input->post('settingsid', true);
+			$price = $this->input->post('price', true);
+			$dsize = $this->input->post('dsize', true);
+			$rgmetal = $this->input->post('rgmetal', true);
+			$imageurl = $this->input->post('imgurl', true);
+			$chain_size = $this->input->post('chsize', true);
+		}
  	
  		
 		$html = '';
@@ -76,8 +90,9 @@ class Cart extends CI_Controller {
 		// exit(0);
 				$row_ring = $this->jewelrymodel->getAllByStock($stockno);
 				$ringrq_fields = $this->session->userdata('rqring_fields');
-				$prodRing_metal = $ringrq_fields['metal_type'];
-				$prodRing_price = $ringrq_fields['ring_price'];
+				$ringrq_fields = is_array($ringrq_fields) ? $ringrq_fields : array();
+				$prodRing_metal = !empty($ringrq_fields['metal_type']) ? $ringrq_fields['metal_type'] : $rgmetal;
+				$prodRing_price = isset($ringrq_fields['ring_price']) ? $ringrq_fields['ring_price'] : 0;
 				$success = $this->cartmodel->addring($lot,$stockno,$addoption,$price,$dsize,$prodRing_metal,$imageurl,$prodRing_price);
 
 				if($success == 'success') $msg = '<table width="100%" align="center"><tr><td width = "60"><img src="'.SITE_URL.'images/add_to_cart.png"></td><td>Item has been added</td></tr>  </table>';
@@ -113,7 +128,36 @@ class Cart extends CI_Controller {
 				break;
 			case 'tothreestone':
 			case 'tothree_supplied_stone':
-							
+				if ($addoption === 'tothreestone' && strpos((string)$stockno, 'overnight-') === 0) {
+					$this->load->model('Diamondmodel');
+					$this->load->model('Ringbuildermodel');
+					$setting = $this->Ringbuildermodel->getByOvernightId((int) substr((string) $stockno, strlen('overnight-')));
+					$includedSides = $setting ? $this->Ringbuildermodel->includedSideDiamonds($setting) : false;
+					$center = $this->Diamondmodel->getBuilderDiamondByLot($lot);
+					if ($includedSides) {
+						if (!$this->Ringbuildermodel->centerFitsIncludedSides($setting, $center)) {
+							$this->output->set_status_header(400)->set_output('Center diamond does not match the selected setting quality, shape, or weight.');
+							return;
+						}
+						$ringFields = $this->session->userdata('rqring_fields');
+						if (!is_array($ringFields) || !isset($ringFields['lot_id'])
+							|| (int)$ringFields['lot_id'] !== (int)substr((string)$stockno, strlen('overnight-'))
+							|| !isset($ringFields['ring_price'])) {
+							$this->output->set_status_header(400)->set_output('Please select this ring setting again.');
+							return;
+						}
+						$price = (float)$ringFields['ring_price'] + (float)$center['price'];
+						$sidestone1 = $sidestone2 = '';
+					} else {
+						$side1 = $this->Diamondmodel->getBuilderDiamondByLot($sidestone1);
+						$side2 = $this->Diamondmodel->getBuilderDiamondByLot($sidestone2);
+						if (!$center || !$side1 || !$side2 ||
+							!$this->Diamondmodel->isValidThreeStoneSidePair($center, $side1, $side2, true)) {
+							$this->output->set_status_header(400)->set_output('Invalid three-stone diamond pair.');
+							return;
+						}
+					}
+				}
 				$success = $this->cartmodel->add3stonering($lot,$sidestone1,$sidestone2,$stockno,$addoption,$price,$dsize,$tothre_image,$rgmetal,$chain_size);
 				
 				if($success == 'success') $msg = '<table width="100%" align="center"><tr><td width = "60"><img src="'.SITE_URL.'images/add_to_cart.png"></td><td>Item has been added</td></tr>  </table>';

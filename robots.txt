@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /admin
+Disallow: /shoppingbasket/
+Disallow: /account/
+Disallow: /checkout
+Disallow: /addtocart
+Disallow: /wishlist
+Allow: /
+
+Sitemap: https://www.diamondbayou.com/sitemap.xml

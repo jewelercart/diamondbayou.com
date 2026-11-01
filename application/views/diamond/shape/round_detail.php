@@ -907,8 +907,7 @@ $reorderedScale = shift_array($colorScale, $shift);
                         <svg width="19" height="23" viewBox="0 0 19 23" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M13 1.5V5.5M5 1.5V5.5M0 9.5H18M6 16C6 16 7.5 16.5 8 18C8 18 10.1765 14 13 13M10 3.5H8C4.22876 3.5 2.34315 3.5 1.17157 4.67157C-1.19209e-07 5.84315 0 7.72876 0 11.5V13.5C0 17.2712 -1.19209e-07 19.1569 1.17157 20.3284C2.34315 21.5 4.22876 21.5 8 21.5H10C13.7712 21.5 15.6569 21.5 16.8284 20.3284C18 19.1569 18 17.2712 18 13.5V11.5C18 7.72876 18 5.84315 16.8284 4.67157C15.6569 3.5 13.7712 3.5 10 3.5Z" stroke="#104F81" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
-                        <span class="ms-1" style="color:#0C4C7F;">Free insured shipping by Monday, May 5 if you order in the next 13 hours.</span>
-                        <a href="#" class="text-decoration-none">Need it sooner?</a>
+                        <span class="ms-1" style="color:#0C4C7F;">Loose diamonds ship within 7 days after the order is placed.</span>
                       </div>
                     
                       <!-- Benefit Icons -->
